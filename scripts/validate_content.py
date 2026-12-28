@@ -104,6 +104,8 @@ def check_lecture(path: Path, sess: dict) -> None:
     prose = strip_code(body)
     if PLACEHOLDER_RE.search(prose) or PLACEHOLDER_RE.search(text):
         fail(f"{where}: placeholder text (TODO/TBD/占位/FIXME)")
+    if text.count("<details>") != text.count("</details>"):
+        fail(f"{where}: unbalanced <details>/</details> tags")
 
     if not meta.get("draft"):
         h2 = H2_RE.findall(prose)

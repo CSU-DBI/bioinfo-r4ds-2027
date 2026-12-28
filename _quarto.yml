@@ -69,7 +69,8 @@ website:
             - lectures/lecture-03-import-and-dplyr.qmd
             - lectures/lecture-04-tidyr-ggplot2.qmd
         - text: "M2 · 从不确定性到证据"
-          contents: []
+          contents:
+            - lectures/lecture-05-eda-robust-stats.qmd
         - text: "M3 · 建模与探索"
           contents: []
         - text: "M4 · 基因组学数据科学"

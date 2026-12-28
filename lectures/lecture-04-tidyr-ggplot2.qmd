@@ -16,6 +16,13 @@ keywords: [tidyr, ggplot2, tidy-data, grammar-of-graphics]
 
 # 本讲导读
 
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+
 ::: {.session-meta}
 <span class="session-badge">第 04 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 2（掌握）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-04-tidyr-ggplot2.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
@@ -231,5 +238,5 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 ---
 
 ::: {.session-meta}
-[← 上一讲：S03 数据导入与 dplyr](lecture-03-import-and-dplyr.qmd) ｜ [下一讲：S05 EDA 与稳健统计（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-04-tidyr-ggplot2.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S03 数据导入与 dplyr](lecture-03-import-and-dplyr.qmd) ｜ [下一讲：S05 探索性数据分析（EDA）与稳健统计](lecture-05-eda-robust-stats.qmd) ｜ [下载本讲 PPTX](../slides/lecture-04-tidyr-ggplot2.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
 :::

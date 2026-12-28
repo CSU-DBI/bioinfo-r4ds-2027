@@ -192,7 +192,6 @@ barplot(miss, col = "#b7791f", border = NA, ylab = "缺失/异常个数",
 **当堂交付物**：`practice-l03.R`（清洗脚本）+ 生成的 `data/pheno_clean.csv`。
 
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-</details>
 
 # 常见误区
 

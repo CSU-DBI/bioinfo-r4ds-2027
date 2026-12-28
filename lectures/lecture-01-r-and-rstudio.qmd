@@ -16,6 +16,13 @@ keywords: [R, RStudio, vector, reproducible-report]
 
 # 本讲导读
 
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+
 ::: {.session-meta}
 <span class="session-badge">第 01 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 1（掌握）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-01-r-and-rstudio.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
