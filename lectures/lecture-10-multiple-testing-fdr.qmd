@@ -1,0 +1,17 @@
+---
+title: "第 10 讲 · 多重检验校正与 FDR"
+subtitle: "从概念解构到课堂实践"
+session: 10
+module: 2
+syllabus_item: 6
+time:
+  lecture: 60
+  practice: 30
+  formal_lab: 0
+deliverable: "模拟代码 + 对比表"
+lo: [LO10-1, LO10-2, LO10-3]
+keywords: [multiple-testing, fwer, fdr, benjamini-hochberg]
+draft: true
+---
+
+本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。

@@ -1,0 +1,8 @@
+# 幻灯片共享 frontmatter：统一模板、字号比例与图形输出
+format:
+  pptx:
+    reference-doc: ../assets/slides/reference.pptx
+    slide-level: 2
+    fig-dpi: 200
+    fig-width: 8
+    fig-height: 4.5

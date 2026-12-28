@@ -3,3 +3,10 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# Quarto build artifacts
+_site/
+.quarto/
+
+/.quarto/
+**/*.quarto_ipynb

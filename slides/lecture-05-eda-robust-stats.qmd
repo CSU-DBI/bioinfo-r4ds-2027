@@ -1,0 +1,8 @@
+---
+title: "第 05 讲 · 探索性数据分析（EDA）与稳健统计"
+subtitle: "R语言数据分析 · 中南大学生物医学信息系"
+session: 5
+draft: true
+---
+
+本讲 PPTX 将由源文件自动生成（统一模板 `reference.pptx`），含讲稿备注与课堂实践页。

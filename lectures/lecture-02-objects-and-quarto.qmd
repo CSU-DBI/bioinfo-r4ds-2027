@@ -1,0 +1,17 @@
+---
+title: "第 02 讲 · 对象、向量化与可重复报告入门"
+subtitle: "从概念解构到课堂实践"
+session: 2
+module: 1
+syllabus_item: 1
+time:
+  lecture: 45
+  practice: 45
+  formal_lab: 45
+deliverable: "第一份 Quarto 报告（.qmd + 渲染 HTML + 结果表）"
+lo: [LO2-1, LO2-2, LO2-3]
+keywords: [dataframe, function, quarto, vectorization]
+draft: true
+---
+
+本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。

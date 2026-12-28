@@ -1,0 +1,123 @@
+/* 细节组件样式（与 course.scss 设计令牌配套） */
+
+/* 记录本格线背景（首页 Hero 与区块分隔装饰，不抢内容） */
+.lab-grid {
+  background-image:
+    linear-gradient(var(--r4ds-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--r4ds-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 首页 Hero */
+.hero {
+  border: 1px solid var(--r4ds-grid);
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  margin-bottom: 2rem;
+}
+.hero-inner {
+  padding: 2.5rem clamp(1.25rem, 4vw, 3rem);
+}
+.hero-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  margin: 0.5rem 0 0.75rem;
+}
+.hero-chips {
+  color: var(--r4ds-amber);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 1.25rem;
+}
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0 0.5rem;
+}
+.hero-inner .btn-primary {
+  background: var(--r4ds-crimson);
+  border-color: var(--r4ds-crimson);
+}
+.hero-inner .btn-outline-secondary {
+  border-color: color-mix(in srgb, var(--r4ds-ink) 30%, transparent);
+  color: var(--r4ds-ink);
+}
+
+/* 主张卡（这门课怎么学） */
+.proposition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.proposition-grid > div {
+  border: 1px solid var(--r4ds-grid);
+  border-radius: 0.5rem;
+  padding: 1rem 1.1rem;
+}
+
+/* 32 讲瓦片 */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.tile {
+  border: 1px solid var(--r4ds-grid);
+  border-radius: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.tile:hover { border-color: var(--r4ds-crimson); }
+
+.tile__no {
+  font-variant-numeric: tabular-nums;
+  color: var(--r4ds-amber);
+  font-weight: 600;
+}
+.tile__title { font-weight: 600; margin: 0.2rem 0; }
+.tile__meta { font-size: 0.75rem; color: color-mix(in srgb, var(--r4ds-ink) 60%, transparent); }
+
+/* 模块色带（M1–M5，颜色之外附文字标签，不只靠颜色编码） */
+.m1 { border-top: 4px solid #8a1c2b; }
+.m2 { border-top: 4px solid #1f6f6b; }
+.m3 { border-top: 4px solid #b7791f; }
+.m4 { border-top: 4px solid #4a5899; }
+.m5 { border-top: 4px solid #6d4a7e; }
+
+/* 「当堂交付」印章式徽标 */
+.deliverable-stamp {
+  display: inline-block;
+  border: 2px solid var(--r4ds-teal);
+  color: var(--r4ds-teal);
+  border-radius: 0.25rem;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transform: rotate(-2deg);
+}
+
+/* 时间条文本等价物 */
+.time-budget__caption {
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 70%, transparent);
+  margin-top: -0.5rem;
+}
+
+/* 键盘焦点可见性（WCAG 2.4.7） */
+:focus-visible {
+  outline: 3px solid var(--r4ds-amber);
+  outline-offset: 2px;
+}
+
+/* 尊重减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

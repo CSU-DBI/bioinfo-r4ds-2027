@@ -1,0 +1,294 @@
+# 32 讲唯一排课清单（唯一事实源；与 docs/design/curriculum-map.md 对应）
+# time 单位为分钟：lecture + practice = 90；formal_lab 计入官方 16 实践学时（合计 720）
+# lo 编号与 docs/design/alignment-matrix.md 一一对应；deliverable 为当堂交付物（大作业除外）
+
+sessions:
+  - session: 1
+    slug: r-and-rstudio
+    title: "R 与 RStudio 工作流"
+    module: 1
+    syllabus_item: 1
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+    lo: [LO1-1, LO1-2, LO1-3]
+    keywords: [R, RStudio, vector, reproducible-report]
+  - session: 2
+    slug: objects-and-quarto
+    title: "对象、向量化与可重复报告入门"
+    module: 1
+    syllabus_item: 1
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "第一份 Quarto 报告（.qmd + 渲染 HTML + 结果表）"
+    lo: [LO2-1, LO2-2, LO2-3]
+    keywords: [dataframe, function, quarto, vectorization]
+  - session: 3
+    slug: import-and-dplyr
+    title: "数据导入与 dplyr 数据操作"
+    module: 1
+    syllabus_item: 2
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "清洗脚本 + data/pheno_clean.csv 快照"
+    lo: [LO3-1, LO3-2, LO3-3]
+    keywords: [readr, dplyr, missing-values, join]
+  - session: 4
+    slug: tidyr-ggplot2
+    title: "tidyr 长宽转换与 ggplot2 图形语法"
+    module: 1
+    syllabus_item: 2
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "图形页 + 映射说明"
+    lo: [LO4-1, LO4-2, LO4-3]
+    keywords: [tidyr, ggplot2, tidy-data, grammar-of-graphics]
+  - session: 5
+    slug: eda-robust-stats
+    title: "探索性数据分析（EDA）与稳健统计"
+    module: 2
+    syllabus_item: 3
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "EDA 摘要表 + 诊断段"
+    lo: [LO5-1, LO5-2, LO5-3]
+    keywords: [eda, robust-statistics, outliers, mad]
+  - session: 6
+    slug: random-variables-distributions
+    title: "随机变量与概率分布"
+    module: 2
+    syllabus_item: 4
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "模拟脚本 + 分布图"
+    lo: [LO6-1, LO6-2, LO6-3]
+    keywords: [random-variable, binomial, poisson, normal]
+  - session: 7
+    slug: clt-overdispersion
+    title: "中心极限定理、过度离散与分布诊断"
+    module: 2
+    syllabus_item: 4
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "模拟图 + 结论段"
+    lo: [LO7-1, LO7-2, LO7-3]
+    keywords: [clt, standard-error, overdispersion, qq-plot]
+  - session: 8
+    slug: estimation-hypothesis-testing
+    title: "参数估计、置信区间与假设检验框架"
+    module: 2
+    syllabus_item: 5
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "模拟结果 + 概念判断练习"
+    lo: [LO8-1, LO8-2, LO8-3]
+    keywords: [confidence-interval, p-value, type-i-error, effect-size]
+  - session: 9
+    slug: t-tests-nonparametric
+    title: "t 检验、非参数检验与效应量"
+    module: 2
+    syllabus_item: 5
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "结果报告（含效应量、置信区间、选择理由）"
+    lo: [LO9-1, LO9-2, LO9-3]
+    keywords: [t-test, wilcoxon, cohens-d, paired-design]
+  - session: 10
+    slug: multiple-testing-fdr
+    title: "多重检验校正与 FDR"
+    module: 2
+    syllabus_item: 6
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "模拟代码 + 对比表"
+    lo: [LO10-1, LO10-2, LO10-3]
+    keywords: [multiple-testing, fwer, fdr, benjamini-hochberg]
+  - session: 11
+    slug: power-monte-carlo
+    title: "统计功效与蒙特卡洛模拟"
+    module: 2
+    syllabus_item: 7
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "模拟脚本 + 功效表/图 + 设计建议"
+    lo: [LO11-1, LO11-2, LO11-3]
+    keywords: [statistical-power, monte-carlo, sample-size, simulation]
+  - session: 12
+    slug: matrix-algebra-design-matrix
+    title: "矩阵代数与设计矩阵"
+    module: 3
+    syllabus_item: 8
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "维度核对练习单"
+    lo: [LO12-1, LO12-2, LO12-3]
+    keywords: [matrix, model-matrix, rank, least-squares]
+  - session: 13
+    slug: simple-linear-regression
+    title: "简单线性回归"
+    module: 3
+    syllabus_item: 9
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "解读段 + 图"
+    lo: [LO13-1, LO13-2, LO13-3]
+    keywords: [linear-regression, least-squares, r-squared, lm]
+  - session: 14
+    slug: multiple-regression
+    title: "多元线性回归、分类变量与交互作用"
+    module: 3
+    syllabus_item: 9
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "模型比较表 + 系数解读"
+    lo: [LO14-1, LO14-2, LO14-3]
+    keywords: [multiple-regression, dummy-variable, interaction, vif]
+  - session: 15
+    slug: model-diagnostics-glm
+    title: "模型诊断、ANOVA 与广义线性模型初步"
+    module: 3
+    syllabus_item: 9
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "诊断图集 + 修正报告"
+    lo: [LO15-1, LO15-2, LO15-3]
+    keywords: [residuals, cooks-distance, anova, glm]
+  - session: 16
+    slug: distances-standardization
+    title: "距离度量、标准化与相异度"
+    module: 3
+    syllabus_item: 10
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "对比图 + 选择说明"
+    lo: [LO16-1, LO16-2, LO16-3]
+    keywords: [distance, euclidean, cosine, standardization]
+  - session: 17
+    slug: pca
+    title: "主成分分析（PCA）"
+    module: 3
+    syllabus_item: 10
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "PCA 图 + 判断依据"
+    lo: [LO17-1, LO17-2, LO17-3]
+    keywords: [pca, svd, scree-plot, batch-effects]
+  - session: 18
+    slug: clustering
+    title: "聚类分析：层次聚类与 k-means"
+    module: 3
+    syllabus_item: 11
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "聚类图 + k 选择理由"
+    lo: [LO18-1, LO18-2, LO18-3]
+    keywords: [hierarchical-clustering, kmeans, dendrogram, silhouette]
+  - session: 19
+    slug: bioconductor-summarizedexperiment
+    title: "Bioconductor 入门与 SummarizedExperiment"
+    module: 4
+    syllabus_item: 12
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "可运行脚本 + 对象检查输出"
+    lo: [LO19-1, LO19-2, LO19-3]
+    keywords: [bioconductor, summarized-experiment, s4, biocmanager]
+  - session: 20
+    slug: design-confounding-normalization
+    title: "实验设计、混杂因素与数据标准化"
+    module: 4
+    syllabus_item: 13
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "质控记录表"
+    lo: [LO20-1, LO20-2, LO20-3]
+    keywords: [confounding, biological-replicates, normalization, qc]
+  - session: 21
+    slug: batch-effects
+    title: "批次效应识别与校正"
+    module: 4
+    syllabus_item: 13
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "对比图 + 策略说明"
+    lo: [LO21-1, LO21-2, LO21-3]
+    keywords: [batch-effect, combat, sva, pca]
+  - session: 22
+    slug: bayes-empirical-bayes
+    title: "贝叶斯统计与经验贝叶斯"
+    module: 4
+    syllabus_item: 14
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "模拟图 + 解释段"
+    lo: [LO22-1, LO22-2, LO22-3]
+    keywords: [bayes-theorem, prior, shrinkage, limma-ebayes]
+  - session: 23
+    slug: high-throughput-count-models
+    title: "高通量计数数据与差异表达模型"
+    module: 4
+    syllabus_item: 15
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "分布图 + 模型选择说明"
+    lo: [LO23-1, LO23-2, LO23-3]
+    keywords: [rna-seq, negative-binomial, dispersion, count-data]
+  - session: 24
+    slug: limma-voom
+    title: "limma-voom 差异表达分析实战"
+    module: 4
+    syllabus_item: 15
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "结果表 + MA 图 + 解读段"
+    lo: [LO24-1, LO24-2, LO24-3]
+    keywords: [limma, voom, top-table, ma-plot]
+  - session: 25
+    slug: deseq2-edger
+    title: "DESeq2 / edgeR 差异表达与结果解读"
+    module: 4
+    syllabus_item: 15
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "对比表 + 结论段"
+    lo: [LO25-1, LO25-2, LO25-3]
+    keywords: [deseq2, edger, lfc-shrink, volcano-plot]
+  - session: 26
+    slug: genomic-ranges
+    title: "基因组范围与注释（GRanges）"
+    module: 4
+    syllabus_item: 16
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "区间运算与注释表"
+    lo: [LO26-1, LO26-2, LO26-3]
+    keywords: [granges, iranges, seqinfo, annotation]
+  - session: 27
+    slug: enrichment-analysis
+    title: "富集分析与功能注释"
+    module: 4
+    syllabus_item: 17
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "富集图 + 解读段"
+    lo: [LO27-1, LO27-2, LO27-3]
+    keywords: [ora, gsea, clusterprofiler, go-kegg]
+  - session: 28
+    slug: survival-analysis
+    title: "生存分析"
+    module: 4
+    syllabus_item: 18
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "KM 图 + HR 解读段"
+    lo: [LO28-1, LO28-2, LO28-3]
+    keywords: [kaplan-meier, log-rank, cox, proportional-hazards]
+  - session: 29
+    slug: ml-foundations
+    title: "机器学习建模基础"
+    module: 5
+    syllabus_item: 19
+    time: { lecture: 60, practice: 30, formal_lab: 0 }
+    deliverable: "流程图/修正代码"
+    lo: [LO29-1, LO29-2, LO29-3]
+    keywords: [supervised-learning, cross-validation, data-leakage, roc-auc]
+  - session: 30
+    slug: ml-validation-omics
+    title: "机器学习实战：组学分类与模型评估"
+    module: 5
+    syllabus_item: 19
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "模型性能表 + 解释"
+    lo: [LO30-1, LO30-2, LO30-3]
+    keywords: [glmnet, randomforest, caret, regularization]
+  - session: 31
+    slug: capstone-workshop
+    title: "综合案例分析与项目工作坊"
+    module: 5
+    syllabus_item: 20
+    time: { lecture: 45, practice: 45, formal_lab: 45 }
+    deliverable: "项目中期检查表 + 1 张进展图"
+    lo: [LO31-1, LO31-2, LO31-3]
+    keywords: [workflow, project-review, reproducibility, rubric]
+  - session: 32
+    slug: presentations-review
+    title: "大作业汇报、互评与课程总结"
+    module: 5
+    syllabus_item: 20
+    time: { lecture: 0, practice: 90, formal_lab: 90 }
+    deliverable: "汇报材料 + 互评评分表 + 个人反思（1 页）"
+    lo: [LO32-1, LO32-2, LO32-3]
+    keywords: [presentation, peer-review, reflection, capstone]
+    exception: true

@@ -1,0 +1,144 @@
+---
+title: "R语言数据分析"
+subtitle: "R for Data Science · 280520Z10 · 中南大学生物医学信息系"
+description: "为生物信息学专业打造的 R 数据分析课程：解构概念与原理，示例驱动，每堂课 30%–50% 动手实践，当堂完成并提交。"
+lang: zh
+---
+
+::: {.hero .lab-grid}
+
+**中南大学 · 生物医学信息系 · 课程编号 280520Z10 · 4.0 学分**
+
+# R语言数据分析
+
+**R for Data Science** — 用 32 次课、64 学时，带你从 RStudio 走到基因组学数据科学：解构概念与原理、真实生物医学示例驱动、每堂课 30%–50% 动手实践、作业当堂完成。
+
+::: {.hero-chips}
+64 学时 · 32 讲 · 16 学时上机 · 2 次大作业
+:::
+
+<div class="hero-cta">
+<a class="btn btn-primary btn-lg" href="guides/setup.qmd">① 三步开始：先装环境（第 0 讲）</a>
+<a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看本周预习卡与课程地图</a>
+<a class="btn btn-outline-secondary btn-lg" href="syllabus.qmd">③ 带问题来课堂</a>
+</div>
+
+还没装 R？先看[安装指南](guides/setup.qmd)；想先了解全貌，跳到[教学大纲](syllabus.qmd)。
+
+:::
+
+## 这门课怎么学
+
+::: {.proposition-grid}
+
+::: {}
+**解构概念与原理**
+每个核心概念都走「情境 → 直觉 → 定义 → 示例 → 边界」五步——讲清楚为什么，而不是讲完怎么点鼠标。
+:::
+
+::: {}
+**生物医学实例驱动**
+基因表达、临床表型、测序计数、生存结局：所有示例都来自你未来会遇到的真实数据情境。
+:::
+
+::: {}
+**每堂课 30%–50% 动手**
+每讲 90 分钟里有 30–45 分钟是你自己在写代码、跑分析、出图——当堂完成并提交，不拖到课后。
+:::
+
+::: {}
+**可重复报告贯穿全程**
+从第 2 讲起你就用 Quarto 写报告；期末你带走两份可写进简历的完整分析项目。
+:::
+
+:::
+
+学习预算：课前 20′（预习卡）｜课中 90′｜课后 ≤ 2 h（大作业周 6–8 h）。
+
+## 90 分钟的一堂课
+
+<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：开场 5 分钟，概念讲授约 25–45 分钟，微实践 5 分钟，当堂实践 25–40 分钟，小结 5 分钟；实践合计 30–45 分钟">
+  <div class="time-budget__lecture" style="flex: 5;">开场 5′</div>
+  <div class="time-budget__lecture" style="flex: 25;">概念讲授</div>
+  <div class="time-budget__practice" style="flex: 5;">微实践 5′</div>
+  <div class="time-budget__lecture" style="flex: 15;">概念讲授</div>
+  <div class="time-budget__practice" style="flex: 35;">当堂实践 30–45′</div>
+  <div class="time-budget__lecture" style="flex: 5;">小结 5′</div>
+</div>
+
+文本等价物：**讲授约 45–60 分钟**（开场、概念、小结），**实践 30–45 分钟**（微实践 + 当堂实践，占 30%–50%）。每次课的精确预算见[课程地图](schedule.qmd)。
+
+## 五段学习旅程
+
+<div class="tile-grid">
+<a class="tile m1" href="modules/module-01-foundations.qmd"><span class="tile__no">M1</span><div class="tile__title">数据科学工作流</div><div class="tile__meta">S01–S04｜大纲 1–2<br>R 与 RStudio、数据结构、Quarto、dplyr/tidyr/ggplot2</div></a>
+<a class="tile m2" href="modules/module-02-inference.qmd"><span class="tile__no">M2</span><div class="tile__title">从不确定性到证据</div><div class="tile__meta">S05–S11｜大纲 3–7<br>EDA、概率分布、推断与 t 检验、多重检验、功效与模拟</div></a>
+<a class="tile m3" href="modules/module-03-modeling.qmd"><span class="tile__no">M3</span><div class="tile__title">建模与探索</div><div class="tile__meta">S12–S18｜大纲 8–11<br>矩阵代数、线性模型与诊断、距离、PCA、聚类</div></a>
+<a class="tile m4" href="modules/module-04-genomics.qmd"><span class="tile__no">M4</span><div class="tile__title">基因组学数据科学</div><div class="tile__meta">S19–S28｜大纲 12–18<br>Bioconductor、批次、差异表达、GRanges、富集、生存分析</div></a>
+<a class="tile m5" href="modules/module-05-capstone.qmd"><span class="tile__no">M5</span><div class="tile__title">机器学习与综合实践</div><div class="tile__meta">S29–S32｜大纲 19–20<br>交叉验证、glmnet/随机森林、项目工作坊与汇报</div></a>
+</div>
+
+## 32 讲一览
+
+```{r}
+#| label: fig-session-tiles
+#| results: asis
+#| echo: false
+library(yaml)
+sched <- read_yaml("_data/schedule.yml")$sessions
+mods <- c(`1` = "m1", `2` = "m2", `3` = "m3", `4` = "m4", `5` = "m5")
+mod_name <- c(`1` = "M1 工作流", `2` = "M2 推断", `3` = "M3 建模", `4` = "M4 基因组学", `5` = "M5 综合")
+
+is_draft <- function(path) {
+  if (!file.exists(path)) return(TRUE)
+  ln <- readLines(path, n = 20, warn = FALSE)
+  any(grepl("^draft:[[:space:]]*true", ln))
+}
+
+cat('<div class="tile-grid">\n')
+for (s in sched) {
+  n <- sprintf("%02d", s$session)
+  lec <- paste0("lectures/lecture-", n, "-", s$slug, ".qmd")
+  if (is_draft(lec)) {
+    href <- "schedule.qmd"
+    meta2 <- '建设中 · '
+  } else {
+    href <- lec
+    meta2 <- ''
+  }
+  cat(sprintf(
+    '<a class="tile %s" href="%s"><span class="tile__no">S%s</span><div class="tile__title">%s</div><div class="tile__meta">%s%s · 实践 %d′</div></a>\n',
+    unname(mods[as.character(s$module)]), href, n, s$title,
+    meta2, unname(mod_name[as.character(s$module)]), s$time$practice
+  ))
+}
+cat('</div>\n')
+```
+
+模块色带说明：M1 红 · M2 青绿 · M3 琥珀 · M4 蓝 · M5 紫（各瓦片顶部色带，同时以「M#」文字标注，不只靠颜色区分）。
+
+## 你的作品路径
+
+32 份当堂交付（脚本、图、报告片段）→ **1 份期中报告**（综合数据分析，个人）→ **1 份期末项目**（高通量数据或文献批判，2–3 人小组 + 课堂汇报）。全部用 Quarto 可重复报告完成——结课时你有一套能直接放进作品集的分析项目。
+
+## 两次大作业
+
+<div class="tile-grid">
+<a class="tile m1" href="assignments/index.qmd"><span class="tile__no">期中</span><div class="tile__title">综合数据分析报告</div><div class="tile__meta">个人完成｜权重 10%<br>S13 公布 → S15 计划 → S18 截止（纸质报告 + 邮件附件），S19 课堂抽签问答<br>覆盖：数据清洗、EDA、推断、线性模型与诊断</div></a>
+<a class="tile m4" href="assignments/index.qmd"><span class="tile__no">期末</span><div class="tile__title">高通量项目或文献批判</div><div class="tile__meta">2–3 人小组｜权重 10%<br>S25 公布 → S29 计划 → S31 中期检查 → S32 汇报互评 → 期末周终稿<br>覆盖：Bioconductor、差异表达、富集、生存分析（机器学习为延伸）</div></a>
+</div>
+
+::: {.callout-note appearance="simple"}
+每人有独立变体编号（学号映射默认 + 可自选，布置后 2 周内可换 1 次）；统一 100 分 rubric + 可选进阶挑战；须附 AI 使用声明。详细规则见 [AI 使用与学术诚信](ai-policy.qmd)。
+:::
+
+## 教学团队与资源
+
+| | |
+|---|---|
+| 课程负责人 | 王诗翔（wangshx@csu.edu.cn） |
+| 教学团队 | 王诗翔、张伟、刘可夫、刘雪飞及课程组教师 |
+| 课程资料 | [教学大纲](syllabus.qmd) · [课程地图](schedule.qmd) · [术语表](glossary.qmd) · [延伸资源](resources.qmd) · [安装指南](guides/setup.qmd) |
+| 代码仓库 | [GitHub](https://github.com/CSU-DBI/bioinfo-r4ds-2027) |
+
+考核方式见 [考核总览](assessment.qmd)（期末上机 40% · 两次大作业 20% · 课堂表现 10% · 平时作业 30%）。

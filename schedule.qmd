@@ -1,0 +1,66 @@
+---
+title: "课程地图"
+subtitle: "32 讲 · 64 学时 · 每讲 90 分钟（讲授 + 当堂实践）"
+description: "《R语言数据分析》32 次课的完整排课表：模块、大纲对应、时间预算、当堂交付物与讲义/课件入口"
+format:
+  html:
+    page-layout: full
+---
+
+# 32 讲总表
+
+下表由单一事实源 `_data/schedule.yml` 自动渲染。每讲 90 分钟 = 教师讲授 + 学生实践（S01–S31 实践 30%–50%，S32 为全实践汇报课）；「上机」为计入 16 实践学时的正式上机时间。
+
+```{r}
+#| label: tbl-schedule
+#| tbl-cap: "32 讲课程地图（讲授/实践/上机，单位：分钟）"
+library(yaml)
+sched <- read_yaml("_data/schedule.yml")$sessions
+syn <- read_yaml("_data/syllabus.yml")$items
+mods <- c("1" = "M1 工作流", "2" = "M2 推断", "3" = "M3 建模", "4" = "M4 基因组学", "5" = "M5 综合实践")
+
+is_draft <- function(path) {
+  if (!file.exists(path)) return(TRUE)
+  ln <- readLines(path, n = 20, warn = FALSE)
+  any(grepl("^draft:[[:space:]]*true", ln))
+}
+
+rows <- lapply(sched, function(s) {
+  n <- sprintf("%02d", s$session)
+  slug <- s$slug
+  lec <- paste0("lectures/lecture-", n, "-", slug, ".qmd")
+  pptx <- paste0("slides/lecture-", n, "-", slug, ".pptx")
+  lec_link <- if (is_draft(lec)) "建设中" else paste0("[讲义](", lec, ")")
+  ppt_link <- if (is_draft(lec)) "—" else paste0("[PPTX](", pptx, ")")
+  data.frame(
+    讲次 = paste0("S", n),
+    标题 = s$title,
+    模块 = unname(mods[as.character(s$module)]),
+    大纲 = paste0(syn[[s$syllabus_item]]$title, "（条目 ", s$syllabus_item, "）"),
+    讲授 = s$time$lecture,
+    实践 = s$time$practice,
+    上机 = s$time$formal_lab,
+    当堂交付物 = s$deliverable,
+    讲义 = lec_link,
+    课件 = ppt_link,
+    stringsAsFactors = FALSE
+  )
+})
+df <- do.call(rbind, rows)
+knitr::kable(df, align = c("c", "l", "c", "l", "c", "c", "c", "l", "c", "c"))
+```
+
+::: {.callout-note appearance="simple"}
+带「建设中」的讲次仍在按「概念解构五步 + 课堂实践」标准撰写中；完成后本表与左侧目录会自动出现入口。每次课的课堂节奏见[首页](index.qmd)的「90 分钟的一堂课」。
+:::
+
+# 两次大作业时间线
+
+| 节点 | 大作业 1（期中，个人） | 大作业 2（期末，2–3 人小组） |
+|---|---|---|
+| 公布 | S13 | S25（Track A–D，Track E 为延伸） |
+| 计划 | S15 交 1 页计划 | S29 选定方向并交计划（Track E 于 S30 课后交） |
+| 中期 | — | S31 课堂中期检查（数据/代码/1 张图 + 代码抽查） |
+| 截止 | S18 课堂交纸质报告 + 当天邮件附件；S19 开场 15′ 抽签问答 | S32 课堂汇报 + 互评；期末周截止终稿 |
+
+详见 [大作业总览](assignments/index.qmd) 与 [评分标准](assignments/index.qmd)（实施阶段 P5 上线）。

@@ -1,0 +1,144 @@
+# 官方教学大纲结构化数据（唯一事实源之一；只读，不得改写语义）
+# 来源：280520Z10《R语言数据分析》教学大纲-20261222-v2.docx（2026-12-22）
+# 学时：1 学时 = 45 分钟；总 64 = 讲课 48（含研讨）+ 实践 16
+# level 为教学深度分层（2026-12-28 课程负责人确认）：
+#   掌握 = 能独立实现/诊断/评价；理解（熟悉工具）= 能解释原理并在文档辅助下独立完成标准流程；了解 = 能辨认/举例/说出用途与边界
+
+course:
+  id: "280520Z10"
+  name_zh: "R语言数据分析"
+  name_en: "R for Data Science"
+  credits: 4.0
+  hours_total: 64
+  hours_lecture: 48      # 含研讨
+  hours_practice: 16
+  sessions: 32           # 每次课 2 学时 = 90 分钟
+  audience: "生物信息学专业（大二为主）、生物医药类智慧创新班"
+
+items:
+  - id: 1
+    title: "R语言入门"
+    hours: { total: 4, lecture: 3, practice: 1 }
+    sessions: "S01–S02"
+    session_range: [1, 2]
+    level: "掌握"
+  - id: 2
+    title: "数据处理与可视化"
+    hours: { total: 4, lecture: 3, practice: 1 }
+    sessions: "S03–S04"
+    session_range: [3, 4]
+    level: "掌握"
+  - id: 3
+    title: "探索性数据分析(EDA)与稳健统计"
+    hours: { total: 2, lecture: 1, practice: 1 }
+    sessions: "S05"
+    session_range: [5, 5]
+    level: "掌握"
+  - id: 4
+    title: "随机变量与概率分布"
+    hours: { total: 4, lecture: 4, practice: 0 }
+    sessions: "S06–S07"
+    session_range: [6, 7]
+    level: "理解"
+  - id: 5
+    title: "统计推断入门"
+    hours: { total: 4, lecture: 3, practice: 1 }
+    sessions: "S08–S09"
+    session_range: [8, 9]
+    level: "理解"
+  - id: 6
+    title: "多重检验校正"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S10"
+    session_range: [10, 10]
+    level: "理解"
+  - id: 7
+    title: "统计功效与蒙特卡洛模拟"
+    hours: { total: 2, lecture: 1, practice: 1 }
+    sessions: "S11"
+    session_range: [11, 11]
+    level: "理解"
+  - id: 8
+    title: "矩阵代数基础"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S12"
+    session_range: [12, 12]
+    level: "理解（熟悉工具）"
+  - id: 9
+    title: "线性模型"
+    hours: { total: 6, lecture: 4, practice: 2 }
+    sessions: "S13–S15"
+    session_range: [13, 15]
+    level: "掌握"
+  - id: 10
+    title: "距离度量与降维技术"
+    hours: { total: 4, lecture: 3, practice: 1 }
+    sessions: "S16–S17"
+    session_range: [16, 17]
+    level: "了解"
+  - id: 11
+    title: "聚类分析"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S18"
+    session_range: [18, 18]
+    level: "了解"
+  - id: 12
+    title: "Bioconductor入门与核心数据结构"
+    hours: { total: 2, lecture: 1, practice: 1 }
+    sessions: "S19"
+    session_range: [19, 19]
+    level: "理解（熟悉工具）"
+  - id: 13
+    title: "混杂因素与批次效应"
+    hours: { total: 4, lecture: 3, practice: 1 }
+    sessions: "S20–S21"
+    session_range: [20, 21]
+    level: "理解（熟悉工具）"
+  - id: 14
+    title: "贝叶斯统计与经验贝叶斯简介"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S22"
+    session_range: [22, 22]
+    level: "了解"
+  - id: 15
+    title: "统计模型在高通量数据中的应用"
+    hours: { total: 6, lecture: 4, practice: 2 }
+    sessions: "S23–S25"
+    session_range: [23, 25]
+    level: "理解（熟悉工具）"
+  - id: 16
+    title: "基因组范围与注释"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S26"
+    session_range: [26, 26]
+    level: "理解（熟悉工具）"
+  - id: 17
+    title: "富集分析与注释"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S27"
+    session_range: [27, 27]
+    level: "理解（熟悉工具）"
+  - id: 18
+    title: "生存分析"
+    hours: { total: 2, lecture: 2, practice: 0 }
+    sessions: "S28"
+    session_range: [28, 28]
+    level: "理解（熟悉工具）"
+  - id: 19
+    title: "机器学习建模"
+    hours: { total: 4, lecture: 3, practice: 1 }
+    sessions: "S29–S30"
+    session_range: [29, 30]
+    level: "了解"
+  - id: 20
+    title: "综合案例分析/汇报"
+    hours: { total: 4, lecture: 1, practice: 3 }
+    sessions: "S31–S32"
+    session_range: [31, 32]
+    level: "综合"
+
+assessment:
+  final_exam: 0.40       # 期末闭卷上机考试
+  assignments: 0.20      # 两次大作业
+  participation: 0.10    # 课堂表现
+  homework: 0.30         # 平时作业

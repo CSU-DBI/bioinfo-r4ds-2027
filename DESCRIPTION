@@ -1,0 +1,16 @@
+Package: bioinfo.r4ds.2027
+Title: R for Data Science Course Materials (280520Z10)
+Version: 0.1.0
+Authors@R: person("Shixiang", "Wang", email = "wangshx@csu.edu.cn", role = c("aut", "cre"))
+Description: Teaching materials, website, and auto-generated PPTX for the
+    R for Data Science course (280520Z10) at the Department of Biomedical
+    Informatics, Central South University. R dependency list consumed by CI
+    via r-lib/actions + pak.
+License: MIT
+Encoding: UTF-8
+Imports:
+    yaml
+Suggests:
+    knitr,
+    rmarkdown,
+    sessioninfo

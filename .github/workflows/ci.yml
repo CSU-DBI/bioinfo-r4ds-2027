@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# PR 之间互相取消；main 构建不被 PR 阻塞（deploy job 内再串行 Pages 部署）
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  qa-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e # v7
+        with:
+          persist-credentials: false
+      - name: Setup Python
+        uses: actions/setup-python@bb5e5575e12e # v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install QA dependencies
+        run: pip install -r scripts/requirements.txt
+      - name: Validate curriculum (schedule / syllabus / hours)
+        run: python scripts/validate_curriculum.py
+      - name: Validate content (lecture contract)
+        run: python scripts/validate_content.py
+
+  render:
+    needs: qa-static
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e # v7
+        with:
+          persist-credentials: false
+      - name: Setup R 4.5.2 (Posit Package Manager binaries)
+        uses: r-lib/actions/setup-r@f8049110c2c2 # v2-branch
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - name: Install R dependencies (DESCRIPTION + pak)
+        uses: r-lib/actions/setup-r-dependencies@f8049110c2c2 # v2-branch
+        with:
+          cache: true
+          extra-packages: |
+            any::BiocManager
+            any::sessioninfo
+            any::knitr
+            any::rmarkdown
+      - name: Setup Quarto 1.9.36
+        uses: quarto-dev/quarto-actions/setup@91dabb203fce # v2
+        with:
+          version: '1.9.36'
+      - name: Install CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          fc-cache -f
+      - name: Setup Python (build validators)
+        uses: actions/setup-python@bb5e5575e12e # v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install build-validator dependencies
+        run: pip install -r scripts/requirements.txt
+      - name: Quarto knitr check
+        run: quarto check knitr
+      - name: Render site + all PPTX
+        run: quarto render
+      - name: Validate build output
+        run: python scripts/validate_build.py
+      - name: Upload _site artifact
+        uses: actions/upload-artifact@cf430e030ddb # v7
+        with:
+          name: site
+          path: _site
+          retention-days: 7
+
+  link-check:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e # v7
+        with:
+          persist-credentials: false
+      - name: Download rendered site
+        uses: actions/download-artifact@9000827ccba6 # v8
+        with:
+          name: site
+          path: _site
+      - name: Lychee (internal links only, offline)
+        uses: lycheeverse/lychee-action@649b0e489050 # v2
+        with:
+          args: >-
+            --offline --no-progress
+            --root-dir ${{ github.workspace }}/_site
+            _site
+          fail: true
+
+  deploy:
+    needs: [render, link-check]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download rendered site
+        uses: actions/download-artifact@9000827ccba6 # v8
+        with:
+          name: site
+          path: _site
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1 # v6
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@184611a94951 # v5
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645 # v5

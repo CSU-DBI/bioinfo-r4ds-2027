@@ -1,0 +1,17 @@
+---
+title: "第 11 讲 · 统计功效与蒙特卡洛模拟"
+subtitle: "从概念解构到课堂实践"
+session: 11
+module: 2
+syllabus_item: 7
+time:
+  lecture: 45
+  practice: 45
+  formal_lab: 45
+deliverable: "模拟脚本 + 功效表/图 + 设计建议"
+lo: [LO11-1, LO11-2, LO11-3]
+keywords: [statistical-power, monte-carlo, sample-size, simulation]
+draft: true
+---
+
+本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。

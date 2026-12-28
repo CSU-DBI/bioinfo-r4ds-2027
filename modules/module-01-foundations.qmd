@@ -1,0 +1,44 @@
+---
+title: "模块 M1 · 数据科学工作流"
+subtitle: "大纲 1–2 ｜ 01–04 讲"
+description: "从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。"
+sidebar: lectures-nav
+---
+
+# 模块目标
+
+从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。 本模块覆盖大纲条目 大纲 1–2（共 150′ 课堂实践，其中正式上机 90′）。
+
+学完本模块，你能：
+
+安装并配置 R/RStudio/Quarto 环境；用向量化与数据框思维读写数据；用 dplyr/tidyr/ggplot2 完成清洗与图形语法作图。
+
+# 本模块讲次
+
+```{r}
+#| label: tbl-module-01-sessions
+#| results: asis
+#| echo: false
+library(yaml)
+sched <- read_yaml("_data/schedule.yml")$sessions
+ss <- sched[sapply(sched, function(x) x$module) == 1]
+
+is_draft <- function(path) {
+  if (!file.exists(path)) return(TRUE)
+  ln <- readLines(path, n = 20, warn = FALSE)
+  any(grepl("^draft:[[:space:]]*true", ln))
+}
+
+cat('| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n')
+cat('|---|---|---|---|\n')
+for (s in ss) {
+  n <- sprintf("%02d", s$session)
+  lec <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
+  title <- if (is_draft(lec)) s$title else paste0("[", s$title, "](", lec, ")")
+  cat(sprintf("| S%s | %s | %d′+%d′ | %s |\n", n, title, s$time$lecture, s$time$practice, s$deliverable))
+}
+```
+
+# 与前后模块的衔接
+
+上一模块打下的技能会在本模块反复使用；本模块的产出（清洗后的数据、报告片段）将直接支撑 **从不确定性到证据**（大纲 3–7）。

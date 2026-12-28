@@ -1,0 +1,106 @@
+project:
+  type: website
+  output-dir: _site
+  execute-dir: project
+  post-render: scripts/postrender.py
+  render:
+    - "**/*.qmd"
+    - "**/*.md"
+    - "!docs/**"        # 规划/设计文档仅存于仓库，不发布到课程网站
+    - "!data-raw/**"    # 数据预处理脚本不渲染
+    - "!templates/**"   # 脚手架模板不渲染
+
+website:
+  title: "R语言数据分析"
+  description: "中南大学生物信息学《R语言数据分析》（280520Z10）：32 讲 × 90 分钟，概念解构 + 课堂实践 + 自动生成 PPTX"
+  site-url: https://csu-dbi.github.io/bioinfo-r4ds-2027/
+  repo-url: https://github.com/CSU-DBI/bioinfo-r4ds-2027
+  repo-branch: main
+  repo-actions: [edit, source]
+  favicon: assets/img/favicon.svg
+  open-graph: true
+  search: true
+  page-navigation: true
+  navbar:
+    background: light
+    left:
+      - text: 首页
+        file: index.qmd
+      - text: 课程地图
+        file: schedule.qmd
+      - text: 教学大纲
+        file: syllabus.qmd
+      - text: 讲义
+        menu:
+          - text: "M1 · 数据科学工作流"
+            file: modules/module-01-foundations.qmd
+          - text: "M2 · 从不确定性到证据"
+            file: modules/module-02-inference.qmd
+          - text: "M3 · 建模与探索"
+            file: modules/module-03-modeling.qmd
+          - text: "M4 · 基因组学数据科学"
+            file: modules/module-04-genomics.qmd
+          - text: "M5 · 机器学习与综合实践"
+            file: modules/module-05-capstone.qmd
+      - text: 大作业
+        file: assignments/index.qmd
+      - text: 指南
+        menu:
+          - text: 环境安装（第 0 讲）
+            file: guides/setup.qmd
+          - text: AI 使用与学术诚信
+            file: ai-policy.qmd
+      - text: 资源
+        file: resources.qmd
+    right:
+      - icon: github
+        href: https://github.com/CSU-DBI/bioinfo-r4ds-2027
+        aria-label: GitHub 仓库
+  sidebar:
+    - id: lectures-nav
+      title: "讲义目录"
+      style: docked
+      contents:
+        - text: "M1 · 数据科学工作流"
+          contents: []   # 讲义随内容上线逐讲加入；validate_curriculum.py 强制与 draft 状态一致
+        - text: "M2 · 从不确定性到证据"
+          contents: []
+        - text: "M3 · 建模与探索"
+          contents: []
+        - text: "M4 · 基因组学数据科学"
+          contents: []
+        - text: "M5 · 机器学习与综合实践"
+          contents: []
+        - text: "课程地图"
+          file: schedule.qmd
+  page-footer:
+    left: "© 2027 中南大学 · 生物医学信息系"
+    right:
+      - text: "内容 CC BY-NC-SA 4.0 · 代码 MIT"
+        file: license.qmd
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles/course.scss]
+      dark: [darkly, styles/course-dark.scss]
+    css: styles/components.css
+    toc: true
+    toc-location: right
+    toc-title: 本页目录
+    code-copy: true
+    code-overflow: wrap
+    link-external-newwindow: true
+    fig-width: 7.5
+    fig-height: 5
+    mainfont: "PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif"
+    html-math-method: katex
+
+execute:
+  freeze: auto
+  echo: true
+  warning: true
+  message: false
+
+bibliography: references.bib
+lang: zh

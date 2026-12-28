@@ -1,0 +1,18 @@
+/* 深色模式配套令牌（结构与 course.scss 对齐） */
+
+/*-- scss:defaults --*/
+
+.quarto-dark {
+  --r4ds-ink: #ececea;
+  --r4ds-paper: #1b1b19;
+  --r4ds-grid: rgba(236, 236, 234, 0.08);
+  --bs-body-bg: #1b1b19;
+}
+
+/*-- scss:rules --*/
+
+.quarto-dark h1,
+.quarto-dark h2,
+.quarto-dark h3 {
+  color: var(--r4ds-ink);
+}

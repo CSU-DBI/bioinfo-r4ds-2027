@@ -1,0 +1,8 @@
+---
+title: "第 07 讲 · 中心极限定理、过度离散与分布诊断"
+subtitle: "R语言数据分析 · 中南大学生物医学信息系"
+session: 7
+draft: true
+---
+
+本讲 PPTX 将由源文件自动生成（统一模板 `reference.pptx`），含讲稿备注与课堂实践页。

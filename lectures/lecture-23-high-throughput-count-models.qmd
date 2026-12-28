@@ -1,0 +1,17 @@
+---
+title: "第 23 讲 · 高通量计数数据与差异表达模型"
+subtitle: "从概念解构到课堂实践"
+session: 23
+module: 4
+syllabus_item: 15
+time:
+  lecture: 60
+  practice: 30
+  formal_lab: 0
+deliverable: "分布图 + 模型选择说明"
+lo: [LO23-1, LO23-2, LO23-3]
+keywords: [rna-seq, negative-binomial, dispersion, count-data]
+draft: true
+---
+
+本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。

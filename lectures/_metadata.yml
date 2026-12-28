@@ -1,0 +1,2 @@
+# 讲义页共享 frontmatter：绑定命名侧栏，避免全局侧栏泄漏
+sidebar: lectures-nav

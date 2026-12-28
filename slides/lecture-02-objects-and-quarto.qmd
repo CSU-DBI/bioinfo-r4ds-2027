@@ -1,0 +1,8 @@
+---
+title: "第 02 讲 · 对象、向量化与可重复报告入门"
+subtitle: "R语言数据分析 · 中南大学生物医学信息系"
+session: 2
+draft: true
+---
+
+本讲 PPTX 将由源文件自动生成（统一模板 `reference.pptx`），含讲稿备注与课堂实践页。

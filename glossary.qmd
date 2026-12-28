@@ -1,0 +1,36 @@
+---
+title: "术语表"
+subtitle: "中英对照术语 + 一句话解释 + 首次出现讲次"
+description: "课程术语表：中文（English）——一句话解释——首次出现的讲次"
+---
+
+本表按讲次顺序累积；讲义中每个术语首次出现时都会写成「中文（English，可选缩写）」形式并链接到这里。
+
+| 术语 | 一句话解释 | 首次出现 |
+|---|---|---|
+| 向量（vector） | R 最基本的一维数据结构，所有元素同类型 | S01 |
+| `NA`（not available） | 缺失值标记；会随计算传播，除非显式忽略 | S01 |
+| 向量化（vectorization） | 对整个向量一次性应用运算，避免逐元素循环 | S01 |
+| 数据框（data frame） | 行 = 观测、列 = 变量的二维表，R 数据分析的默认载体 | S02 |
+| 整洁数据（tidy data） | 每个变量一列、每个观测一行、每个值一格 | S04 |
+| 稳健统计（robust statistics） | 受异常值影响小的统计量，如中位数、MAD、IQR | S05 |
+| 中心极限定理（central limit theorem, CLT） | 独立同分布样本均值在 n 足够大时近似正态 | S07 |
+| 标准误（standard error） | 样本均值抽样分布的标准差，衡量估计的不确定性 | S08 |
+| p 值（p-value） | 在原假设下，观察到至少这么极端结果的概率 | S08 |
+| FDR（false discovery rate） | 多重检验中控制「报告的显著结果中假阳性的期望比例」 | S10 |
+| 统计功效（statistical power） | 真实效应存在时检验能把它检出的概率（1 − 第二类错误） | S11 |
+| 设计矩阵（design matrix） | 把模型公式展开成数值矩阵，列对应待估参数 | S12 |
+| 混杂（confounding） | 同时影响处理与结局的第三变量，导致虚假关联 | S14 |
+| 交互作用（interaction） | 一个变量的效应随另一变量水平而改变 | S14 |
+| 主成分分析（principal component analysis, PCA） | 把相关变量投影到方差最大的正交方向上，用于降维与质控 | S17 |
+| SummarizedExperiment | Bioconductor 中「表达矩阵 + 行注释 + 列注释」同步管理的标准容器 | S19 |
+| 批次效应（batch effect） | 非生物学差异（处理日期、试剂批次）带来的系统性偏移 | S20 |
+| 经验贝叶斯（empirical Bayes） | 从数据全体估计先验分布，再用于稳定个体估计（如 limma 收缩方差） | S22 |
+| 离散度（dispersion） | 负二项模型中方差超出均值的程度，随均值变化 | S23 |
+| voom | 把 RNA-seq 计数转换为均值–方差加权的 log-CPM，供 limma 使用 | S24 |
+| logFC（log fold change） | 两组均值差异的对数倍数，差异表达报告的核心量 | S24 |
+| GRanges | 基因组区间（染色体、起止、链）的向量化表示 | S26 |
+| 富集分析（enrichment analysis） | 检验一组基因是否在某些功能类别中显著过多（ORA/GSEA） | S27 |
+| 删失（censoring） | 生存分析中观测期结束或失访导致的「至少活到某时点」数据 | S28 |
+| 交叉验证（cross-validation, CV） | 把数据轮流用作训练/验证，估计模型的泛化能力 | S29 |
+| 数据泄漏（data leakage） | 预处理或特征选择用到了测试集信息，导致虚高的评估结果 | S29 |

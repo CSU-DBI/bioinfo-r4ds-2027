@@ -1,0 +1,17 @@
+{
+  "hash": "2b6130c796404d73bfbe12c6ee7de75d",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"模块 M4 · 基因组学数据科学\"\nsubtitle: \"大纲 12–18 ｜ 19–28 讲\"\ndescription: \"Bioconductor 数据结构与高通量统计：实验设计与批次、经验贝叶斯、差异表达、区间注释、富集与生存分析。\"\nsidebar: lectures-nav\n---\n\n# 模块目标\n\nBioconductor 数据结构与高通量统计：实验设计与批次、经验贝叶斯、差异表达、区间注释、富集与生存分析。 本模块覆盖大纲条目 大纲 12–18（共 360′ 课堂实践，其中正式上机 180′）。\n\n学完本模块，你能：\n\n操作 SummarizedExperiment 与 GRanges；完成 limma-voom / DESeq2 差异表达全流程并如实报告；完成富集与生存分析并识别常见偏倚。\n\n# 本模块讲次\n\n\n::: {#tbl-module-04-sessions .cell}\n| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n|---|---|---|---|\n| S19 | Bioconductor 入门与 SummarizedExperiment | 45′+45′ | 可运行脚本 + 对象检查输出 |\n| S20 | 实验设计、混杂因素与数据标准化 | 60′+30′ | 质控记录表 |\n| S21 | 批次效应识别与校正 | 45′+45′ | 对比图 + 策略说明 |\n| S22 | 贝叶斯统计与经验贝叶斯 | 60′+30′ | 模拟图 + 解释段 |\n| S23 | 高通量计数数据与差异表达模型 | 60′+30′ | 分布图 + 模型选择说明 |\n| S24 | limma-voom 差异表达分析实战 | 45′+45′ | 结果表 + MA 图 + 解读段 |\n| S25 | DESeq2 / edgeR 差异表达与结果解读 | 45′+45′ | 对比表 + 结论段 |\n| S26 | 基因组范围与注释（GRanges） | 60′+30′ | 区间运算与注释表 |\n| S27 | 富集分析与功能注释 | 60′+30′ | 富集图 + 解读段 |\n| S28 | 生存分析 | 60′+30′ | KM 图 + HR 解读段 |\n:::\n\n\n# 与前后模块的衔接\n\n上一模块打下的技能会在本模块反复使用；本模块的产出（清洗后的数据、报告片段）将直接支撑 **机器学习与综合实践**（大纲 19–20）。\n",
+    "supporting": [
+      "module-04-genomics_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

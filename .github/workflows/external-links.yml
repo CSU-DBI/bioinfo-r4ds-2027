@@ -1,0 +1,31 @@
+name: External links (weekly, non-blocking)
+
+# 站内链接由 CI 的 link-check job（--offline）阻断把关；
+# 外链允许偶发网络抖动，故每周单独检查、不作为合并质量门。
+# exclude 列表逐条注明原因（AGENTS.md §4.3）。
+
+on:
+  schedule:
+    - cron: '17 3 * * 1' # 每周一 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-link-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e # v7
+        with:
+          persist-credentials: false
+      - name: Lychee (external links)
+        uses: lycheeverse/lychee-action@649b0e489050 # v2
+        with:
+          args: >-
+            --no-progress --max-retries 2 --accept 200,206,429
+            --exclude 'https?://www\.r-project\.org/.*' # CRAN 镜像跳转偶发 403，稳定后移除
+            './**/*.qmd' './**/*.md'
+          fail: false

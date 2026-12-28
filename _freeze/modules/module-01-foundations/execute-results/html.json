@@ -1,0 +1,17 @@
+{
+  "hash": "e1c1327b5525bfd50de845e0566188a8",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"模块 M1 · 数据科学工作流\"\nsubtitle: \"大纲 1–2 ｜ 01–04 讲\"\ndescription: \"从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。\"\nsidebar: lectures-nav\n---\n\n# 模块目标\n\n从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。 本模块覆盖大纲条目 大纲 1–2（共 150′ 课堂实践，其中正式上机 90′）。\n\n学完本模块，你能：\n\n安装并配置 R/RStudio/Quarto 环境；用向量化与数据框思维读写数据；用 dplyr/tidyr/ggplot2 完成清洗与图形语法作图。\n\n# 本模块讲次\n\n\n::: {#tbl-module-01-sessions .cell}\n| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n|---|---|---|---|\n| S01 | R 与 RStudio 工作流 | 60′+30′ | 可运行的 R 脚本（3 题）+ 1 句反思 |\n| S02 | 对象、向量化与可重复报告入门 | 45′+45′ | 第一份 Quarto 报告（.qmd + 渲染 HTML + 结果表） |\n| S03 | 数据导入与 dplyr 数据操作 | 45′+45′ | 清洗脚本 + data/pheno_clean.csv 快照 |\n| S04 | tidyr 长宽转换与 ggplot2 图形语法 | 60′+30′ | 图形页 + 映射说明 |\n:::\n\n\n# 与前后模块的衔接\n\n上一模块打下的技能会在本模块反复使用；本模块的产出（清洗后的数据、报告片段）将直接支撑 **从不确定性到证据**（大纲 3–7）。\n",
+    "supporting": [
+      "module-01-foundations_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

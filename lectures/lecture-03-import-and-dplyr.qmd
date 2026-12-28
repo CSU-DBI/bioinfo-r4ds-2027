@@ -1,0 +1,17 @@
+---
+title: "第 03 讲 · 数据导入与 dplyr 数据操作"
+subtitle: "从概念解构到课堂实践"
+session: 3
+module: 1
+syllabus_item: 2
+time:
+  lecture: 45
+  practice: 45
+  formal_lab: 45
+deliverable: "清洗脚本 + data/pheno_clean.csv 快照"
+lo: [LO3-1, LO3-2, LO3-3]
+keywords: [readr, dplyr, missing-values, join]
+draft: true
+---
+
+本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。
