@@ -229,5 +229,5 @@ legend("bottomleft", inset = 0.02, bty = "n", fill = c("#1f6f6b", "#8a1c2b"),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S01 R 与 RStudio 工作流](lecture-01-r-and-rstudio.qmd) ｜ [下一讲：S03 数据导入与 dplyr（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-02-objects-and-quarto.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S01 R 与 RStudio 工作流](lecture-01-r-and-rstudio.qmd) ｜ [下一讲：S03 数据导入与 dplyr 数据操作](lecture-03-import-and-dplyr.qmd) ｜ [下载本讲 PPTX](../slides/lecture-02-objects-and-quarto.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
 :::

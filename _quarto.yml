@@ -66,6 +66,7 @@ website:
           contents:
             - lectures/lecture-01-r-and-rstudio.qmd
             - lectures/lecture-02-objects-and-quarto.qmd
+            - lectures/lecture-03-import-and-dplyr.qmd
         - text: "M2 · 从不确定性到证据"
           contents: []
         - text: "M3 · 建模与探索"

@@ -9,7 +9,11 @@ Description: Teaching materials, website, and auto-generated PPTX for the
 License: MIT
 Encoding: UTF-8
 Imports:
-    yaml
+    yaml,
+    dplyr,
+    readr,
+    tidyr,
+    ggplot2
 Suggests:
     knitr,
     rmarkdown,

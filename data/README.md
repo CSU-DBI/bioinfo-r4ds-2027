@@ -3,6 +3,8 @@
 | 文件 | 用途（讲次） | 来源 | 许可 | 获取/生成日期 | 预处理脚本 |
 |---|---|---|---|---|---|
 | `sample_info.csv` | S02：数据框子集、向量化函数、第一份 Quarto 报告 | 合成数据（命名风格仿 airway colData） | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_sample_info.R` |
+| `pheno_raw.csv` | S03：数据导入与 dplyr 清洗（含缺失、异常、不一致类别） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_pheno_raw.R` |
+| `pheno_clean.csv` | S04 起复用的 S03 清洗快照（口径见脚本注释） | 由 `pheno_raw.csv` 清洗生成 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_pheno_clean.R` |
 | `gene_expression.csv` | S01：向量、索引与 NA 的课堂实践 | 合成数据（基因 ID/符号沿用人类参考基因惯用示例，数值为教学设定） | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_gene_expression.R` |
 
 ## 登记规则（AGENTS.md §2.5）
