@@ -163,15 +163,15 @@ legend("bottomleft", inset = 0.02, bty = "n", fill = c("#1f6f6b", "#8a1c2b"),
 2. **第一个函数**（10′）：写 `per_million <- function(x, total) {...}`，对 10 个样本的 `lib_size` 一次换算；在含 NA 输入上不报错。
 3. **Quarto 报告**（20′）：新建 `report-l02.qmd`，把上面两步的分析搬进去（顶部读数据），正文写 2–3 句解释；渲染出 HTML。报告里必须有：一个代码块、一个结果表（样本 × 换算值）、至少一处行内代码计算。
 
-::: {.details}
-**提示（先独立尝试 5 分钟再展开）**
+<details>
+<summary>提示</summary>
 
 - 行筛选：`info[info$treatment == "dexamethasone", ]`。
 - 质量筛选：`info$sample_id[which(info$rna_quality < 8)]`——`which` 自动跳过 NA；或先 `!is.na()`。
 - 函数边界：`x / total` 中任一为 NA 结果即 NA，天然满足「不报错」；要写文档注释说明这一语义。
 - 渲染：RStudio **Render** 按钮；或终端 `quarto render report-l02.qmd`。渲染报错时先看**第一个**报错。
-:::
 
+</details>
 **验收标准**
 
 - [ ] `.qmd` 渲染成功且无报错；HTML 里有代码、结果表与解释文字；
@@ -209,16 +209,16 @@ legend("bottomleft", inset = 0.02, bty = "n", fill = c("#1f6f6b", "#8a1c2b"),
 4. Quarto 渲染报错时，为什么「只看第一个报错」？
 5. `as.numeric(c("3.2", "5", "x"))` 的结果与警告分别是什么？
 
-::: {.details}
-**自测答案（先独立作答，再展开核对）**
+<details>
+<summary>自测答案</summary>
 
 1. 前者：向量（因单列 + 默认 drop = TRUE）；后者：向量。用 `drop = FALSE` 可保留数据框。
 2. `df[df$hgb < 110 & df$sex == "F", ]`（记得先处理 hgb 的 NA）。
 3. 由**最后一个表达式**决定；用 `return()` 可提前返回（R 风格建议少用，逻辑放结构里）。
 4. 渲染按顺序执行，第一个报错之后的输出全部失效；后面的报错往往是它引发的连锁反应。
 5. `3.2, 5, NA` + 警告 "one more NA produced by coercion"——转换失败静默成 NA，警告必须读。
-:::
 
+</details>
 # 延伸阅读
 
 - **必读** *R for Data Science* (2e)「Workflow: basics」函数与向量化部分 + Quarto「Computations」（约 45 分钟）@wickham2023r4ds

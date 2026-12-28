@@ -121,3 +121,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 可折叠答案（details/summary） */
+details {
+  border: 1px solid var(--r4ds-grid);
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.9rem;
+  margin: 0.75rem 0;
+  background: color-mix(in srgb, var(--r4ds-amber) 4%, var(--r4ds-paper));
+}
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--r4ds-amber);
+}
+details[open] summary { border-bottom: 1px solid var(--r4ds-grid); padding-bottom: 0.4rem; }
