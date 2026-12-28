@@ -60,9 +60,11 @@ website:
     - id: lectures-nav
       title: "讲义目录"
       style: docked
+      # 讲义随内容上线逐讲加入；validate_curriculum.py 强制与本文件及 draft 状态一致
       contents:
         - text: "M1 · 数据科学工作流"
-          contents: []   # 讲义随内容上线逐讲加入；validate_curriculum.py 强制与 draft 状态一致
+          contents:
+            - lectures/lecture-01-r-and-rstudio.qmd
         - text: "M2 · 从不确定性到证据"
           contents: []
         - text: "M3 · 建模与探索"

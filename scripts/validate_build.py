@@ -76,7 +76,9 @@ def check_pptx(path: Path) -> None:
 
 def check_lecture_html(path: Path, pptx_name: str) -> None:
     text = path.read_text(encoding="utf-8", errors="replace")
-    if re.search(r'href="[^"]*\.qmd["#]', text):
+    # only relative .qmd hrefs are broken internal links; repo-action links
+    # point at github.com and are intentional
+    if re.search(r'href="(?!https?://|mailto:|#|\.quarto)[^"]*\.qmd["#]', text):
         fail(f"{path.name}: residual .qmd href")
     if pptx_name not in text:
         fail(f"{path.name}: no download link to {pptx_name}")

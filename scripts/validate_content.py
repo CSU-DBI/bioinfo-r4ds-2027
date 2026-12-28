@@ -40,8 +40,8 @@ REQUIRED_H2 = [
     "延伸阅读",
 ]
 PLACEHOLDER_RE = re.compile(r"TODO|TBD|占位|FIXME|XXX")
-H2_RE = re.compile(r"^##\s+(.+?)\s*$")
-H3_RE = re.compile(r"^###\s+(.+?)\s*$")
+H2_RE = re.compile(r"^#{1,2}\s+(.+?)\s*$", re.MULTILINE)
+H3_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)
 FIG_LABEL_RE = re.compile(r"#\|\s*label:\s*(fig|tbl|eq)-l\d{2}-")
 EVAL_FALSE_RE = re.compile(r"#\|\s*eval:\s*false\s*(#.*)?$")
 CITE_RE = re.compile(r"(?<![\w@.-])@([\w][\w.-]*)")
@@ -113,17 +113,26 @@ def check_lecture(path: Path, sess: dict) -> None:
         if h2.count("核心概念") != 1:
             fail(f"{where}: expected exactly one '## 核心概念', found {h2.count('核心概念')}")
         concepts = H3_RE.findall(prose)
-        concept_zone = re.search(r"## 核心概念(.*?)(?=^## )", prose, re.MULTILINE | re.DOTALL)
-        n_concepts = len(H3_RE.findall(concept_zone.group(1))) if concept_zone else 0
+        concept_zone = re.search(r"#{1,2} 核心概念(.*?)(?=^#{1,2} |\Z)", prose, re.MULTILINE | re.DOTALL)
+        concept_bodies = re.findall(
+            r"^### (.+?)\s*\n(.*?)(?=^### |\Z)", concept_zone.group(1), re.MULTILINE | re.DOTALL
+        ) if concept_zone else []
+        n_concepts = len(concept_bodies)
         if not 1 <= n_concepts <= 5:
             fail(f"{where}: core concepts {n_concepts} outside 1-5")
+        full_five = sum(
+            1 for _, body in concept_bodies
+            if all(w in body for w in ("情境", "直觉", "定义", "示例", "边界"))
+        )
+        if not 2 <= full_five <= 3:
+            fail(f"{where}: {full_five} concepts carry the full five-step anchors, need 2-3")
         objectives = re.findall(r"^\s*[-\d]+[.)]?\s+", section(prose, "学习目标"), re.MULTILINE)
         if len(objectives) < 3:
             fail(f"{where}: fewer than 3 learning objectives")
         misconceptions = section(prose, "常见误区")
         if len(re.findall(r"^\s*[-\d]+[.)]?\s+", misconceptions, re.MULTILINE)) < 3:
             fail(f"{where}: fewer than 3 misconceptions")
-        selftest = section(prose, "自测")
+        selftest = section(prose, "自测").split("::: details")[0]
         n_selftest = len(re.findall(r"^\s*[-\d]+[.)]?\s+", selftest, re.MULTILINE))
         if not 3 <= n_selftest <= 5:
             fail(f"{where}: self-test items {n_selftest} outside 3-5")
@@ -158,7 +167,7 @@ def check_lecture(path: Path, sess: dict) -> None:
 
 
 def section(prose: str, title: str) -> str:
-    m = re.search(rf"## {title}\s*\n(.*?)(?=^## |\Z)", prose, re.MULTILINE | re.DOTALL)
+    m = re.search(rf"#{{1,2}} {title}\s*\n(.*?)(?=^#{{1,2}} |\Z)", prose, re.MULTILINE | re.DOTALL)
     return m.group(1) if m else ""
 
 
