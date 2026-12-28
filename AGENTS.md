@@ -1,0 +1,351 @@
+# AGENTS.md — 《R语言数据分析》课程仓库协作规范
+
+> **面向对象**：AI 编程助手（Claude Code、Codex、Gemini CLI、Cursor 等）与人类协作者。
+> **仓库**：`CSU-DBI/bioinfo-r4ds-2027`｜**课程**：280520Z10《R语言数据分析》（R for Data Science）
+> **课程网站**：<https://csu-dbi.github.io/bioinfo-r4ds-2027/>
+> **文档状态**：v0.3（2026-12-28）。完整设计与取舍依据见 `docs/design/repository-plan.md`，32 讲课程地图见 `docs/design/curriculum-map.md`，评审与决策记录见 `docs/design/evaluation-report.md`。
+
+---
+
+## 1. 使命与硬约束
+
+**一句话使命**：为中南大学生物信息学专业大二学生打造一门**以解构概念与原理为核心、以示例/实例驱动为骨架、每次课 30%–50% 时间动手实践**的 R 数据分析课程。课程网站、可出版级详细讲义与可微调 PPTX 课件，全部由本仓库的单一事实源自动构建。
+
+### 1.1 关键事实（不得擅自更改）
+
+| 项目 | 值 |
+|---|---|
+| 课程名称 / 英文名 | R语言数据分析 / R for Data Science |
+| 课程编号 / 学分 | 280520Z10 / 4.0 |
+| 总学时 | 64 学时（48 讲课含研讨 + 16 实践）；1 学时 = 45 分钟 |
+| 编排 | **32 次课，每次 2 学时 = 90 分钟**（大纲中 4/6 学时的条目拆为 2/3 次课） |
+| 授课对象 | 生物信息学专业（大二为主）、生物医药类智慧创新班 |
+| 授课学期 / 班额 | 2027 年春季学期；约 24 人（小班；大作业 2 按 8 组 × 3 人设计汇报） |
+| 课程负责人 | 王诗翔；教学团队：王诗翔、张伟、刘可夫、刘雪飞及课程组教师 |
+| 考核 | 期末闭卷上机考试 40%｜两次大作业（课程项目/期中考核）20%｜课堂表现 10%｜平时作业 30% |
+| 内容边界 | 官方教学大纲的 20 条教学内容，**不增删主题、不改变顺序、不改变官方学时** |
+
+### 1.2 事实源优先级（冲突时以高优先级为准）
+
+1. **官方教学大纲**：网站 `syllabus.qmd`（逐字转写，公开）。原件是否入库由课程负责人决定；若入库放 `docs/reference/syllabus/` 并标注只读（公开仓库注意个人信息）
+2. **`_data/syllabus.yml`**：结构化官方大纲（只读，不得改写语义）
+3. **`_data/schedule.yml`**：32 讲唯一排课清单（讲次、标题、slug、模块、对应大纲条目、时间预算、当堂交付物）
+4. **`docs/design/curriculum-map.md`**：课程地图与素材映射
+5. 页面 frontmatter 与正文
+
+> 发现任何不一致：**停下来、报告冲突、等待裁决**，不要自作主张改大纲或改学时。
+
+---
+
+## 2. 教学设计不变量（`scripts/` 中的 QA 会强制检查）
+
+### 2.1 90 分钟时间模型
+
+每一讲 90 分钟 = `lectureMin`（教师讲授/演示/点评）+ `practiceMin`（学生实践）。两者之和必须为 90 分钟。
+
+- **实践占比硬规则**：S01–S31 的 `practiceMin / 90` 必须落在 **30%–50%**（即 27–45 分钟；本项目取 30 或 45 分钟）。
+- **唯一例外 S32**：按大纲第 20 条（4 学时 = 1 讲课 + 3 实践）安排 S31 = 45′讲授 + 45′实践，S32 = 90′全部用于大作业汇报、互评与答辩。`schedule.yml` 中标注 `exception: true`。
+- **正式上机学时（16 学时 = 720 分钟）**：`formalLabMin` 逐条加总必须等于 720 分钟；它计入 `practiceMin`。
+- 其余 `practiceMin` 是嵌入在「讲课（含研讨）」中的随堂实践（讲练结合），不改变大纲的 48/16 学时划分。
+- 全课程 `practiceMin` 合计 1230 分钟（约 27.3 学时，42.7%），其中正式上机 720 分钟、随堂实践 510 分钟。
+- **当堂交付物（deliverable）**：每一讲必须有学生在课堂内完成并提交的产出（代码、图表、报告片段或检查表）。**不得把作业拖到课后**；课后只允许预习、延伸阅读与选做挑战。**大作业在课外完成**，不受此限。
+- **补交与豁免**：因病、事假或设备故障未能当堂提交可补交；另设每学期 2 次自助延后提交（无需说明理由）。规则写入 `assessment.qmd`，并在第一讲公布。
+- **考核衔接**：当堂交付物全部必交，按完成度（0/0.5/1）计入课堂表现（10%）；平时作业（30%）= 每 2 讲 1 次 checkpoint（约 12–16 次，从当堂交付中抽题按 rubric 评）+ 2 次模块综合小任务。细则见 `assessment.qmd`。
+
+### 2.2 讲义页面必备结构（详细讲义 = 未来出版图书的章节）
+
+每份 `lectures/lecture-XX-<slug>.qmd` 必须依次包含以下二级标题（QA 检查）：
+
+1. `## 本讲导读` — 真实问题/动机/与前文的联系
+2. `## 学习目标` — 3–5 条可测量目标（Bloom 动词：解释、区分、计算、实现、诊断、评价）
+3. `## 时间安排` — 由 frontmatter 渲染的 90 分钟时间表
+4. `## 核心概念` — 唯一二级标题，其下 `###` 概念 ≤5 个：2–3 个核心概念用五步（情境/直觉/定义/示例/边界），其余知晓级用「定义–示例–边界」
+5. `## 课堂实践` — 30%–50% 的动手任务（含任务目标、提示、验收标准、自检清单、当堂交付物、提交说明；示例/自测的参考答案用 `<details>` 折叠，当堂交付任务的完整答案仅放教师版 `instructor/solutions/`，不发布）
+6. `## 常见误区` — 至少 3 条「误区 → 为什么错 → 正确理解」
+7. `## 小结` — 不超过 5 条可复述要点
+8. `## 自测` — 3–5 道自测题（答案用 `<details>` 折叠）
+9. `## 延伸阅读` — 标注出处；每条标注「必读/选读/中文替代/预计耗时」
+
+> 课堂实践任务须与讲义示例**同构但不同数据**（数据切片、变量、阈值或随机种子至少一项不同）；折叠答案前注明「先独立尝试 5 分钟再展开」。实践任务输入统一来自 `data/` 或 R 包数据，不依赖其他讲次的内存对象（允许读取前序讲次保存的数据快照，如 `data/pheno_clean.csv`）。
+
+页面顶部/底部须有：本讲 PPTX 下载链接、上一讲/下一讲导航、所属模块链接。
+
+### 2.3 概念解构五步（讲清楚，而不是讲完）
+
+1. **情境**：一个生物医学问题或数据现象——为什么需要这个工具
+2. **直觉**：类比、几何或模拟，建立第一层理解
+3. **定义**：符号、公式、前提条件（严谨但不堆砌）
+4. **示例**：可运行 R 代码 + 真实输出 + 如何解读（示例驱动）
+5. **边界**：假设何时不成立、常见误用、与相邻概念的区别
+
+不得只给操作步骤而不讲原理；也不得只推公式而没有数据实例。
+
+**两个层次**：每讲 **2–3 个核心概念**完成完整「概念解构五步」，正文用五个可见锚点（情境、直觉、定义、示例、边界）组织；其余知晓级概念用「定义–示例–边界」简写。每讲**核心概念总数控制在 3–5 个**；大纲要点较多时，把次要内容并入「延伸/选做」，不得堆成概念清单。
+
+**教学深度按大纲分层**（`_data/syllabus.yml` 的 `level` 与 `docs/design/alignment-matrix.md`）：**了解** → 能辨认、举例、说出用途与边界；**理解** → 能解释、比较、正确使用模板；**掌握** → 能独立实现、诊断、评价。学习目标须写成可测量的「给定 X，能 Y，达到 Z」句式，动词与层级匹配；禁止裸用「理解/掌握」作为目标。
+
+### 2.4 语言与写作风格
+
+- 简体中文；用「你」称呼学生；清晰、克制、专业；不用营销语和感叹号堆砌。
+- 术语首次出现写成「中文（English，可选缩写）」，如：多重检验校正（multiple testing correction）。术语表见 `glossary.qmd`。
+- 每段只讲一个观点；优先使用表格、图示、代码与输出对照；讲义行文须达到未来成书质量（完整句子、有逻辑衔接、可脱离课堂独立阅读）。
+- 科学严谨：区分相关与因果；说明假设与局限；不夸大结论；不编造数据、结果或引用。
+- 涉及科研诚信处使用 `::: {.callout-important title="科研诚信"}`；大纲「思政元素」自然融入，不贴标签。
+- 隐私：不得出现任何真实学生信息、未脱敏临床数据或受限数据。
+
+### 2.5 代码与数据规范
+
+- **R ≥ 4.5**（本地基准 4.5.2）；使用原生管道 `|>`；tidyverse 风格（`snake_case`、`<-`、不写 `T`/`F`）。
+- 使用 `execute-dir: project`：所有数据路径从仓库根写起（如 `data/airway_counts.csv`）；禁止 `setwd()` 与绝对路径。
+- 每一页必须能独立渲染（不依赖其他页面的对象）；包在页面顶部加载。
+- 代码块必须可运行；`eval: false` 仅用于故意展示错误/对比/伪代码，须写成 `#| eval: false # 原因: …`；随机过程必须 `set.seed()`；单块运行时间 < 15 秒；`execute.warning` 保持 `true`，按块关闭有意的警告。
+- **构建期禁止联网**：不得在代码块中下载数据或安装包。数据来自 `data/` 或 R/Bioconductor 数据包；新数据须登记到 `data/README.md`（来源、许可、URL、获取日期、预处理脚本），预处理脚本放 `data-raw/`。
+- 图：每图有替代文本（`#| fig-alt` 写清「对象 + 结论」；装饰图 `alt=\"\"`）与 `#| label: fig-lXX-<name>`；色盲友好配色且不只靠颜色编码；一图传达一个信息。
+- 交叉引用：`#fig-lXX-...`、`#tbl-lXX-...`、`#eq-lXX-...`；文献引用使用 `@key`（`references.bib`）。不接受无出处的数据、论断与图片。
+
+**可访问性验收（强规则）**：
+
+- 每张内容图必须有替代文本（写清「对象 + 结论」，不写「图片1」）；装饰性图片用空 alt（`alt=""`）。
+- 信息编码不得只靠颜色：同时用形状、线型、直接标注或文字；配色需通过色盲友好校验。
+- 时间条、进度、模块瓦片等视觉元素须有**文本等价物**；交互控件用语义化 `<a>`/`<button>` 且可键盘操作。
+- 中文字体优先使用系统字体栈（`PingFang SC`/`Microsoft YaHei`/`Noto Sans SC`），网络字体需子集化；不得因字体加载拖垮机房网络体验。
+- 深浅色模式对比度达到 WCAG AA；标题层级不跳级；链接文字可独立表意。
+- CI 增加可访问性检查（如 `pa11y`/`axe-core`）作为 Phase 6 质量门。
+
+### 2.6 幻灯片（PPTX）规范
+
+- 每讲一份 `slides/lecture-XX-<slug>.qmd`，`format: pptx`；公共选项放 `slides/_metadata.yml`（`reference-doc: ../assets/slides/reference.pptx`、`fig-dpi: 200`、图尺寸）。模板是受控设计资产：PowerPoint 精修 + 可重跑的小型 XML 补丁脚本，保留标准版式名，主题设置 `a:ea` 中文字体（Microsoft YaHei）；页码/页脚由 post-render 脚本注入。
+- **产物必须是 .pptx**（不允许用 revealjs/HTML 替代）；Quarto 网站项目会将其渲染到 `_site/slides/lecture-XX-<slug>.pptx`，并可从网站直接下载。
+- **教师微调流程**：源 qmd 是唯一事实源。长期修改请改 qmd 后重新生成；下载后的一次性课堂微调版本不入库。
+- 结构：封面（模板封面版式）→ 学习目标/路线图 → 3–5 个 `#` 分节 → 各节 `##` 内容页 → 课堂实践页（任务、时间、交付物）→ 小结 → 下一讲预告。
+- 密度：每页 1 个核心观点；要点 ≤ 5 条；代码 ≤ 12 行且可读；**每张内容页必须有 `::: notes` 讲稿提示**（2–4 句：讲什么、提问什么、学生易错点），内容页备注覆盖率 100%（封面与分节页除外）。
+- 视觉：只使用模板色板、字体与版式；图片只放 `assets/figures/`（带替代文本）；禁止纯文字墙；**正文字号 ≥ 24pt，代码 ≥ 16pt**；幻灯片代码注释用英文（避免中文字体回退导致换行）。
+- 内容一致：学习目标、概念名称、实践任务必须与对应讲次的讲义一致；不得引入讲义之外的新知识。
+- 每份 15–28 页（90 分钟课堂）；不得出现 `TODO`/`TBD`/占位文本。
+- 渲染校验：`.pptx` 必须是合法 zip 包、可被 `python-pptx` 打开、页数达标、无占位符（CI 自动检查）。
+
+### 2.7 两次差异化大作业（详见 `assignments/`）
+
+- **大作业 1（期中，个人完成；S13 公布 → S15 提交计划 → S18 课堂交纸质报告 + 电子附件）**「综合数据分析报告」：覆盖 R 语言、统计基础与线性模型。方向可选（临床/表型数据、表达—表型关联、模拟研究、文献复现）；每位学生有可追踪的**变体编号**（学号映射默认 + 自选 + 系统分配兜底，变体数 ≥ 班额 × 1.3）；布置后 2 周内、计划提交前可自助更换一次方向，无需理由；S19 开场 15′ 抽签问答（5 人 × 3′，计入讲授研讨）。
+- **大作业 2（期末，2–3 人小组按大纲「分组完成」+ 个人贡献声明；S25 公布 Track A–D → S29 选定并交计划 → S31 课堂中期检查 → S32 课堂汇报 → 期末周截止终稿）**「高通量数据分析项目**或**文献解读与批判性分析报告」：覆盖 Bioconductor、差异表达、富集、生存分析；机器学习（S29–S30）为延伸或 Track E（计划于 S30 后提交）。方向与变体规则同上（组级变体 ≥ 组数 × 1.3）。
+- 两次大作业共同要求：**主件为纸质报告**（Quarto 渲染打印件，AI 使用声明附于报告末页）+ **电子附件经课程邮箱提交**（`.qmd` 源码、可运行代码、数据说明、**AI 使用声明**、书面代码解释；邮箱地址与命名规范开班前公布）+ 数据/变体编号；**代码解释与答辩**（见下）。
+- **答辩与核验**：全员提交**书面代码解释**（关键代码段逐行/逐块说明，模板见 `assignments/templates/`）；教师按预先公布的规则随机抽查 20%–30% 学生进行 3–5 分钟口头答辩（含 2 个追问）；确有困难可申请闭门答辩或线上答辩；首次解释不清者给一次补充机会。
+- **评分**：统一 rubric、满分 100，不按难度封顶；题目分「共同核心 + 可选进阶挑战」（进阶挑战可作为加分项/挑战徽章）。
+- 评分标准、变体库与模板：`assignments/` 目录；两项合计占课程总评 20%（各 10%）。
+
+### 2.8 学术诚信与 AI 使用
+
+**学生端三分法**（完整场景表、声明模板与申诉流程见根目录 `ai-policy.qmd`）：
+
+| 场景 | 规则 |
+|---|---|
+| 课堂实践、当堂作业、期末上机考试 | **禁止**生成式 AI（课堂设备规则：只开 RStudio 与课程网站，手机入袋；考试闭卷、断网，可查 R 自带帮助与离线包文档，**禁带任何电子产品与手写材料**，考试机除外） |
+| 大作业：理解概念、查语法、解释报错、润色文字、写注释 | **允许，需在 AI 使用声明中说明**（工具、用途、范围、核验方式、影响） |
+| 大作业：直接提交 AI 生成的代码/文字/结论而不理解、伪造运行结果 | **禁止** |
+| 发现违规 | 先约谈 + 一次补充解释机会；仍不能解释按学校学术诚信规定处理；公布申诉渠道 |
+
+- **对 AI 助手本身**：不得伪造引用、数据或运行结果；所有代码示例必须实际运行通过；不确定的内容标注「待核实」而不是编造；不得为学生生成可直接提交的作业答案。
+
+---
+
+## 3. 站点与仓库架构（目标状态）
+
+### 3.1 目录树
+
+```text
+bioinfo-r4ds-2027/
+├── AGENTS.md                    # 本文件：AI 与协作者工作契约
+├── README.md                    # 仓库说明、快速开始、在线地址
+├── LICENSE                      # 内容 CC BY-NC-SA 4.0 + 代码 MIT（双许可）
+├── _quarto.yml                  # 唯一 Quarto 配置（单项目网站）
+├── _data/
+│   ├── syllabus.yml             # 官方大纲结构化数据（只读）
+│   └── schedule.yml             # 32 讲唯一排课清单
+├── index.qmd                    # 课程首页（全新设计）
+├── schedule.qmd                 # 课程地图 / 32 讲进度总览
+├── syllabus.qmd                 # 官方教学大纲（逐字转写 + 讲次映射）
+├── assessment.qmd               # 考核方式总览
+├── ai-policy.qmd                # AI 使用与学术诚信政策（场景表、声明模板、申诉）
+├── resources.qmd                # 延伸资源
+├── glossary.qmd                 # 术语表
+├── about.qmd                    # 关于课程与教学团队
+├── license.qmd                  # 许可协议
+├── modules/                     # module-01-...qmd ×5：模块导览页
+├── lectures/                    # lecture-XX-<slug>.qmd ×32：详细讲义 + 课堂实践（_metadata.yml 绑定侧栏）
+├── slides/                      # lecture-XX-<slug>.qmd ×32：PPTX 源 → 同名 .pptx（_metadata.yml 统一模板/尺寸）
+├── instructor/                  # 教师版：solutions/ 当堂任务完整答案（不部署、不发布）
+├── assignments/
+│   ├── index.qmd                # 两次大作业总览
+│   ├── assignment-1.qmd         # 大作业 1（期中）
+│   ├── assignment-2.qmd         # 大作业 2（期末）
+│   ├── rubrics.qmd              # 评分标准
+│   ├── variants/                # 变体库（YAML/CSV）
+│   └── templates/               # Quarto 报告模板
+├── guides/                      # 第 0 讲环境验收、Quarto、Git、提交指南、FAQ
+├── data/                        # 教学数据集 + README.md（来源/许可）
+├── data-raw/                    # 数据获取与预处理脚本（不参与渲染）
+├── assets/
+│   ├── slides/reference.pptx    # PPTX 母版（统一设计）
+│   ├── figures/                 # 图片 + CREDITS.md
+│   └── img/                     # 标识、教师照片、社交分享图
+├── styles/                      # course.scss / course-dark.scss / components.css
+├── templates/                   # lecture/slides/assignment 模板
+├── scripts/                     # 校验与辅助脚本（Python）
+├── docs/
+│   ├── design/                  # 规划、课程地图、一致性矩阵、评估报告
+│   └── reference/syllabus/      # 官方大纲原件（可选）与转写
+├── references.bib
+├── DESCRIPTION                  # R 依赖清单（CI 用 pak 安装）
+├── Makefile                     # 常用命令入口
+└── .github/workflows/ci.yml     # QA → Build → Link check → Deploy
+```
+
+> 说明：`_site/`、`.quarto/` 不入库；`_freeze/` 入库（`execute: freeze: auto`）。不采用多项目子课程结构。
+
+### 3.2 单项目 Quarto 网站原则
+
+- 根目录唯一 `_quarto.yml`（`project: type: website`，`output-dir: _site`）。
+- 站内链接写 `.qmd`（Quarto 自动转换为 `.html`）；指向 PPTX/数据等资源的链接写真实相对路径（如 `../slides/lecture-01-r-and-rstudio.pptx`）。
+- `slides/*.qmd` 使用 `format: pptx`，由 `quarto render` 一并渲染到 `_site/slides/*.pptx`（已验证可行，无需单独的 slides 子项目）。
+- 站点**自包含**：不引用其他课程站点的相对链接；外部链接使用完整 URL。
+- `site-url: https://csu-dbi.github.io/bioinfo-r4ds-2027/`；`repo-url: https://github.com/CSU-DBI/bioinfo-r4ds-2027`。
+- 导航：顶部导航栏（首页、课程地图、教学大纲、讲义（按模块下拉）、大作业、指南、资源）+ 讲义页左侧**命名侧栏** `lectures-nav`（`lectures/_metadata.yml` 写 `sidebar: lectures-nav`，避免全局侧栏泄漏到首页等页面；不用 `contents: auto`，否则会把 `slides/` 纳入侧栏）。侧栏/导航由脚本从 `schedule.yml` 生成并做 `--check` 比对，PPTX 下载放页内按钮。启用 Quarto 搜索、深色模式、代码复制。
+- `repo-actions: [edit, source]`（不用 `issue`，避免学生在公开 issue 暴露身份）；学生提交物与优秀作品展示规则见 §7。
+
+### 3.3 页面命名规范
+
+| 类型 | 规范 | 示例 |
+|---|---|---|
+| 讲次文件 | `lecture-XX-<slug>.qmd`（XX 两位数字；slug 小写 ASCII 连字符） | `lecture-01-r-and-rstudio.qmd` |
+| 幻灯片 | 与讲次同名，位于 `slides/` | `slides/lecture-01-r-and-rstudio.qmd` |
+| 模块页 | `modules/module-0X-<slug>.qmd` | `modules/module-01-foundations.qmd` |
+| 数据文件 | 小写下划线 | `data/airway_counts.csv` |
+| 图片 | 小写连字符 + 讲次前缀 | `assets/figures/l17-pca-scores.png` |
+| 交叉引用标签 | `fig-lXX-…` / `tbl-lXX-…` / `eq-lXX-…` | `#fig-l17-pca-scores` |
+
+### 3.4 讲义 frontmatter 模板
+
+```yaml
+---
+title: "第 01 讲 · R 与 RStudio 工作流"
+subtitle: "从打开 RStudio 到写出第一份可重复分析"
+session: 1
+module: 1
+syllabus_item: 1
+time:
+  lecture: 60        # 分钟
+  practice: 30       # 分钟（30–50%）
+  formal_lab: 0      # 分钟（计入官方 16 实践学时）
+deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+lo: [LO1-1, LO1-2, LO1-3]   # 与 docs/design/alignment-matrix.md 对应
+keywords: [R, RStudio, vector, reproducible-report]
+---
+```
+
+`session`、`module`、`syllabus_item`、`time`、`deliverable`、`lo` 必须与 `_data/schedule.yml` 及 `docs/design/alignment-matrix.md` 一致（QA 自动比对；键名以 `schedule.yml` 为唯一来源）。
+
+### 3.5 首页与关键页面
+
+- `index.qmd`：全新设计（不是任何现有课程站点的模板套用）——课程标识与一句话定位、「三步开始」（第 0 讲装环境 → 本周 20′ 预习卡 → 带问题来课堂）、本周/下次截止动态卡、学习预算（课前 20′、课中 90′、课后 ≤2 h；大作业周 6–8 h）、5 个模块学习路径图、32 讲路线图、「90 分钟的课堂怎么上」时间轴、两次大作业说明、教学团队；「下载全部 PPT」降级为次级入口。
+- `schedule.qmd`：由 `_data/schedule.yml` 渲染的 32 讲总表（模块、大纲对应、实践占比、讲义/PPTX 链接、当堂交付物）。
+- `syllabus.qmd`：官方大纲逐字转写 + 20 条内容↔32 讲映射 + 学时核对（48+16=64）。
+- 模块页 ×5：模块目标、对应大纲条目、讲次列表、学完能做什么。
+- `guides/setup.qmd`：「第 0 讲 · 环境验收」安装指南（国内镜像 + 云端备用）与 48 小时自检提交入口。
+
+---
+
+## 4. 命令与质量门
+
+### 4.1 常用命令
+
+```bash
+make preview            # quarto preview
+make render             # quarto render（网站 + 全部 PPTX）
+make render-one FILE=lectures/lecture-01-r-and-rstudio.qmd
+make check              # 全部 QA：结构 + 内容 + 构建产物
+make clean              # 清理 _site 与临时产物
+```
+
+### 4.2 QA 脚本（`scripts/`，CI 与本地共用）
+
+| 脚本 | 检查内容 |
+|---|---|
+| `validate_curriculum.py` | `syllabus.yml` / `schedule.yml` 一致性：32 讲、20 条内容全覆盖且顺序一致、**逐条**比对大纲实践学时 × 45（`formal_lab` 合计 720 分钟）、学时加总（64=48+16）、每讲 `lecture+practice=90`、实践占比 30%–50%（S32 例外标记）、当堂交付物非空、LO 编号覆盖（每个学习目标被交付物/大作业/期末蓝图覆盖） |
+| `validate_content.py` | 用 markdown-it-py 按 AST 解析（跳过代码块/YAML）；讲义 frontmatter 与 `schedule.yml` 一致（键名统一：`syllabus_item`、`formal_lab`；`deliverable` 以 `schedule.yml` 为准）；9 个必备二级标题存在；唯一 `## 核心概念`，其下 `###` 概念数 ≤5，其中 2–3 个含「情境/直觉/定义/示例/边界」五锚点；≥3 条可测量学习目标（层级动词匹配）；常见误区 ≥3 条且带来源；`## 自测` 3–5 题；`## 延伸阅读` 每条带标签；无 `TODO/TBD/占位`；图片有替代文本（`#| fig-alt` + `#| label: fig-lXX-…`）；`eval: false` 须为 `#| eval: false # 原因: …`；引用 key 存在于 `references.bib`（排除 `fig-/tbl-/eq-/sec-` 与邮箱）；实践代码块只读 `data/` 或包内数据 |
+| `validate_build.py` | 渲染后检查 `_site`：32 个讲义 HTML、32 个 PPTX 存在；PPTX 为合法 zip 且页数 15–28；**内容页备注覆盖率 100%**（除 Title Slide/Section Header）；无残留 `.qmd` href；每页 PPTX 下载链接可达；`TODO/TBD` 扫描覆盖 notes；内部链接交给 lychee，脚本只查本地下载文件 |
+
+### 4.3 CI/CD（`.github/workflows/ci.yml`）
+
+- **触发**：`pull_request`、`push`（main）、`workflow_dispatch`。
+- **jobs**：
+  1. `qa-static`：checkout → setup-python（3.13，`cache: pip`，`pip install -r scripts/requirements.txt`）→ `validate_curriculum.py` + `validate_content.py`（快速失败）
+  2. `render`：setup-r（固定 `4.5.2`）→ `r-lib/actions/setup-r-dependencies@v2`（依据 `DESCRIPTION`，pak + PPM 二进制 + Bioconductor 二进制快照 + 缓存；显式 `BiocManager`/`knitr`/`rmarkdown`/`sessioninfo`）→ setup-quarto（`1.9.36`）→ 安装中文字体（`fonts-noto-cjk` + `fc-cache -f`）→ setup-python（同上）→ `quarto check knitr` → `quarto render` → `validate_build.py` → 上传 `_site` artifact 与 PPTX 打包产物
+  3. `link-check`：下载 `site` artifact 到 `_site`，lychee `--offline --root-dir _site _site` 只查站内链接（必须全部通过）；**外链另设 `schedule` 非阻断 job**（去掉 `--offline`，`lychee.toml` 逐条注明理由的 exclude/allowlist）
+  4. `deploy`：仅 main 且前序全部通过 → `actions/configure-pages@v6` + `actions/upload-pages-artifact@v5` + `actions/deploy-pages@v5`（job 级 `concurrency: {group: pages, cancel-in-progress: false}`、`environment: github-pages`、`permissions: pages write, id-token write`）
+- **workflow 级 concurrency**：`group: ${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`（避免 PR 阻塞 main 部署）。
+- **质量门**：`qa-static`、`render`、`link-check` 全绿才允许合并；main 分支保护启用必需检查；Pages Source 须在仓库 Settings→Pages 手动设为 GitHub Actions（`configure-pages` 的 `enablement` 需 administration 权限，`GITHUB_TOKEN` 无此权限）。
+- **安全**：禁止在 workflow 中写入密钥；只使用 `GITHUB_TOKEN`；不使用 `pull_request_target` 执行 fork 代码；第三方 action 按 commit SHA 固定并启用 Dependabot；PR job 的 checkout 设 `persist-credentials: false`。
+- **freeze 约定**：`_freeze/` 入库但**不跟踪 `data/` 与共享 R 文件**；改 `data/` 或 `R/` 须本地 `make unfreeze FILE=…` 重渲染并提交新 `_freeze`；PR 的 `GITHUB_TOKEN` 只读，CI 不回写 `_freeze`，可加 `git diff --exit-code -- _freeze` 检测漂移。
+
+### 4.4 Definition of Done（完成定义）
+
+- [ ] `schedule.yml` 已登记/更新，且与讲义 frontmatter 一致
+- [ ] 讲义结构完整（§2.2 九个部分），概念解构到位，示例可运行
+- [ ] 课堂实践 ≤ 50% 且 ≥ 30%（S32 例外），有提示、验收标准、自检清单、当堂交付物；完整答案分层（示例/自测可折叠公开，当堂任务仅教师版）
+- [ ] 幻灯片 qmd 完成，渲染出的 `.pptx` 页数达标、有讲稿备注、无占位文本
+- [ ] 素材/数据/图片有出处与许可记录；引用 key 有效
+- [ ] `make check` 全部通过；PR 中附验证证据（命令输出/截图）
+
+---
+
+## 5. AI 助手工作流程
+
+1. **开工前**读：本文件 → `_data/schedule.yml` → `docs/design/curriculum-map.md` → 目标讲次已有内容 → `docs/design/repository-plan.md` 相关章节。
+2. **先计划后动手**：多文件改动先给出简短计划；遇到规范未覆盖的情况，先问再做。
+3. **垂直切片**：一次只完整交付一讲（讲义 → 实践 → 幻灯片 → 链接 → 渲染 → 校验），不要半成品铺开。
+4. **用证据说话**：声称完成前必须实际运行 `make check` 并引用输出。不得跳过或伪造检查。
+5. **小步提交**：提交信息使用 Conventional Commits（`feat:`、`fix:`、`docs:`、`chore:`、`ci:`）；不提交 `_site/`、`.quarto/`、`.DS_Store`、本地临时文件。
+6. **不改无关文件**；删除代码时同步清理残留注释、导入与不可达辅助函数。
+7. **不得**：
+   - 修改官方大纲文字、学时、顺序，或增删大纲主题
+   - 用 revealjs/HTML 幻灯片替代 `.pptx`
+   - 把当堂作业改成课后作业
+   - 复制粘贴受版权保护的教材正文/图片
+   - 编造数据、运行结果、文献或链接
+   - 手动编辑 `_site/` 或已生成的 `.pptx`（一次性课堂微调副本除外且不入库）
+   - 在构建期联网下载数据
+
+---
+
+## 6. 参考材料与融合方式
+
+| 材料 | 借用什么 | 版权/引用注意 |
+|---|---|---|
+| *R for Data Science* (2e), Wickham et al.（<https://r4ds.hadley.nz/>） | tidyverse 工作流、数据导入/整理/转换、ggplot2、Quarto、函数与迭代的章节骨架 | 仅借鉴概念与章节组织；不翻译、不复制、不改写/改编原书正文与示例（CC BY-NC-ND）；示例独立编写并引用章节 |
+| *Data Analysis for the Life Sciences* / PH525x, Irizarry & Love（<https://genomicsclass.github.io/book/>） | 生物医学统计案例、推断/多重检验/线性模型/批次/降维/聚类/机器学习的生信叙事与数据集 | 仅引用来源（许可待核实）；数据集注明出处与许可 |
+| *Modern Statistics for Modern Biology*, Holmes & Huber（<https://www.huber.embl.de/msmb/>） | 现代统计视角：距离、聚类、PCA、高维数据、模拟与稳健统计 | 仅引用来源（许可待核实） |
+| *The RBioc Book*, Davis, Shepherd & Morgan（<https://seandavi.github.io/RBiocBook>） | Bioconductor 对象（SummarizedExperiment、GRanges）、GEOquery、Quarto book 工程实践（freeze、llms.txt）、以「图式（schema）」组织概念 | CC BY 4.0：可署名改写复用，仍须记录出处 |
+| *R for Bio Data Science*, DTU 22100/22160（<https://r4bds.github.io/>） | 课程元素：Lab/Primer/Guide 的分层、分组作业、项目与 AI 使用声明（Declaration of AI Use） | 仅借鉴结构，不复制内容（CC BY-NC-ND） |
+| `WangLabCSU/courses`（参考仓库） | 院系品牌标识（校徽、教师信息规范）、部署经验、链接陷阱（`.html` vs `.qmd`） | 同一维护者；本站重新设计，不复用其多项目结构 |
+| 2026 年旧版备课材料（本地归档，不入库） | 32 讲选题顺序、作业/考试草稿、既往评审教训（首讲过载、管道不统一、数据兜底） | 仅作内部参考，重新编写；不得直接照搬 |
+| OpenAI/Quarto/Bioconductor 官方文档 | Quarto、PPTX、包文档的事实依据 | 链接引用 |
+
+---
+
+## 7. 版权与许可
+
+- 分层许可：**文字、讲义、幻灯片、网站设计与图** = CC BY-NC-SA 4.0；**代码（R 代码块、Python 脚本、模板、`data-raw/`）** = MIT；`license.qmd` 须写明分层。
+- 第三方素材：仅使用开放许可（CC-BY/CC0/公有领域）或原创；在 `assets/figures/CREDITS.md` 与 `data/README.md` 记录来源、作者、许可与链接；未核实许可一律标「待核实」。
+- 校徽、教师照片等院系标识不纳入 CC 许可，使用前须取得授权。
+- 学生提交物（作业、AI 声明、互评）不进公开仓库；展示优秀作品须书面同意并去标识；公开页面不出现学生姓名、学号、成绩。
+- 本项目**不是**任何第三方教材的衍生译本；引用一律以 `references.bib` 形式标注。
+
+---
+
+## 8. 联系与变更
+
+- 维护者：王诗翔（wangshx@csu.edu.cn），中南大学 · 生物医学信息系（Department of Biomedical Informatics, Central South University）
+- 实验室：<https://wanglabcsu.github.io/>｜GitHub 组织：<https://github.com/CSU-DBI>
+- 本文件变更须同步更新 `docs/design/repository-plan.md` 与版本日期；重大决策记入 `docs/design/evaluation-report.md` 的「决策记录」。
+
+*最后更新：2026-12-28*
