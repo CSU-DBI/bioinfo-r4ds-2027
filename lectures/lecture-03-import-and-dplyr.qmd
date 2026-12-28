@@ -237,5 +237,5 @@ barplot(miss, col = "#b7791f", border = NA, ylab = "缺失/异常个数",
 ---
 
 ::: {.session-meta}
-[← 上一讲：S02 对象、向量化与可重复报告入门](lecture-02-objects-and-quarto.qmd) ｜ [下一讲：S04 tidyr 与 ggplot2（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-03-import-and-dplyr.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S02 对象、向量化与可重复报告入门](lecture-02-objects-and-quarto.qmd) ｜ [下一讲：S04 tidyr 长宽转换与 ggplot2 图形语法](lecture-04-tidyr-ggplot2.qmd) ｜ [下载本讲 PPTX](../slides/lecture-03-import-and-dplyr.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
 :::
