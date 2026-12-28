@@ -143,25 +143,21 @@ clean |> filter(bmi_flag == TRUE) |> select(SampleID, BMI)
 
 ```{r}
 #| label: fig-l05-bmi-influence
-#| fig-alt: "BMI 含与不含异常值 96.7 的两种统计量对比：均值从 25.3 升到 29.2，中位数从 25.2 仅微移到 25.4，柱状对比凸显均值被拖动而中位数稳定"
-set.seed(2027)
+#| fig-alt: "BMI 异常值 96.7 的影响对比：原始表均值 28.2，标记后降至 25.2（差约 3.0）；中位数基本不动（25.65 vs 25.60），凸显均值被拖动而中位数稳定"
 library(dplyr)
+raw <- read.csv("data/pheno_raw.csv")
 clean <- read.csv("data/pheno_clean.csv")
-with_out <- clean$BMI |> (\(x) ifelse(is.na(x), NA, x))()
-without_out <- clean |> filter(bmi_flag == FALSE) |> pull(BMI)
-vals <- c(
-  mean = c(with = mean(with_out, na.rm = TRUE), without = mean(without_out, na.rm = TRUE)),
-  median = c(with = median(with_out, na.rm = TRUE), without = median(without_out, na.rm = TRUE))
-)
-barplot(matrix(vals, nrow = 2), beside = TRUE,
-        col = c("#8a1c2b", "#1f6f6b"),
+vals <- matrix(c(mean(raw$BMI), mean(clean$BMI, na.rm = TRUE),
+                 median(raw$BMI), median(clean$BMI, na.rm = TRUE)),
+               nrow = 2, byrow = TRUE)
+barplot(vals, beside = TRUE, col = c("#8a1c2b", "#1f6f6b"),
         names.arg = c("均值", "中位数"), ylim = c(0, 32),
-        ylab = "BMI（kg/m²）", main = "异常值 96.7 在场与否")
+        ylab = "BMI（kg/m²）", main = "异常值 96.7 的影响（原始 vs 清洗后）")
 legend("topright", bty = "n", fill = c("#8a1c2b", "#1f6f6b"),
-       legend = c("含异常值", "不含"), inset = 0.02)
+       legend = c("原始表（含 96.7）", "清洗后（标记为缺失）"), inset = 0.02)
 ```
 
-图 `@fig-l05-bmi-influence` 是本讲的判决证据：一个 96.7 让均值跳了约 4 个单位，中位数几乎不动——**这就是「稳健」的量化含义**。判决留给你在课堂实践里写下并论证。
+图 `@fig-l05-bmi-influence` 是本讲的判决证据：一个 96.7 让均值高了约 3.0 个单位（28.2 → 25.2），中位数几乎不动（25.65 → 25.60）——**这就是「稳健」的量化含义**。判决留给你在课堂实践里写下并论证。
 
 # 课堂实践
 
@@ -175,8 +171,7 @@ legend("topright", bty = "n", fill = c("#8a1c2b", "#1f6f6b"),
 
 1. **全表摘要**（10′）：各连续变量的均值/中位数/SD/MAD/IQR/缺失数，整理成一张摘要表（data.frame + 行内代码引用）。
 2. **分布诊断**（12′）：Age/BMI/HbA1c/SBP 四张直方图；指出哪个变量偏态、哪个有极值线索。
-3. **异常值判决**（13′）：对 bmi_flag 行写出你的判决（修正/删除/保留）与依据；计算含/不含该值时 BMI 均值与中位数的对比。
-4. **诊断段**（5′）：3–5 句话总结——数据性格、缺失模式直觉（MAR？）、你的处理决策及其对结论的影响。
+3. **判决与诊断段**（18′）：对 bmi_flag 行写出判决（修正/删除/保留）与依据，含/不含异常值的均值与中位数对比；并以 3–5 句话总结——数据性格、缺失模式直觉（MAR？）、决策对结论的影响。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

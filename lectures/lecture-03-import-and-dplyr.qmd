@@ -165,9 +165,8 @@ barplot(miss, col = "#b7791f", border = NA, ylab = "缺失/异常个数",
 使用与讲义示例**同构但不同数据**的 `data/pheno_raw.csv`（24 人 × 7 列，含缺失、1 个 BMI 异常、类别不一致）。完成：
 
 1. **导入与检查**（8′）：`readr::read_csv()` 读入；核对 col spec；统计各列缺失数。
-2. **清洗管道**（15′）：`Smoking` 去空格并统一小写；BMI > 60 标记为缺失（先记 `bmi_flag`）；`Age`/`HbA1c` 保持缺失（不插补，但在汇总里报告）；用 `|>` 串成一条可读管道。
-3. **分组汇总**（10′）：按 `Group` 汇总 `n`、`Age`/`HbA1c` 均值（na.rm）、各列缺失数。
-4. **保存快照**（7′）：`readr::write_csv()` 保存为 `data/pheno_clean.csv`；脚本末尾一句注释说明你的缺失策略。
+2. **清洗管道与快照**（22′）：`Smoking` 去空格并统一小写；BMI > 60 标记为缺失（先记 `bmi_flag`）；`Age`/`HbA1c` 保持缺失（不插补，但在汇总里报告）；用 `|>` 串成一条可读管道，末端 `readr::write_csv()` 保存为 `data/pheno_clean.csv`。
+3. **分组汇总**（10′）：按 `Group` 汇总 `n`、`Age`/`HbA1c` 均值（na.rm）、各列缺失数；脚本末尾一句注释说明你的缺失策略。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
