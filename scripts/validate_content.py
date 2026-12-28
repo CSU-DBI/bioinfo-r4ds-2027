@@ -132,7 +132,7 @@ def check_lecture(path: Path, sess: dict) -> None:
         misconceptions = section(prose, "常见误区")
         if len(re.findall(r"^\s*[-\d]+[.)]?\s+", misconceptions, re.MULTILINE)) < 3:
             fail(f"{where}: fewer than 3 misconceptions")
-        selftest = section(prose, "自测").split("::: details")[0]
+        selftest = re.split(r"::: ?\{?(\.details|details)\}?", section(prose, "自测"))[0]
         n_selftest = len(re.findall(r"^\s*[-\d]+[.)]?\s+", selftest, re.MULTILINE))
         if not 3 <= n_selftest <= 5:
             fail(f"{where}: self-test items {n_selftest} outside 3-5")

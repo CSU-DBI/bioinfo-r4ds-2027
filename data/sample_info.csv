@@ -1,0 +1,11 @@
+"sample_id","cell_line","treatment","lib_size","rna_quality"
+"SRR1039508","N061011","control",20637971,8.3
+"SRR1039509","N061011","dexamethasone",21148458,8.1
+"SRR1039512","N052611","control",21529186,8.6
+"SRR1039513","N052611","dexamethasone",22435499,
+"SRR1039516","N080611","control",22165081,7.9
+"SRR1039517","N080611","dexamethasone",21059374,8.4
+"SRR1039520","N061011","control",20577134,8.8
+"SRR1039521","N061011","dexamethasone",20457824,8.2
+"SRR1039534","HGCN","control",21013417,
+"SRR1039535","HGCN","dexamethasone",22004245,8.5

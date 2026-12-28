@@ -235,5 +235,5 @@ barplot(counts, names.arg = FALSE,
 ---
 
 ::: {.session-meta}
-[← 上一讲：无（本讲是第 1 讲）](../schedule.qmd) ｜ [下一讲：S02 对象、向量化与可重复报告（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-01-r-and-rstudio.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：无（本讲是第 1 讲）](../schedule.qmd) ｜ [下一讲：S02 对象、向量化与可重复报告入门](lecture-02-objects-and-quarto.qmd) ｜ [下载本讲 PPTX](../slides/lecture-01-r-and-rstudio.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
 :::

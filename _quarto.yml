@@ -65,6 +65,7 @@ website:
         - text: "M1 · 数据科学工作流"
           contents:
             - lectures/lecture-01-r-and-rstudio.qmd
+            - lectures/lecture-02-objects-and-quarto.qmd
         - text: "M2 · 从不确定性到证据"
           contents: []
         - text: "M3 · 建模与探索"
