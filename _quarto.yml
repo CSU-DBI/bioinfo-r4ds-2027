@@ -87,7 +87,8 @@ website:
             - lectures/lecture-17-pca.qmd
             - lectures/lecture-18-clustering.qmd
         - text: "M4 · 基因组学数据科学"
-          contents: []
+          contents:
+            - lectures/lecture-19-bioconductor-summarizedexperiment.qmd
         - text: "M5 · 机器学习与综合实践"
           contents: []
         - text: "课程地图"
