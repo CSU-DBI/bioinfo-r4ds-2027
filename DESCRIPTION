@@ -17,6 +17,8 @@ Imports:
     airway,
     edgeR,
     limma,
+    apeglm,
+    DESeq2,
     showtext,
     sysfonts
 Suggests:

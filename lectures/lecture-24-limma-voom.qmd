@@ -232,5 +232,5 @@ abline(v = c(-1, 1), lty = 3)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S23 计数模型](lecture-23-high-throughput-count-models.qmd) ｜ [下一讲：S25 DESeq2 / edgeR（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-24-limma-voom.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [产物：`data/deg_limma.csv` → S27 富集](../data/README.md)
+[← 上一讲：S23 计数模型](lecture-23-high-throughput-count-models.qmd) ｜ [下一讲：S25 DESeq2 / edgeR 差异表达与结果解读](lecture-25-deseq2-edger.qmd) ｜ [下载本讲 PPTX](../slides/lecture-24-limma-voom.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [产物：`data/deg_limma.csv` → S27 富集](../data/README.md)
 :::

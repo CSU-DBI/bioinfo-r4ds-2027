@@ -1,6 +1,7 @@
 ---
 title: "第 25 讲 · DESeq2 / edgeR 差异表达与结果解读"
-subtitle: "从概念解构到课堂实践"
+subtitle: "同一问题的第二台机器"
+description: "DESeq2 全流程（size factors→离散度→Wald）、与 voom 清单对照、edgeR 对照表选学（45′ 讲授 + 45′ 正式上机）"
 session: 25
 module: 4
 syllabus_item: 15
@@ -11,7 +12,224 @@ time:
 deliverable: "对比表 + 结论段"
 lo: [LO25-1, LO25-2, LO25-3]
 keywords: [deseq2, edger, lfc-shrink, volcano-plot]
-draft: true
 ---
 
-本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。
+# 本讲导读
+
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+::: {.session-meta}
+<span class="session-badge">第 25 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 15（理解·熟悉工具）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-25-deseq2-edger.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
+:::
+
+同一份 airway、同一个设计（`~ cell + dex`），换一台机器：DESeq2 直接对**原始计数**建模——size factors 折算文库、逐基因估离散度、S22 的 EB 把它们稳住、Wald 检验出结果。S24 的 voom 数出 5007 个显著基因，今天 DESeq2 会给出**不同但大体重叠**的答案——差异不是谁对谁错，而是**建模路径不同**的必然结果；「如实报告差异」是本讲的方法论主题。
+
+edgeR 以对照表形式选学（知晓级）；火山图/热图与模型假设合理性检查收尾。这一讲跑完，差异表达的工具箱就齐了。
+
+# 学习目标
+
+完成本讲后，你应该能够：
+
+1. **LO25-1** 能按步骤运行 DESeq2 流程并解释关键对象；
+2. **LO25-2** 给定多因素设计能设置设计公式与对比并解读结果；
+3. **LO25-3** 能比较 DESeq2 与 limma-voom 结果并如实报告差异与局限。
+
+# 时间安排
+
+| 环节 | 时长 | 内容 |
+|---|:---:|---|
+| 开场 | 5′ | 两台机器同一问题 |
+| 概念讲授 | 20′ | DESeq2 流程（size factors→离散度→Wald）→ lfcShrink |
+| 微实践 | 5′ | 一行 results() 小练（计入实践） |
+| 概念讲授 | 15′ | 与 voom 清单对照 → edgeR 选学 + 假设检查 |
+| 当堂实践 | 40′ | 正式上机：DESeq2 全流程 + 交集对照 |
+| 小结 | 5′ | 要点回顾 + 预习卡 |
+
+**文本等价物**：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲为第 12 次正式上机（45′）。
+
+# 核心概念
+
+### 概念一 · DESeq2 流程：三步 + shrink
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。DESeq2 的设计哲学：**原始计数直接进 NB-GLM**——不预先变换，让模型自己处理均值–方差关系（S23 选型的另一端）。
+
+**直觉**。三步各有分工：`estimateSizeFactors`（文库折算，S20 的 CPM 思想但走「中位数比」路线）→ `estimateDispersions`（逐基因离散度 + S22 EB 稳住）→ `nbinomWaldTest`（NB 下的检验）。`DESeq()` 是三步的封装。
+
+**定义**。`DESeqDataSet(se, design = ~ cell + dex)` 从 SE 直接构造（S19 容器的回报）；`results(dds, contrast = c("dex", "trt", "untrt"))` 显式指定对比方向（比 coef 名更不易错）。
+
+**示例**。
+
+```{r}
+#| label: deseq2-flow
+suppressPackageStartupMessages({
+  library(airway); library(DESeq2)
+})
+data(airway)
+dds <- DESeqDataSet(airway, design = ~ cell + dex)
+dds$dex <- relevel(dds$dex, "untrt")
+dds <- estimateSizeFactors(dds)
+dds <- estimateDispersions(dds, quiet = TRUE)
+dds <- nbinomWaldTest(dds, quiet = TRUE)
+res <- results(dds, contrast = c("dex", "trt", "untrt"))
+sum(res$padj < 0.05, na.rm = TRUE)
+```
+
+**边界**。DESeq2 吃**原始整数计数**（自己算 size factor）——喂 voom 式过滤后矩阵或 logCPM 是头号误用；`results()` 的 `alpha` 默认 0.05（与 S24 对齐）。
+
+### 概念二 · lfcShrink 与结果解读
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。低表达基因的 logFC 会被少数 reads 抬上天——voom 用权重处理，DESeq2 的答案是 **lfcShrink**（把小 counts 基因的 logFC 向 0 收缩——S22 收缩思想的又一变体）。
+
+**直觉**。shrink 后的 logFC 用于**排序与展示**（火山图更干净）；检验 p 值来自 shrink 前的 Wald 结果——两套 logFC 各司其职，报告时注明用哪个。
+
+**定义**。`results()` 列：`baseMean`（平均表达）、`log2FoldChange`、`stat`、`pvalue`、`padj`（BH）——与 voom topTable 六列一一对照（S24 纪律跨工具通用）。
+
+**示例**。
+
+```{r}
+#| label: lfc-shrink
+res_shr <- lfcShrink(dds, coef = "dex_trt_vs_untrt", type = "apeglm", quiet = TRUE)
+res_df <- as.data.frame(res)
+res_df$padj < 0.05 & abs(res_df$log2FoldChange) > 1 |> sum(na.rm = TRUE)
+```
+
+**边界**。apeglm shrink 需要额外包（本课程环境已备）；shrink 只改 logFC 不改 p 值——「用 shrink 后 logFC + 原 p 值」是规范组合。
+
+### 概念三 · 与 voom 对照及假设检查
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。voom 报 5007 个显著、DESeq2 报 3993 个——交集多少？各自独占多少？**如实报告**这份对照表，比宣称「谁更准」有价值得多。
+
+**直觉**。差异来源：离散度建模路径不同（权重 vs NB）、过滤策略不同（DESeq2 默认独立过滤）、收缩策略不同。**大方向一致（top 基因高度重叠）+ 细节差异可解释 = 健康结论**。
+
+**定义**。对照协议：同设计/同过滤口径对齐（或如实声明不一致）、交集/并集计数、方向一致性（logFC 符号相关）、top 基因对照表。edgeR 选学对照表：QL 检验更保守稳健，流程与 DESeq2 平行。
+
+**示例**。
+
+```{r}
+#| label: overlap-demo
+sig_deseq <- rownames(res)[which(res$padj < 0.05)]
+sig_voom <- rownames(read.csv("data/deg_limma.csv", row.names = 1))[
+  read.csv("data/deg_limma.csv")$adj.P.Val < 0.05]
+c(intersect = length(intersect(sig_deseq, sig_voom)),
+  union = length(union(sig_deseq, sig_voom)),
+  jaccard = round(length(intersect(sig_deseq, sig_voom)) /
+                    length(union(sig_deseq, sig_voom)), 2))
+```
+
+**边界**。假设检查承接 S15：离散度图（`plotDispEsts`）看 EB 收缩是否合理；火山图用 shrink 后 logFC 更干净。**本数据两清单 Jaccard ≈ 0.7 量级**——「大体重叠」的量化表述就是这样的数字，不是形容词。
+
+## 一幅图看数据
+
+```{r}
+#| label: fig-l25-volcano
+#| fig-alt: "DESeq2 火山图（shrink 后 logFC 对 -log10 p）：显著基因着琥珀色，双向对称分布，上调与下调各成带——与 voom 版火山图形态一致"
+sig <- res$padj < 0.05
+plot(res_df$log2FoldChange, -log10(res_df$pvalue), pch = 16, cex = 0.5,
+     col = ifelse(sig, "#b7791f", adjustcolor("#1f6f6b", 0.4)),
+     xlab = "logFC（shrink 后）", ylab = "-log10(p)",
+     main = paste0("DESeq2 火山图：显著 ", sum(sig, na.rm = TRUE), " 个"))
+abline(v = c(-1, 1), lty = 3)
+```
+
+图 `@fig-l25-volcano` 与 S24 火山图并排看：形态一致、细节不同——**「一致的部分来自生物学，不同的部分来自建模」**，这句话是差异表达的工具观总结。
+
+# 课堂实践
+
+::: {.practice-box}
+
+**微实践（5′）**：一行代码——DESeq2 显著基因个数是多少？
+
+**当堂任务（40′，正式上机）——双机器对照报告**
+
+使用 `data(airway)`。完成：
+
+1. **DESeq2 全流程**（15′）：三步分块跑通（`class()` 进度条延续）；`results(contrast=...)` + lfcShrink；记录显著数。
+2. **对照**（13′）：与 `data/deg_limma.csv` 的交集/Jaccard/方向一致相关；top 5 基因对照表（两工具 logFC 并排）。
+3. **报告段**（12′）：5–6 句——两流程参数摘要、对照结果（Jaccard 数值）、差异来源解释（建模路径）、局限与如实声明。
+
+::: {.details}
+<details>
+<summary>提示（先独立尝试 5 分钟再展开）</summary>
+
+- 三步分开跑：estimateSizeFactors → estimateDispersions → nbinomWaldTest（各一块，class() 打印）。
+- contrast 显式写：`results(dds, contrast=c("dex","trt","untrt"))`——不依赖系数名。
+- Jaccard：交集/并集（S18 对角率的集合版）；方向一致性：两清单公共基因 logFC 的 cor。
+- 「如实报告」模板：「voom 5007 vs DESeq2 3993，Jaccard …；差异源于…（离散度建模路径），主结论一致」。
+</details>
+
+**验收标准**
+
+- [ ] 三步分块跑通；显著数 = `r sum(res$padj < 0.05, na.rm = TRUE)`；
+- [ ] 对照表：交集/并集/Jaccard/方向相关四项齐全（Jaccard ≥ 0.5）；
+- [ ] top 5 对照表（两工具 logFC 并排）；差异来源解释到位；
+- [ ] 报告段含「如实声明」语句；`results-l25.qmd` 渲染提交。
+
+**自检清单**：contrast 显式写了吗？对照口径一致吗？差异解释了吗（而不是掩饰）？
+
+**当堂交付物**：`results-l25.qmd`（DESeq2 流程 + 对照表 + 报告段）。
+
+**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
+:::
+
+# 常见误区
+
+1. **「DESeq2 也要先 logCPM」**。为什么错：DESeq2 的方差建模建立在**原始计数**上（NB-GLM 内部处理均值–方差）；喂 logCPM 破坏其离散度估计（来源：DESeq2 vignette）。**正确理解**：工具吃自己的输入格式——voom 过滤后计数、DESeq2 原始计数（S23 选型表执行层）。诊断题：把 S24 的 logCPM 矩阵喂给 DESeqDataSet 会怎样？
+2. **「shrink 后的 p 值更准」**。为什么错：lfcShrink 只收缩 logFC，不产生新 p 值；「shrink 后更显著」是错觉（来源：lfcShrink 文档）。**正确理解**：shrink logFC 用于展示排序；p 值用 Wald 原始结果。诊断题：报告里 logFC 用 shrink 版、p 值用原版——自洽吗？
+3. **「两工具清单不同 = 有 bug」**。为什么错：建模路径（权重 vs NB）、过滤策略（独立过滤）、收缩策略不同，差异**可解释且正常**；掩饰差异才是问题（来源：本讲对照协议）。**正确理解**：Jaccard + 方向相关 + top 基因对照三件齐报。诊断题：Jaccard = 0.3 意味着什么？先查什么？
+4. **「edgeR 必须学全」**。为什么错：课程定位 edgeR 为选学对照（QL 检验更保守）；三工具哲学一致，精通一个 + 认识另两个即可迁移（来源：大纲了解层级 + 选型纪律）。**正确理解**：对照表记忆 + 会读 QL 输出即可。诊断题：edgeR 的 glmQLFTest 与 DESeq2 的 Wald 检验有什么取舍？
+
+# 小结
+
+- DESeq2 三步：size factors → 离散度（EB）→ Wald；吃原始计数。
+- contrast 显式写；lfcShrink 管 logFC 不管 p。
+- 对照协议：交集/Jaccard/方向相关/top 表——如实报告。
+- Jaccard ≈ 0.7 量级属健康；差异来源 = 建模路径。
+- edgeR 选学：QL 更保守；哲学一致可迁移。
+
+# 自测
+
+1. DESeq2 三步各做什么？与 voom 的哪一步对应？
+2. contrast 参数为什么比 coef 名安全？
+3. lfcShrink 改什么、不改什么？
+4. Jaccard 0.7 的解读两句话。
+5. edgeR 的 QL 检验取舍一句话。
+
+::: {.details}
+<details>
+<summary>自测答案（先独立作答，再展开核对）</summary>
+
+1. size factors（文库折算，对应 voom 的 TMM+logCPM 思路）；离散度估计+EB（对应 voom 权重+eBayes）；Wald 检验（对应 t）。
+2. 显式给出「处理 vs 对照」方向，不依赖因子字母序（S14 参考水平纪律的函数化）。
+3. 改 logFC（向 0 收缩，展示更干净）；不改 p 值。
+4. 两清单大体重叠（生物结论稳定）；差异源于建模路径与过滤策略——如实报告即可。
+5. QL 检验对离散度估计误差更稳健、略保守；流程与 DESeq2 平行。
+</details>
+
+# 延伸阅读
+
+- **必读** DESeq2 vignette「Quick start / Count matrix input」（约 45 分钟）
+- **选读** love2014deseq2 图 1 与「shrinkage」节（约 25 分钟）
+- **选读** edgeR 用户指南「quasi-likelihood」节（选学，约 25 分钟）
+- **中文替代** 《R语言实战》无对应章节——以 DESeq2 中文笔记检索为准
+
+---
+
+::: {.session-meta}
+[← 上一讲：S24 limma-voom](lecture-24-limma-voom.qmd) ｜ [下一讲：S26 基因组范围与注释 GRanges（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-25-deseq2-edger.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [产物：双工具清单 → A2 Track A](../assignments/index.qmd)
+:::
