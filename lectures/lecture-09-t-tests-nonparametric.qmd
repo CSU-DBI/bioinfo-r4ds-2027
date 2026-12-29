@@ -237,5 +237,5 @@ stripchart(sbp_drop ~ arm, data = trial, add = TRUE,
 ---
 
 ::: {.session-meta}
-[← 上一讲：S08 参数估计与假设检验框架](lecture-08-estimation-hypothesis-testing.qmd) ｜ [下一讲：S10 多重检验校正与 FDR（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-09-t-tests-nonparametric.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S08 参数估计与假设检验框架](lecture-08-estimation-hypothesis-testing.qmd) ｜ [下一讲：S10 多重检验校正与 FDR](lecture-10-multiple-testing-fdr.qmd) ｜ [下载本讲 PPTX](../slides/lecture-09-t-tests-nonparametric.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
 :::
