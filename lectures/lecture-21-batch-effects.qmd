@@ -228,5 +228,5 @@ plot(pc_cb[, 1], pc_cb[, 2], col = col, pch = 16,
 ---
 
 ::: {.session-meta}
-[← 上一讲：S20 实验设计与标准化](lecture-20-design-confounding-normalization.qmd) ｜ [下一讲：S22 贝叶斯统计与经验贝叶斯（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-21-batch-effects.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S20 实验设计与标准化](lecture-20-design-confounding-normalization.qmd) ｜ [下一讲：S22 贝叶斯统计与经验贝叶斯](lecture-22-bayes-empirical-bayes.qmd) ｜ [下载本讲 PPTX](../slides/lecture-21-batch-effects.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::
