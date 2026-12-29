@@ -224,5 +224,5 @@ legend("topright", bty = "n", pch = 16,
 ---
 
 ::: {.session-meta}
-[← 上一讲：S19 Bioconductor 与 SE](lecture-19-bioconductor-summarizedexperiment.qmd) ｜ [下一讲：S21 批次效应识别与校正（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-20-design-confounding-normalization.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S19 Bioconductor 与 SE](lecture-19-bioconductor-summarizedexperiment.qmd) ｜ [下一讲：S21 批次效应识别与校正](lecture-21-batch-effects.qmd) ｜ [下载本讲 PPTX](../slides/lecture-20-design-confounding-normalization.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::

@@ -90,6 +90,7 @@ website:
           contents:
             - lectures/lecture-19-bioconductor-summarizedexperiment.qmd
             - lectures/lecture-20-design-confounding-normalization.qmd
+            - lectures/lecture-21-batch-effects.qmd
         - text: "M5 · 机器学习与综合实践"
           contents: []
         - text: "课程地图"
