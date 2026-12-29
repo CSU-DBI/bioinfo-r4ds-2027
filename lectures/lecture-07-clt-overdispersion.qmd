@@ -255,5 +255,5 @@ legend("topright", bty = "n", pch = c(16, 17),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S06 随机变量与概率分布](lecture-06-random-variables-distributions.qmd) ｜ [下一讲：S08 参数估计与假设检验框架（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-07-clt-overdispersion.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S06 随机变量与概率分布](lecture-06-random-variables-distributions.qmd) ｜ [下一讲：S08 参数估计、置信区间与假设检验框架](lecture-08-estimation-hypothesis-testing.qmd) ｜ [下载本讲 PPTX](../slides/lecture-07-clt-overdispersion.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
 :::
