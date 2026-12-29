@@ -4,33 +4,48 @@
 
 | | |
 |---|---|
-| 课程网站 | <https://csu-dbi.github.io/bioinfo-r4ds-2027/>（规划中，尚未部署内容） |
-| 课程内容 | 32 次课 × 2 学时（90 分钟），Quarto 单项目网站 + 32 份自动生成的 PPTX |
+| 课程网站 | <https://csu-dbi.github.io/bioinfo-r4ds-2027/>（GitHub Actions 自动构建部署） |
+| 课程内容 | 32 次课 × 2 学时（90 分钟）讲义 + 32 份自动生成 PPTX + 可下载书籍版（HTML/PDF/EPUB） |
 | 授课对象 | 生物信息学专业（大二为主）、生物医药类智慧创新班 |
 | 课程负责人 | 王诗翔 |
 
-## 当前状态：v0.2 规划版（关键决策已确认，待进入 P0 实施）
+## 当前状态：32 讲全部交付（2026-12-29）
 
-本轮完成调研、协作规范、仓库规划与三轮评审；S32 例外、32 讲拆分（终审通过）、层级归类、大作业方式与时间线、期末规则、提交方式（纸质报告 + 课程邮箱电子附件、书面代码解释）、2027 春约 24 人等已全部确认，详见评审报告 §7/§9：
+全部 32 讲讲义与课件完成并通过三道 QA 门；两次大作业、变体库（36 + 14 个变体）、模板、指南、考核样题、AI 政策全部上线。历经六轮独立评审（教师一致性、学生视角、学科专家抽样、枢纽页审计、无 AI 感专项、收官 DoD 核验），记录见 [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md)。
 
 - [`AGENTS.md`](AGENTS.md) — AI 与人类协作者的协作契约（课程事实、教学不变量、站点架构、质量门）
-- [`docs/design/repository-plan.md`](docs/design/repository-plan.md) — 仓库总体规划（调研、课程设计、网站 IA、技术架构、QA/CI、路线图、待确认决策 D1–D12）
-- [`docs/design/curriculum-map.md`](docs/design/curriculum-map.md) — 20 条大纲内容 ↔ 32 讲地图、时间账本、素材与数据集映射
-- [`docs/design/alignment-matrix.md`](docs/design/alignment-matrix.md) — 掌握/理解/了解层级、32 讲学习目标（LO）、期末蓝图、大作业覆盖
-- [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md) — 四角色独立评审、处置与决策记录
+- [`docs/design/curriculum-map.md`](docs/design/curriculum-map.md) — 20 条大纲内容 ↔ 32 讲地图、时间账本
+- [`docs/design/alignment-matrix.md`](docs/design/alignment-matrix.md) — 掌握/理解/了解层级、32 讲学习目标、期末蓝图
+- [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md) — 评审、处置与决策记录（含逐讲审计）
+
+## 快速开始
+
+```bash
+make preview        # 本地预览网站（quarto preview）
+make render         # 全量构建：网站 + 32 份 PPTX + 书籍（HTML/PDF/EPUB）归档
+make check          # 全部 QA：导航同步 + 课程一致性 + 内容契约 + 全量构建 + 产物校验
+make book           # 仅渲染书籍（book/_book）
+make nav            # 从 _data/schedule.yml 重新生成讲义侧栏
+```
+
+首次使用需 R ≥ 4.5（依赖见 `DESCRIPTION`）、Quarto ≥ 1.9、Python 3.13（`scripts/requirements.txt`）。
+
+## 自动化管线
+
+单一事实源自动派生全部产物：`_data/schedule.yml` → 讲义侧栏（`scripts/gen_nav.py`）与课程地图；讲义 qmd → 网站 HTML + PPTX（post-render 脚本注入页脚并打包）；讲义 qmd → 书籍项目（`book/`，HTML + PDF + EPUB）→ 归档到 `_site/downloads/`。CI（`.github/workflows/ci.yml`）在 push 与 PR 时跑同一链路：qa-static（导航同步 + 一致性 + 内容契约）→ render（`make render`）→ link-check（lychee 站内）→ deploy（GitHub Pages）。第三方 action 以完整 commit SHA 锁定，`.github/dependabot.yml` 每周自动升级。
 
 ## 参考材料
 
 - *R for Data Science* (2e)：<https://r4ds.hadley.nz/>（仅借鉴概念与章节组织，不改写原书）
-- *Data Analysis for the Life Sciences*（PH525x）：<https://genomicsclass.github.io/book/>
-- *Modern Statistics for Modern Biology*：<https://www.huber.embl.de/msmb/>
+- *Data Analysis for the Life Sciences*（PH525x）：<https://genomicsclass.github.io/book/>（许可待核实）
+- *Modern Statistics for Modern Biology*：<https://www.huber.embl.de/msmb/>（许可待核实）
 - *The RBioc Book*：<https://seandavi.github.io/RBiocBook>（CC BY 4.0）
 - *R for Bio Data Science*（DTU）：<https://r4bds.github.io/>（仅借鉴结构）
 - Quarto：<https://quarto.org/>｜Bioconductor：<https://bioconductor.org/>
 
 ## 许可
 
-- 课程内容（讲义、幻灯片、网站文字与图）：CC BY-NC-SA 4.0
+- 课程内容（讲义、幻灯片、网站文字与图、书籍）：CC BY-NC-SA 4.0
 - 代码（R、Python、脚本、模板）：MIT License
 
-详见规划后的 `license.qmd`（实施阶段创建）。
+分层许可全文见 [`license.qmd`](license.qmd)；第三方素材出处见 `assets/figures/CREDITS.md` 与 `data/README.md`。

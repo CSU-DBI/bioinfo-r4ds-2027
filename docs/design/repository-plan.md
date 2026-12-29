@@ -240,7 +240,7 @@
 - 根目录 `quarto render` 一次构建：所有 HTML 页面 + 所有 PPTX 页面 + 搜索索引。
 - `slides/*.qmd` 声明 `format: pptx`：本地 Quarto 1.9.36 实测网站项目会把它们渲染为 `_site/slides/*.pptx` 并在 HTML 中保留 `.pptx` 链接。
 - 链接规则：站内页面用 `.qmd`；资源（pptx、数据）用相对路径；外链完整 URL。
-- `execute: freeze: auto` + 提交 `_freeze/`：只有改动的页面会重新执行 R 代码；CI 快且可复现。**注意**：freeze 只按 `.qmd` 内容哈希，**不跟踪 `data/` 与共享 R 文件**；改数据/公共函数后必须 `make unfreeze FILE=…` 重渲染并提交新 `_freeze`（PR 的 `GITHUB_TOKEN` 只读，CI 不能回写 `_freeze`）。
+- `execute: freeze: auto`：freeze 缓存为**本地开发加速**，不入库（2026-12-29 修订，见 AGENTS §4.3）。CI 全量执行源文件，产物经 artifact 部署——上线内容永远等于最新源，不存在冻结漂移；代价是 CI 渲染耗时增加（R 环境已缓存，执行约 10–15 分钟）。
 - `project.execute-dir: project`（本地已实测；**必须放在 `project:` 下**，放顶层会被 1.9.36 静默忽略）：所有代码块以仓库根为工作目录，统一 `data/...` 路径。
 - 其他关键设置：`lang: zh`、`bibliography: references.bib`、Quarto 搜索（Fuse.js 对无空格中文短语效果需实测；标题/关键词保留英文术语兜底）、`repo-actions: [edit, source]`（不用 issue，避免学生身份暴露）、Open Graph 分享图、`favicon`、每页 `description`、`code-copy`、`toc`、`link-external-newwindow`、`page-footer: {left, right}`。
 - `execute.warning` 保持 `true`（教学警告有意义，按块关闭有意的警告）；`message: false`。
@@ -299,7 +299,7 @@ lang: zh
 - **R/Bioconductor 版本**：本地与 CI 固定 **R 4.5.2**（`r-version: '4.5.2'`，不以 release 漂移）；`extra-packages` 显式加 `BiocManager`、`sessioninfo`、`knitr`、`rmarkdown`；Bioc 包指向 PPM 对应平台的 Bioconductor 二进制快照（避免源码编译 30+ 分钟）；用 `renv.lock` 或 PPM snapshot 锁定；CI 日志打印 `BiocManager::version()` 与 `sessionInfo()`；`setup-r-dependencies` 缓存；job `timeout-minutes: 45`。
 - **数据**：`data/` 入库（每个数据集小，合计 < 50 MB）+ `data/README.md` 出处/许可/URL/获取日期；`data-raw/` 放获取脚本；构建期不联网。
 - **S19 前准备**：开学两周前发布 Bioconductor 预装/离线包脚本（`guides/setup.qmd`）；课堂提供已建好的 `SummarizedExperiment` 兜底对象，避免 45′ 课堂装包。
-- **`_freeze/`**：入库；**作者本地 `quarto render` 后随 PR 提交**（CI 只读，不回写）；改 `data/` 或共享 R 文件须 `make unfreeze FILE=…` 后重渲染；PR 可加 `git diff --exit-code -- _freeze` 检测漂移（R 与包版本锁定前提下）。
+- **`_freeze/`**：不入库（本地缓存）；CI 全量执行。
 
 ### 5.3 仓库结构与命名
 
@@ -349,12 +349,12 @@ lang: zh
   4. `deploy`（needs: [render, link-check]；`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`；`environment: {name: github-pages, url: …}`；job 级 `concurrency: pages`）：download-artifact → `actions/configure-pages@v6` → `actions/upload-pages-artifact@v5`（path `_site`）→ `id: deployment` + `actions/deploy-pages@v5`。
 - 分支保护：main 要求 `qa-static`、`render`、`link-check` 通过；**Pages Source 须在仓库 Settings→Pages 手动设为 GitHub Actions**（`configure-pages` 的 `enablement` 需 administration 权限，`GITHUB_TOKEN` 没有）；仓库为 Public，Actions 分钟不受限。
 - 安全：公开仓库**不用 `pull_request_target`** 执行 fork 代码；第三方 action 按 commit SHA 固定并启用 Dependabot；PR job checkout 设 `persist-credentials: false`；不写入任何密钥，只用 `GITHUB_TOKEN`。
-- 缓存与耗时：R 包缓存由 `setup-r-dependencies` 处理；`_freeze/` 减少重复执行；64 文档单线程冷构建先实测，超过 15 分钟再按模块拆 matrix；控制 `fig-dpi` 与图片体积（Pages 站点约 1 GB 限制）。
+- 缓存与耗时：R 包缓存由 `setup-r-dependencies` 处理；freeze 缓存仅限本地加速（不入库）；CI 全量冷构建约 10–15 分钟（网站）+ 10–15 分钟（书籍）；控制 `fig-dpi` 与图片体积（Pages 站点约 1 GB 限制）。
 
 ### 6.3 本地开发与验证
 
 - 环境：R 4.5.2、Quarto 1.9.36（内置 Pandoc）、Python 3.13、`pip install -r scripts/requirements.txt`。
-- 常用命令见 `AGENTS.md` §4.1；单页迭代：`quarto render lectures/lecture-01-r-and-rstudio.qmd --to html`；单份 PPT：`quarto render slides/lecture-01-r-and-rstudio.qmd --to pptx`；改数据/共享 R 后 `make unfreeze FILE=…`。
+- 常用命令见 `AGENTS.md` §4.1；单页迭代：`quarto render lectures/lecture-01-r-and-rstudio.qmd --to html`；单份 PPT：`quarto render slides/lecture-01-r-and-rstudio.qmd --to pptx`；改数据/共享 R 后本地缓存自动失效（freeze 按内容哈希不跟踪数据/R，故无须手动 unfreeze；`make unfreeze` 保留为强制单页重算工具）。
 - Preview：`quarto preview`；检查 `_site/slides/*.pptx` 可直接用 PowerPoint 打开；不手动编辑 `_site/` 或已生成的 `.pptx`。
 
 ---
@@ -380,7 +380,7 @@ lang: zh
 3. 跑 `make check`（静态校验）。
 4. 独立评审代理（教学法 + 统计/生信事实 + R 代码可运行）返回问题清单。
 5. 修订直至全绿；负责人抽查 1–2 讲/批。
-6. 合并；`_freeze/` 更新随 PR 提交。
+6. 合并；CI 全量执行并部署。
 
 ---
 
@@ -393,7 +393,7 @@ lang: zh
 | 学生用 AI 代做 | 学习效果下降 | 当堂交付物；当堂任务答案不公开（教师版）；同构不同数据；变体参数化；全员书面代码解释 + 随机答辩；过程证据；AI 声明；课堂设备规则（只开 RStudio 与课程网站） |
 | 难度档/Track 不等值、变体扰动不同 | 评分不公平 | 统一 100 分 rubric；共同核心 + 可选进阶挑战；同组扰动；参考区间 + 中间检查点；每 Track 样例双教师校准 |
 | R/Bioconductor 依赖重、CI 慢/易挂 | 构建失败 | 最小依赖；固定 R 4.5.2 + PPM Bioc 二进制快照；`DESCRIPTION`+pak 缓存；`timeout-minutes: 45`；重包延至 P4；页面独立可渲染 |
-| freeze 不跟踪数据/R 文件；CI 回写失败 | 发布旧结果 | 作者本地 render 后提交 `_freeze`；`make unfreeze`；PR 检测 `_freeze` 漂移；改 `data/`/`R/` 须说明 |
+| freeze 缓存漂移 | 发布旧结果 | 缓存不入库（2026-12-29 修订），CI 全量执行源文件，结构性消除漂移；`make unfreeze` 保留为本地强制重算工具 |
 | 构建期联网失败 | 渲染不稳定 | 数据本地化；禁止代码块下载；`data-raw/` 离线脚本 |
 | PPTX 跨平台字体/版式走样 | 投影效果差 | 模板受控资产 + XML 补丁（`a:ea` 设 YaHei）；字号下限（正文 ≥24pt）；代码行数上限；post-render 注入页码/页脚；CI 校验页数/备注；Phase 1 真实验证 |
 | 讲义与幻灯片/进度表漂移 | 不一致 | frontmatter ↔ schedule ↔ alignment-matrix 机器比对；导航/时间条由 `schedule.yml` 生成；slide 复述讲义目标与实践任务 |

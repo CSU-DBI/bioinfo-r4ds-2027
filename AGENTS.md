@@ -174,6 +174,7 @@ bioinfo-r4ds-2027/
 ├── modules/                     # module-01-...qmd ×5：模块导览页
 ├── lectures/                    # lecture-XX-<slug>.qmd ×32：详细讲义 + 课堂实践（_metadata.yml 绑定侧栏）
 ├── slides/                      # lecture-XX-<slug>.qmd ×32：PPTX 源 → 同名 .pptx（_metadata.yml 统一模板/尺寸）
+├── book/                        # Quarto book 子项目：复用 lectures/ 源自动构建 HTML/PDF/EPUB（chapter 符号链接 data/R）
 ├── instructor/                  # 教师版：solutions/ 当堂任务完整答案（不部署、不发布）
 ├── assignments/
 │   ├── index.qmd                # 两次大作业总览
@@ -201,7 +202,7 @@ bioinfo-r4ds-2027/
 └── .github/workflows/ci.yml     # QA → Build → Link check → Deploy
 ```
 
-> 说明：`_site/`、`.quarto/` 不入库；`_freeze/` 入库（`execute: freeze: auto`）。不采用多项目子课程结构。
+> 说明：`_site/`、`.quarto/`、`_freeze/`（执行缓存）、`book/_book/` 不入库——CI 全量执行源文件，产物随 artifact 部署；本地 freeze 仅作开发加速。不采用多项目子课程结构（`book/` 是例外：它复用 `lectures/` 源的构建子项目，见 §4.1b）。
 
 ### 3.2 单项目 Quarto 网站原则
 
@@ -286,7 +287,7 @@ make clean              # 清理 _site 与临时产物
 - **workflow 级 concurrency**：`group: ${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`（避免 PR 阻塞 main 部署）。
 - **质量门**：`qa-static`、`render`、`link-check` 全绿才允许合并；main 分支保护启用必需检查；Pages Source 须在仓库 Settings→Pages 手动设为 GitHub Actions（`configure-pages` 的 `enablement` 需 administration 权限，`GITHUB_TOKEN` 无此权限）。
 - **安全**：禁止在 workflow 中写入密钥；只使用 `GITHUB_TOKEN`；不使用 `pull_request_target` 执行 fork 代码；第三方 action 按 commit SHA 固定并启用 Dependabot；PR job 的 checkout 设 `persist-credentials: false`。
-- **freeze 约定**：`_freeze/` 入库但**不跟踪 `data/` 与共享 R 文件**；改 `data/` 或 `R/` 须本地 `make unfreeze FILE=…` 重渲染并提交新 `_freeze`；PR 的 `GITHUB_TOKEN` 只读，CI 不回写 `_freeze`，可加 `git diff --exit-code -- _freeze` 检测漂移。
+- **freeze 约定（2026-12-29 修订）**：`_freeze/` 与 `book/_freeze/` 为本地执行缓存，**不入库**（曾经入库导致两次「冻结漂移」——数据变更后旧结果上线；改由 CI 全量执行源文件消除该类问题）。本地改 `data/` 或 `R/` 后无须手动 unfreeze：缓存自动失效重跑；`make unfreeze FILE=…` 保留用于强制单页重算。
 
 ### 4.4 Definition of Done（完成定义）
 

@@ -1,0 +1,1 @@
+../../lectures/lecture-01-r-and-rstudio.qmd

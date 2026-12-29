@@ -7,6 +7,12 @@
 # Quarto build artifacts
 _site/
 .quarto/
+book/_book/
+
+# freeze 执行缓存：不入库。CI 全量执行源文件（部署走 artifact，不依赖仓库缓存），
+# 本地缓存仅用于加速开发；数据或共享 R 变更后无需手动 unfreeze。
+_freeze/
+book/_freeze/
 
 /.quarto/
 **/*.quarto_ipynb
@@ -15,3 +21,5 @@ _site/
 .claude/
 scripts/__pycache__/
 *.pyc
+book/_freeze/
+lectures/*_files/

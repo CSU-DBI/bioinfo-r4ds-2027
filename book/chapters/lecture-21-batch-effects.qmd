@@ -1,0 +1,1 @@
+../../lectures/lecture-21-batch-effects.qmd

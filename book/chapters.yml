@@ -1,0 +1,42 @@
+  - part: "模块 M1 · 数据科学工作流"
+    chapters:
+      - ../lectures/lecture-01-r-and-rstudio.qmd
+      - ../lectures/lecture-02-objects-and-quarto.qmd
+      - ../lectures/lecture-03-import-and-dplyr.qmd
+      - ../lectures/lecture-04-tidyr-ggplot2.qmd
+  - part: "模块 M2 · 从不确定性到证据"
+    chapters:
+      - ../lectures/lecture-05-eda-robust-stats.qmd
+      - ../lectures/lecture-06-random-variables-distributions.qmd
+      - ../lectures/lecture-07-clt-overdispersion.qmd
+      - ../lectures/lecture-08-estimation-hypothesis-testing.qmd
+      - ../lectures/lecture-09-t-tests-nonparametric.qmd
+      - ../lectures/lecture-10-multiple-testing-fdr.qmd
+      - ../lectures/lecture-11-power-monte-carlo.qmd
+  - part: "模块 M3 · 建模与探索"
+    chapters:
+      - ../lectures/lecture-12-matrix-algebra-design-matrix.qmd
+      - ../lectures/lecture-13-simple-linear-regression.qmd
+      - ../lectures/lecture-14-multiple-regression.qmd
+      - ../lectures/lecture-15-model-diagnostics-glm.qmd
+      - ../lectures/lecture-16-distances-standardization.qmd
+      - ../lectures/lecture-17-pca.qmd
+      - ../lectures/lecture-18-clustering.qmd
+  - part: "模块 M4 · 基因组学数据科学"
+    chapters:
+      - ../lectures/lecture-19-bioconductor-summarizedexperiment.qmd
+      - ../lectures/lecture-20-design-confounding-normalization.qmd
+      - ../lectures/lecture-21-batch-effects.qmd
+      - ../lectures/lecture-22-bayes-empirical-bayes.qmd
+      - ../lectures/lecture-23-high-throughput-count-models.qmd
+      - ../lectures/lecture-24-limma-voom.qmd
+      - ../lectures/lecture-25-deseq2-edger.qmd
+      - ../lectures/lecture-26-genomic-ranges.qmd
+      - ../lectures/lecture-27-enrichment-analysis.qmd
+      - ../lectures/lecture-28-survival-analysis.qmd
+  - part: "模块 M5 · 机器学习与综合实践"
+    chapters:
+      - ../lectures/lecture-29-ml-foundations.qmd
+      - ../lectures/lecture-30-ml-validation-omics.qmd
+      - ../lectures/lecture-31-capstone-workshop.qmd
+      - ../lectures/lecture-32-presentations-review.qmd

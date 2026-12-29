@@ -132,9 +132,11 @@ cat('</div>\n')
 每人有独立变体编号（学号映射默认 + 可自选，布置后 2 周内可换 1 次）；统一 100 分 rubric + 可选进阶挑战；须附 AI 使用声明。详细规则见 [AI 使用与学术诚信](ai-policy.qmd)。
 :::
 
-## 课件下载
+## 课件与书籍下载
 
-每讲页面内都有本讲 PPTX 按钮（与讲义同步更新）；如需离线打包，[下载全部 32 讲课件](downloads/r4ds-2027-slides.zip)（约 1.5 MB）。
+- 每讲页面内都有本讲 PPTX 按钮（与讲义同步更新）；
+- [下载全部 32 讲课件](downloads/r4ds-2027-slides.zip)（约 1.5 MB）；
+- **书籍版**（32 讲完整讲义合集）：[网页版](downloads/r4ds-2027-book/index.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub)。
 
 ## 教学团队与资源
 
