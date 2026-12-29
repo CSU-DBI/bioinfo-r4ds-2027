@@ -225,5 +225,5 @@ abline(0, 1, col = "#8a1c2b", lwd = 2)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S22 贝叶斯与经验贝叶斯](lecture-22-bayes-empirical-bayes.qmd) ｜ [下一讲：S24 limma-voom 差异表达实战（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-23-high-throughput-count-models.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S22 贝叶斯与经验贝叶斯](lecture-22-bayes-empirical-bayes.qmd) ｜ [下一讲：S24 limma-voom 差异表达实战](lecture-24-limma-voom.qmd) ｜ [下载本讲 PPTX](../slides/lecture-23-high-throughput-count-models.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::

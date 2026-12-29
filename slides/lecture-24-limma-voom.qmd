@@ -1,8 +1,130 @@
 ---
-title: "第 24 讲 · limma-voom 差异表达分析实战"
+title: "第 24 讲 · limma-voom 差异表达实战"
 subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 24
-draft: true
 ---
 
-本讲 PPTX 将由源文件自动生成（统一模板 `reference.pptx`），含讲稿备注与课堂实践页。
+# 开场
+
+## 六对象链路开机
+
+- S23 选型说明书 → 今天跑机器：DGEList→TMM→voom→lmFit→eBayes→topTable
+- 真实 airway：数千个显著基因
+- 产物 deg_limma.csv = S27 富集分析的官方输入（工具链接力）
+
+::: notes
+链路图开场：每一步都有 S 前讲影子（S20 过滤/TMM、S12 设计、S22 EB）——「正式合体」是本讲的成就感来源。
+:::
+
+# 概念一 · 六对象链路
+
+## 情境与直觉
+
+- DGEList 容器 → TMM 因子 → voom（logCPM+精确权重）
+- lmFit 逐基因拟合 → eBayes 收缩 → topTable 排序
+- 每步打印 class()——对象类型是链路的「进度条」
+
+::: notes
+现场逐块跑（讲义 pipeline 块）。voom 的权重语义强调：低计数观测权重低——「把异方差交给加权估计」（S23 选型兑现）。
+:::
+
+## 定义与边界
+
+- voom 吃**过滤后**计数；DESeq2 吃原始计数
+- dex 参考水平：factor(untrt→trt) → 系数 dextrt = 处理 vs 对照
+- 输入错位是两工具混用头号事故
+
+::: notes
+参考水平 relevel 现场演示——字母序默认会让系数「反方向」，S12/S14 纪律的组学版。
+:::
+
+# 概念二 · 结果列解读
+
+## 六列各有问题
+
+- logFC（变多少，log₂）｜AveExpr（背景）｜t（信号噪声）
+- P.Value（原始）｜**adj.P.Val（筛选）**｜B（排序参考）
+- logFC=2 = 表达翻倍；−2 = 降至 1/4
+
+::: notes
+读表顺序四步：adj 定清单 → logFC 分方向 → AveExpr 查背景 → t/B 辅助。decideTests 三态（−1/0/+1）是清单的机器版。
+:::
+
+## 边界
+
+- logFC 单读不可靠（小样本波动 + 低表达噪声）
+- 重要性 = logFC + adj.P + AveExpr 联合
+
+::: notes
+「logFC=6 但 AveExpr=0.5」反例讨论——联合判断是 rubric「结果解读」维度的硬项。
+:::
+
+# 概念三 · MA 图与红线
+
+## MA 图
+
+- M = logFC（差）、A = 平均 logCPM（水平）
+- 健康形态：绕 M=0 对称、显著点成带
+- A 相关倾斜 = 回炉 S20
+
+::: notes
+讲义 MA 图与火山图并列。limma::plotMA 是生产版——信息一致，图注说明即可。
+:::
+
+## 红线三条
+
+- voom 输出不叠 t（链路封闭）
+- 筛选用 adj.P.Val
+- 不换工具挑清单（S10/S23 纪律延续）
+
+::: notes
+红线自查抄进报告段——rubric「AI 使用与诚信」维度的统计部分。
+:::
+
+# 课堂实践
+
+## 任务卡：全链路 + 解读报告（40′）
+
+1. **全链路**（15′）：六块逐步 + class() 进度条 + 两数记录
+2. **解读**（13′）：前三行逐列 + decideTests(lfc=1) + MA/火山图
+3. **报告段**（12′）：设计 + 参数 + 摘要 + 红线自查
+
+::: notes
+计时 15/13/12。验收：过滤 15050、显著 5007（行内值）、decideTests 三态、fig-alt×2。链路六块分开写——「一个块一个对象」是可读性纪律。
+:::
+
+## 提交说明
+
+- 交付：`results-l24.qmd`（链路 + 解读 + 两图 + 报告段），课内提交
+- 自检清单：对象类型确认了吗？adj 筛选了吗？红线抄了吗？
+- 补交规则见考核总览
+
+::: notes
+口播预告：S25 DESeq2——同一数据另一台机器，并做 voom vs DESeq2 清单交集对照（S23 预告的兑现）。
+:::
+
+# 小结
+
+## 五点小结
+
+- 六对象链路；voom = logCPM + 权重
+- 读表四步：adj→logFC→AveExpr→t/B
+- MA/火山图：体检 + 宏观
+- 红线三条（不叠 t / adj 筛 / 不挑数）
+- deg_limma.csv 接力 S27
+
+::: notes
+齐读 30 秒。预习卡：DESeq2 vignette 前半，带一个预测——「size factor 和 TMM 是一回事吗」。
+:::
+
+## 下一讲预告
+
+**第 25 讲 · DESeq2 / edgeR 差异表达与结果解读**
+
+- DESeq2 全流程：size factors→离散度→DESeq()→results()→lfcShrink
+- 与 voom 清单交集对照（如实报告差异）
+- edgeR 对照表（选学）
+
+::: notes
+预告 30 秒。两台机器同一问题——「如实报告差异」是本讲的方法论主题。
+:::
