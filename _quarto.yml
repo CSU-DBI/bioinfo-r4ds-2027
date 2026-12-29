@@ -8,7 +8,7 @@ project:
     - "**/*.md"
     - "!docs/**"        # 规划/设计文档仅存于仓库，不发布到课程网站
     - "!data-raw/**"    # 数据预处理脚本不渲染
-    - "!templates/**"   # 脚手架模板不渲染
+    - "!/templates/**"  # 根目录脚手架模板不渲染（assignments/templates 是作业模板页，照常渲染）
 
 website:
   title: "R语言数据分析"
@@ -43,11 +43,31 @@ website:
           - text: "M5 · 机器学习与综合实践"
             file: modules/module-05-capstone.qmd
       - text: 大作业
-        file: assignments/index.qmd
+        menu:
+          - text: 总览与时间线
+            file: assignments/index.qmd
+          - text: "大作业 1 · 综合数据分析报告"
+            file: assignments/assignment-1.qmd
+          - text: "大作业 2 · 高通量项目/文献批判"
+            file: assignments/assignment-2.qmd
+          - text: 评分标准（rubric）
+            file: assignments/rubrics.qmd
+          - text: 变体库
+            file: assignments/variants/index.qmd
       - text: 指南
         menu:
           - text: 环境安装（第 0 讲）
             file: guides/setup.qmd
+          - text: Quarto 使用
+            file: guides/quarto.qmd
+          - text: Git 最小指南
+            file: guides/git.qmd
+          - text: 提交指南
+            file: guides/submit.qmd
+          - text: AI 辅助学习
+            file: guides/ai-learning.qmd
+          - text: FAQ
+            file: guides/faq.qmd
           - text: AI 使用与学术诚信
             file: ai-policy.qmd
       - text: 资源

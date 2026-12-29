@@ -1,0 +1,17 @@
+{
+  "hash": "445ff6d1e9df17cf1aa4a5671b48324d",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"报告模板\"\nsubtitle: \"大作业 1 / 大作业 2 通用骨架（复制后填写）\"\ndescription: \"报告结构与各节写作要求，含 AI 使用声明位置\"\n---\n\n# 使用方式\n\n把本页源码（页面右上角 Code 按钮 → 源文件）复制为你的 `report.qmd`，替换 `〔…〕` 占位内容后填写。**先填数据说明，再写分析**——模板的节顺序就是 rubric 维度的顺序。\n\n模板同时适用于两次大作业：A1 删掉「小组分工」节，A2 保留并附个人贡献声明。\n\n# 模板源码\n\n````\n---\ntitle: \"〔方向〕数据分析报告\"\nsubtitle: \"大作业〔1/2〕 · 变体〔编号〕\"\nauthor: \"〔姓名 学号 / 组号与成员〕\"\ndate: today\nformat:\n  html: default\n  docx: default\n---\n\n## 1 · 问题与设计\n\n- 研究问题：〔一句话，具体到数据、对象、指标〕\n- 设计声明：数据来源〔文件/包名〕、样本口径〔n、纳入排除〕、单位〔每格是什么〕、\n  变体切片规则〔逐条复述变体库对应行〕、混杂考虑〔谁可能同时影响 X 与 Y〕\n\n## 2 · 数据与方法\n\n- 清洗账目：每一步「进入 n 行 → 动作 → 剩余 n 行」\n- 方法清单：〔每个方法一行：做什么 + 为什么用它 + 前提核没核〕\n- 随机过程：`set.seed` 位置；重复次数\n\n## 3 · 结果\n\n- 〔图 1：编号 + 图注 + fig-alt；文字先给数字再解读〕\n- 〔表 1：效应量 + 区间，不止 p 值〕\n\n## 4 · 解读与局限\n\n- 结论逐条对应第 3 节的数字——没有数字支撑的话删掉\n- 局限：〔哪个假设在哪一步可能不成立 + 对结论方向的影响〕\n\n## 5 · 小组分工与个人贡献声明（A2 必备）\n\n- 〔成员 A：负责模块、写了哪些代码段与节；成员 B：…〕（全员签名确认）\n\n## 6 · AI 使用声明\n\n〔按 ai-policy.qmd 场景表填写：工具、用途、范围、核验方式、影响；未使用则写「未使用」〕\n\n## 附录\n\n\n::: {.cell}\n\n```{.r .cell-code}\nsessionInfo()\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\nR version 4.5.2 (2025-10-31)\nPlatform: aarch64-apple-darwin20\nRunning under: macOS 27.3.1\n\nMatrix products: default\nBLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib \nLAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1\n\nlocale:\n[1] zh_CN.UTF-8/zh_CN.UTF-8/zh_CN.UTF-8/C/zh_CN.UTF-8/zh_CN.UTF-8\n\ntime zone: Asia/Shanghai\ntzcode source: internal\n\nattached base packages:\n[1] stats     graphics  grDevices utils     datasets  methods   base     \n\nloaded via a namespace (and not attached):\n [1] htmlwidgets_1.6.4 compiler_4.5.2    fastmap_1.2.0     cli_3.6.6        \n [5] tools_4.5.2       htmltools_0.5.9   otel_0.2.0        yaml_2.3.12      \n [9] rmarkdown_2.32    knitr_1.52        jsonlite_2.0.0    xfun_0.62        \n[13] digest_0.6.39     rlang_1.3.0       evaluate_1.0.5   \n```\n\n\n:::\n:::\n\n````\n\n# 写作纪律\n\n- 正文页数：A1 4–6 页、A2 8–12 页（附录不计）；\n- 每图三件套：编号、图注、`fig-alt`；\n- 报告里的每个数字都应能在代码输出中找到——批改前教师会自己先对一遍；\n- 「正确理解」优先于「面面俱到」：结论不超出证据是 20 分维度的一半。\n",
+    "supporting": [
+      "report-template_files"
+    ],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

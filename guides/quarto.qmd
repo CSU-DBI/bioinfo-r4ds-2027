@@ -1,0 +1,44 @@
+---
+title: "Quarto 使用指南"
+subtitle: "课堂交付与大作业报告的统一文档工具"
+description: "10 分钟上手：新建、渲染、常见报错"
+---
+
+# Quarto 是什么
+
+你写的每个 `.qmd` 文件 = Markdown 文字 + R 代码块。Quarto 负责运行代码、把图表和文字排成一份文档——课堂交付（`results-lXX.qmd`）和两次大作业报告都是它渲染的。它取代的是「复制粘贴运行结果」：文档里的数字直接来自真实运行，改了数据重渲染就更新。
+
+课程仓库默认 `execute-dir: project`：**代码块里的路径一律从仓库根写起**（如 `data/pheno_clean.csv`），不要写 `D:\我的文档\...` 这种绝对路径——换台机器就全断。
+
+# 十分钟上手
+
+1. RStudio 里 **File → New File → Quarto Document**，选 HTML；
+2. 顶部 YAML 是文档设置（标题、输出格式），正文用 Markdown 写；
+3. 插入代码块：`Ctrl/Cmd + Alt + I`（Mac 为 `Cmd + Option + I`），或手动敲三个反引号加 `{r}`；
+4. 渲染：**Render 按钮**（或终端 `quarto render 文件名.qmd`）。渲染 = 从头到尾重新跑全部代码块，所以「我刚才跑过了」不算数——渲染通过才算交付。
+
+代码块选项写在 `#|` 开头的行里，常用的三个：
+
+```{r}
+#| eval: false # 原因: 展示选项写法本身
+#| label: my-plot        # 交叉引用与缓存用
+#| fig-alt: "对象与结论"  # 无障碍必填
+#| echo: true            # 是否显示代码
+```
+
+# 常见报错速查
+
+| 报错/现象 | 原因与处理 |
+|---|---|
+| `object not found` 但刚才明明有 | 渲染是从头跑的——前面的块没跑或没保存。按顺序重跑全部块（Run → Restart R and Run All Chunks） |
+| 路径报错 `cannot open file` | 检查是否用了绝对路径或 `setwd()`；从仓库根写相对路径 |
+| 图不显示 | 少了 `plot()` 输出行，或最后一段代码没产生图形对象 |
+| 中文乱码（macOS 渲染 PPTX/图） | 讲义里已内置 `source("R/fonts.R")`；自建文档在第一块加同一句 |
+| 渲染很慢 | 大数据块加了缓存？课程内不需要；确认没误开 `cache: true` |
+| 表格变成一坨文本 | Markdown 表格行间不能有空行，分隔行 `|---|` 数量要与列数一致 |
+
+# 与课程的衔接
+
+- 每讲的课堂交付物是一个 `results-lXX.qmd`——按讲义「课堂实践」节的结构写，当堂提交；
+- 大作业报告用[报告模板](../assignments/templates/report-template.qmd)，A1 与 A2 同一骨架；
+- 想深入（交叉引用、参数化报告、书籍输出）看[官方文档](https://quarto.org/docs/guide/)，本课程只要求上面这些。
