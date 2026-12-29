@@ -56,6 +56,8 @@ jobs:
       - name: Pre-install BiocParallel (1.44.0 has bundled-boost build bug; release is pure R)
         run: |
           Rscript -e '
+            ppm <- "https://packagemanager.posit.co/cran/__linux__/noble/latest"
+            install.packages(c("futile.logger", "snow", "BH", "cpp11"), repos = ppm)
             install.packages("BiocParallel",
                              repos = "https://bioconductor.org/packages/release/bioc")
             stopifnot(packageVersion("BiocParallel") >= "1.48")
