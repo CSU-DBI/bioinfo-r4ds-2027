@@ -101,6 +101,7 @@ website:
         - text: "M5 · 机器学习与综合实践"
           contents:
             - lectures/lecture-29-ml-foundations.qmd
+            - lectures/lecture-30-ml-validation-omics.qmd
         - text: "课程地图"
           file: schedule.qmd
   page-footer:

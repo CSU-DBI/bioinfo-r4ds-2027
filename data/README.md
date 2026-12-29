@@ -15,6 +15,7 @@
 | `rnaseq_pca_qc.csv` | S17：PCA 质控（PC1=批次、PC2=条件、QC23 离群，真值已知） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_pca_qc.R` |
 | `deg_limma.csv` | S24 结果官方快照（S27 富集分析的输入；~cell+dex，BH 校正） | 由 airway 经 limma-voom 生成 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_deg_limma.R` |
 | `chip_peaks.csv` / `gene_model.csv` | S26：GRanges 区间运算与 peak 注释（合成 1-based 坐标，含 chrM/星号链/远端 peak） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_granges_teaching.R` |
+| `omics_ml.csv` | S30：端到端组学分类（80 样本×30 特征，3 信号基因+27 噪声） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_omics_ml.R` |
 
 ## 登记规则（AGENTS.md §2.5）
 
