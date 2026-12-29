@@ -7,6 +7,7 @@
 | `pheno_clean.csv` | S04 起复用的 S03 清洗快照（口径见脚本注释） | 由 `pheno_raw.csv` 清洗生成 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_pheno_clean.R` |
 | `vitals_wide.csv` | S04：pivot 长宽转换 + ggplot2 图形语法 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_vitals_wide.R` |
 | `gene_expression.csv` | S01：向量、索引与 NA 的课堂实践 | 合成数据（基因 ID/符号沿用人类参考基因惯用示例，数值为教学设定） | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_gene_expression.R` |
+| `drug_trial.csv` / `pain_paired.csv` | S09：独立两样本与配对设计的 t/Wilcoxon 检验 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_trial_data.R` |
 
 ## 登记规则（AGENTS.md §2.5）
 

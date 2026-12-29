@@ -237,5 +237,5 @@ abline(v = 24, lwd = 2)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S07 CLT 与分布诊断](lecture-07-clt-overdispersion.qmd) ｜ [下一讲：S09 t 检验与非参数检验（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-08-estimation-hypothesis-testing.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S07 CLT 与分布诊断](lecture-07-clt-overdispersion.qmd) ｜ [下一讲：S09 t 检验、非参数检验与效应量](lecture-09-t-tests-nonparametric.qmd) ｜ [下载本讲 PPTX](../slides/lecture-08-estimation-hypothesis-testing.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
 :::
