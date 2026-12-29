@@ -231,5 +231,5 @@ arrows(2.8, 5, 3, 5, lwd = 2); arrows(5.5, 8, 5.5, 7, lwd = 2)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S18 聚类分析](lecture-18-clustering.qmd) ｜ [下一讲：S20 实验设计、混杂与标准化（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-19-bioconductor-summarizedexperiment.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S18 聚类分析](lecture-18-clustering.qmd) ｜ [下一讲：S20 实验设计、混杂因素与数据标准化](lecture-20-design-confounding-normalization.qmd) ｜ [下载本讲 PPTX](../slides/lecture-19-bioconductor-summarizedexperiment.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::
