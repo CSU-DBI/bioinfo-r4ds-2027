@@ -243,5 +243,5 @@ legend("topright", bty = "n", fill = c("#b7791f", "#1f6f6b"),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S15 模型诊断与 ANOVA](lecture-15-model-diagnostics-glm.qmd) ｜ [下一讲：S17 主成分分析 PCA（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-16-distances-standardization.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S15 模型诊断与 ANOVA](lecture-15-model-diagnostics-glm.qmd) ｜ [下一讲：S17 主成分分析（PCA）](lecture-17-pca.qmd) ｜ [下载本讲 PPTX](../slides/lecture-16-distances-standardization.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd)
 :::
