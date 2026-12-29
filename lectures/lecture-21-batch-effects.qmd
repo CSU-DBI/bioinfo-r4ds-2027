@@ -119,7 +119,7 @@ round(res, 3)
 
 **直觉**。两者都是「对齐各批次的分布」：ComBat 保留样本间差异结构、只对齐批次参数；removeBatchEffect 直接把 batch 系数的贡献减掉。
 
-**定义**。`ComBat(dat, batch, mod = model.matrix(~ condition))`（输入：特征×样本矩阵；mod 里的生物学协变量在调整中受保护，不写就可能被一起洗掉）；`removeBatchEffect(M, batch = d$batch)` 同理。**铁律**：校正后数据只用于**可视化与聚类**；差异检验仍用「带 batch 的设计公式」在原始数据上做——ComBat 的输出没有正式的统计推断框架。
+**定义**。`ComBat(dat, batch, mod = model.matrix(~ condition))`（输入：特征×样本矩阵；mod 里的生物学协变量在调整中受保护，不写就可能被一起洗掉）；`removeBatchEffect(M, batch = d$batch, design = model.matrix(~ condition, data = d))` 同理（design 保护生物学协变量）。**铁律**：校正后数据只用于**可视化与聚类**；差异检验仍用「带 batch 的设计公式」在原始数据上做——ComBat 的输出没有正式的统计推断框架。
 
 **示例**。
 

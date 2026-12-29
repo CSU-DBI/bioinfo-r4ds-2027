@@ -101,8 +101,11 @@ sum(res$padj < 0.05, na.rm = TRUE)
 ```{r}
 #| label: lfc-shrink
 res_shr <- lfcShrink(dds, coef = "dex_trt_vs_untrt", type = "apeglm", quiet = TRUE)
-res_df <- as.data.frame(res)
-res_df$padj < 0.05 & abs(res_df$log2FoldChange) > 1 |> sum(na.rm = TRUE)
+# 括号不能省：|> 优先级高于比较运算，不括会变成 sum(1 |> ...)
+(sum(res$padj < 0.05, na.rm = TRUE)) |>
+  (\(n) c(sig_n = n,
+         with_lfc1_unshrunk = sum(res$padj < 0.05 & abs(res_df$log2FoldChange) > 1, na.rm = TRUE),
+         with_lfc1_shrunk = sum(res$padj < 0.05 & abs(res_shr$log2FoldChange) > 1, na.rm = TRUE)))()
 ```
 
 **边界**。apeglm shrink 需要额外包（本课程环境已备）；shrink 只改 logFC 不改 p 值——「用 shrink 后 logFC + 原 p 值」是规范组合。
@@ -138,11 +141,11 @@ c(intersect = length(intersect(sig_deseq, sig_voom)),
 
 ```{r}
 #| label: fig-l25-volcano
-#| fig-alt: "DESeq2 火山图（shrink 后 logFC 对 -log10 p）：显著基因着琥珀色，双向对称分布，上调与下调各成带——与 voom 版火山图形态一致"
+#| fig-alt: "DESeq2 火山图（apeglm 收缩后 logFC 对 -log10 p）：显著基因着琥珀色，极端值向两侧收缩，双向分布——收缩把高表达小噪声基因的 logFC 拉回原位"
 sig <- res$padj < 0.05
-plot(res_df$log2FoldChange, -log10(res_df$pvalue), pch = 16, cex = 0.5,
+plot(res_shr$log2FoldChange, -log10(res_df$pvalue), pch = 16, cex = 0.5,
      col = ifelse(sig, "#b7791f", adjustcolor("#1f6f6b", 0.4)),
-     xlab = "logFC（shrink 后）", ylab = "-log10(p)",
+     xlab = "logFC（apeglm 收缩后）", ylab = "-log10(p)",
      main = paste0("DESeq2 火山图：显著 ", sum(sig, na.rm = TRUE), " 个"))
 abline(v = c(-1, 1), lty = 3)
 ```

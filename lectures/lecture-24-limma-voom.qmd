@@ -103,7 +103,9 @@ c(kept = sum(keep), significant = sum(tt$adj.P.Val < 0.05))
 ```{r}
 #| label: top-rows
 tt[1:3, c("logFC", "AveExpr", "adj.P.Val")]
-decideTests(fit, p.value = 0.05, lfc = 1) |>
+# 只检验处理效应这一列：fit[, "dextrt"] 取出目标系数
+# （decideTests 对全部系数逐列检验——细胞系哑变量的显著与我们无关）
+decideTests(fit[, "dextrt"], p.value = 0.05, lfc = 1) |>
   table()
 ```
 
@@ -125,19 +127,21 @@ decideTests(fit, p.value = 0.05, lfc = 1) |>
 
 ```{r}
 #| label: fig-l24-ma
-#| fig-alt: "airway 处理组 vs 对照的 MA 图：点云绕 M=0 对称分布，显著基因（BH<0.05，琥珀色）集中在上下的信号带，整体无 A 相关倾斜——标准化与模型健康"
-plot(v$E[, 1] - 0, tt$logFC[match(rownames(v$E), rownames(tt))],
-     type = "n", xlab = "A：平均 logCPM", ylab = "M：logFC（trt vs untrt）",
-     main = "MA 图（首个样本对）", ylim = c(-4, 5))
+#| fig-alt: "airway 处理组 vs 对照的 MA 图：点云绕 M=0 分布，显著基因（BH<0.05 且 |logFC|>1，琥珀色）集中在高 A 与低 A 两端，低 A 端 M 值更分散——平均表达越低，估计噪声越大"
+sig <- tt$adj.P.Val < 0.05 & abs(tt$logFC) > 1
+plot(tt$AveExpr, tt$logFC, pch = 16, cex = 0.5,
+     col = ifelse(sig, "#b7791f", adjustcolor("#1f6f6b", 0.4)),
+     xlab = "A：平均 logCPM（AveExpr）", ylab = "M：logFC（trt vs untrt）",
+     main = paste0("MA 图：显著 ", sum(sig), " 个"), ylim = c(-4, 5))
 ```
 
-**边界**。本图简化为「A 对 logFC」散点教学版；生产版用 `limma::plotMA(fit)`——两者信息一致。MA 图不是装饰：A 相关倾斜 = 回炉 S20 的信号。
+**边界**。本图是「A 对 logFC」的教学散点版；生产版用 `limma::plotMA(fit)`（带折叠线与显著着色）。MA 图不是装饰：M 值随 A 系统性倾斜 = 标准化回炉信号（S20）。
 
 ## 一幅图看数据
 
 ```{r}
 #| label: fig-l24-volcano
-#| fig-alt: "火山图：logFC 对 -log10(p)，显著基因（BH<0.05）着琥珀色分布于两侧，上调最高 logFC≈5——双向变化清晰可见"
+#| fig-alt: "火山图：logFC 对 -log10(p)，显著基因（BH<0.05）着琥珀色分布于两侧，上调最高 logFC≈11（apeglm 收缩口径下）——双向变化清晰可见"
 vol <- data.frame(logFC = tt$logFC, p = tt$P.Value)
 sig <- tt$adj.P.Val < 0.05
 plot(vol$logFC, -log10(vol$p), pch = 16, cex = 0.5,

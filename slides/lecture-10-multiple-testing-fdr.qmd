@@ -43,7 +43,8 @@ session: 10
 ## 定义与对比实验
 
 ```r
-p <- c(runif(1800), rbeta(200, 1, 12))
+set.seed(2027)
+p <- c(runif(1800), 2 * pnorm(-abs(rnorm(200, -3))))
 c(raw = sum(p < 0.05),
   bonf = sum(p.adjust(p, "bonferroni") < 0.05),
   BH   = sum(p.adjust(p, "BH") < 0.05))
@@ -53,7 +54,7 @@ c(raw = sum(p < 0.05),
 - BH 找回真效应，FDR ≤ 5% 受控
 
 ::: notes
-指着讲义四联条形图：未校正 ~100 条水分、Bonferroni/Holm 几乎全灭、BH 恢复大部分。这就是「生信默认 BH」的一句话理由。
+指着讲义四联条形图：未校正 258 条水分、Bonferroni/Holm 几乎全灭、BH 显著 111（真效应 104、假阳性 7）。这就是「生信默认 BH」的一句话理由。
 :::
 
 ## 边界

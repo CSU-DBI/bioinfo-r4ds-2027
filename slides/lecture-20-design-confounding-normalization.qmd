@@ -25,7 +25,7 @@ session: 20
 - airway：4 供体 ×（trt/untrt）——配对设计
 
 ::: notes
-table(cell, dex) 现场看配对结构。设计公式 ~ donor + dex 在 S24 兑现——今天只埋伏笔。
+table(cell, dex) 现场看配对结构。设计公式 ~ cell + dex 在 S24 兑现——今天只埋伏笔。
 :::
 
 ## 边界
@@ -58,7 +58,7 @@ S14 的 naive/adjusted 对照在组学语境重演。完全交叉的混杂（dex
 - 顺序不可倒：过滤改变 m 与检验语境
 
 ::: notes
-6.4 万基因过滤到 ~1.9 万的数字冲击。prior.count 防零取对数（知晓级）；TMM/分位数在 S24 展开。
+6.4 万基因过滤到 ~1.5 万的数字冲击。prior.count 防零取对数（知晓级）；TMM/分位数在 S24 展开。
 :::
 
 ## PCA 质控

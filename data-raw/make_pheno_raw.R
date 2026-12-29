@@ -26,7 +26,7 @@ pheno$HbA1c[c(3, 9, 17)] <- NA
 pheno$Age[21] <- NA
 pheno$Smoking[c(5, 12)] <- NA
 # 人为制造不一致类别写法
-pheno$Smoking[pheno$Smoking == "Current"] <- "current "   # 尾随空格
+pheno$Smoking[pheno$Smoking == "current"] <- "current "   # 尾随空格（真实的脏数据形态）
 
 dir.create("data", showWarnings = FALSE)
 write.csv(pheno, "data/pheno_raw.csv", row.names = FALSE, na = "")

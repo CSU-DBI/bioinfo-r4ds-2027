@@ -138,7 +138,7 @@ set.seed(2027)
 rnorm(5, 170, 8)                    # 抽 5 个
 ```
 
-**边界**。`dnorm` 返回的是**密度**（可 > 1），不是概率——连续变量单点概率为 0；求概率用区间积分（`pnorm(b) - pnorm(a)`，a < b）。随机抽样必须 `set.seed()`（可重复性纪律，S01 误区 3 的延伸）。
+**边界**。`dnorm` 返回的是**密度**（可 > 1），不是概率——连续变量单点概率为 0；求概率用区间积分（`pnorm(b) - pnorm(a)`，a < b）。随机抽样必须 `set.seed()`（可重复性纪律）。
 
 ## 一幅图看数据
 
@@ -187,7 +187,7 @@ legend("topright", bty = "n", fill = c(NA, adjustcolor("#8a1c2b", 0.3)),
 - [ ] 所有模拟带 `set.seed(2027)`；脚本从头跑通；
 - [ ] 二项：直方图与理论 PMF 叠加；$P(X \ge 15)$ = `r round(1 - pbinom(14, 100, 0.1), 4)`；
 - [ ] Poisson 方差 ≈ 5（`r {set.seed(6); round(var(rpois(20000, 5)), 1)}`，±0.1 量级）vs NB 方差明显 > 5（记录你的数值）；
-- [ ] BMI > 30 理论概率 = `r round(1 - pnorm(30, 24, 3), 3)`，模拟频率与其相差 < 0.02；
+- [ ] BMI > 30 理论概率 = `r round(1 - pnorm(30, 24, 3), 3)`，模拟频率与其相差 < 0.05（n=24 单次模拟的波动量级）；
 - [ ] 每个计算旁一句注释说明「这回答了什么生物学问题」。
 
 **自检清单**：三问选分布（取值类型/场景/方差行为）我能说出为什么？`1 - pbinom(14, ...)` 为什么不是 `1 - dbinom(15, ...)`？
@@ -197,6 +197,7 @@ legend("topright", bty = "n", fill = c(NA, adjustcolor("#8a1c2b", 0.3)),
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
 :::
 
+:::
 # 常见误区
 
 1. **「dnorm(x) 给出概率」**。为什么错：连续分布单点概率为 0，dnorm 给的是**密度**（可大于 1）；把密度当概率会得出「密度 0.4 = 40% 概率」的荒谬结论（来源：教材 @wickham2023r4ds Distributions 与往年课堂）。**正确理解**：概率 = 密度 × 区间宽度 = CDF 差分。诊断题：`dnorm(0, 0, 0.5)` ≈ 0.8 > 1？这可能是「概率」吗？
@@ -231,6 +232,7 @@ legend("topright", bty = "n", fill = c(NA, adjustcolor("#8a1c2b", 0.3)),
 5. 均值 = 方差 → 先试 Poisson；方差 > 均值（4 倍）→ 负二项（离散度明显）。
 </details>
 
+:::
 # 延伸阅读
 
 - **必读** *Modern Statistics for Modern Biology*「Random variables and distributions」相关节（约 50 分钟）

@@ -92,9 +92,9 @@ round(1 - (1 - 0.05)^m, 3)
 ```{r}
 #| label: adjust-compare
 set.seed(2027)
-# 2000 个检验：1800 个真零假设 + 200 个真效应
+# 2000 个检验：1800 个真零假设 + 200 个真效应（中等效应量，sd 偏移 3）
 p <- c(runif(1800),
-       rbeta(200, 1, 12))          # 真效应的 p 偏小
+       2 * pnorm(-abs(rnorm(200, -3))))   # 真效应的 p 集中在极小值
 adj <- data.frame(
   raw = sum(p < 0.05),
   bonferroni = sum(p.adjust(p, "bonferroni") < 0.05),
@@ -123,14 +123,15 @@ t(adj)
 ```{r}
 #| label: pthresh-demo
 set.seed(2027)
-p <- c(runif(1800), rbeta(200, 1, 12))
+p <- c(runif(1800), 2 * pnorm(-abs(rnorm(200, -3))))
+truth <- seq_along(p) > 1800                 # 哪些是真效应：模拟里已知
 adj <- p.adjust(p, method = "BH")
 c(raw = sum(p < 0.05), BH_5pct = sum(adj < 0.05),
-  BH_10pct = sum(adj < 0.10),
-  empirical_fdr = round(sum(adj < 0.05 & p > 0.05) / max(sum(adj < 0.05), 1), 3))
+  BH_true = sum(adj < 0.05 & truth), BH_false = sum(adj < 0.05 & !truth),
+  empirical_fdr = round(sum(adj < 0.05 & !truth) / max(sum(adj < 0.05), 1), 3))
 ```
 
-**边界**。校正后 p 值 ≠ q 值（Storey q 值用估计的零假设比例 π₀，更宽松，知晓级：知道名字与思想即可）；**校正必须在报告前、筛选后不得回头改阈值**——「先看结果再选 method」是 p 值操纵的变体（S08 红线的清单版）。原始 p 与校正后 p **都要报告**（信息不同）。
+模拟里 BH 的 111 个显著中有 104 个真效应、7 个假阳性——经验 FDR ≈ 0.06，兑现「假阳性比例约 5%」的承诺。**边界**。校正后 p 值 ≠ q 值（Storey q 值用估计的零假设比例 π₀ 把 m 缩为 π₀m，更宽松，知晓级：知道名字与思想即可）；**校正必须在报告前、筛选后不得回头改阈值**——「先看结果再选 method」是 p 值操纵的变体（S08 红线的清单版）。原始 p 与校正后 p **都要报告**（信息不同）。
 
 ### 概念四 · q 值与 π₀（知晓级）
 
@@ -144,15 +145,15 @@ c(raw = sum(p < 0.05), BH_5pct = sum(adj < 0.05),
 
 ```{r}
 #| label: fig-l10-method-compare
-#| fig-alt: "四种阈值下的显著检验数条形图：未校正约 100（真效应 200 中的大部分被淹没）、Bonferroni 与 Holm 少、BH 恢复大部分真效应——展示三种方法在功率与保护之间的取舍"
+#| fig-alt: "四种阈值下的显著检验数条形图：未校正 258、Bonferroni 与 Holm 各 26、BH 111（其中真效应 104、假阳性 7）——展示三种方法在功效与保护之间的取舍"
 set.seed(2027)
-p <- c(runif(1800), rbeta(200, 1, 12))
+p <- c(runif(1800), 2 * pnorm(-abs(rnorm(200, -3))))
 counts <- c(未校正 = sum(p < 0.05),
             Bonferroni = sum(p.adjust(p, "bonferroni") < 0.05),
             Holm = sum(p.adjust(p, "holm") < 0.05),
             BH = sum(p.adjust(p, "BH") < 0.05))
 bp <- barplot(counts, col = c("#b7791f", "#8a1c2b", "#4a5899", "#1f6f6b"),
-              ylim = c(0, 120), ylab = "显著检验数",
+              ylim = c(0, 280), ylab = "显著检验数",
               main = "200 个真效应 + 1800 个真零假设")
 text(bp, counts, labels = counts, pos = 3, cex = 0.9)
 ```
@@ -177,7 +178,7 @@ text(bp, counts, labels = counts, pos = 3, cex = 0.9)
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 混合构造：`p <- c(runif(900), rbeta(100, 1, 12))`——rbeta 左偏模拟真效应的小 p。
+- 混合构造：`p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3))))`——正态偏移模拟真效应的小 p（真值索引 901:1000）。
 - 真零假阳性分布：`replicate(500, sum(runif(900) < 0.05))` 后 `mean()`/`hist()`。
 - 经验 FDR：因为你知道哪些是真效应，假阳性 = 显著 ∧ 真零；除以显著数。
 - 三句结论用 `sprintf()` 生成，数字来自代码。
@@ -185,7 +186,7 @@ text(bp, counts, labels = counts, pos = 3, cex = 0.9)
 
 **验收标准**
 
-- [ ] 真零假阳性均值 ≈ `r round(mean(replicate(500, sum(runif(900) < 0.05))), 0)`（±5）；
+- [ ] 真零假阳性均值 ≈ `r {set.seed(10); round(mean(replicate(500, sum(runif(900) < 0.05))), 0)}`（±5）；
 - [ ] 三法显著数齐全，且 BH 清单经验 FDR ≤ 0.10（写你的数值）；
 - [ ] Bonferroni 显著数 ≤ BH 显著数（顺序关系写进注释）；
 - [ ] 三句报告结论数字全部行内生成；

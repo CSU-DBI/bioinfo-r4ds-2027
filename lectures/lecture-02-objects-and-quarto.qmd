@@ -95,11 +95,11 @@ per_million <- function(x, total) {
   x / total * 1e6
 }
 lib <- read.csv("data/sample_info.csv")$lib_size
-per_million(1e6, lib)[1:3]            # 对 10 个样本一次算完
+per_million(counts_vec, lib_size)[1:3]            # 对 10 个样本一次算完
 per_million(c(100, NA), c(1e6, 1e6))  # 边界：NA 穿透但不报错
 ```
 
-**边界**。参数顺序、默认值（`total = 1e6`）、以及「函数不修改外部对象」（R 的函数返回新值）。`NA` 策略要在函数里说清楚：换算保留 `NA`（传播语义）还是先移除（聚合语义）——两者的生物学含义不同。
+**边界**。参数顺序、以及「函数不修改外部对象」（R 的函数返回新值）。`NA` 策略要在函数里说清楚：换算保留 `NA`（传播语义）还是先移除（聚合语义）——两者的生物学含义不同。
 
 ### 概念三 · Quarto 报告基本结构
 
@@ -129,7 +129,7 @@ title: "我的第一份报告"
 
 ### 概念四 · 类型转换与回收（知晓级）
 
-**定义**。`c(617, "617")` → 全变字符（coercion 优先级：logical → integer → double → character）；S01 的回收规则在本讲补完整：R 从右往左 recycling，`c(1,2) + 1:6` 成倍回收无警告，`c(1,2,3) + 1:6` 不成倍给警告。
+**定义**。`c(617, "617")` → 全变字符（coercion 优先级：logical → integer → double → character）；S01 的回收规则在本讲补完整：R 把短向量从头（左）开始循环补齐，`c(1,2) + 1:6` 成倍回收无警告，`c(1,2,3) + 1:6` 不成倍给警告。
 
 **示例**。`as.numeric(c("1.5", "abc", NA))` → `1.5, NA(警告), NA`——读外部数据后先检查类型，字符串混进数字列是常事。
 
@@ -161,7 +161,7 @@ legend("bottomleft", inset = 0.02, bty = "n", fill = c("#1f6f6b", "#8a1c2b"),
 
 1. **子集三连**（10′）：选出 `treatment == "dexamethasone"` 的样本；计算其平均文库大小；找出 `rna_quality` 低于 8 的 `sample_id`（正确处理 NA）。
 2. **第一个函数**（10′）：写 `per_million <- function(x, total) {...}`，对 10 个样本的 `lib_size` 一次换算；在含 NA 输入上不报错。
-3. **Quarto 报告**（20′）：新建 `report-l02.qmd`，把上面两步的分析搬进去（顶部读数据），正文写 2–3 句解释；渲染出 HTML。报告里必须有：一个代码块、一个结果表（样本 × 换算值）、至少一处行内代码计算。
+3. **Quarto 报告**（20′）：**变体要求**：换算只对 `rna_quality >= 8` 的样本做（质量分缺失的样本在表中标注 NA）；新建 `report-l02.qmd`，把上面两步的分析搬进去（顶部读数据），正文写 2–3 句解释；渲染出 HTML。报告里必须有：一个代码块、一个结果表（样本 × 换算值）、至少一处行内代码计算。
 
 <details>
 <summary>提示</summary>
@@ -216,7 +216,7 @@ legend("bottomleft", inset = 0.02, bty = "n", fill = c("#1f6f6b", "#8a1c2b"),
 2. `df[df$hgb < 110 & df$sex == "F", ]`（记得先处理 hgb 的 NA）。
 3. 由**最后一个表达式**决定；用 `return()` 可提前返回（R 风格建议少用，逻辑放结构里）。
 4. 渲染按顺序执行，第一个报错之后的输出全部失效；后面的报错往往是它引发的连锁反应。
-5. `3.2, 5, NA` + 警告 "one more NA produced by coercion"——转换失败静默成 NA，警告必须读。
+5. `3.2, 5, NA` + 警告 "NAs introduced by coercion"——转换失败静默成 NA，警告必须读。
 
 </details>
 # 延伸阅读

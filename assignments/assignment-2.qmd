@@ -25,7 +25,7 @@ description: "Track A–E、小组规则、中期检查、S32 汇报与终稿要
 
 ## Track A · RNA-seq 差异表达完整项目
 
-- **数据**：airway（BiocManager 包数据，64,101 行 × 8 样本，QC 后按变体规则过滤）
+- **数据**：airway（BiocManager 包数据，63,677 行 × 8 样本，QC 后按变体规则过滤）
 - **核心**：设计声明 → QC（S20 清单）→ 一个 DE 工具完整管线（S24 limma-voom **或** S25 DESeq2/edgeR）→ 多重校正 → 富集解读（S27）→ 2 张主图
 - **进阶**：与另一个 DE 工具交叉比对结果一致性（S25 的对照表方法）
 

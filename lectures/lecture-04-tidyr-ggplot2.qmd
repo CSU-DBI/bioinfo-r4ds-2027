@@ -97,7 +97,7 @@ head(vitals_long, 4)
 
 ```{r}
 #| label: fig-l04-bmi-group
-#| fig-alt: "按处理组分面的 BMI 直方图：两组均以 23–27 为主，treatment 组分布略右移，无极端值（异常 BMI 已在清洗时置缺失）"
+#| fig-alt: "按处理组分面的 BMI 直方图：两组均以 23–27 为主，control 组中位 25.8 略高于 treatment 25.5，control 有 6 例落在 23–27 之外（异常 BMI 已在清洗时置缺失）"
 library(ggplot2)
 clean <- read.csv("data/pheno_clean.csv")
 ggplot(clean, aes(BMI)) +
@@ -124,13 +124,13 @@ ggplot(clean, aes(BMI)) +
 
 ```{r}
 #| label: fig-l04-hba1c-box
-#| fig-alt: "两组 HbA1c 箱线图叠加原始数据点：control 组中位数约 5.7，treatment 组约 5.6，两组重叠明显，各组分别有 2 与 1 个缺失未绘出"
+#| fig-alt: "两组 HbA1c 箱线图叠加原始数据点：control 组中位数 5.1，treatment 组 5.6，两组重叠明显，各组分别有 2 与 1 个缺失未绘出"
 ggplot(clean, aes(x = Group, y = HbA1c, fill = Group)) +
   geom_boxplot(alpha = 0.6, outlier.shape = NA) +
   geom_jitter(width = 0.15, size = 1.2) +
   scale_fill_manual(values = c("#1f6f6b", "#8a1c2b")) +
   labs(x = "处理组", y = "HbA1c（%）", fill = "处理组") +
-  theme(legend.position = "none")
+  theme(legend.position = "none")   # fill 与 x 轴已一一对应，图例冗余时可去
 ```
 
 **边界**。箱线图叠原始点时用 `geom_jitter` 防止重叠；样本量 < 10 时箱线图易误导——直接展示原始点更诚实（S05 的 EDA 会再回到这份数据）。双变量图别急着加趋势线：先看散点形态再决定 `method`。
@@ -147,8 +147,7 @@ ggplot(clean, aes(x = Group, y = HbA1c, fill = Group)) +
 
 ```{r}
 #| label: fig-l04-vitals-lines
-#| fig-alt: "6 名受试者收缩压随访折线图（第 0 周到第 4 周）：5 人下降、1 人微升，第 4 号受试者下降幅度最大（145 到 138 mmHg）"
-vitals_long <- vitals_long
+#| fig-alt: "6 名受试者收缩压随访折线图（第 0 周到第 4 周）：5 人下降、1 人微升，第 5 号受试者下降幅度最大（137 到 127 mmHg，降 10）"
 ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
   geom_line(color = "#4a5899") +
   geom_point(color = "#4a5899", size = 1.5) +
@@ -170,7 +169,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 
 1. **分布**（8′）：画 SBP 的直方图（或密度图），写一句你观察到什么。
 2. **组间比较**（9′）：画两组 SBP 的箱线图 + 原始点，按组着色。
-3. **关系**（8′）：画 Age vs BMI 散点图，加 `geom_smooth()`，说明趋势与不确定性。
+3. **关系**（8′）：画 Age vs BMI 散点图，加 `geom_smooth()`，说明趋势与不确定性。**变体要求**：三张图里至少一张改用 `vitals_wide.csv` 的舒张压（dbp）长表化后绘制——与讲义示例（收缩压）同构不同数据。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
@@ -178,7 +177,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 - 骨架：`ggplot(clean, aes(...)) + geom_xxx() + labs(...)`——先想好每张图回答什么问题。
 - 箱线图叠点：`geom_jitter(width = 0.15)`；图例去重：`theme(legend.position = "none")`。
 - 平滑：`geom_smooth(method = "lm", se = TRUE)`——se 阴影就是不确定性，别关掉。
-- 每张图块选项必须带 `#| label: fig-l04-你的名字` 与 `#| fig-alt: "对象 + 结论"`。
+- 每张图块选项必须带 `#| label: fig-l04-my-first-plot` 与 `#| fig-alt: "对象 + 结论"`。
 </details>
 
 **验收标准**
@@ -200,7 +199,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 1. **「宽表更好，一律用宽表」**。为什么错：ggplot2 的分组映射（color、group、facet）都假设「变量在列里」；「sbp_week0/sbp_week4 藏在列名」的宽表没法直接按周次画线（来源：教材 @wickham2023r4ds Data tidying 章）。**正确理解**：长表喂图、宽表核对，pivot 可逆，按下游选择形态。诊断题：`geom_line(group = patient)` 在宽表上会画出什么？
 2. **「颜色写进 aes 里」**。为什么错：`aes(color = "red")` 把字符串 "red" 当成**一个新变量**（所有点同值），图例出现一个叫 "red" 的组（来源：往年课堂最高频报错）。**正确理解**：常量放 aes() 外：`geom_point(color = "red")`。诊断题：`aes(color = Group)` 和 `color = "Group"` 谁按数据分组着色？
 3. **「图越花越好」**。为什么错：双 y 轴、3D 饼图、彩虹配色扭曲比例或无法编码信息；色盲读者约 8%，只靠红绿区分 = 对他们不可见（来源：可视化规范与可访问性要求）。**正确理解**：一图一个问题；颜色之外必给形状/线型/文字；配色用色盲安全调色板。诊断题：你的第 2 张图打印成黑白后还能区分两组吗？
-4. **「alt text 写『图片1』或复述坐标轴」**。为什么错：屏幕阅读器用户需要的是**图的结论**，不是元素清单（来源：WCAG 与课程可访问性规范）。**正确理解**：alt = 「对象 + 结论」，如「两组 HbA1c 箱线图：中位数接近，treatment 略低，重叠明显」。诊断题：把你第 1 张图的 alt 念给同学听，他没看图能复述结论吗？
+4. **「alt text 写『图片1』或复述坐标轴」**。为什么错：屏幕阅读器用户需要的是**图的结论**，不是元素清单（来源：WCAG 与课程可访问性规范）。**正确理解**：alt = 「对象 + 结论」，如「两组 HbA1c 箱线图：treatment 中位 5.6 略高于 control 5.1，重叠明显」。诊断题：把你第 1 张图的 alt 念给同学听，他没看图能复述结论吗？
 
 # 小结
 

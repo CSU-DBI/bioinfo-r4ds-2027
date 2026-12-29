@@ -19,6 +19,7 @@ Imports:
     survival,
     caret,
     glmnet,
+    randomForest,
     sva,
     SummarizedExperiment,
     GenomicRanges,
