@@ -228,5 +228,5 @@ plot(varImp(fit_rf, top = 8), main = "随机森林变量重要性（前 8）",
 ---
 
 ::: {.session-meta}
-[← 上一讲：S29 机器学习基础](lecture-29-ml-foundations.qmd) ｜ [下一讲：S31 综合案例分析与项目工作坊（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-30-ml-validation-omics.pptx) ｜ [模块 M5](../modules/module-05-capstone.qmd) ｜ [课程地图](../schedule.qmd) ｜ [🧪 A2 Track E 主工具](../assignments/index.qmd)
+[← 上一讲：S29 机器学习基础](lecture-29-ml-foundations.qmd) ｜ [下一讲：第 31 讲 · 综合案例分析与项目工作坊](lecture-31-capstone-workshop.qmd) ｜ [下载本讲 PPTX](../slides/lecture-30-ml-validation-omics.pptx) ｜ [模块 M5](../modules/module-05-capstone.qmd) ｜ [课程地图](../schedule.qmd) ｜ [🧪 A2 Track E 主工具](../assignments/index.qmd)
 :::

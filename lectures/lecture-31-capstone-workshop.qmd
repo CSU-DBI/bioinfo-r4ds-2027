@@ -236,5 +236,5 @@ for (i in 1:5) {
 ---
 
 ::: {.session-meta}
-[← 上一讲：S30 机器学习实战](lecture-30-ml-validation-omics.qmd) ｜ [下一讲：S32 大作业汇报、互评与课程总结（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-31-capstone-workshop.pptx) ｜ [模块 M5](../modules/module-05-capstone.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A2 汇报 S32](../assignments/index.qmd)
+[← 上一讲：S30 机器学习实战](lecture-30-ml-validation-omics.qmd) ｜ [下一讲：第 32 讲 · 大作业汇报、互评与课程总结](lecture-32-presentations-review.qmd) ｜ [下载本讲 PPTX](../slides/lecture-31-capstone-workshop.pptx) ｜ [模块 M5](../modules/module-05-capstone.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A2 汇报 S32](../assignments/index.qmd)
 :::

@@ -263,5 +263,5 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#8a1c2b"),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S28 生存分析](lecture-28-survival-analysis.qmd) ｜ [下一讲：S30 机器学习实战：组学分类（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-29-ml-foundations.pptx) ｜ [模块 M5](../modules/module-05-capstone.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S28 生存分析](lecture-28-survival-analysis.qmd) ｜ [下一讲：第 30 讲 · 机器学习实战：组学分类与模型评估](lecture-30-ml-validation-omics.qmd) ｜ [下载本讲 PPTX](../slides/lecture-29-ml-foundations.pptx) ｜ [模块 M5](../modules/module-05-capstone.qmd) ｜ [课程地图](../schedule.qmd)
 :::

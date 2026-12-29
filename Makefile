@@ -30,4 +30,4 @@ clean: ## 清理 _site 与临时产物
 	rm -rf _site .quarto
 
 unfreeze: ## 移除某页 freeze 缓存（make unfreeze FILE=lectures/lecture-01-...；改 data/ 或共享 R 后使用）
-	rm -rf $(FILE:.qmd=)
+	rm -rf $(if $(findstring _freeze/,$(FILE)),$(FILE:.qmd=),_freeze/$(FILE:.qmd=))
