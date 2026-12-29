@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 17 讲</span> 模块 M3 · 建模与探索 ｜ 大纲条目 10（了解）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-17-pca.pptx) ｜ [模块导览](../modules/module-03-modeling.qmd)
 :::
 
-S16 留下的悬案今天开庭：高维距离趋同，怎么**在稀释里重建信息**？PCA 的答案是——把方差最大的方向依次找出来，让每个新坐标轴「说得最多」。它是组学质控的瑞士军刀：`rnaseq_pca_qc.csv` 里教师预埋了**批次效应**（PC1）、**生物学条件**（PC2）和一个**离群样本**（QC23）——你的任务是用三件套（得分/载荷/碎石）把它们一一指认出来。
+S16 留下的悬案今天开庭：高维距离趋同，怎么**在稀释里重建信息**？PCA 的答案是——把方差最大的方向依次找出来，让每个新坐标轴「说得最多」。它是组学质控的瑞士军刀：`rnaseq_pca_qc.csv` 里教师预埋了**批次效应**、**生物学条件**和一个**离群样本**（QC23）——三件事会抢主成分的位次：带离群点时 PC1=批次、PC3=条件（离群点把条件挤下位）；按 EDA 纪律剔掉 QC23 再跑，结构回到 PC1=批次（37%）、PC2=条件（24%）。你的任务是用三件套把它们一一指认。
 
 SVD 也在此正式归队：S12 埋的线头、S16 的「降维重建信息」，今天由 `prcomp()` 一行收束。
 
@@ -92,17 +92,23 @@ summary(pc)$importance[2, 1:3]        # 各 PC 方差占比
 
 ```{r}
 #| label: fig-l17-scores
-#| fig-alt: "PC1-PC2 得分图：样本按批次分为左右两团（PC1 方向），按条件上下分离（PC2 方向），QC23 悬于右上远处——批次、条件、离群在一张图上同时可见"
-plot(pc$x[, 1], pc$x[, 2], col = ifelse(d$batch == "batch2", "#8a1c2b", "#1f6f6b"),
-     pch = ifelse(d$condition == "treated", 16, 1), cex = 1.4,
-     xlab = "PC1（批次方向）", ylab = "PC2（条件方向）",
-     main = "得分图：颜色=批次，形状=处理")
+#| fig-alt: "两联得分图：左（全样本）PC1 按批次分团、QC23 悬于右上、条件信号弱；右（剔除 QC23）PC1 37% 按批次分团、PC2 24% 按条件上下分离——离群点挤位效应前后对比"
+par(mfrow = c(1, 2), mar = c(4, 4, 2.5, 1))
+col_b <- ifelse(d$batch == "batch2", "#8a1c2b", "#1f6f6b")
+pch_c <- ifelse(d$condition == "treated", 16, 1)
+plot(pc$x[, 1], pc$x[, 2], col = col_b, pch = pch_c, cex = 1.3,
+     xlab = "PC1（批次）", ylab = "PC2", main = "全样本：QC23 挤位")
 text(pc$x[23, 1], pc$x[23, 2], "QC23", pos = 4, col = "#b7791f")
-legend("bottomright", bty = "n", pch = c(16, 1),
-       col = "#1f6f6b", legend = c("treated", "control"))
+keep <- d$sample_id != "QC23"
+pc2 <- prcomp(scale(as.matrix(d[keep, 4:11])))
+plot(pc2$x[, 1], pc2$x[, 2], col = col_b[keep], pch = pch_c[keep], cex = 1.3,
+     xlab = "PC1（37%，批次）", ylab = "PC2（24%，条件）",
+     main = "剔除 QC23 后：结构归位")
+legend("bottomright", bty = "n", pch = c(16, 1), col = "#1f6f6b",
+       legend = c("treated", "control"), cex = 0.8)
 ```
 
-**边界**。载荷的**符号**任意（整体翻转仍是同一主轴）——比较 PC 方向时看绝对贡献与分组模式，不纠结正负；PC 是**变量的线性组合**，不对应任何单一基因。
+**边界**。载荷的**符号**任意（整体翻转仍是同一主轴）——比较 PC 方向时看绝对贡献与分组模式，不纠结正负；PC 是**变量的线性组合**，不对应任何单一基因。归因要用关联检验说话：全样本下 PC2 与条件的 p = 0.045（弱）；剔除 QC23 后 PC2 与条件 r = 0.82、p = 1.5e-6（强）——「离群点挤位」不是错觉，是可计算的。
 
 ### 概念三 · 批次驱动 PC 与解释边界
 
@@ -110,7 +116,7 @@ legend("bottomright", bty = "n", pch = c(16, 1),
 情境 → 直觉 → 定义 → 示例 → 边界
 :::
 
-**情境**。本数据 PC1 是**批次**不是生物学——这是 PCA 质控最常见也最重要的发现：最大的方差来源可能与技术有关。判据：得分图按批次着色分团 + 载荷基因与批次注释关联。
+**情境**。本数据 PC1 是**批次**不是生物学——这是 PCA 质控最常见也最重要的发现：最大的方差来源可能与技术有关（剔除 QC23 后 PC1 与批次 r = 0.91）。判据：得分图按批次着色分团 + 载荷基因与批次注释关联。
 
 **直觉**。PCA 只回答「哪里方差最大」，不回答「为什么」——归因靠你把注释变量**叠**上去（颜色/形状）或事后建模（S21 批次校正）。离群样本（QC23）同理：得分图角落的孤立点 = 复查名单。
 
@@ -132,13 +138,15 @@ c(PC1_var = summary(pc)$importance[2, 1],
 
 ```{r}
 #| label: fig-l17-scree
-#| fig-alt: "碎石图：PC1 与 PC2 各占约 27% 与 26% 方差，其后各 PC 骤降至 10% 以下并趋平——肘部在 PC2 之后，提示前两个主成分承载了主要结构"
-plot(pc, main = "碎石图：各 PC 方差", xlab = "主成分",
-     col = "#1f6f6b", lwd = 2)
-points(1:3, summary(pc)$importance[2, 1:3], pch = 16, col = "#b7791f")
+#| fig-alt: "碎石图（方差 = sdev² 口径）：PC1 27%、PC2 25.5%、PC3 20.9%，PC4 起骤降至 8.9% 并趋平——肘部在 PC3 之后，前三根承载 73.5%"
+var_shares <- pc$sdev^2
+plot(var_shares, type = "b", pch = 16, col = "#1f6f6b", lwd = 2,
+     xlab = "主成分", ylab = "方差（sdev²）",
+     main = paste0("碎石图：肘部在 PC3 后（前 3 根 ", round(sum(var_shares[1:3]) / sum(var_shares) * 100), "%）"))
+abline(h = var_shares[4], lty = 3, col = "#b7791f")
 ```
 
-图 `@fig-l17-scree` 的肘部在 PC2 后：前两根轴承载了批次与条件——**结构只占少数几个方向**正是降维的意义（对比 8 个基因的原始维度）。
+图 `@fig-l17-scree` 的肘部在 PC3 之后：带离群点时条件效应被挤到 PC3（20.9%），PC4 起骤降——读碎石图用**方差口径**（sdev²），别把占比画进方差轴。
 
 # 课堂实践
 
@@ -148,7 +156,7 @@ points(1:3, summary(pc)$importance[2, 1:3], pch = 16, col = "#b7791f")
 
 **当堂任务（40′，正式上机）——PCA 质控报告**
 
-使用 `data/rnaseq_pca_qc.csv`（真值：PC1=批次、PC2=条件、QC23 离群）。完成：
+使用 `data/rnaseq_pca_qc.csv`（真值：批次、条件、QC23 离群；带离群点时条件被挤到 PC3，剔除后回到 PC2——两步都要做）。完成：
 
 1. **三件套**（15′）：得分图（批次着色 + 条件形状 + QC23 标注）、载荷图/表（PC1 嫌疑基因）、碎石图（肘部判断）；全部带 fig-alt。
 2. **归因**（13′）：PC1 归因论证（得分分团 + 载荷基因列表）；PC2 同法；QC23 离群判断（PC 得分偏离 + 建议：复查原始记录）。
@@ -161,7 +169,7 @@ points(1:3, summary(pc)$importance[2, 1:3], pch = 16, col = "#b7791f")
 - `prcomp(d[, 4:11], scale. = TRUE)`——基因尺度相近也默认标准化（S16 纪律延续）。
 - 得分图按注释着色：`col =` 批次、`pch =` 条件；图例 + 文字标注都要有。
 - 载荷：`pc$rotation[, 1]` 取绝对值排序看 top 基因；正负号勿纠结。
-- 肘部：`plot(pc)` 或 `summary(pc)$importance[2, ]`——目视 + 数值并列报告。
+- 肘部：用 `pc$sdev^2`（方差口径）目视 + 数值并列报告；两步对比（全样本 vs 剔 QC23）各画一张。
 </details>
 
 **验收标准**
@@ -177,6 +185,8 @@ points(1:3, summary(pc)$importance[2, 1:3], pch = 16, col = "#b7791f")
 **当堂交付物**：`results-l17.qmd`（三件套 + 归因 + 质控结论）。
 
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
+:::
+
 :::
 
 # 常见误区
@@ -212,6 +222,8 @@ points(1:3, summary(pc)$importance[2, 1:3], pch = 16, col = "#b7791f")
 4. 得分图按批次着色分团 + 载荷基因与批次机制关联（两重证据）。
 5. 不能——PCA 是无监督探索，指认结构不检验假设；因果与检验交给 S21/S24 的建模。
 </details>
+
+:::
 
 # 延伸阅读
 

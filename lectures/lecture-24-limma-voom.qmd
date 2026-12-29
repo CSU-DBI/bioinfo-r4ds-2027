@@ -192,6 +192,8 @@ abline(v = c(-1, 1), lty = 3)
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
 :::
 
+:::
+
 # 常见误区
 
 1. **「voom 输出拿去做 t 检验更稳」**。为什么错：voom+eBayes 已经是「加权 + 收缩」的完整推断体系，再叠 t 是重复且破坏权重语义（来源：limma 用户指南）。**正确理解**：voom 输出只进 lmFit——链路是封闭的。诊断题：voom 后直接 t.test(logCPM) 会丢什么？
@@ -225,6 +227,8 @@ abline(v = c(-1, 1), lty = 3)
 4. voom 吃过滤后计数；DESeq2 吃原始计数（内部 size factor）。
 5. voom 输出不叠 t；筛选用 adj.P.Val；不换工具挑清单。
 </details>
+
+:::
 
 # 延伸阅读
 

@@ -1,0 +1,242 @@
+---
+title: "第 27 讲 · 富集分析与功能注释"
+subtitle: "差异基因清单的生物学翻译"
+description: "ORA 超几何检验与背景基因集、ID 转换与 clusterProfiler 实战、GSEA 与 ORA 区别、解释边界（60′ 讲授 + 30′ 实践）"
+session: 27
+module: 4
+syllabus_item: 17
+time:
+  lecture: 60
+  practice: 30
+  formal_lab: 0
+deliverable: "富集图 + 解读段"
+lo: [LO27-1, LO27-2, LO27-3]
+keywords: [ora, gsea, clusterprofiler, go-kegg]
+---
+
+# 本讲导读
+
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+::: {.session-meta}
+<span class="session-badge">第 27 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 17（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-27-enrichment-analysis.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
+:::
+
+S24 给出 5007 个差异基因的清单——然后呢？「这串基因在干什么」的生物学翻译就是**富集分析**：把清单投进 GO/KEGG 的功能字典，问「哪些功能条目出现得**不成比例**地多」。工具是 clusterProfiler（Yu 实验室，本领域标准件）。
+
+本讲的灵魂不在代码（三行）而在两个判断：**背景基因集选谁**（选错结论全变）与**结果怎么解读**（统计显著 ≠ 生物学意义）。`deg_limma.csv` 从 S24 接力进场——工具链第五棒。
+
+# 学习目标
+
+完成本讲后，你应该能够：
+
+1. **LO27-1** 能解释 ORA 超几何检验原理并正确选择背景基因集；
+2. **LO27-2** 能用 clusterProfiler 完成 GO ORA 并解读 dotplot/barplot；
+3. **LO27-3** 能解释 GSEA 与 ORA 的区别并说明统计显著 ≠ 生物学意义。
+
+# 时间安排
+
+| 环节 | 时长 | 内容 |
+|---|:---:|---|
+| 开场 | 5′ | 清单到故事的翻译问题 |
+| 概念讲授 | 25′ | ORA 原理与背景 → ID 转换与实战 |
+| 微实践 | 5′ | 一行 enrichGO 小练（计入实践） |
+| 概念讲授 | 25′ | GSEA vs ORA → 解释边界（冗余/偏差） |
+| 当堂实践 | 25′ | deg_limma 的 GO ORA + 解读段 |
+| 小结 | 5′ | 要点回顾 + 预习卡 |
+
+**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
+
+# 核心概念
+
+### 概念一 · ORA 原理与背景基因集
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。5007 个差异基因里，「免疫应答」条目的基因有 300 个——多吗？答案取决于「本来该有多少」：免疫基因占 1000/20000（5%）的话，随机抽 5007 个期望约 250 个；300 算多吗？**超几何检验**就是回答这个「抽样是否异常」的正式工具。
+
+**直觉**。从 N 个球（全基因组）中 M 个红球（某通路基因），抽 n 个（你的清单）观察到 k 个红球的概率——超几何分布给出精确值；p 值小 = 你的清单「偏爱」该通路。
+
+**定义**。`enrichGO(gene, universe, OrgDb, ont)`：gene = 目标清单（ENTREZID），**universe = 背景基因集**（超几何的 N）。背景的正确选择 = **你的检验实际发生在哪个集合上**——S24 过滤后的 ~15000 个基因（不是全基因组 2 万+，更不是注释全集）。
+
+**示例**。
+
+```{r}
+#| label: ora-principle
+# 教学示意：通路 1000/20000，清单 5007 中观察到 300 个——p = 1.5e-4
+p_ge <- phyper(299, m = 1000, n = 20000 - 1000, k = 5007, lower.tail = FALSE)
+round(p_ge, 8)
+```
+
+**边界**。背景选错的三种典型：用全基因组（忽视过滤，稀释显著性）、用注释全集（与过滤口径不符）、用 S24 之前的清单（口径漂移）。**背景必须与「检验时实际考虑的基因集合」严格一致**——这是 ORA 最常见的翻车点。
+
+### 概念二 · ID 转换与 clusterProfiler 实战
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。limma 的行名是 ENSEMBL ID（ENSG…），GO 字典说 ENTREZID——**ID 转换**（`bitr`）是富集前的必经工序，一对多映射（一个 ENSG 对多个 Entrez）与丢失（部分 ID 查不到）都要如实报告。
+
+**直觉**。转换后两份清单：目标 gene 与 universe——**两者必须经同一转换**（各自丢掉的基因不同会扭曲超几何的 N 与 k）。
+
+**定义**。`bitr(ids, fromType="ENSEMBL", toType="ENTREZID", OrgDb=org.Hs.eg.db)`；`enrichGO` 输出按 `p.adjust` 排序；`dotplot(ego)` 的 x 轴 GeneRatio = k/n（条目在清单中的富集强度）。
+
+**示例**。
+
+```{r}
+#| label: bitr-step
+suppressPackageStartupMessages({
+  library(clusterProfiler); library(org.Hs.eg.db)
+})
+deg <- read.csv("data/deg_limma.csv", row.names = 1)
+sig <- rownames(deg[deg$adj.P.Val < 0.05, ])
+sig_ez <- suppressWarnings(bitr(sig, fromType = "ENSEMBL",
+                                toType = "ENTREZID", OrgDb = org.Hs.eg.db)$ENTREZID)
+length(sig); length(sig_ez)     # 转换损耗如实报告
+```
+
+**边界**。KEGG 在线版 `enrichKEGG` 需联网——本课程构建期禁网，练习用 GO（`org.Hs.eg.db` 本地注释包，离线可用）；KEGG 留作课后自主练习并注明网络要求。一对多映射可用 `clusterProfiler::bitr` 参数收紧或去重（如实报告映射损耗）。
+
+### 概念三 · GSEA 与解释边界
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。ORA 丢信息：只看「显著/不显著」的 0/1，丢弃了排序与连续的 logFC。**GSEA**（基因集富集分析）直接吃**全排序清单**（按 logFC 或信号噪声排序），问「某通路的基因是否整体偏向排序的一端」。
+
+**直觉**。ORA 答「清单里通路多不多」；GSEA 答「通路整体上移还是下移」——小而一致的变化（每基因 p=0.06）ORA 看不见，GSEA 能抓到。两者互补，不是替代。
+
+**定义**。GSEA 关键词：排序清单、 running sum、ES/NES、leading edge。clusterProfiler 的 `GSEA()` 接口同族（知晓级：接口与思想，参数细节不考）。
+
+**示例**。
+
+```{r}
+#| label: ora-vs-gsea
+ora_vs_gsea <- data.frame(
+  维度 = c("输入", "捕获信号", "典型盲区"),
+  ORA = c("显著清单（0/1）", "清单内通路超额", "临界显著基因、方向"),
+  GSEA = c("全排序清单", "通路整体偏移", "个别强信号基因")
+)
+ora_vs_gsea
+```
+
+**边界**。解释边界四条：**统计显著 ≠ 生物学意义**（p 小的条目可能是凡俗通路如「细胞核」）；**冗余**（GO 祖先条目互相包含——`simplify()` 或按 IC 挑选）；**数据库偏差**（GO 注释偏爱研究多的基因）；**方向要读**（上调/下调分开跑，混跑会互相抵消）。
+
+## 一幅图看数据
+
+```{r}
+#| label: fig-l27-dotplot
+#| fig-alt: "GO BP 富集 dotplot 前 10 条目：横轴 GeneRatio（富集强度）、点大小为 Count、颜色为校正后 p 值，循环系统过程条目居首——生物结论需结合领域解读"
+suppressPackageStartupMessages({
+  library(clusterProfiler); library(org.Hs.eg.db)
+})
+deg <- read.csv("data/deg_limma.csv", row.names = 1)
+sig_ez <- suppressWarnings(bitr(rownames(deg[deg$adj.P.Val < 0.05, ]),
+    fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)$ENTREZID)
+universe <- suppressWarnings(bitr(rownames(deg), fromType = "ENSEMBL",
+    toType = "ENTREZID", OrgDb = org.Hs.eg.db)$ENTREZID)
+ego <- enrichGO(gene = sig_ez, universe = universe, OrgDb = org.Hs.eg.db,
+                ont = "BP", pAdjustMethod = "BH", readable = TRUE)
+dotplot(ego, showCategory = 10) +
+  ggplot2::ggtitle("GO BP：dex 处理差异基因（前 10 条目）")
+```
+
+图 `@fig-l27-dotplot` 是 S24 清单的生物学翻译初稿：循环系统/血管形态条目居前（气道组织对糖皮质激素反应的已知生物学）——**解读要与领域对话**，这正是「显著 ≠ 意义」的练习场。
+
+# 课堂实践
+
+::: {.practice-box}
+
+**微实践（5′）**：一行代码——S24 清单经 bitr 后丢失多少基因？
+
+**当堂任务（25′）——deg_limma 的 GO ORA 报告**
+
+使用 `data/deg_limma.csv`（S24 快照）。完成：
+
+1. **转换与 ORA**（10′）：bitr 两清单（损耗报告）；enrichGO（BP、BH、universe=全表转换集）；记录条目数。
+2. **解读**（8′）：dotplot 前 10 条目（fig-alt）；挑 2 条目写「GeneRatio/Count/p.adjust 三件套」解读；冗余示例（找两个相近条目）。
+3. **边界段**（7′）：5 句——背景选择依据、ORA vs GSEA 适用、显著≠意义的两条证据（凡俗条目/冗余）、GSEA 展望一句。
+
+::: {.details}
+<details>
+<summary>提示（先独立尝试 5 分钟再展开）</summary>
+
+- 两清单各 bitr 一次；损耗 = length 差值，写进报告。
+- enrichGO 约 6–16 秒：分块跑（bitr 一块、enrichGO 一块），单块 <15s 纪律仍成立。
+- dotplot 需要 ggplot2（已装）；标题写清清单来源。
+- 冗余示例：GO 条目的祖先关系（「免疫应答」与其子条目）。
+</details>
+
+**验收标准**
+
+- [ ] 转换损耗如实报告（sig `r 4702`/`r length(read.csv("data/deg_limma.csv", row.names=1)[read.csv("data/deg_limma.csv", row.names=1)$adj.P.Val < 0.05, ])`，universe `r 13526`）；
+- [ ] dotplot 有 fig-alt；GO 条目数 = `r 711`（±50）；
+- [ ] 两个条目的三件套解读 + 冗余示例；
+- [ ] 边界段四条齐；`results-l27.qmd` 渲染提交。
+
+**自检清单**：背景选对了吗（S24 过滤口径）？损耗报告了吗？条目解读带领域对话了吗？
+
+**当堂交付物**：`results-l27.qmd`（dotplot + 解读段）。
+
+**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
+:::
+
+:::
+
+# 常见误区
+
+1. **「背景用全基因组最保险」**。为什么错：检验实际发生在过滤后的基因集上，背景用全集会把未测基因算进 N——超几何的「随机抽样」前提被破坏，显著性被系统性稀释（来源：富集分析方法学共识）。**正确理解**：背景 = 过滤后清单经同一 ID 转换的集合。诊断题：过滤后 15000、背景用 20000，p 值会偏大还是偏小？
+2. **「ID 转换损耗无所谓」**。为什么错：一对多与查不到的损耗**不对称地**改变 k 与 N——清单与背景损耗不同步时 ORA 系统性偏倚（来源：bitr 文档与常见报告缺陷）。**正确理解**：两清单同一转换 + 损耗数字进报告。诊断题：清单丢 5%、背景丢 20%——比值往哪偏？
+3. **「GSEA 比 ORA 高级，直接用 GSEA」**。为什么错：两者输入与回答的问题不同；GSEA 需要可靠的全排序（低信号时排序本身是噪声）（来源：Subramanian 2005 与 ORA 原文）。**正确理解**：有清晰阈值清单用 ORA、有可信排序用 GSEA，或两者互证。诊断题：只有 30 个显著基因、其余全不显著——适合 GSEA 吗？
+4. **「p.adjust 最小的条目就是结论」**。为什么错：凡俗条目（细胞核、翻译）与冗余条目（GO 祖先链）常年霸榜；生物学解读必须过「领域对话」这道闸（来源：本讲解释边界）。**正确理解**：simplify 去冗余 + 排除凡俗 + 领域文献对照。诊断题：「cellular process」p=1e-40——写进结论吗？
+
+# 小结
+
+- ORA = 超几何：「清单抽到某通路是否异常」；**背景 = 检验时的实际集合**。
+- bitr 两清单同转换；损耗如实报告。
+- dotplot 三件套：GeneRatio/Count/p.adjust；冗余用 simplify。
+- GSEA 吃排序、抓整体偏移；与 ORA 互补。
+- 四条解释边界：背景、损耗、冗余、显著 ≠ 意义。
+
+# 自测
+
+1. 超几何检验的四个数（N/M/n/k）各是什么？
+2. 背景为什么必须用过滤后清单？
+3. bitr 损耗为什么必须报告？
+4. GSEA 能看见 ORA 的什么盲区？
+5. 四条解释边界各举一例。
+
+::: {.details}
+<details>
+<summary>自测答案（先独立作答，再展开核对）</summary>
+
+1. N=背景全集、M=通路基因数（背景中）、n=清单大小、k=清单内通路基因数。
+2. 检验发生在过滤集合上；用全集稀释显著性、破坏超几何前提。
+3. 一对多与查不到的损耗在两清单不对称时扭曲 k/N 比值。
+4. 小而一致的变化（每基因略不显著但方向一致）——ORA 的 0/1 输入看不见。
+5. 背景（过滤口径）、损耗（不对称转换）、冗余（GO 祖先链）、凡俗条目（细胞核/翻译）。
+</details>
+
+:::
+
+# 延伸阅读
+
+- **必读** clusterProfiler 书「Over-Representation Analysis」+「GSEA」章（约 50 分钟）
+- **选读** @wu2021clusterprofiler 摘要与图 1（约 20 分钟）
+- **选读** `?enrichGO`、`?bitr` 帮助页（约 15 分钟）
+- **中文替代** Yu 实验室书籍即中文原版——直接阅读推荐章节
+
+---
+
+::: {.session-meta}
+[← 上一讲：S26 GRanges](lecture-26-genomic-ranges.qmd) ｜ [下一讲：S28 生存分析](lecture-28-survival-analysis.qmd) ｜ [下载本讲 PPTX](../slides/lecture-27-enrichment-analysis.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [输入：`data/deg_limma.csv`（S24）](../data/README.md)
+:::
+

@@ -28,7 +28,7 @@ source("R/fonts.R")
 
 差异表达回答「哪些基因变了」；ChIP/ATAC/变异分析要回答「**信号落在基因组的哪里**」——坐标与区间是另一套语言。`GRanges` 是它的标准词汇：染色体 + 起止 + 链 + 注释，向量化地做「重叠、取 promoter、按注释打标签」。
 
-本讲自带一个轻量教学案例（`chip_peaks.csv` + `gene_model.csv`，合成坐标）：10 个 peak、12 个基因模型，包括 `chrM`、星号链、远端 peak 等真实世界会遇到的边角。生产场景把基因模型换成 TxDb 注释包（S27 的 org.Hs.eg.db 同族），**语言不变、字典换大**。
+本讲自带一个轻量教学案例（`chip_peaks.csv` + `gene_model.csv`，合成坐标）：10 个 peak、12 个基因模型，包括 `chrM`、星号链、远端 peak（距最近基因 >3 kb）等真实世界会遇到的边角。生产场景把基因模型换成 TxDb 注释包（S27 的 org.Hs.eg.db 同族），**语言不变、字典换大**。
 
 # 学习目标
 
@@ -141,7 +141,7 @@ ans[1:5, ]
 
 ```{r}
 #| label: fig-l26-peaks
-#| fig-alt: "chr1 与 chr2 上 peak（琥珀三角）与基因模型（青绿条）的示意图：peak02 落在 GENE2 躯体内、peak01 在 GENE1 promoter 区、peak10 落在远端无基因区域——三类位置关系同框"
+#| fig-alt: "chr1 上三个 peak（琥珀条带）与基因模型（青绿条带）：peak01 在 GENE1 基因体内、距其启动子窗口右端差 1 bp；peak02 同时落在 GENE2 的启动子窗口与基因体内；peak03 远离基因（距最近基因 3.8 kb）——三类位置关系同框"
 d1 <- peaks[peaks$seqnames == "chr1", ]
 g1 <- genes[genes$seqnames == "chr1", ]
 plot(0, 0, type = "n", xlim = c(0, 21000), ylim = c(0.5, 3.5),
@@ -149,13 +149,13 @@ plot(0, 0, type = "n", xlim = c(0, 21000), ylim = c(0.5, 3.5),
      main = "peak 与基因模型的位置关系")
 segments(g1$start, 2, g1$end, 2, lwd = 6, col = "#1f6f6b")
 text((g1$start + g1$end) / 2, 2.25, g1$symbol, cex = 0.8)
-segments(d1$start, 1, d1$start + d1$width, 1, lwd = 6, col = "#b7791f")
+segments(d1$start, 1, d1$start + d1$width - 1, 1, lwd = 6, col = "#b7791f")
 text((d1$start + d1$width) / 2, 0.7, d1$peak_id, cex = 0.8)
 legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
        legend = c("基因模型", "ChIP peak"))
 ```
 
-图 `@fig-l26-peaks` 把三种位置关系画在一条染色体上：体内（GENE2）、promoter（GENE1）、远端（peak10）——区间运算就是把这三种判断**自动化**。
+图 `@fig-l26-peaks` 把位置关系画在一条染色体上：peak01 在 GENE1 基因体内、距其启动子窗口右端差 1 bp；peak02 同时落在 GENE2 的启动子窗口与基因体内（promoters 的 200bp 下游与基因体重叠——窗口定义要写进注释）；peak03 远离基因。全库 10 个 peak 里 8 个有启动子命中、1 个远端（3.8 kb）——区间运算就是把这些判断**自动化**。
 
 # 课堂实践
 
@@ -169,7 +169,7 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 
 1. **构建与核对**（8′）：双 GRanges 构建（含 mcols）；`seqlevels` 对齐；打印每对象 width 总和。
 2. **区间运算**（9′）：promoters(±2kb/200bp) + findOverlaps(ignore.strand=TRUE) + countOverlaps（每基因 peak 数）+ `distanceToNearest`（每个 peak 到最近基因的距离）。
-3. **注释表**（8′）：peak×最近基因×距离×是否 promoter 的汇总表；标出「远端 peak」；一句版本一致性说明。
+3. **注释表**（8′）：peak×最近基因×距离×是否 promoter 的汇总表；标出「远端 peak（距最近基因 >3 kb）」；一句版本一致性说明。
 
 ::: {.details}
 <details>
@@ -177,7 +177,7 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 
 - promoters(gmodel, upstream=2000, downstream=200)：− 链基因自动换向——打印核对方位。
 - distanceToNearest 默认 ignore.strand=FALSE；peak 有 * 链时传 TRUE。
-- 远端判定：distance > 5000 bp 即「远端候选」（阈值写进注释）。
+- 远端判定：distance > 3000 bp 即「远端候选」（阈值写进注释）。
 - chrM 的 MT-GENE 与 peak09（* 链）的匹配结果是 ignore.strand 的活教材。
 </details>
 
@@ -185,15 +185,17 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 
 - [ ] 双 GRanges 构建成功：`length(gr)` = `r length(gr)`、`length(gmodel)` = `r length(gmodel)`；
 - [ ] promoter 内 peak 数 = `r {hits2 <- findOverlaps(promoters(gmodel, 2000, 200), gr, ignore.strand=TRUE); length(unique(subjectHits(hits2)))}`（去重后）；
-- [ ] 注释表含 peak/gene/distance/is_promoter 四列；远端 peak 被标出（`r {dt <- distanceToNearest(gr, gmodel, ignore.strand = TRUE); sum(mcols(dt)$distance > 5000)}` 个，阈值 5kb）；
+- [ ] 注释表含 peak/gene/distance/is_promoter 四列；远端 peak（距最近基因 >3 kb）被标出（共 `r {dt <- distanceToNearest(gr, gmodel, ignore.strand = TRUE); sum(mcols(dt)$distance > 3000)}` 个）；
 - [ ] 版本一致性说明一句（教学数据同标签；生产场景 TxDb 配对）；
 - [ ] `results-l26.qmd` 渲染提交。
 
-**自检清单**：坐标约定我说清了吗？promoter 沿基因链了吗？远端 peak 我标了吗？
+**自检清单**：坐标约定我说清了吗？promoter 沿基因链了吗？远端 peak（距最近基因 >3 kb） 我标了吗？
 
 **当堂交付物**：`results-l26.qmd`（构建 + 区间运算 + 注释表）。
 
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
+:::
+
 :::
 
 # 常见误区
@@ -229,6 +231,8 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 4. 能——ignore.strand 忽略链差异（* 与任意链按坐标判重叠）。
 5. 跨版本坐标系统不同，错位重叠不报错——「沉默的错误」最危险；必须配对版本或 liftOver。
 </details>
+
+:::
 
 # 延伸阅读
 

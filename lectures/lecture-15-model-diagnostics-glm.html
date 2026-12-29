@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="keywords" content="residuals, cooks-distance, anova, glm">
+<meta name="description" content="四大假设与残差诊断、Cook’s D 与影响点、变换修正路径、嵌套 F 检验与模型报告规范（45′ 讲授 + 45′ 正式上机）">
+
+<title>第 15 讲 · 模型诊断、ANOVA 与广义线性模型初步 – R语言数据分析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../lectures/lecture-16-distances-standardization.html" rel="next">
+<link href="../lectures/lecture-14-multiple-regression.html" rel="prev">
+<link href="../assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8726a2a4d0631c0cf6018cfcb7f5f153.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<meta property="og:title" content="第 15 讲 · 模型诊断、ANOVA 与广义线性模型初步 – R语言数据分析">
+<meta property="og:description" content="四大假设与残差诊断、Cook’s D 与影响点、变换修正路径、嵌套 F 检验与模型报告规范（45′ 讲授 + 45′ 正式上机）">
+<meta property="og:image" content="https://csu-dbi.github.io/bioinfo-r4ds-2027/lectures/lecture-15-model-diagnostics-glm_files/figure-html/diag-sick-plot-1.png">
+<meta property="og:site_name" content="R语言数据分析">
+<meta property="og:image:alt" content="残差对拟合值散点图：右下方一团压缩、右上方向上张开呈喇叭形，且 D07 高影响点悬于右下远处——异方差与影响点同框的诊断图">
+<meta property="og:image:height" content="960">
+<meta property="og:image:width" content="1344">
+</head>
+
+<body class="nav-sidebar docked nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">R语言数据分析</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">首页</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../schedule.html"> 
+<span class="menu-text">课程地图</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../syllabus.html"> 
+<span class="menu-text">教学大纲</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">讲义</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-">    
+        <li>
+    <a class="dropdown-item" href="../modules/module-01-foundations.html">
+ <span class="dropdown-text">M1 · 数据科学工作流</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-02-inference.html">
+ <span class="dropdown-text">M2 · 从不确定性到证据</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-03-modeling.html">
+ <span class="dropdown-text">M3 · 建模与探索</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-04-genomics.html">
+ <span class="dropdown-text">M4 · 基因组学数据科学</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-05-capstone.html">
+ <span class="dropdown-text">M5 · 机器学习与综合实践</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu--1" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">大作业</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu--1">    
+        <li>
+    <a class="dropdown-item" href="../assignments/index.html">
+ <span class="dropdown-text">总览与时间线</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment-1.html">
+ <span class="dropdown-text">大作业 1 · 综合数据分析报告</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment-2.html">
+ <span class="dropdown-text">大作业 2 · 高通量项目/文献批判</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/rubrics.html">
+ <span class="dropdown-text">评分标准（rubric）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/variants/index.html">
+ <span class="dropdown-text">变体库</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu--2" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">指南</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu--2">    
+        <li>
+    <a class="dropdown-item" href="../guides/setup.html">
+ <span class="dropdown-text">环境安装（第 0 讲）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/quarto.html">
+ <span class="dropdown-text">Quarto 使用</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/git.html">
+ <span class="dropdown-text">Git 最小指南</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/submit.html">
+ <span class="dropdown-text">提交指南</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/ai-learning.html">
+ <span class="dropdown-text">AI 辅助学习</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/faq.html">
+ <span class="dropdown-text">FAQ</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../ai-policy.html">
+ <span class="dropdown-text">AI 使用与学术诚信</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../resources.html"> 
+<span class="menu-text">资源</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/CSU-DBI/bioinfo-r4ds-2027"> <i class="bi bi-github" role="img" aria-label="GitHub 仓库">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/lecture-12-matrix-algebra-design-matrix.html">M3 · 建模与探索</a></li><li class="breadcrumb-item"><a href="../lectures/lecture-15-model-diagnostics-glm.html">第 15 讲 · 模型诊断、ANOVA 与广义线性模型初步</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#" aria-expanded="true">
+ <span class="menu-text">M1 · 数据科学工作流</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-01-r-and-rstudio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 01 讲 · R 与 RStudio 工作流</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-02-objects-and-quarto.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 02 讲 · 对象、向量化与可重复报告入门</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-03-import-and-dplyr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 03 讲 · 数据导入与 dplyr 数据操作</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-04-tidyr-ggplot2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 04 讲 · tidyr 长宽转换与 ggplot2 图形语法</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#" aria-expanded="true">
+ <span class="menu-text">M2 · 从不确定性到证据</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-05-eda-robust-stats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 05 讲 · 探索性数据分析（EDA）与稳健统计</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-06-random-variables-distributions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 06 讲 · 随机变量与概率分布</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-07-clt-overdispersion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 07 讲 · 中心极限定理、过度离散与分布诊断</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-08-estimation-hypothesis-testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 08 讲 · 参数估计、置信区间与假设检验框架</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-09-t-tests-nonparametric.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 09 讲 · t 检验、非参数检验与效应量</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-10-multiple-testing-fdr.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 10 讲 · 多重检验校正与 FDR</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-11-power-monte-carlo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 11 讲 · 统计功效与蒙特卡洛模拟</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#" aria-expanded="true">
+ <span class="menu-text">M3 · 建模与探索</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-12-matrix-algebra-design-matrix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 12 讲 · 矩阵代数与设计矩阵</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-13-simple-linear-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 13 讲 · 简单线性回归</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-14-multiple-regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 14 讲 · 多元线性回归、分类变量与交互作用</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-15-model-diagnostics-glm.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">第 15 讲 · 模型诊断、ANOVA 与广义线性模型初步</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-16-distances-standardization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 16 讲 · 距离度量、标准化与相异度</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-17-pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 17 讲 · 主成分分析（PCA）</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-18-clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 18 讲 · 聚类分析：层次聚类与 k-means</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#" aria-expanded="true">
+ <span class="menu-text">M4 · 基因组学数据科学</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-19-bioconductor-summarizedexperiment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 19 讲 · Bioconductor 入门与 SummarizedExperiment</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-20-design-confounding-normalization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 20 讲 · 实验设计、混杂因素与数据标准化</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-21-batch-effects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 21 讲 · 批次效应识别与校正</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-22-bayes-empirical-bayes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 22 讲 · 贝叶斯统计与经验贝叶斯</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-23-high-throughput-count-models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 23 讲 · 高通量计数数据与差异表达模型</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-24-limma-voom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 24 讲 · limma-voom 差异表达实战</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-25-deseq2-edger.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 25 讲 · DESeq2 / edgeR 差异表达与结果解读</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-26-genomic-ranges.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 26 讲 · 基因组范围与注释（GRanges）</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-27-enrichment-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 27 讲 · 富集分析与功能注释</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-28-survival-analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 28 讲 · 生存分析</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#" aria-expanded="true">
+ <span class="menu-text">M5 · 机器学习与综合实践</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-29-ml-foundations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 29 讲 · 机器学习建模基础</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-30-ml-validation-omics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 30 讲 · 机器学习实战：组学分类与模型评估</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-31-capstone-workshop.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 31 讲 · 综合案例分析与项目工作坊</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../lectures/lecture-32-presentations-review.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">第 32 讲 · 大作业汇报、互评与课程总结</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../lectures/lecture-12-matrix-algebra-design-matrix.html">M3 · 建模与探索</a></li><li class="breadcrumb-item"><a href="../lectures/lecture-15-model-diagnostics-glm.html">第 15 讲 · 模型诊断、ANOVA 与广义线性模型初步</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">第 15 讲 · 模型诊断、ANOVA 与广义线性模型初步</h1>
+<p class="subtitle lead">给模型做体检</p>
+</div>
+
+<div>
+  <div class="description">
+    四大假设与残差诊断、Cook’s D 与影响点、变换修正路径、嵌套 F 检验与模型报告规范（45′ 讲授 + 45′ 正式上机）
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>residuals, cooks-distance, anova, glm</p>
+  </div>
+</div>
+
+</header>
+
+
+<section id="本讲导读" class="level1">
+<h1>本讲导读</h1>
+<div class="session-meta">
+<p><span class="session-badge">第 15 讲</span> 模块 M3 · 建模与探索 ｜ 大纲条目 9（掌握）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ <a href="../slides/lecture-15-model-diagnostics-glm.pptx">下载本讲 PPTX</a> ｜ <a href="../modules/module-03-modeling.html">模块导览</a></p>
+</div>
+<p>S13–S14 你拟合了两批模型——但「拟合出了数」不等于「模型可信」。今天给模型做<strong>体检</strong>：四大假设（线性、独立、等方差、正态残差）逐项检查；Cook’s D 揪出「一个人改变结论」的影响点；<code>anova()</code> 嵌套 F 给 S14 的模型阶梯下正式判决。体检不是走过场：合成教学数据 <code>diag_sick.csv</code>（真值已知）（真值已知）的裸模型斜率 0.71，体检+修正后 0.85——<strong>诊断直接改变结论</strong>。</p>
+<p>大纲的「广义线性模型思想」以知晓级收尾：连接函数一句话 + logistic/Poisson 各一行代码，为 S23 计数模型铺路。这也是 A1（S18 截止）前最后一次方法论课——你的报告必须有体检段落。</p>
+</section>
+<section id="学习目标" class="level1">
+<h1>学习目标</h1>
+<p>完成本讲后，你应该能够：</p>
+<ol type="1">
+<li><strong>LO15-1</strong> 能用残差-拟合图、Q-Q 图诊断线性模型四大假设并说明违背后果；</li>
+<li><strong>LO15-2</strong> 能用 Cook’s D 识别离群/高杠杆/影响点，并选择变换或移除路径修正；</li>
+<li><strong>LO15-3</strong> 能用嵌套 F 检验（<code>anova()</code>）比较模型并按规范报告（含局限）。</li>
+</ol>
+</section>
+<section id="时间安排" class="level1">
+<h1>时间安排</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>环节</th>
+<th style="text-align: center;">时长</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开场</td>
+<td style="text-align: center;">5′</td>
+<td>「有病」数据集亮相（真值已知）</td>
+</tr>
+<tr class="even">
+<td>概念讲授</td>
+<td style="text-align: center;">20′</td>
+<td>四大假设与残差诊断 → Cook’s D 与修正路径</td>
+</tr>
+<tr class="odd">
+<td>微实践</td>
+<td style="text-align: center;">5′</td>
+<td>一行 Cook’s D 小练（计入实践）</td>
+</tr>
+<tr class="even">
+<td>概念讲授</td>
+<td style="text-align: center;">15′</td>
+<td>嵌套 F（anova）→ 报告规范 + GLM 知晓级</td>
+</tr>
+<tr class="odd">
+<td>当堂实践</td>
+<td style="text-align: center;">40′</td>
+<td>正式上机：diag_sick 的体检 + 修正报告</td>
+</tr>
+<tr class="even">
+<td>小结</td>
+<td style="text-align: center;">5′</td>
+<td>要点回顾 + 预习卡</td>
+</tr>
+</tbody>
+</table>
+<p><strong>文本等价物</strong>：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲为第 7 次正式上机（45′）。</p>
+</section>
+<section id="核心概念" class="level1">
+<h1>核心概念</h1>
+<section id="概念一-四大假设与残差诊断" class="level3">
+<h3 class="anchored" data-anchor-id="概念一-四大假设与残差诊断">概念一 · 四大假设与残差诊断</h3>
+<div class="concept-anchor">
+<p>情境 → 直觉 → 定义 → 示例 → 边界</p>
+</div>
+<p><strong>情境</strong>。线性模型的全部推断（SE、CI、p）建立在四个假设上：<strong>线性</strong>（E[y|x] 是直线）、<strong>独立</strong>（样本互不牵连）、<strong>等方差</strong>（残差散布处处相同）、<strong>正态残差</strong>（尾部的推断语言）。它们不是道德条款——<strong>违背后果各不相同</strong>。</p>
+<p><strong>直觉</strong>。假设看不见，<strong>残差看得见</strong>：残差 = 数据 − 模型；假设违背的信号全藏在残差的形状里。残差-拟合图管线性+等方差，Q-Q 图管正态（S07 的体检工具复用），独立性看设计。</p>
+<p><strong>定义</strong>。诊断三件套：<code>plot(fit, which = 1)</code>（残差 vs 拟合：应无趋势、无喇叭）、<code>which = 2</code>（Q-Q：贴线）、<code>which = 3</code>（尺度-位置：等方差）。漏斗形 = 异方差（SE 不可信）；弯曲 = 非线性（漏项/需变换）。</p>
+<p><strong>示例</strong>。</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/diag_sick.csv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose, <span class="at">data =</span> d)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit<span class="sc">$</span>fitted.values, fit<span class="sc">$</span>residuals, <span class="at">pch =</span> <span class="dv">16</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>     <span class="at">col =</span> <span class="fu">ifelse</span>(<span class="fu">cooks.distance</span>(fit) <span class="sc">&gt;</span> <span class="dv">4</span> <span class="sc">/</span> <span class="fu">nrow</span>(d), <span class="st">"#b7791f"</span>, <span class="st">"#1f6f6b"</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"拟合值"</span>, <span class="at">ylab =</span> <span class="st">"残差"</span>, <span class="at">main =</span> <span class="st">"diag_sick：残差 vs 拟合值"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(fit<span class="sc">$</span>fitted.values[<span class="dv">7</span>], fit<span class="sc">$</span>residuals[<span class="dv">7</span>], <span class="st">"D07"</span>, <span class="at">pos =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"#b7791f"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lecture-15-model-diagnostics-glm_files/figure-html/diag-sick-plot-1.png" class="img-fluid figure-img" alt="残差对拟合值散点图：右下方一团压缩、右上方向上张开呈喇叭形，且 D07 高影响点悬于右下远处——异方差与影响点同框的诊断图" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>边界</strong>。诊断看<strong>形状模式</strong>不看单点；正态性检验的 p 值在大 n 时对微小偏离过敏（S07 结论复用）。异方差的实用解法是稳健标准误或变换——不慌，先看再治。独立性无法从残差看出来，只能靠设计（配对/批次要进模型）。</p>
+</section>
+<section id="概念二-cooks-d-与修正路径" class="level3">
+<h3 class="anchored" data-anchor-id="概念二-cooks-d-与修正路径">概念二 · Cook’s D 与修正路径</h3>
+<div class="concept-anchor">
+<p>情境 → 直觉 → 定义 → 示例 → 边界</p>
+</div>
+<p><strong>情境</strong>。D07（最高剂量、响应异常偏低）一个人把斜率从 0.85 拖到 0.71——它是<strong>高杠杆</strong>（x 远离中心）+ <strong>离群</strong>（y 偏离趋势）的合体，即<strong>影响点</strong>。</p>
+<p><strong>直觉</strong>。Cook’s D = 「删掉这个点，所有系数移动多远」的标准化总距离。经验线 4/n（本数据 = 0.1）：超线者进入候选名单，<strong>进名单 ≠ 定罪</strong>——判决靠回到数据来源（S05 纪律）。</p>
+<p><strong>定义</strong>。影响点三件套：离群（y 方向）、高杠杆（x 方向，<code>hatvalues()</code>）、影响（二者乘积效应，Cook’s D）。修正路径按序：<strong>核对原始记录 → 记录删除依据</strong> → 或<strong>变换</strong>（log 压偏态与方差）→ 或<strong>稳健方法</strong> → <strong>含/不含双报告</strong>（敏感性）。</p>
+<p><strong>示例</strong>。</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/diag_sick.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>f_raw <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose, <span class="at">data =</span> d)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>f_fix <span class="ot">&lt;-</span> <span class="fu">lm</span>(response <span class="sc">~</span> dose, <span class="at">data =</span> d, <span class="at">subset =</span> <span class="sc">-</span><span class="dv">7</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>f_log <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(response) <span class="sc">~</span> dose, <span class="at">data =</span> d, <span class="at">subset =</span> <span class="sc">-</span><span class="dv">7</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">raw =</span> <span class="fu">coef</span>(f_raw)[<span class="st">"dose"</span>], <span class="at">noD07 =</span> <span class="fu">coef</span>(f_fix)[<span class="st">"dose"</span>],</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">log_scale =</span> <span class="fu">coef</span>(f_log)[<span class="st">"dose"</span>],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">maxCook =</span> <span class="fu">max</span>(<span class="fu">cooks.distance</span>(f_raw)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      raw.dose     noD07.dose log_scale.dose        maxCook 
+     0.7116213      0.8544436      0.1102671      0.7300040 </code></pre>
+</div>
+</div>
+<p><strong>边界</strong>。log 变换<strong>改变问题本身</strong>（斜率语义变成「每单位剂量使 y 乘以 e^β」）——不是技术修边而是模型重述，必须重新解释；本数据 log 后斜率 0.11（每单位剂量的对数增量）与原尺度不可直接比较。删除必须有记录；「删到显著为止」是红线。</p>
+</section>
+<section id="概念三-嵌套-f-检验与模型报告规范" class="level3">
+<h3 class="anchored" data-anchor-id="概念三-嵌套-f-检验与模型报告规范">概念三 · 嵌套 F 检验与模型报告规范</h3>
+<div class="concept-anchor">
+<p>情境 → 直觉 → 定义 → 示例 → 边界</p>
+</div>
+<p><strong>情境</strong>。S14 的模型阶梯（m1→m2→m3）每级都加了变量——加得值不值？<code>anova(m1, m2)</code> 的嵌套 F 检验给出正式判决：新增变量集合对解释力的增量是否超出噪声。</p>
+<p><strong>直觉</strong>。F = 「新增变量的贡献」/「剩余噪声」；p 小 → 加这些变量值得。它是 S09 t 检验的多变量升级版（单变量时 F = t²）。</p>
+<p><strong>定义</strong>。<code>anova(小模型, 大模型)</code> 要求<strong>嵌套</strong>（大模型的变量包含小模型全部）；输出 F 与 p。报告规范五件套（A1 模板）：模型与假设体检 → 系数表（含 CI）→ 模型比较依据 → 局限（含诊断结果）→ 敏感性分析。</p>
+<p><strong>示例</strong>。</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/confounding_demo.csv"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>treatment <span class="ot">&lt;-</span> <span class="fu">factor</span>(d<span class="sc">$</span>treatment, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"placebo"</span>, <span class="st">"drug"</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>sex <span class="ot">&lt;-</span> <span class="fu">factor</span>(d<span class="sc">$</span>sex, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"male"</span>, <span class="st">"female"</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(sbp_drop <span class="sc">~</span> treatment <span class="sc">+</span> age, <span class="at">data =</span> d)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(sbp_drop <span class="sc">~</span> treatment <span class="sc">*</span> sex <span class="sc">+</span> age, <span class="at">data =</span> d)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m2, m3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Variance Table
+
+Model 1: sbp_drop ~ treatment + age
+Model 2: sbp_drop ~ treatment * sex + age
+  Res.Df    RSS Df Sum of Sq      F    Pr(&gt;F)    
+1     57 380.96                                  
+2     55 240.38  2    140.59 16.083 3.165e-06 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p><strong>边界</strong>。非嵌套模型（一个有 age、一个有 sex）不能比——那是 S29 的 AIC/交叉验证地盘；F 检验保护的是「嵌套增量」。本数据交互的 F ≈ 16（df = 2, 55）、p ≈ 3.2e-6——「加交互值得」有了正式证据。</p>
+</section>
+<section id="概念四-glm-思想知晓级" class="level3">
+<h3 class="anchored" data-anchor-id="概念四-glm-思想知晓级">概念四 · GLM 思想（知晓级）</h3>
+<p><strong>定义</strong>。GLM = 线性模型 + <strong>连接函数</strong>：换个分布换个链接，机器骨架不变——<code>family = binomial</code>（logistic，0/1 结局）、<code>family = poisson</code>（计数）。S23 的计数模型就是这个思想的高通量版。</p>
+<p><strong>示例</strong>。<code>glm(y_bin ~ x, family = binomial)</code> 一行——系数变成 log-odds 尺度（解读课在需要时展开）。</p>
+<p><strong>边界</strong>。本课程只要求：看到 <code>family =</code> 时知道「换了结局分布与链接」；推导与解读留给计数模型讲次。</p>
+</section>
+<section id="一幅图看数据" class="level2">
+<h2 class="anchored" data-anchor-id="一幅图看数据">一幅图看数据</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/diag_sick.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cd <span class="ot">&lt;-</span> <span class="fu">cooks.distance</span>(<span class="fu">lm</span>(response <span class="sc">~</span> dose, <span class="at">data =</span> d))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(cd, <span class="at">col =</span> <span class="fu">ifelse</span>(cd <span class="sc">&gt;</span> <span class="dv">4</span> <span class="sc">/</span> <span class="fu">length</span>(cd), <span class="st">"#b7791f"</span>, <span class="st">"#1f6f6b"</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">"Cook's D"</span>, <span class="at">main =</span> <span class="fu">paste0</span>(<span class="st">"影响点体检（4/n = "</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">round</span>(<span class="dv">4</span> <span class="sc">/</span> <span class="fu">length</span>(cd), <span class="dv">2</span>), <span class="st">"）"</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">names.arg =</span> <span class="fu">ifelse</span>(cd <span class="sc">&gt;</span> <span class="dv">4</span> <span class="sc">/</span> <span class="fu">length</span>(cd), <span class="fu">rownames</span>(d), <span class="st">""</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-l15-cooks" class="quarto-float quarto-figure quarto-figure-center anchored" width="672" alt="Cook 距离柱状图：D07 的 Cook's D 高达 0.73，远超 4/n=0.1 经验线，次高 D28 = 0.19 亦超 4/n = 0.1，其余合计约 0.63——单个影响点主导整条回归线">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-l15-cooks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lecture-15-model-diagnostics-glm_files/figure-html/fig-l15-cooks-1.png" id="fig-l15-cooks" class="img-fluid figure-img" alt="Cook 距离柱状图：D07 的 Cook's D 高达 0.73，远超 4/n=0.1 经验线，次高 D28 = 0.19 亦超 4/n = 0.1，其余合计约 0.63——单个影响点主导整条回归线" width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-l15-cooks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>图 <code>@fig-l15-cooks</code> 是「一个人改变结论」的可视化：D07 一根柱子独占 0.73，其余 39 人合计约 0.63——<strong>删除依据 + 含/不含双报告</strong>（S05 纪律）在此正式落地。</p>
+</section>
+</section>
+<section id="课堂实践" class="level1">
+<h1>课堂实践</h1>
+<div class="practice-box">
+<p><strong>微实践（5′）</strong>：一行代码——diag_sick 裸模型的最大 Cook’s D 是多少？超 4/n 了吗？</p>
+<p><strong>当堂任务（40′，正式上机）——diag_sick 体检报告</strong></p>
+<p>使用 <code>data/diag_sick.csv</code>（真值已知：真实斜率 0.8，方差随 x 增大，D07 被人为偏离 −6）。完成：</p>
+<ol type="1">
+<li><strong>体检</strong>（15′）：残差-拟合图、Q-Q、尺度-位置三联 + Cook’s D 柱状图；逐图写「哪个假设疑似违背、证据是什么」。</li>
+<li><strong>修正</strong>（15′）：剔除 D07（记录依据：最高剂量外的合成极值，敏感性双报告）重拟合；再拟合 log 版并<strong>重述解释</strong>；三者斜率并列。</li>
+<li><strong>规范报告</strong>（10′）：6–8 句——模型与体检结果 → 修正路径与依据 → 最终模型结论（斜率 0.85 与真值 0.8 对比）→ 局限与 GLM 展望一句。</li>
+</ol>
+<div class="details">
+<details>
+<summary>
+提示（先独立尝试 5 分钟再展开）
+</summary>
+<ul>
+<li>三联诊断：<code>par(mfrow=c(1,3))</code> + <code>plot(fit, which=c(1,2,3))</code>——R 自带版先看，再画自己版本的残差图（可加 fig-alt）。</li>
+<li>Cook’s D 判决线：4/n = 0.1；D07 的 D 值行内读取。</li>
+<li>log 版解释重述：「dose 每增 1，response 乘以 exp(β)≈…」——不是「增加 β」。</li>
+<li>报告模板五件套：体检 → 修正 → 结论 → 局限 → 敏感性。</li>
+</ul>
+</details>
+<p><strong>验收标准</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox">三联诊断图 + Cook 柱状图各有 label 与 fig-alt；</label></li>
+<li><label><input type="checkbox">三模型斜率并列：裸 = 0.71、剔 D07 = 0.85、log 尺度注明不可直接比；</label></li>
+<li><label><input type="checkbox">D07 删除依据可追溯（「合成极值，剂量外」）；含/不含双报告齐全；</label></li>
+<li><label><input type="checkbox">报告段含体检结果、修正路径、与真值 0.8 的对照、局限；</label></li>
+<li><label><input type="checkbox"><code>results-l15.qmd</code> 渲染提交。</label></li>
+</ul>
+<p><strong>自检清单</strong>：四大假设我能对着图逐一判读吗？我的删除决策可追溯吗？log 变换后我重述解释了吗？</p>
+<p><strong>当堂交付物</strong>：<code>results-l15.qmd</code>（诊断图集 + 修正报告）。</p>
+<p><strong>提交说明</strong>：课内按教师指引提交（电子收集）；补交规则见 <a href="../assessment.html">考核总览</a>。</p>
+</div>
+</div>
+</section>
+<section id="常见误区" class="level1">
+<h1>常见误区</h1>
+<ol type="1">
+<li><strong>「诊断就是跑一遍 plot(fit) 看看」</strong>。为什么错：不判读、不记录的体检等于没做；四张图必须各得一个「假设 verdict + 证据」（来源：报告规范要求）。<strong>正确理解</strong>：每图一句 verdict（如「残差-拟合图呈喇叭形 → 等方差违背」）。诊断题：Q-Q 两端翘、其余贴线——verdict 怎么写？</li>
+<li><strong>「高杠杆 = 离群 = 影响点」</strong>。为什么错：三个概念两两独立——杠杆看 x、离群看 y、影响是二者合成；高杠杆不偏离趋势的点 Cook’s D 很小（来源：回归诊断教材）。<strong>正确理解</strong>：用 Cook’s D 统一判影响，用 hatvalues 辅助定位杠杆来源。诊断题：x=15（其余 1–10）、y 完美贴线的点——三项指标各是什么？</li>
+<li><strong>「log 变换是免费的修正」</strong>。为什么错：变换改变结局尺度与参数语义（斜率从「增量」变「乘子」），还要求 y &gt; 0；不重述解释等于交了一份别人看不懂的报告（来源：本讲实测：log 斜率 0.11 vs 原尺度 0.85）。<strong>正确理解</strong>：变换 = 模型重述，解释必须跟着换。诊断题：log 斜率 0.11 的正确人话是什么？</li>
+<li><strong>「anova(m1, m2) 谁都能比」</strong>。为什么错：非嵌套模型没有公共增量子集，F 统计量无定义（来源：模型比较方法学）。<strong>正确理解</strong>：嵌套才用 anova；非嵌套用 AIC/CV（S29）。诊断题：<code>~age</code> 与 <code>~sex</code> 谁好——能用 anova 吗？</li>
+</ol>
+</section>
+<section id="小结" class="level1">
+<h1>小结</h1>
+<ul>
+<li>四大假设藏在残差形状里：趋势=线性、喇叭=等方差、Q-Q=正态、独立看设计。</li>
+<li>影响点 = 杠杆 × 离群；Cook’s D &gt; 4/n 进名单，判决回数据来源。</li>
+<li>修正路径：核对 → 记录删除 → 变换（重述解释！）→ 稳健方法 → 敏感性双报告。</li>
+<li>嵌套 F（anova）判决模型阶梯；非嵌套交给 AIC/CV。</li>
+<li>GLM = 线性模型 + 连接函数（binomial/poisson）——S23 的地基。</li>
+<li>报告五件套：体检 → 系数 → 比较 → 局限 → 敏感性（A1 模板）。</li>
+</ul>
+</section>
+<section id="自测" class="level1">
+<h1>自测</h1>
+<ol type="1">
+<li>四大假设各对应哪张诊断图的什么模式？</li>
+<li>Cook’s D 的经验线是什么？超线后第一动作是什么？</li>
+<li>log 变换后斜率 0.11 怎么用人话解释？与 0.85 可直接比吗？</li>
+<li>anova(m1, m2) 的前提与结论各是什么？</li>
+<li><code>glm(y, family=binomial)</code> 与 <code>lm(y~x)</code> 的骨架差别一句话。</li>
+</ol>
+<div class="details">
+<details>
+<summary>
+自测答案（先独立作答，再展开核对）
+</summary>
+<ol type="1">
+<li>线性→残差-拟合图弯曲；等方差→喇叭形；正态→Q-Q 偏离；独立→看设计（图看不出来）。</li>
+<li>4/n；超线进候选名单，第一动作是核对原始记录、留删除依据，不是删。</li>
+<li>「dose 每增 1，response 平均乘 e^0.11 ≈ 1.12」；与原尺度斜率不可直接比（尺度与语义都变了）。</li>
+<li>前提：m2 嵌套 m1（含其全部变量）；结论：新增变量集合的增量解释是否超出噪声（F、p）。</li>
+<li>加了连接函数与结局分布（family）；线性预测子的骨架不变。</li>
+</ol>
+</details>
+</div>
+</section>
+<section id="延伸阅读" class="level1">
+<h1>延伸阅读</h1>
+<ul>
+<li><strong>必读</strong> <em>Data Analysis for the Life Sciences</em>「Linear models」诊断部分（约 40 分钟）</li>
+<li><strong>必读</strong> <code>?plot.lm</code> 帮助页（六张官方诊断图导读，约 20 分钟）</li>
+<li><strong>选读</strong> <em>R for Data Science</em> (2e)「model」全章（约 30 分钟）<span class="citation" data-cites="wickham2023r4ds">@wickham2023r4ds</span></li>
+<li><strong>中文替代</strong> 《R语言实战》第 8 章「回归诊断」（约 25 分钟）</li>
+</ul>
+<hr>
+<div class="session-meta">
+<p><a href="../lectures/lecture-14-multiple-regression.html">← 上一讲：S14 多元回归与交互</a> ｜ <a href="../lectures/lecture-16-distances-standardization.html">下一讲：S16 距离度量、标准化与相异度</a> ｜ <a href="../slides/lecture-15-model-diagnostics-glm.pptx">下载本讲 PPTX</a> ｜ <a href="../modules/module-03-modeling.html">模块 M3</a> ｜ <a href="../schedule.html">课程地图</a> ｜ <a href="../assignments/index.html">📌 A1 截止 S18</a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/csu-dbi\.github\.io\/bioinfo-r4ds-2027\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../lectures/lecture-14-multiple-regression.html" class="pagination-link" aria-label="第 14 讲 · 多元线性回归、分类变量与交互作用">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">第 14 讲 · 多元线性回归、分类变量与交互作用</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../lectures/lecture-16-distances-standardization.html" class="pagination-link" aria-label="第 16 讲 · 距离度量、标准化与相异度">
+        <span class="nav-page-text">第 16 讲 · 距离度量、标准化与相异度</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/CSU-DBI/bioinfo-r4ds-2027/edit/main/lectures/lecture-15-model-diagnostics-glm.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CSU-DBI/bioinfo-r4ds-2027/blob/main/lectures/lecture-15-model-diagnostics-glm.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div></div></footer></body></html>

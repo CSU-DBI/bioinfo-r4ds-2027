@@ -74,7 +74,7 @@ d <- read.csv("data/expr_distance.csv")
 h <- hclust(dist(scale(as.matrix(d[, 3:8]))), method = "complete")
 plot(h, main = "树状图（complete 连接）", xlab = "", sub = "")
 rect.hclust(h, k = 2, border = c("#8a1c2b", "#1f6f6b"))
-abline(h = 12, lty = 2, col = "#b7791f", lwd = 2)
+abline(h = 4, lty = 2, col = "#b7791f", lwd = 2)
 table(d$subtype, cutree(h, k = 2))   # 仅供课后核对（无监督纪律）
 ```
 
@@ -137,9 +137,9 @@ c(diagonal_agreement = agree)
 
 ### 概念四 · 聚类热图（知晓级）
 
-**定义**。`heatmap(M, scale = "row")` = 层次聚类的行/列重排 + 热图：基因按表达模式聚列、样本按谱聚行，双色渐变 + 行/列树枝。pheatmap/ComplexHeatmap（大纲选学）是生产级替代。
+**定义**。`heatmap(M, scale = "column")` = 层次聚类的行/列重排 + 热图：基因按表达模式聚列、样本按谱聚行，双色渐变 + 行/列树枝。pheatmap/ComplexHeatmap（大纲选学）是生产级替代。
 
-**示例**。`heatmap(scale(as.matrix(d[, 3:8])))` 一行出图——注意 `scale = "row"` 对基因行标准化（S16 纪律的行版）。
+**示例**。`heatmap(as.matrix(d[, 3:8]), scale = "column")` 一行出图——矩阵的行是样本、列是基因，`scale = "column"` 对基因列标准化（列=变量，S16 纪律的矩阵版）。
 
 **边界**。热图配色（红蓝渐变）与树高截断都是选择；打印黑白可辨性照旧检查。
 
@@ -156,7 +156,7 @@ par(mfrow = c(1, 2), mar = c(3, 3, 2, 1))
 plot(h, main = "层次聚类（剪 k=2）", labels = FALSE, sub = "")
 rect.hclust(h, k = 2, border = c("#8a1c2b", "#1f6f6b"))
 plot(Ms[, 1], Ms[, 2], col = ifelse(km == 1, "#8a1c2b", "#1f6f6b"),
-     pch = 16, main = "k-means（k=2）", xlab = "gene1 (z)", ylab = "gene4 (z)")
+     pch = 16, main = "k-means（k=2）", xlab = "gene1 (z)", ylab = "gene2 (z)")
 ```
 
 图 `@fig-l18-compare` 是两条路线的合影：划分高度一致（对角率 100%），但**到达方式不同**——一致性好消息 + 方法差异意识，正是稳定性的第一课。
@@ -200,6 +200,8 @@ plot(Ms[, 1], Ms[, 2], col = ifelse(km == 1, "#8a1c2b", "#1f6f6b"),
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
 :::
 
+:::
+
 # 常见误区
 
 1. **「树状图剪几刀都行，随便选 k」**。为什么错：剪线位置是**假设**；不同 k 的簇成员完全不同，而树形还依赖连接方式与距离选择（来源：本讲换连接实验）。**正确理解**：k 由肘部/轮廓/领域知识共同论证，并在报告里声明。诊断题：complete 换 single，树形怎么变？
@@ -233,6 +235,8 @@ plot(Ms[, 1], Ms[, 2], col = ifelse(km == 1, "#8a1c2b", "#1f6f6b"),
 4. 聚类稳定（换配置一致）+ 外部变量关联（临床/注释）+ 机制可解释。
 5. 对基因行（或列）标准化后再配色聚类——S16 等权纪律的热图版。
 </details>
+
+:::
 
 # 延伸阅读
 

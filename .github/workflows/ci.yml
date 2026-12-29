@@ -63,10 +63,17 @@ jobs:
                              repos = "https://bioconductor.org/packages/release/bioc")
             stopifnot(packageVersion("BiocParallel") >= "1.48")
           '
-      - name: Install R dependencies (DESCRIPTION + pak, cached)
+      - name: Cache R library (explicit, shared across jobs)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/work/_temp/Library
+          key: r-lib-4.5.2-noble-${{ hashFiles('DESCRIPTION') }}-v1
+          restore-keys: |
+            r-lib-4.5.2-noble-
+      - name: Install R dependencies (DESCRIPTION + pak)
         uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
-          cache: true
+          cache: false
           extra-packages: |
             any::BiocManager
             any::sessioninfo
@@ -87,10 +94,17 @@ jobs:
         with:
           r-version: '4.5.2'
           use-public-rspm: true
-      - name: Install R dependencies (restores the deps job cache; no-op installs)
+      - name: Restore R library cache (from deps job)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /home/runner/work/_temp/Library
+          key: r-lib-4.5.2-noble-${{ hashFiles('DESCRIPTION') }}-v1
+          restore-keys: |
+            r-lib-4.5.2-noble-
+      - name: Install R dependencies (no-op when cache restored)
         uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
-          cache: true
+          cache: false
           extra-packages: |
             any::BiocManager
             any::sessioninfo

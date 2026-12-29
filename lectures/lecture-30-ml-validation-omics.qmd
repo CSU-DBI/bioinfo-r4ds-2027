@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 30 讲</span> 模块 M5 · 机器学习与综合实践 ｜ 大纲条目 19（了解）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-30-ml-validation-omics.pptx) ｜ [模块导览](../modules/module-05-capstone.qmd)
 :::
 
-S29 立了纪律，今天跑机器：`omics_ml.csv`（80 样本 × 30 特征，3 个真信号基因埋在 27 个噪声里——**真值已知**）上端到端走一遍「划分 → 折内预处理 → CV 调参 → 测试评估 → 模型比较」。两个主角：**glmnet**（正则化回归：岭与 LASSO，p≫n 的老朋友）与**随机森林**（树集成：非线性 + 自带变量重要性）；**caret** 是统一的指挥台。
+S29 立了纪律，今天跑机器：`omics_ml.csv`（80 样本 × 30 特征，3 个真信号基因埋在 27 个噪声里——**真值已知**）上端到端走一遍「划分 → 折内流程（本数据已近标准化，glmnet 内部自行标准化——无泄漏；真实数据要加 preProcess） → CV 调参 → 测试评估 → 模型比较」。两个主角：**glmnet**（正则化回归：岭与 LASSO，p≫n 的老朋友）与**随机森林**（树集成：非线性 + 自带变量重要性）；**caret** 是统一的指挥台。
 
 本讲的深层问题：弱信号小样本里，模型比较的「第一名」有多少是噪声？——答案藏在测试集指标与 CV SD 里。这也是 A2 Track E 的完整预演。
 
@@ -75,7 +75,8 @@ set.seed(2027)
 idx <- caret::createDataPartition(d$label, p = 0.75, list = FALSE)
 tr <- d[idx, ]; te <- d[-idx, ]
 cvfit <- cv.glmnet(as.matrix(tr[, -31]), tr$label, family = "binomial")
-coef(cvfit, s = "lambda.1se") |> (\(c) c[c@i + 1, ])() |> head(4)
+cat("lambda.min 非零系数:", sum(coef(cvfit, s = "lambda.min")[-1] != 0), "\n")
+cat("lambda.1se 非零系数:", sum(coef(cvfit, s = "lambda.1se")[-1] != 0), "\n")   # 弱信号下可能为 0：1SE 选出空模型是正常结果
 ```
 
 **边界**。LASSO 在相关特征间「随意挑一个」——解释时要查全部相关集（S14 共线性思想的正则化版）；λ.1se 与 λ.min 的选择是「简约 vs 性能」的权衡（报告里注明用了哪个）。
@@ -97,7 +98,8 @@ coef(cvfit, s = "lambda.1se") |> (\(c) c[c@i + 1, ])() |> head(4)
 ```{r}
 #| label: caret-demo
 library(caret)
-ctrl <- trainControl(method = "cv", number = 5)
+ctrl <- trainControl(method = "cv", number = 5,
+                     index = caret::createFolds(tr$label, k = 5))  # 显式折：glmnet 与 rf 同折可比
 fit_glm <- train(label ~ ., data = tr, method = "glmnet",
                  trControl = ctrl, tuneLength = 5)
 fit_rf <- train(label ~ ., data = tr, method = "rf",
@@ -139,12 +141,12 @@ perf
 
 ```{r}
 #| label: fig-l30-varimp
-#| fig-alt: "随机森林变量重要性前 8 名条形图：gene1/gene2/gene3（真信号）显著高于全部噪声基因——模型在弱信号小样本中抓到了真值"
-plot(varImp(fit_rf, top = 8), main = "随机森林变量重要性（前 8）",
-     col = "#1f6f6b", lwd = 2)
+#| fig-alt: "随机森林变量重要性 dotplot：gene1（100）、gene3（50.7）居前，gene2（26.5）弱于噪声基因 noise27（40.3）——弱信号在真实排名中可能被噪声淹没，重要性要对照真值读"
+plot(varImp(fit_rf), main = "随机森林变量重要性（全部 30 个特征）",
+     col = "#1f6f6b", lwd = 2)   # varImp.train 的 plot 会画全部变量（top 参数不生效）
 ```
 
-图 `@fig-l30-varimp` 是「真值已知」设计的回报：重要性前三正是埋进去的 gene1–3——模型不是玄学，它的眼睛可以被检查。
+图 `@fig-l30-varimp` 是「真值已知」设计的回报：gene1（100）与 gene3（50.7）稳居前两名；gene2（26.5）被噪声基因 noise27（40.3）压过——弱信号在真实排名里可能被淹没，重要性排名必须对照真值读，而不是照单全收。
 
 # 课堂实践
 
@@ -184,12 +186,14 @@ plot(varImp(fit_rf, top = 8), main = "随机森林变量重要性（前 8）",
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
 :::
 
+:::
+
 # 常见误区
 
 1. **「λ 越小模型越准」**。为什么错：λ→∞ 欠拟合、λ→0 过拟合；「准」只对训练集成立（来源：S29 U 形曲线的正则化版）。**正确理解**：λ 由 CV 选（λ.min/λ.1se），报告选哪个及理由。诊断题：λ.min 与 λ.1se 的测试表现差 0.03——选谁？为什么两可？
 2. **「随机森林不需要调参也不用标准化」**。为什么错：树对单调变换不敏感（免标准化 ✓）但 mtry/ntree 影响明显；「免调参」误解会让 OOB 虚高（来源：randomForest 文档）。**正确理解**：tuneLength 扫 mtry；树模型免标准化但免不了调参。诊断题：mtry=30（全特征）与 mtry=√30 的 OOB 差距说明什么？
 3. **「两个模型测试分差 0.05，森林胜出」**。为什么错：n_test=20 的准确率 SD ≈ ±0.1，差距在噪声带内——比较结论需要 SD/CI 论证（来源：S29 指标纪律）。**正确理解**：并列报告 + 「差距不超出噪声带」的表述。诊断题：如何让比较更有力？（重复划分/更多样本——诚实地说。）
-4. **「caret 的 trainControl 全默认就行」**。为什么错：默认不做分层抽样、不平衡数据 CV 折内比例失衡；classProbs 不开则算不了 AUC（来源：caret 文档）。**正确理解**：trainControl 里 sampling/selectionFunction 按需配置；配置本身就是报告的一部分。诊断题：case:control = 9:1 时 5 折 CV 不分层会怎样？
+4. **「caret 的 trainControl 全默认就行」**。为什么错：默认不做分层抽样、不平衡数据 CV 折内比例失衡；classProbs 不开时部分模型设置算不了概率，AUC 会报错——本例 glmnet/rf 恰好不依赖它（来源：caret 文档）。**正确理解**：trainControl 里 sampling/selectionFunction 按需配置；配置本身就是报告的一部分。诊断题：case:control = 9:1 时 5 折 CV 不分层会怎样？
 
 # 小结
 
@@ -218,12 +222,14 @@ plot(varImp(fit_rf, top = 8), main = "随机森林变量重要性（前 8）",
 5. 分层抽样（sampling/classProbs）与 CV 折数；方法选择（method=）与 tuneLength 记录。
 </details>
 
+:::
+
 # 延伸阅读
 
 - **必读** glmnet vignette「Regularized logistic regression」（约 40 分钟）
 - **选读** caret「Train Models」官方页（约 30 分钟）
 - **选读** 本仓库 [S29 讲义](lecture-29-ml-foundations.qmd)—— 纪律底座
-- **中文替代** 《R语言实战》第 20 章对应节（约 30 分钟）
+- **中文替代** 《R语言实战》机器学习相关章（版次待核实）对应节（约 30 分钟）
 
 ---
 
