@@ -242,5 +242,5 @@ for (s in c("male", "female")) {
 ---
 
 ::: {.session-meta}
-[← 上一讲：S13 简单线性回归](lecture-13-simple-linear-regression.qmd) ｜ [下一讲：S15 模型诊断、ANOVA 与 GLM 初步（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-14-multiple-regression.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A1 计划 S15 截止](../assignments/index.qmd)
+[← 上一讲：S13 简单线性回归](lecture-13-simple-linear-regression.qmd) ｜ [下一讲：S15 模型诊断、ANOVA 与 GLM 初步](lecture-15-model-diagnostics-glm.qmd) ｜ [下载本讲 PPTX](../slides/lecture-14-multiple-regression.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A1 计划 S15 截止](../assignments/index.qmd)
 :::

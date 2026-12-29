@@ -10,6 +10,7 @@
 | `drug_trial.csv` / `pain_paired.csv` | S09：独立两样本与配对设计的 t/Wilcoxon 检验 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_trial_data.R` |
 | `expression_age.csv` | S13：简单线性回归（表达量 ~ 年龄） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_expression_age.R` |
 | `confounding_demo.csv` | S14：混杂调整、哑变量、交互与 VIF（真实模型含 sex×treatment 交互 + 轻度年龄混杂） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_confounding_demo.R` |
+| `diag_sick.csv` | S15：模型诊断教学集（异方差 + 右偏 + 高影响点，真值已知） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_diag_sick.R` |
 
 ## 登记规则（AGENTS.md §2.5）
 
