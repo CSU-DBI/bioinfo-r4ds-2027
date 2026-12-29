@@ -1,7 +1,7 @@
 ---
 title: "R语言数据分析"
 subtitle: "R for Data Science · 280520Z10 · 中南大学生物医学信息系"
-description: "为生物信息学专业打造的 R 数据分析课程：解构概念与原理，示例驱动，每堂课 30%–50% 动手实践，当堂完成并提交。"
+description: "面向生物信息学专业的 R 数据分析课程：解构概念与原理，示例驱动，每堂课 30%–50% 动手实践（S32 除外），当堂完成并提交。"
 lang: zh
 ---
 
@@ -11,7 +11,7 @@ lang: zh
 
 # R语言数据分析
 
-**R for Data Science** — 用 32 次课、64 学时，带你从 RStudio 走到基因组学数据科学：解构概念与原理、真实生物医学示例驱动、每堂课 30%–50% 动手实践、作业当堂完成。
+**R for Data Science** — 用 32 次课、64 学时，带你从 RStudio 走到基因组学数据科学：解构概念与原理、真实生物医学示例驱动、每堂课 30%–50% 动手实践（S32 除外）、作业当堂完成。
 
 ::: {.hero-chips}
 64 学时 · 32 讲 · 16 学时上机 · 2 次大作业
@@ -19,7 +19,7 @@ lang: zh
 
 <div class="hero-cta">
 <a class="btn btn-primary btn-lg" href="guides/setup.qmd">① 三步开始：先装环境（第 0 讲）</a>
-<a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看本周预习卡与课程地图</a>
+<a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看课程地图与本讲预习要点</a>
 <a class="btn btn-outline-secondary btn-lg" href="syllabus.qmd">③ 带问题来课堂</a>
 </div>
 
@@ -43,7 +43,7 @@ lang: zh
 
 ::: {}
 **每堂课 30%–50% 动手**
-每讲 90 分钟里有 30–45 分钟是你自己在写代码、跑分析、出图——当堂完成并提交，不拖到课后。
+每讲 90 分钟里有 30–45 分钟是你自己在写代码、跑分析、出图——当堂完成并提交，不拖到课后（S32 汇报课除外，全堂是你们的主场）。
 :::
 
 ::: {}
@@ -53,11 +53,11 @@ lang: zh
 
 :::
 
-学习预算：课前 20′（预习卡）｜课中 90′｜课后 ≤ 2 h（大作业周 6–8 h）。
+学习预算：课前 20′（预习与延伸阅读）｜课中 90′｜课后 ≤ 2 h（大作业周 6–8 h）。
 
 ## 90 分钟的一堂课
 
-<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：开场 5 分钟，概念讲授约 25–45 分钟，微实践 5 分钟，当堂实践 25–40 分钟，小结 5 分钟；实践合计 30–45 分钟">
+<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：开场 5 分钟，概念讲授约 25–45 分钟，微实践 5 分钟，当堂实践 30–45 分钟，小结 5 分钟；实践合计 30–45 分钟">
   <div class="time-budget__lecture" style="flex: 5;">开场 5′</div>
   <div class="time-budget__lecture" style="flex: 25;">概念讲授</div>
   <div class="time-budget__practice" style="flex: 5;">微实践 5′</div>
@@ -66,7 +66,7 @@ lang: zh
   <div class="time-budget__lecture" style="flex: 5;">小结 5′</div>
 </div>
 
-文本等价物：**讲授约 45–60 分钟**（开场、概念、小结），**实践 30–45 分钟**（微实践 + 当堂实践，占 30%–50%）。每次课的精确预算见[课程地图](schedule.qmd)。
+文本等价物：**讲授约 45–60 分钟**（开场、概念、小结），**实践 30–45 分钟**（微实践 + 当堂实践，占 30%–50%；S32 为 90 分钟全实践）。每次课的精确预算见[课程地图](schedule.qmd)。
 
 ## 五段学习旅程
 

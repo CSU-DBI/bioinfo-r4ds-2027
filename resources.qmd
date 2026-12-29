@@ -12,7 +12,7 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | [*Data Analysis for the Life Sciences*, Irizarry & Love](https://genomicsclass.github.io/book/) | 生医统计叙事：推断、线性模型、批次、高维 | 仅引用来源；数据集注明出处 |
 | [*Modern Statistics for Modern Biology*, Holmes & Huber](https://www.huber.embl.de/msmb/) | 距离、聚类、PCA、模拟的现代统计视角 | 仅引用来源 |
 | [*The RBioc Book*, Davis, Shepherd & Morgan](https://seandavi.github.io/RBiocBook) | Bioconductor 对象（SE、GRanges）与工程实践 | CC BY 4.0；复用图/段署名 |
-| [*R for Bio Data Science*, DTU 22100](https://r4bds.github.io/) | 课程元素（Lab/Primer/Guide、AI 声明） | CC BY-NC-ND 4.0；仅借鉴结构 |
+| [*R for Bio Data Science*, DTU 22100/22160](https://r4bds.github.io/) | 课程元素（Lab/Primer/Guide、AI 声明） | CC BY-NC-ND 4.0；仅借鉴结构 |
 
 # 官方文档（遇到问题先查这里）
 
@@ -23,7 +23,7 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | tidyverse | <https://www.tidyverse.org/packages/> |
 | Bioconductor | <https://bioconductor.org/help/>（SummarizedExperiment、GenomicRanges、DESeq2、limma vignettes） |
 | clusterProfiler | <https://yulab-smu.top/biomedical-knowledge-mining-book/> |
-| survival / survminer | `?survival`（R 自带帮助） |
+| survival / survminer | survival 为 R 自带数据与帮助（`?survival`、`?coxph`）；survminer 见其 CRAN 文档 |
 
 # 官方教材（大纲指定）
 
@@ -34,5 +34,5 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | 生命科学中的R语言数据分析 | 978-7-04-059921-3 |
 
 ::: {.callout-note appearance="simple"}
-老师按你的话讲：大纲录入的参考书目较为片面，课程的素材以上表开放材料与互联网深度材料有机整合为准，讲义中会逐讲标注出处（必读 / 选读 / 中文替代 + 预计耗时）。
+官方大纲录入的参考书目偏传统，本课程的内容边界以官方大纲为准，讲义素材则取自上表的开放材料，并在每讲「延伸阅读」逐条标注出处（必读 / 选读 / 中文替代 + 预计耗时）。
 :::

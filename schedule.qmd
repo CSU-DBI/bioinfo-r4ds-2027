@@ -13,7 +13,7 @@ format:
 
 ```{r}
 #| label: tbl-schedule
-#| tbl-cap: "32 讲课程地图（讲授/实践/上机，单位：分钟）"
+#| tbl-cap: "32 讲课程地图（讲授/实践/上机，单位：分钟；占比 = 实践/90）"
 library(yaml)
 sched <- read_yaml("_data/schedule.yml")$sessions
 syn <- read_yaml("_data/syllabus.yml")$items
@@ -39,6 +39,7 @@ rows <- lapply(sched, function(s) {
     大纲 = paste0(syn[[s$syllabus_item]]$title, "（条目 ", s$syllabus_item, "）"),
     讲授 = s$time$lecture,
     实践 = s$time$practice,
+    占比 = paste0(round(s$time$practice / 90 * 100), "%"),
     上机 = s$time$formal_lab,
     当堂交付物 = s$deliverable,
     讲义 = lec_link,
