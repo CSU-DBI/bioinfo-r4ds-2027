@@ -84,6 +84,21 @@ def extract_main(html_path: Path) -> tuple[str, list[str]]:
     for link in main.find_all("link"):
         link.decompose()
     headings = [h.get_text(strip=True) for h in main.find_all("h2")]
+
+    # 链接修正：讲义互链 → 书内章节锚点；书外目标（作业/指南/网站页）→ 纯文本
+    lecture_ids = {
+        f.name.replace(".qmd", ""): f"chapters-{f.name.replace('.qmd', '.html')}"
+        for f in (ROOT / "lectures").glob("lecture-*.qmd")
+    }
+    for a in main.find_all("a"):
+        href = a.get("href", "")
+        if href.startswith("#") or href.startswith("http"):
+            continue
+        stem = Path(href).name.replace(".html", "").replace(".qmd", "")
+        if stem in lecture_ids:
+            a["href"] = f"#{lecture_ids[stem]}"
+        else:
+            a.replace_with(*a.contents)  # 书外目标降级为纯文本
     return main.decode(), headings
 
 

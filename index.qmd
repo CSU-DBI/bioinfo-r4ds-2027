@@ -136,7 +136,7 @@ cat('</div>\n')
 
 - 每讲页面内都有本讲 PPTX 按钮（与讲义同步更新）；
 - [下载全部 32 讲课件](downloads/r4ds-2027-slides.zip)（约 1.5 MB）；
-- **书籍版**（32 讲完整讲义合集）：[网页版](downloads/r4ds-2027-book/index.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub)。
+- **书籍版**（32 讲完整讲义合集）：[网页版](downloads/r4ds-2027-book.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub)。
 
 ## 教学团队与资源
 

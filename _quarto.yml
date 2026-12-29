@@ -8,6 +8,7 @@ project:
     - "**/*.md"
     - "!docs/**"        # 规划/设计文档仅存于仓库，不发布到课程网站
     - "!data-raw/**"    # 数据预处理脚本不渲染
+    - "!book/**"       # 书籍子项目有自己的渲染管线
     - "!/templates/**"  # 根目录脚手架模板不渲染（assignments/templates 是作业模板页，照常渲染）
 
 website:
