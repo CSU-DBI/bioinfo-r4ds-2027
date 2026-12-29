@@ -231,5 +231,5 @@ abline(v = c(-1, 1), lty = 3)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S24 limma-voom](lecture-24-limma-voom.qmd) ｜ [下一讲：S26 基因组范围与注释 GRanges（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-25-deseq2-edger.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [产物：双工具清单 → A2 Track A](../assignments/index.qmd)
+[← 上一讲：S24 limma-voom](lecture-24-limma-voom.qmd) ｜ [下一讲：S26 基因组范围与注释（GRanges）](lecture-26-genomic-ranges.qmd) ｜ [下载本讲 PPTX](../slides/lecture-25-deseq2-edger.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [产物：双工具清单 → A2 Track A](../assignments/index.qmd)
 :::

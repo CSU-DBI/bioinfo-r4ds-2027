@@ -95,6 +95,7 @@ website:
             - lectures/lecture-23-high-throughput-count-models.qmd
             - lectures/lecture-24-limma-voom.qmd
             - lectures/lecture-25-deseq2-edger.qmd
+            - lectures/lecture-26-genomic-ranges.qmd
         - text: "M5 · 机器学习与综合实践"
           contents: []
         - text: "课程地图"
