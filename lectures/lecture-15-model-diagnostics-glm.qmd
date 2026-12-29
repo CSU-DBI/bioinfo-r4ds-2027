@@ -241,5 +241,5 @@ barplot(cd, col = ifelse(cd > 4 / length(cd), "#b7791f", "#1f6f6b"),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S14 多元回归与交互](lecture-14-multiple-regression.qmd) ｜ [下一讲：S16 距离度量、标准化与相异度（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-15-model-diagnostics-glm.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A1 截止 S18](../assignments/index.qmd)
+[← 上一讲：S14 多元回归与交互](lecture-14-multiple-regression.qmd) ｜ [下一讲：S16 距离度量、标准化与相异度](lecture-16-distances-standardization.qmd) ｜ [下载本讲 PPTX](../slides/lecture-15-model-diagnostics-glm.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A1 截止 S18](../assignments/index.qmd)
 :::
