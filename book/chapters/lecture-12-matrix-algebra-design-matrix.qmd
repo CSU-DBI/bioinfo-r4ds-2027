@@ -1,0 +1,1 @@
+../../lectures/lecture-12-matrix-algebra-design-matrix.qmd

@@ -1,0 +1,1 @@
+../../lectures/lecture-17-pca.qmd
