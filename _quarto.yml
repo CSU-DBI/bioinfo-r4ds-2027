@@ -72,6 +72,7 @@ website:
           contents:
             - lectures/lecture-05-eda-robust-stats.qmd
             - lectures/lecture-06-random-variables-distributions.qmd
+            - lectures/lecture-07-clt-overdispersion.qmd
         - text: "M3 · 建模与探索"
           contents: []
         - text: "M4 · 基因组学数据科学"
