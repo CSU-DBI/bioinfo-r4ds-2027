@@ -39,10 +39,11 @@ jobs:
       - name: Validate content (lecture contract)
         run: python scripts/validate_content.py
 
-  render:
-    needs: qa-static
+  # Bioc 依赖在 Linux 无二进制可用，pak 源码编译整棵依赖树需 40-60 分钟——
+  # 拆成独立 job：安装一次并进 actions/cache，渲染 job 复用缓存（key 同源）。
+  deps:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7
@@ -62,7 +63,7 @@ jobs:
                              repos = "https://bioconductor.org/packages/release/bioc")
             stopifnot(packageVersion("BiocParallel") >= "1.48")
           '
-      - name: Install R dependencies (DESCRIPTION + pak)
+      - name: Install R dependencies (DESCRIPTION + pak, cached)
         uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           cache: true
@@ -71,7 +72,31 @@ jobs:
             any::sessioninfo
             any::knitr
             any::rmarkdown
-      - name: Setup Quarto 1.9.36
+
+  render:
+    needs: [qa-static, deps]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7
+        with:
+          persist-credentials: false
+      - name: Setup R 4.5.2 (Posit Package Manager binaries)
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+      - name: Install R dependencies (restores the deps job cache; no-op installs)
+        uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
+        with:
+          cache: true
+          extra-packages: |
+            any::BiocManager
+            any::sessioninfo
+            any::knitr
+            any::rmarkdown
+      - name: Setup Quarto 1.11.10
         uses: quarto-dev/quarto-actions/setup@91dabb203fce7f899d10ef8e482d94b00f397cbc # v2
         with:
           version: '1.11.10'
