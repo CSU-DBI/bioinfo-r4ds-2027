@@ -248,5 +248,5 @@ abline(h = 0, lty = 3)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S21 批次效应](lecture-21-batch-effects.qmd) ｜ [下一讲：S23 高通量计数数据与差异表达模型（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-22-bayes-empirical-bayes.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S21 批次效应](lecture-21-batch-effects.qmd) ｜ [下一讲：S23 高通量计数数据与差异表达模型](lecture-23-high-throughput-count-models.qmd) ｜ [下载本讲 PPTX](../slides/lecture-22-bayes-empirical-bayes.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::
