@@ -71,6 +71,7 @@ website:
         - text: "M2 · 从不确定性到证据"
           contents:
             - lectures/lecture-05-eda-robust-stats.qmd
+            - lectures/lecture-06-random-variables-distributions.qmd
         - text: "M3 · 建模与探索"
           contents: []
         - text: "M4 · 基因组学数据科学"

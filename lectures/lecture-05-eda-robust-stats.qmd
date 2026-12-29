@@ -239,5 +239,5 @@ legend("topright", bty = "n", fill = c("#8a1c2b", "#1f6f6b"),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S04 tidyr 与 ggplot2](lecture-04-tidyr-ggplot2.qmd) ｜ [下一讲：S06 随机变量与概率分布（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-05-eda-robust-stats.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S04 tidyr 与 ggplot2](lecture-04-tidyr-ggplot2.qmd) ｜ [下一讲：S06 随机变量与概率分布](lecture-06-random-variables-distributions.qmd) ｜ [下载本讲 PPTX](../slides/lecture-05-eda-robust-stats.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
 :::
