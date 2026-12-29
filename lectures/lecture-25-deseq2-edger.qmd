@@ -101,6 +101,7 @@ sum(res$padj < 0.05, na.rm = TRUE)
 ```{r}
 #| label: lfc-shrink
 res_shr <- lfcShrink(dds, coef = "dex_trt_vs_untrt", type = "apeglm", quiet = TRUE)
+res_df <- as.data.frame(res)
 # 括号不能省：|> 优先级高于比较运算，不括会变成 sum(1 |> ...)
 (sum(res$padj < 0.05, na.rm = TRUE)) |>
   (\(n) c(sig_n = n,

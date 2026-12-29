@@ -1,1 +1,0 @@
-../../lectures/lecture-16-distances-standardization.qmd

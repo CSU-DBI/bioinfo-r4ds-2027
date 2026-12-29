@@ -1,1 +1,0 @@
-../../lectures/lecture-15-model-diagnostics-glm.qmd

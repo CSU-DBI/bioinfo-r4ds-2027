@@ -1,1 +1,0 @@
-../../lectures/lecture-02-objects-and-quarto.qmd

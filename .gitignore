@@ -23,3 +23,5 @@ scripts/__pycache__/
 *.pyc
 book/_freeze/
 lectures/*_files/
+book/chapters/*_files/
+book/chapters/

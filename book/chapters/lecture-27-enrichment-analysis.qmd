@@ -1,1 +1,0 @@
-../../lectures/lecture-27-enrichment-analysis.qmd

@@ -502,3 +502,12 @@
 | 站点冒烟测试（本地 HTTP） | syllabus.html 空壳（100 B） | include 目标 draft:true 抑制内容——已去除；validate_build 新增空壳页检查（<500 B 即报错） |
 
 抽样评审的教训记录：评审代理跑得快但验证值要本地复算后才入文（S21 代理给的 PC1 方差 1.86 实为未对齐尺度，改用关联 p 值）；冻结输出是「事实」不等于「事实正确」——改代码必须重渲染并抽查渲染产物中的数值。
+### 全内容多角色评审（2026-12-29，终极轮）
+
+| 角色 | 范围 | 发现与处置 |
+|---|---|---|
+| 统计方法学专家（S08–S14，代码全部重跑） | 10 High / 7 Med / 4 Low | 全部修复：S10 经验 FDR 恒 0（BH adj≥raw p）改真值索引 + DGP 换正态偏移（BH 111 含 104 真 / 7 假，FDR 0.063）；S11 模拟漏 sd=10（功效恒 1）、n_grid 至 200（达标 n≈175）、σ 统一 0.57；S08 覆盖率图 3/20 未罩住（2/17/19）；S09 合并 SD 方向反了（d 1.10 对 2.87，压小）；S12 秩亏≠混杂、c() 遮蔽；S13 R² 与 n 关系；S14 表述软化 |
+| 教学专家 + 初学者模拟（S01–S07，含数据实测） | 13 High / 14 Med / 10 Low | 全部修复：S03/S06/S07 未闭合 div（pandoc 吞掉后续章节）；S01 mean(na.ram) 在 R 4.5 不报错、CPM 公式错；S04 三张 fig-alt 与数据打架（PT5 137→127、HbA1c 中位 5.1/5.6、BMI 25.8/25.5）；S05 P22→P24 + across(na.rm) 代码；S07 对称总体/2000 次/SE 四分之一；S03 数据链：生成器 29 行永空转 → 修正后 raw 带真实脏数据、clean 用 readr::read_csv 使缺失往返为 NA（2/1/3/1）|
+| 组学专家（S19–S25，数值全部复算） | 3 High / 10 Med / 11 Low | 全部修复：S24 decideTests 检验全部 5 系数（15,927 格）→ 单系数（535 下 / 434 上）；S24 MA 图原为空白（type=n 无 points、x 用错）→ AveExpr 重写；S25 未加括号的 `|>` 优先级 bug + 火山图标 shrink 实未收缩 → res_shr 重绘（761 对 939）；airway 63,677 全站统一；donor→cell；voom 不估 NB 离散度表述限定 |
+| 动手测试员（真实运行 A1 四 Track 变体 + A2 抽查） | 全部变体通过 + 3 High | H1 任务提示参数与变体 CSV 矛盾 → 以 CSV 为准修正；H2 A1-19 n1=n2 时 Welch/Student 退化 → 改不等 n（24/16）；H3「真实缺失/人为置缺」措辞矛盾 → 分开记账；A2-02（DESeq2+apeglm 7s）、A2-08（Cox AIC 对比 +2.28）、A2-E01（嵌套 CV AUC 0.71/0.76）全部跑通且在 15s 内 |
+| CI 修复（详见提交历史） | 截断 SHA、BiocParallel 编译、caret randomForest、S02 未定义变量 | runner 24.04；完整 SHA + Dependabot；BiocParallel 走 release 纯 R 版；DESCRIPTION 补全依赖；Quarto 1.11.10 本地+CI 同步 |
