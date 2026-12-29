@@ -85,6 +85,16 @@ def check_lecture_html(path: Path, pptx_name: str) -> None:
     checked["html"] += 1
 
 
+def check_no_empty_pages() -> None:
+    """Every rendered page must carry real content; an empty shell (<500 B)
+    means a failed render or a draft-suppressed include (e.g. draft: true in a
+    {{< include >}} target silently blanked the whole page)."""
+    for path in SITE.rglob("*.html"):
+        if "_site/libs" in str(path) or path.stat().st_size >= 500:
+            continue
+        fail(f"{path.relative_to(SITE)}: empty page shell ({path.stat().st_size} B)")
+
+
 def main() -> int:
     schedule = load(ROOT / "_data" / "schedule.yml")
     if not (SITE / "sitemap.xml").exists():
@@ -106,6 +116,7 @@ def main() -> int:
             fail(f"missing rendered deck: {pptx.relative_to(SITE)}")
         else:
             check_pptx(pptx)
+    check_no_empty_pages()
     if errors:
         print(f"validate_build: {len(errors)} error(s)")
         for e in errors:
