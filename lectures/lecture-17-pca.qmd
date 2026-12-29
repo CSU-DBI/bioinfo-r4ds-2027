@@ -223,5 +223,5 @@ points(1:3, summary(pc)$importance[2, 1:3], pch = 16, col = "#b7791f")
 ---
 
 ::: {.session-meta}
-[← 上一讲：S16 距离与标准化](lecture-16-distances-standardization.qmd) ｜ [下一讲：S18 聚类分析（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-17-pca.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S16 距离与标准化](lecture-16-distances-standardization.qmd) ｜ [下一讲：S18 聚类分析：层次聚类与 k-means](lecture-18-clustering.qmd) ｜ [下载本讲 PPTX](../slides/lecture-17-pca.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd)
 :::
