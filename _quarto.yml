@@ -76,6 +76,7 @@ website:
             - lectures/lecture-08-estimation-hypothesis-testing.qmd
             - lectures/lecture-09-t-tests-nonparametric.qmd
             - lectures/lecture-10-multiple-testing-fdr.qmd
+            - lectures/lecture-11-power-monte-carlo.qmd
         - text: "M3 · 建模与探索"
           contents: []
         - text: "M4 · 基因组学数据科学"

@@ -242,5 +242,5 @@ text(bp, counts, labels = counts, pos = 3, cex = 0.9)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S09 t 检验与非参数检验](lecture-09-t-tests-nonparametric.qmd) ｜ [下一讲：S11 统计功效与蒙特卡洛模拟（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-10-multiple-testing-fdr.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S09 t 检验与非参数检验](lecture-09-t-tests-nonparametric.qmd) ｜ [下一讲：S11 统计功效与蒙特卡洛模拟](lecture-11-power-monte-carlo.qmd) ｜ [下载本讲 PPTX](../slides/lecture-10-multiple-testing-fdr.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
 :::
