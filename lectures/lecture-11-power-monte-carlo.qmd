@@ -255,5 +255,5 @@ legend("bottomright", bty = "n", pch = 16, col = cols,
 ---
 
 ::: {.session-meta}
-[← 上一讲：S10 多重检验校正与 FDR](lecture-10-multiple-testing-fdr.qmd) ｜ [下一讲：S12 矩阵代数与设计矩阵（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-11-power-monte-carlo.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S10 多重检验校正与 FDR](lecture-10-multiple-testing-fdr.qmd) ｜ [下一讲：S12 矩阵代数与设计矩阵](lecture-12-matrix-algebra-design-matrix.qmd) ｜ [下载本讲 PPTX](../slides/lecture-11-power-monte-carlo.pptx) ｜ [模块 M2](../modules/module-02-inference.qmd) ｜ [课程地图](../schedule.qmd)
 :::

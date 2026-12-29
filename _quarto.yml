@@ -78,7 +78,8 @@ website:
             - lectures/lecture-10-multiple-testing-fdr.qmd
             - lectures/lecture-11-power-monte-carlo.qmd
         - text: "M3 · 建模与探索"
-          contents: []
+          contents:
+            - lectures/lecture-12-matrix-algebra-design-matrix.qmd
         - text: "M4 · 基因组学数据科学"
           contents: []
         - text: "M5 · 机器学习与综合实践"
