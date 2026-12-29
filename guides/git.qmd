@@ -10,8 +10,10 @@ description: "clone、commit、push 三件事 + 小组分工约定 + 事故恢�
 
 # 三件事走天下
 
+A2 的组仓库由教师在课程 GitHub 组织（CSU-DBI）创建，并把组员加为协作者——建群后第一件事就是确认每个人都能打开组仓库页面。然后：
+
 ```bash
-git clone https://github.com/用户名/项目名.git   # 拿到一份本地副本
+git clone https://github.com/CSU-DBI/你的组仓库.git   # 拿到一份本地副本
 git add report.qmd                               # 把改动放进暂存区
 git commit -m "feat: 完成清洗账目一节"            # 存一个存档点
 git push                                         # 推到远端，队友可见
@@ -21,7 +23,7 @@ git push                                         # 推到远端，队友可见
 
 # 小组分工约定（A2 推荐）
 
-- **一人一文件**：各自负责的节放在不同文件（如 `cleaning.qmd`、`survival.qmd`），主报告用 Quarto 的 `include` 组装——把合并冲突压到最低；
+- **一人一文件**：各自负责的节放在不同文件（如 `cleaning.qmd`、`survival.qmd`），主报告里用 Quarto 的 `{{< include cleaning.qmd >}}` 组装——把合并冲突压到最低；
 - **谁改谁 push**：不直接改队友的文件；要改先在群里说一声；
 - **数据不动**：`data/` 与变体参数任何人不得改——口径统一是可重复性的底线。
 

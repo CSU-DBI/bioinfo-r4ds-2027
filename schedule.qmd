@@ -63,4 +63,4 @@ knitr::kable(df, align = c("c", "l", "c", "l", "c", "c", "c", "l", "c", "c"))
 | 中期 | — | S31 课堂中期检查（数据/代码/1 张图 + 代码抽查） |
 | 截止 | S18 课堂交纸质报告 + 当天邮件附件；S19 开场 15′ 抽签问答 | S32 课堂汇报 + 互评；期末周截止终稿 |
 
-详见 [大作业总览](assignments/index.qmd) 与 [评分标准](assignments/index.qmd)（实施阶段 P5 上线）。
+详见 [大作业总览](assignments/index.qmd) 与 [评分标准](assignments/rubrics.qmd)。

@@ -26,7 +26,7 @@ cat(quarto::quarto_version(), "\n")   # 应显示 1.9.x（需先安装 quarto R 
 cat(sum(c(1:100)), "\n")  # 应显示 5050 —— 说明基础运算正常
 ```
 
-若第二条因缺包失败，改用：`install.packages("quarto")` 后重试，或直接在终端运行 `quarto --version`。
+若第二条因缺包失败，改用：`install.packages("quarto")` 后重试，或直接在终端运行 `quarto --version`（旧版 RStudio 须按上面第 3 步单独装 Quarto，装 R 包代替不了装 Quarto 本体）。
 
 # 提交自检（开课前 48 小时）
 
@@ -38,7 +38,7 @@ cat(sum(c(1:100)), "\n")  # 应显示 5050 —— 说明基础运算正常
 
 # 云端备用方案
 
-实在装不上（老旧电脑、系统限制）：注册 [Posit Cloud](https://posit.cloud/)（免费档即可），新建 R Markdown 项目，把三条自检命令在云端跑一遍并提交——云端环境可完整完成前几讲的课堂实践。机房补修时间随开课通知公布。
+实在装不上（老旧电脑、系统限制）：注册 [Posit Cloud](https://posit.cloud/)（免费档即可），新建 R Project，把三条自检命令在云端跑一遍并提交——云端环境可完成全部课堂实践，只是 Bioconductor 大包安装比机房慢。机房补修时间随开课通知公布。
 
 # 下一步
 
