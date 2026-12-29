@@ -233,5 +233,5 @@ dotplot(ego, showCategory = 10) +
 ---
 
 ::: {.session-meta}
-[← 上一讲：S26 GRanges](lecture-26-genomic-ranges.qmd) ｜ [下一讲：S28 生存分析（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-27-enrichment-analysis.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [输入：`data/deg_limma.csv`（S24）](../data/README.md)
+[← 上一讲：S26 GRanges](lecture-26-genomic-ranges.qmd) ｜ [下一讲：S28 生存分析](lecture-28-survival-analysis.qmd) ｜ [下载本讲 PPTX](../slides/lecture-27-enrichment-analysis.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [输入：`data/deg_limma.csv`（S24）](../data/README.md)
 :::

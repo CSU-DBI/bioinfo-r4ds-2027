@@ -97,6 +97,7 @@ website:
             - lectures/lecture-25-deseq2-edger.qmd
             - lectures/lecture-26-genomic-ranges.qmd
             - lectures/lecture-27-enrichment-analysis.qmd
+            - lectures/lecture-28-survival-analysis.qmd
         - text: "M5 · 机器学习与综合实践"
           contents: []
         - text: "课程地图"
