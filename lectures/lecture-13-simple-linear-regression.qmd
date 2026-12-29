@@ -231,5 +231,5 @@ abline(h = 0, col = "#8a1c2b", lwd = 2)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S12 矩阵代数与设计矩阵](lecture-12-matrix-algebra-design-matrix.qmd) ｜ [下一讲：S14 多元回归、分类变量与交互（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-13-simple-linear-regression.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 期中大作业 A1 已公布](../assignments/index.qmd)
+[← 上一讲：S12 矩阵代数与设计矩阵](lecture-12-matrix-algebra-design-matrix.qmd) ｜ [下一讲：S14 多元回归、分类变量与交互作用](lecture-14-multiple-regression.qmd) ｜ [下载本讲 PPTX](../slides/lecture-13-simple-linear-regression.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 期中大作业 A1 已公布](../assignments/index.qmd)
 :::

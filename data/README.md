@@ -9,6 +9,7 @@
 | `gene_expression.csv` | S01：向量、索引与 NA 的课堂实践 | 合成数据（基因 ID/符号沿用人类参考基因惯用示例，数值为教学设定） | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_gene_expression.R` |
 | `drug_trial.csv` / `pain_paired.csv` | S09：独立两样本与配对设计的 t/Wilcoxon 检验 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_trial_data.R` |
 | `expression_age.csv` | S13：简单线性回归（表达量 ~ 年龄） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_expression_age.R` |
+| `confounding_demo.csv` | S14：混杂调整、哑变量、交互与 VIF（真实模型含 sex×treatment 交互 + 轻度年龄混杂） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_confounding_demo.R` |
 
 ## 登记规则（AGENTS.md §2.5）
 

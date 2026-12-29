@@ -1,6 +1,7 @@
 ---
-title: "第 14 讲 · 多元线性回归、分类变量与交互作用"
-subtitle: "从概念解构到课堂实践"
+title: "第 14 讲 · 多元回归、分类变量与交互作用"
+subtitle: "「其他条件不变」终于兑现"
+description: "混杂调整与系数变化、哑变量与参考水平、交互作用、共线性与 VIF（45′ 讲授 + 45′ 正式上机）"
 session: 14
 module: 3
 syllabus_item: 9
@@ -11,7 +12,235 @@ time:
 deliverable: "模型比较表 + 系数解读"
 lo: [LO14-1, LO14-2, LO14-3]
 keywords: [multiple-regression, dummy-variable, interaction, vif]
-draft: true
 ---
 
-本讲讲义正在按「概念解构五步 + 课堂实践」标准撰写（实施路线 P1–P5），完成后将包含：本讲导读、学习目标、时间安排、核心概念、课堂实践、常见误区、小结、自测与延伸阅读。
+# 本讲导读
+
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+::: {.session-meta}
+<span class="session-badge">第 14 讲</span> 模块 M3 · 建模与探索 ｜ 大纲条目 9（掌握）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-14-multiple-regression.pptx) ｜ [模块导览](../modules/module-03-modeling.qmd)
+:::
+
+S13 的模板句里有一句「其他条件不变」——但简单回归根本没控制任何东西。今天兑现承诺：**多元回归**把「其他条件」显式放进模型，系数的含义随之升级为「**控制 age 后**，药物的效应」。三件武器依次登场：哑变量与参考水平（S12 的三件套实战）、**交互作用**（效应随另一变量而变——本模块最重要的概念）、共线性与 VIF（系数为什么在变量相关时变得不可信）。
+
+一份数据贯穿全讲：`confounding_demo.csv`（60 人 SBP 降幅，含性别×药物交互、轻度年龄混杂）。你会发现：这份数据的戏剧性在**交互**而不在混杂——不是每个数据集都有灾难，学会识别「哪个效应在主导演」本身就是专业能力。
+
+# 学习目标
+
+完成本讲后，你应该能够：
+
+1. **LO14-1** 给定多变量数据能拟合多元回归并区分混杂调整前后系数的变化；
+2. **LO14-2** 能解释哑变量/参考水平与交互项系数含义并比较模型（嵌套 F 检验延至 S15 的 anova 版本，此处用系数与 CI）；
+3. **LO14-3** 能用辅助回归手算 VIF 诊断共线性并解释其对系数估计的影响。
+
+# 时间安排
+
+| 环节 | 时长 | 内容 |
+|---|:---:|---|
+| 开场 | 5′ | 「其他条件不变」的兑现仪式 |
+| 概念讲授 | 20′ | 混杂调整 → 哑变量与交互 |
+| 微实践 | 5′ | 一行交互模型小练（计入实践） |
+| 概念讲授 | 15′ | VIF 与系数可信度 + 模型阶梯 |
+| 当堂实践 | 40′ | 正式上机：模型阶梯 + 系数解读 + VIF |
+| 小结 | 5′ | 要点回顾 + 预习卡 |
+
+**文本等价物**：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲为第 6 次正式上机（45′）。
+
+# 核心概念
+
+### 概念一 · 多元回归与混杂调整
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。处理组恰好更年轻（轻度混杂）：不调年龄时，药物的「效应」混入了年龄差。多元回归把 age 也放进模型——**药物系数自动扣除年龄的解释部分**。
+
+**直觉**。每个系数 = 「其他变量固定时」该变量的斜率：模型在 age 相同的样本间比较药物与安慰剂。加变量 = 换参照人群。
+
+**定义**。`lm(sbp_drop ~ treatment + age)`；系数解读三件套升级版：「**控制 age 后**，treatment 相对 placebo 的平均差异 X（95% CI [...]）」。混杂调整后系数改变 = 混杂确实在起作用；不改变 = 原系数本来就干净。
+
+**示例**。
+
+```{r}
+#| label: adjust-demo
+d <- read.csv("data/confounding_demo.csv")
+d$treatment <- factor(d$treatment, levels = c("placebo", "drug"))
+m1 <- lm(sbp_drop ~ treatment, data = d)
+m2 <- lm(sbp_drop ~ treatment + age, data = d)
+c(naive = coef(m1)["treatmentdrug"], adjusted = coef(m2)["treatmentdrug"])
+```
+
+**边界**。能被「调整」的混杂必须**可观测**（数据里有这一列）——不可观测混杂（疾病严重程度没记录）调整不了，这是观察性数据的根本局限（S13 相关≠因果的下半句：调整能走多远）。变量选择不是越多越好：调整「中介」（处在因果路径上）会扭曲效应——因果图思维在大作业的「问题与设计」维度里考察。
+
+### 概念二 · 哑变量、参考水平与交互作用
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。你怀疑药物效应**男女不同**——一个斜率不够用了。交互项 `treatment:sex` 给两种性别各配一条斜率。
+
+**直觉**。哑变量（S12）：`treatment` 因子参考 placebo → `treatmentdrug` 系数 = 药物 vs 安慰剂的差异。交互系数 = 「**效应的差值**」：男性药物效应 β₁，女性 = β₁ + β交互。系数表变长，但每列仍是「一个对比」。
+
+**定义**。交互模型 `lm(sbp_drop ~ treatment * sex + age)`（`*` = 主效应 + 交互）。三件套升级：先说参考水平（male/placebo），再说主效应（male 组内药物效应），最后说交互（female 相对 male 的**额外**药物效应）。
+
+**示例**。
+
+```{r}
+#| label: interaction-demo
+d <- read.csv("data/confounding_demo.csv")
+d$treatment <- factor(d$treatment, levels = c("placebo", "drug"))
+d$sex <- factor(d$sex, levels = c("male", "female"))
+m3 <- lm(sbp_drop ~ treatment * sex + age, data = d)
+c(drug_male = coef(m3)["treatmentdrug"],
+  extra_female = coef(m3)["treatmentdrug:sexfemale"],
+  drug_female = coef(m3)["treatmentdrug"] + coef(m3)["treatmentdrug:sexfemale"])
+```
+
+**边界**。**参考水平决定系数语言**（换参考 = 换基，模型不变）；交互显著 ≠ 主效应无意义——解读永远「组合成组内效应」再说话。交互使主效应的解读依赖另一变量取值：汇报时给两个性别各自的有效效应（+CI），不要只报交互 p 值。
+
+### 概念三 · 共线性与 VIF
+
+::: {.concept-anchor}
+情境 → 直觉 → 定义 → 示例 → 边界
+:::
+
+**情境**。age 与 BMI 高度相关，两个都放进模型：它们的系数互相「抢解释权」，SE 膨胀、符号飘忽——估计在数值上仍可行，但**信息上**已互相抵消。
+
+**直觉**。VIF（方差膨胀因子）= 「这个系数的方差因为共线被放大了几倍」。手算：把该变量对其余自变量回归，$VIF_j = 1/(1-R_j^2)$——R_j² 高（别的变量能解释它）→ 膨胀大。
+
+**定义**。经验阈值 VIF > 5（或 >10，版本不一）提示关注；处理：合并变量、删其一、或正则化（S30 的 ridge 正是为它而生）。
+
+**示例**。
+
+```{r}
+#| label: vif-manual
+d <- read.csv("data/confounding_demo.csv")
+vif_manual <- function(fit, data) {
+  # 教学版：仅对数值型自变量计算（因子变量的广义 VIF 见 car::vif，知晓级）
+  xs <- all.vars(formula(fit))[-1]
+  xs <- xs[sapply(data[xs], is.numeric)]
+  sapply(xs, function(v) {
+    others <- setdiff(xs, v)
+    if (length(others) == 0) return(1)
+    r2 <- summary(lm(reformulate(others, v), data = data))$r.squared
+    1 / (1 - r2)
+  })
+}
+m2 <- lm(sbp_drop ~ treatment + age, data = d)
+vif_manual(m2, d)
+```
+
+**边界**。VIF 高 ≠ 必须删变量：若两个共线变量的**和**才是理论对象（如两个剂量成分），合并更对；本数据 VIF ≈ 1（混杂弱、变量独立），正是「不是每个数据集都有共线灾难」的活样本。VIF 只管**自变量之间**，不管 y。
+
+## 一幅图看数据
+
+```{r}
+#| label: fig-l14-interaction
+#| fig-alt: "两性别分组散点图叠加各自回归线：男性组药物效应斜率平缓，女性组药物组降幅显著更高——交互作用直观为「两线不平行」"
+d <- read.csv("data/confounding_demo.csv")
+par(mfrow = c(1, 2), mar = c(3, 3, 2, 1))
+for (s in c("male", "female")) {
+  sub <- d[d$sex == s, ]
+  plot(jitter(as.numeric(sub$treatment == "drug")),
+       sub$sbp_drop, pch = 16, col = "#1f6f6b",
+       xlab = "0=placebo 1=drug", ylab = "SBP 降幅",
+       main = paste(s, "（n =", nrow(sub), "）"), xlim = c(-0.3, 1.3))
+  abline(lm(sbp_drop ~ as.numeric(treatment == "drug"), data = sub),
+         col = "#8a1c2b", lwd = 3)
+}
+```
+
+图 `@fig-l14-interaction` 是「交互 = 两线不平行」的直译：男性组两线接近水平，女性组药物线明显抬高——系数表里的 `treatmentdrug:sexfemale` 就是这两条线的斜率差。
+
+# 课堂实践
+
+::: {.practice-box}
+
+**微实践（5′）**：一行代码——女性组的药物效应（主效应 + 交互）是多少？
+
+**当堂任务（40′，正式上机）——模型阶梯报告**
+
+使用 `data/confounding_demo.csv`。完成：
+
+1. **模型阶梯**（15′）：m1 `~treatment` → m2 `+age` → m3 `*sex + age`；逐级报告 treatmentdrug 系数（与 CI）；每级写一行「加了什么、系数为什么变/不变」。
+2. **系数解读**（13′）：m3 全部 5 个系数的三件套模板句（参考水平显式声明）；女性/男性各自的药物有效效应（主效应+交互，各自 CI 用 `confint` 合成）；VIF 手算（辅助回归法）并报告。
+3. **报告段**（12′）：5–6 句规范段——混杂调整结论（本数据弱）、交互为主要发现（两性别效应并列）、共线性评估、局限（样本量、未测混杂）。
+
+::: {.details}
+<details>
+<summary>提示（先独立尝试 5 分钟再展开）</summary>
+
+- 因子先行：`factor(treatment, levels=c("placebo","drug"))`——参考水平决定系数语言。
+- 女性效应合成：`coef(m3)["treatmentdrug"] + coef(m3)["treatmentdrug:sexfemale"]`；CI 合成可用 `confint()` 两行相加（近似，正式做法 S15 的 `contrast`/emmeans 提一句即可）。
+- VIF 手算：仿讲义 `vif_manual()`（辅助回归 + 1/(1−R²)）；`car::vif` 是正式版（知晓级）。
+- 模型阶梯表：`data.frame(model=..., coef=..., ci_low=..., ci_high=...)` + 行内引用。
+</details>
+
+**验收标准**
+
+- [ ] 模型阶梯表三行齐全，系数与 CI 全部行内计算；
+- [ ] m3 五系数三件套注释完整；女性药物效应 = `r {d <- read.csv("data/confounding_demo.csv"); d$treatment <- factor(d$treatment, levels = c("placebo","drug")); d$sex <- factor(d$sex, levels = c("male","female")); m3 <- lm(sbp_drop ~ treatment*sex + age, d); round(coef(m3)["treatmentdrug"] + coef(m3)["treatmentdrug:sexfemale"], 2)}`（±0.2）；
+- [ ] VIF 手算值与 `1/(1-R²)` 定义一致；本数据结论为「共线性不构成威胁」（写依据）；
+- [ ] 报告段含：混杂调整结论、交互发现、共线性评估、局限；
+- [ ] `results-l14.qmd` 渲染提交。
+
+**自检清单**：参考水平我在报告里声明了吗？交互显著时我给「组内效应」了吗？VIF 我用定义核过一遍吗？
+
+**当堂交付物**：`results-l14.qmd`（模型阶梯表 + 系数解读 + VIF + 报告段）。
+
+**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
+:::
+
+# 常见误区
+
+1. **「加了变量，系数就该大变」**。为什么错：混杂弱时调整前后系数几乎不动（本数据 age 的 VIF≈1、系数变化 <0.1）——把「没变化」误读为「调整没用」（来源：本讲数据实测）。**正确理解**：系数变化幅度本身就是**混杂强度的度量**，报告它而不是期待它。诊断题：naive 3.05 → adjusted 2.96，混杂.bias 多大？这说明什么？
+2. **「交互显著 → 直接报交互 p 值完事」**。为什么错：交互系数是「差值的差」，读者无法直接使用；必须还原成**组内效应**（男性 X、女性 Y，各带 CI）（来源：交互报告规范）。**正确理解**：主效应+交互组合成层别效应，附图（两线图）。诊断题：β主=0.7、β交=4.3，女性组的药物效应是多少？
+3. **「VIF 高就删变量」**。为什么错：共线变量的和可能是理论对象（两成分剂量）；删除会引入遗漏偏差（来源：回归诊断方法学）。**正确理解**：先问理论结构，合并/删/正则化按理据选。诊断题：age 与 BMI 的 VIF=8，理论关心的是「体型总负荷」——怎么办？
+4. **「参考水平随便设，系数反正是那个数」**。为什么错：换参考 = 系数整体换基，解读完全不同；报告不声明参考水平则表不可读（来源：S12 三件套纪律）。**正确理解**：`factor(..., levels=)` 显式声明 + 报告首段写明「以 X 为参考」。诊断题：把参考从 placebo 换成 drug，`treatmentplacebo` 系数会变成什么符号与含义？
+
+# 小结
+
+- 多元系数 = 「控制其他变量后」的斜率；调整幅度度量混杂强度。
+- 哑变量与参考水平决定系数语言；交互系数是「差值的差」，报告要还原组内效应。
+- VIF = 1/(1−R²辅助)；高 VIF 先问理论再处理；本数据 ≈1（无威胁）。
+- 模型阶梯（naive→adjusted→interaction）+ 每级一句「为什么变/不变」。
+- 局限段：样本量、可观测混杂边界、交互的外推限制。
+
+# 自测
+
+1. 「控制 age 后」这句话在数学上是怎么实现的？
+2. 参考水平换成另一组，主效应系数怎么变？交互系数呢？
+3. 女性药物效应的两个来源列（主效应+交互）怎么合成？
+4. 写出 VIF 的辅助回归公式；VIF=6 意味着什么？
+5. 本数据的混杂调整几乎没动系数——结论该怎么写？
+
+::: {.details}
+<details>
+<summary>自测答案（先独立作答，再展开核对）</summary>
+
+1. 模型同时拟合 age 的系数，treatment 的估计在「age 相同的样本间」比较（偏微分语义）。
+2. 主效应换基（符号翻转、大小变为另一组内效应）；交互系数是「差值的差」，参考更换时数值不变或按新基组合——必须重算并核对。
+3. β主(drug) + β交互(drug:sexfemale)；CI 用各自 confint 行相加（近似）或 emmeans。
+4. VIF_j = 1/(1−R_j²)（x_j 对其余自变量回归）；系数方差被放大 6 倍、SE ×√6。
+5. 「本数据中年龄-处理混杂可忽略（调整前后系数差 0.09，VIF≈1）；这不代表该设计无混杂，仅说明本样本未检出」——报告实测幅度而非套话。
+</details>
+
+# 延伸阅读
+
+- **必读** *Data Analysis for the Life Sciences*「Linear models」多元与因子部分（约 45 分钟）
+- **选读** *R for Data Science* (2e)「Factors」（约 20 分钟）@wickham2023r4ds
+- **选读** `?formula`、`?interaction` 与 `car::vif` 文档（约 20 分钟）
+- **中文替代** 《R语言实战》第 8 章「回归诊断前半」（约 30 分钟）
+
+---
+
+::: {.session-meta}
+[← 上一讲：S13 简单线性回归](lecture-13-simple-linear-regression.qmd) ｜ [下一讲：S15 模型诊断、ANOVA 与 GLM 初步（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-14-multiple-regression.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd) ｜ [📌 A1 计划 S15 截止](../assignments/index.qmd)
+:::
