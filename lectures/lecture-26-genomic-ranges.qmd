@@ -240,5 +240,5 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 ---
 
 ::: {.session-meta}
-[← 上一讲：S25 DESeq2 / edgeR](lecture-25-deseq2-edger.qmd) ｜ [下一讲：S27 富集分析与功能注释（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-26-genomic-ranges.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S25 DESeq2 / edgeR](lecture-25-deseq2-edger.qmd) ｜ [下一讲：S27 富集分析与功能注释](lecture-27-enrichment-analysis.qmd) ｜ [下载本讲 PPTX](../slides/lecture-26-genomic-ranges.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::
