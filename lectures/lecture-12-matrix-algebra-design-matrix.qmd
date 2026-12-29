@@ -235,5 +235,5 @@ round(rbind(solve = beta_hat, lm = lm_fit), 3)
 ---
 
 ::: {.session-meta}
-[← 上一讲：S11 统计功效与蒙特卡洛模拟](lecture-11-power-monte-carlo.qmd) ｜ [下一讲：S13 简单线性回归（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-12-matrix-algebra-design-matrix.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S11 统计功效与蒙特卡洛模拟](lecture-11-power-monte-carlo.qmd) ｜ [下一讲：S13 简单线性回归](lecture-13-simple-linear-regression.qmd) ｜ [下载本讲 PPTX](../slides/lecture-12-matrix-algebra-design-matrix.pptx) ｜ [模块 M3](../modules/module-03-modeling.qmd) ｜ [课程地图](../schedule.qmd)
 :::
