@@ -51,6 +51,19 @@ jobs:
         with:
           r-version: '4.5.2'
           use-public-rspm: true
+      - name: Install Bioconductor stack (PPM binaries via bspm)
+        run: |
+          Rscript -e '
+            options(Ncpus = 2)
+            install.packages("bspm", repos = "https://packagemanager.posit.co/cran/__linux__/noble/latest")
+            install.packages("BiocManager", repos = "https://packagemanager.posit.co/cran/__linux__/noble/latest")
+            bspm::enable()
+            BiocManager::install(c(
+              "BiocParallel", "SummarizedExperiment", "GenomicRanges",
+              "clusterProfiler", "org.Hs.eg.db", "sva", "airway",
+              "edgeR", "limma", "apeglm", "DESeq2"
+            ), update = FALSE, ask = FALSE)
+          '
       - name: Install R dependencies (DESCRIPTION + pak)
         uses: r-lib/actions/setup-r-dependencies@f8049110c2c299702fa4bea0b3b7ddae0d7b4416 # v2-branch
         with:
