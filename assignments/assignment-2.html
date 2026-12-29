@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Track A–E、小组规则、中期检查、S32 汇报与终稿要求">
+
+<title>大作业 2 · 高通量数据分析项目 或 文献批判性分析 – R语言数据分析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../assets/img/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-8726a2a4d0631c0cf6018cfcb7f5f153.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<meta property="og:title" content="大作业 2 · 高通量数据分析项目 或 文献批判性分析 – R语言数据分析">
+<meta property="og:description" content="Track A–E、小组规则、中期检查、S32 汇报与终稿要求">
+<meta property="og:site_name" content="R语言数据分析">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">R语言数据分析</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">首页</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../schedule.html"> 
+<span class="menu-text">课程地图</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../syllabus.html"> 
+<span class="menu-text">教学大纲</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">讲义</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-">    
+        <li>
+    <a class="dropdown-item" href="../modules/module-01-foundations.html">
+ <span class="dropdown-text">M1 · 数据科学工作流</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-02-inference.html">
+ <span class="dropdown-text">M2 · 从不确定性到证据</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-03-modeling.html">
+ <span class="dropdown-text">M3 · 建模与探索</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-04-genomics.html">
+ <span class="dropdown-text">M4 · 基因组学数据科学</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../modules/module-05-capstone.html">
+ <span class="dropdown-text">M5 · 机器学习与综合实践</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu--1" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">大作业</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu--1">    
+        <li>
+    <a class="dropdown-item" href="../assignments/index.html">
+ <span class="dropdown-text">总览与时间线</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment-1.html">
+ <span class="dropdown-text">大作业 1 · 综合数据分析报告</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/assignment-2.html">
+ <span class="dropdown-text">大作业 2 · 高通量项目/文献批判</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/rubrics.html">
+ <span class="dropdown-text">评分标准（rubric）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../assignments/variants/index.html">
+ <span class="dropdown-text">变体库</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu--2" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">指南</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu--2">    
+        <li>
+    <a class="dropdown-item" href="../guides/setup.html">
+ <span class="dropdown-text">环境安装（第 0 讲）</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/quarto.html">
+ <span class="dropdown-text">Quarto 使用</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/git.html">
+ <span class="dropdown-text">Git 最小指南</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/submit.html">
+ <span class="dropdown-text">提交指南</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/ai-learning.html">
+ <span class="dropdown-text">AI 辅助学习</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../guides/faq.html">
+ <span class="dropdown-text">FAQ</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../ai-policy.html">
+ <span class="dropdown-text">AI 使用与学术诚信</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="../resources.html"> 
+<span class="menu-text">资源</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/CSU-DBI/bioinfo-r4ds-2027"> <i class="bi bi-github" role="img" aria-label="GitHub 仓库">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">大作业 2 · 高通量数据分析项目 或 文献批判性分析</h1>
+<p class="subtitle lead">期末考核：小组项目 + 课堂汇报与答辩（占总评 10%）</p>
+</div>
+
+<div>
+  <div class="description">
+    Track A–E、小组规则、中期检查、S32 汇报与终稿要求
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="题目与形式" class="level1">
+<h1>题目与形式</h1>
+<p>2–3 人小组完成一个<strong>高通量数据分析项目</strong>（Track A–C、E）<strong>或</strong>一项<strong>文献解读与批判性分析</strong>（Track D），S32 课堂汇报并接受全体互评，期末周交终稿。占总评 10%。</p>
+<p>小组按大纲「分组完成」执行：组内必须分工明确，随报告交<strong>个人贡献声明</strong>（每人各写了哪些代码段、哪些分析、哪些文字——签名确认）。声明不实按学术诚信规定处理。</p>
+</section>
+<section id="时间线" class="level1">
+<h1>时间线</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>做什么</th>
+<th>交付</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S25（第 13 周）</td>
+<td>作业公布，组队与选题启动</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>S29（第 15 周）</td>
+<td>选定 Track + 变体号，交 1 页计划（分工表）</td>
+<td>计划页</td>
+</tr>
+<tr class="odd">
+<td>S30 课后</td>
+<td>Track E 计划截止（S29–S30 学完机器学习再定题）</td>
+<td>Track E 计划页</td>
+</tr>
+<tr class="even">
+<td>S31（第 16 周）</td>
+<td><strong>课堂中期检查</strong>：数据/代码/1 张进展图 + 每组 1 人代码抽查</td>
+<td><a href="../assignments/templates/midterm-checklist.html">中期检查表</a></td>
+</tr>
+<tr class="odd">
+<td>S32（第 16 周）</td>
+<td><strong>课堂汇报</strong>：8 组 ×（5′ 汇报 + 2′ 问答），全体互评</td>
+<td>汇报材料 + 互评表</td>
+</tr>
+<tr class="even">
+<td>期末周</td>
+<td>终稿：纸质报告 + 电子附件（含 S32 反思页）</td>
+<td>见交付清单</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="五个方向track" class="level1">
+<h1>五个方向（Track）</h1>
+<section id="track-a-rna-seq-差异表达完整项目" class="level2">
+<h2 class="anchored" data-anchor-id="track-a-rna-seq-差异表达完整项目">Track A · RNA-seq 差异表达完整项目</h2>
+<ul>
+<li><strong>数据</strong>：airway（BiocManager 包数据，64,101 行 × 8 样本，QC 后按变体规则过滤）</li>
+<li><strong>核心</strong>：设计声明 → QC（S20 清单）→ 一个 DE 工具完整管线（S24 limma-voom <strong>或</strong> S25 DESeq2/edgeR）→ 多重校正 → 富集解读（S27）→ 2 张主图</li>
+<li><strong>进阶</strong>：与另一个 DE 工具交叉比对结果一致性（S25 的对照表方法）</li>
+</ul>
+</section>
+<section id="track-b-基因组区间与富集" class="level2">
+<h2 class="anchored" data-anchor-id="track-b-基因组区间与富集">Track B · 基因组区间与富集</h2>
+<ul>
+<li><strong>数据</strong>：<code>chip_peaks.csv</code> + <code>gene_model.csv</code>（S26 教学数据）</li>
+<li><strong>核心</strong>：GRanges 区间运算 → 峰-基因最近距离分配 → 按注释分组的富集统计 → 区间图</li>
+<li><strong>进阶</strong>：距离阈值敏感性分析（10kb vs 50kb 分配，结论变不变）</li>
+</ul>
+</section>
+<section id="track-c-生存分析与临床预后" class="level2">
+<h2 class="anchored" data-anchor-id="track-c-生存分析与临床预后">Track C · 生存分析与临床预后</h2>
+<ul>
+<li><strong>数据</strong>：<code>lung</code>（survival 包）或教师提供的临床随访切片</li>
+<li><strong>核心</strong>：KM 估计与 log-rank → Cox 模型（协变量选择有依据）→ PH 假设检查 → HR 三件套报告</li>
+<li><strong>进阶</strong>：分层方案的合理性论证（为什么这么分层，写够 3 行）</li>
+</ul>
+</section>
+<section id="track-d-文献批判性分析" class="level2">
+<h2 class="anchored" data-anchor-id="track-d-文献批判性分析">Track D · 文献批判性分析</h2>
+<ul>
+<li><strong>选文</strong>：教师提供 3 篇候选（RNA-seq/生存/富集各一），S25 随作业公布</li>
+<li><strong>核心</strong>：复现 1 图 + 1 项再分析（换参数/换方法重跑）；逐节核对「结论—证据」链条；写批判性评论（方法学的强项与短板，各 ≥3 条，有依据）</li>
+<li><strong>进阶</strong>：提出并验证 1 个替代解释</li>
+</ul>
+</section>
+<section id="track-e-机器学习组学分类延伸方向" class="level2">
+<h2 class="anchored" data-anchor-id="track-e-机器学习组学分类延伸方向">Track E · 机器学习组学分类（延伸方向）</h2>
+<ul>
+<li><strong>数据</strong>：<code>omics_ml.csv</code>（S30 教学数据）</li>
+<li><strong>核心</strong>：S29–S30 的泄漏防线全套落地：嵌套 CV、留出集只碰一次、与基线模型公平比较</li>
+<li><strong>定位</strong>：延伸方向——仅计划节点不同（S30 课后交，给 S29–S30 学完 ML 的定题窗口）；中期、汇报、终稿节点与 A–D 相同</li>
+</ul>
+</section>
+</section>
+<section id="变体编号" class="level1">
+<h1>变体编号</h1>
+<p>组级变体，共 12 个（≥ 8 组 × 1.3）：两步走——先在 S29 计划页选定 Track，再算 <code>变体号 = 该 Track 起始编号 + 组号 mod 3</code>。A 起始 1、B 起始 4、C 起始 7、D 起始 10；Track E 另有 2 个（E01/E02，<code>组号 mod 2 + 1</code>）。规则与 <a href="../assignments/assignment-1.html#变体编号">大作业 1</a> 相同：默认分配、计划前可换、过期系统分配。</p>
+</section>
+<section id="三个检查点在检查什么" class="level1">
+<h1>三个检查点在检查什么</h1>
+<p><strong>S29 计划</strong>：分工表每人至少负责一个可辨识模块；数据与变体号对上；方法路线覆盖 Track 核心要求。</p>
+<p><strong>S31 中期检查</strong>（即 S31 讲次的项目工作坊）：八项一致性清单过半全绿；1 张进展图可从 Quarto 渲染（截图不算）；每组 1 人口头抽查 2 分钟代码。</p>
+<p><strong>S32 汇报</strong>：三段式 5 分钟（问题方法 1′ / 主图结果 2′ / 局限 2′；备份页不计时间）；超时扣分；互评按 <a href="../assignments/rubrics.html">rubrics</a> 七维度，匿名提交、不计成绩。</p>
+</section>
+<section id="交付清单期末周截止" class="level1">
+<h1>交付清单（期末周截止）</h1>
+<p><strong>纸质</strong>（按教师通知提交）：Quarto 渲染打印件，8–12 页正文 + 个人贡献声明 + AI 使用声明（模板第 6 节，附录之前）。结构按<a href="../assignments/templates/report-template.html">报告模板</a>（含分工节）。</p>
+<p><strong>电子</strong>（截止日 23:59 前发课程邮箱，主题 <code>A2-组号-Track-变体号</code>）：</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>附件</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>report.qmd</code> + 渲染产物</td>
+<td>从头一键跑通；<code>sessionInfo()</code> 收尾</td>
+</tr>
+<tr class="even">
+<td>数据说明</td>
+<td>数据来源、变体切片、清洗账目</td>
+</tr>
+<tr class="odd">
+<td><code>code-explanation.qmd</code></td>
+<td>书面代码解释，全员参与（每人解释自己负责的段），模板见 <a href="../assignments/templates/code-explanation-template.html">代码解释模板</a></td>
+</tr>
+<tr class="even">
+<td>AI 使用声明</td>
+<td>按 <a href="../ai-policy.html">AI 政策</a> 填写；缺声明扣 10 分</td>
+</tr>
+<tr class="odd">
+<td>S32 反思页</td>
+<td>三问：改变了什么做法 / 会重做哪次作业 / 下一步计划</td>
+</tr>
+</tbody>
+</table>
+<p>口头核验由 S31 代码抽查 + S32 汇报问答覆盖；教师另对 20%–30% 的小组附件重跑核验。</p>
+</section>
+<section id="验收标准自检后再交终稿" class="level1">
+<h1>验收标准（自检后再交终稿）</h1>
+<ul class="task-list">
+<li><label><input type="checkbox">八项一致性清单全绿（S31 讲义定义）；</label></li>
+<li><label><input type="checkbox">汇报主图经得起「这个数怎么来的」追问；</label></li>
+<li><label><input type="checkbox">个人贡献声明与代码解释能相互印证；</label></li>
+<li><label><input type="checkbox">结论不超出证据；局限段具体（不是「数据量有限」一句话）；</label></li>
+<li><label><input type="checkbox">反思页三问齐。</label></li>
+</ul>
+</section>
+<section id="常见问题" class="level1">
+<h1>常见问题</h1>
+<p><strong>Q：可以 2 人组吗？</strong> 可以（2–3 人都符合大纲），评分不按人数折算，rubric 是同一张。注意：本页的 S32 汇报时长与变体数按 8 组设计；若报名形成更多组，组数与对应的汇报时长、变体补充会在 S29 计划截止前公告。</p>
+<p><strong>Q：Track E 要不要学 caret 之外的深度学习？</strong> 不需要。Track E 考的是 S29–S30 的验证纪律，不是模型花哨程度；用错验证框架的「高级模型」得分反而低。</p>
+<p><strong>Q：中期检查不合格会怎样？</strong> 检查表标「待改」项并给截止时间；S32 汇报名单以八项清单全绿为准。中期是预警不是评分，S32 与终稿才是。</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/csu-dbi\.github\.io\/bioinfo-r4ds-2027\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/CSU-DBI/bioinfo-r4ds-2027/edit/main/assignments/assignment-2.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CSU-DBI/bioinfo-r4ds-2027/blob/main/assignments/assignment-2.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div></div></footer></body></html>

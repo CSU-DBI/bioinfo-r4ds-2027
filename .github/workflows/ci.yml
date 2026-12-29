@@ -32,6 +32,8 @@ jobs:
         run: pip install -r scripts/requirements.txt
       - name: Nav sync (schedule.yml -> sidebar)
         run: python scripts/gen_nav.py --check
+      - name: Dependency completeness (lectures vs DESCRIPTION)
+        run: python scripts/check_deps.py
       - name: Validate curriculum (schedule / syllabus / hours)
         run: python scripts/validate_curriculum.py
       - name: Validate content (lecture contract)
@@ -47,7 +49,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup R 4.5.2 (Posit Package Manager binaries)
-        uses: r-lib/actions/setup-r@f8049110c2c299702fa4bea0b3b7ddae0d7b4416 # v2-branch
+        uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: '4.5.2'
           use-public-rspm: true
@@ -59,7 +61,7 @@ jobs:
             stopifnot(packageVersion("BiocParallel") >= "1.48")
           '
       - name: Install R dependencies (DESCRIPTION + pak)
-        uses: r-lib/actions/setup-r-dependencies@f8049110c2c299702fa4bea0b3b7ddae0d7b4416 # v2-branch
+        uses: r-lib/actions/setup-r-dependencies@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           cache: true
           extra-packages: |
@@ -70,7 +72,7 @@ jobs:
       - name: Setup Quarto 1.9.36
         uses: quarto-dev/quarto-actions/setup@91dabb203fce7f899d10ef8e482d94b00f397cbc # v2
         with:
-          version: '1.9.36'
+          version: '1.11.10'
       - name: Install CJK fonts
         run: |
           sudo apt-get update
