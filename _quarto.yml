@@ -99,7 +99,8 @@ website:
             - lectures/lecture-27-enrichment-analysis.qmd
             - lectures/lecture-28-survival-analysis.qmd
         - text: "M5 · 机器学习与综合实践"
-          contents: []
+          contents:
+            - lectures/lecture-29-ml-foundations.qmd
         - text: "课程地图"
           file: schedule.qmd
   page-footer:

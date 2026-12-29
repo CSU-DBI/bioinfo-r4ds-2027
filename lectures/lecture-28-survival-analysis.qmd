@@ -232,5 +232,5 @@ legend("bottomleft", bty = "n", col = c("#8a1c2b", "#1f6f6b"), lwd = 3,
 ---
 
 ::: {.session-meta}
-[← 上一讲：S27 富集分析](lecture-27-enrichment-analysis.qmd) ｜ [下一讲：S29 机器学习建模基础（建设中）](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-28-survival-analysis.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [🧪 A2 Track C 主工具](../assignments/index.qmd)
+[← 上一讲：S27 富集分析](lecture-27-enrichment-analysis.qmd) ｜ [下一讲：S29 机器学习建模基础](lecture-29-ml-foundations.qmd) ｜ [下载本讲 PPTX](../slides/lecture-28-survival-analysis.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd) ｜ [🧪 A2 Track C 主工具](../assignments/index.qmd)
 :::
