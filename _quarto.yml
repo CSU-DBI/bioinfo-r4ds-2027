@@ -66,6 +66,8 @@ website:
             file: guides/git.qmd
           - text: 提交指南
             file: guides/submit.qmd
+          - text: 命名规范速查
+            file: guides/naming.qmd
           - text: AI 辅助学习
             file: guides/ai-learning.qmd
           - text: FAQ
