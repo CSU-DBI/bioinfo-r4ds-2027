@@ -10,7 +10,7 @@
 #   王诗翔 https://faculty.csu.edu.cn/wangshixiang （简介）；照片：生命科学学院官网师资页
 #   刘雪飞 https://faculty.csu.edu.cn/liuxuefei1 （简介+照片均取自生科院官网师资页）
 #   张伟 https://faculty.csu.edu.cn/zhangwei1234 （简介/照片；负责人 2026-12-30 提供链接）
-#   刘可夫 无教师主页；GitHub @liukf10（头像与 bio），正式照片待核实
+#   刘可夫 无教师主页（负责人 2026-12-30 确认）；职称取自学院官网名册，头像与研究方向取自 GitHub @liukf10
 
 teachers:
   - id: wang-shixiang
@@ -62,4 +62,4 @@ teachers:
     research: 生物信息学与神经科学
     duties: 主讲教师
     email: null
-    verify: false         # 头像与 bio 取自 GitHub @liukf10（2026-12-30）
+    verify: false         # 负责人 2026-12-30 确认：无教师主页；职称取自学院官网名册，头像与研究方向取自 GitHub @liukf10
