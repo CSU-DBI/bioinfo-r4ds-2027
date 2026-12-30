@@ -1,5 +1,6 @@
-/* 课程设计系统 —— 「实验记录本 × 数据图谱」
-   设计令牌与 Bootstrap 变量覆盖；细节样式见 components.css
+/* 课程设计系统 —— 「学术期刊」
+   墨色 / 纸色 / 中南红 / 琥珀 / 青绿；细线、衬线标题、等宽元信息。
+   设计令牌与基础排版；组件细节见 components.css。
    深色主题以 [darkly, course.scss, course-dark.scss] 挂载，本文件的规则在明暗两套主题中共享 */
 
 /*-- scss:defaults --*/
@@ -8,47 +9,66 @@
   --r4ds-ink: #1e1e1c;        /* 墨色 */
   --r4ds-paper: #faf8f4;      /* 纸色 */
   --r4ds-crimson: #8a1c2b;    /* 中南红（主色，克制使用） */
-  --r4ds-amber: #b7791f;      /* 琥珀（数据高亮） */
-  --r4ds-teal: #1f6f6b;       /* 青绿（实践/行动） */
-  --r4ds-grid: rgba(30, 30, 28, 0.06); /* 记录本格线 */
+  --r4ds-amber: #b7791f;      /* 琥珀：编号 / 元信息 / 数据高亮 */
+  --r4ds-teal: #1f6f6b;       /* 青绿：实践 / 行动 / 代码 */
+  --r4ds-grid: rgba(30, 30, 28, 0.05);          /* 记录本格线 */
+  --r4ds-rule: rgba(30, 30, 28, 0.14);          /* 版式细线 */
+  --r4ds-rule-strong: rgba(30, 30, 28, 0.42);   /* 三线表的粗线 */
 
   /* 中性材质令牌（非品牌色）：卡片表面与阴影基色，深色模式只替换这两项 */
   --r4ds-surface: #ffffff;
   --r4ds-shadow-rgb: 30, 30, 28;
 
+  /* 字体栈：正文无衬线（苹方/雅黑），标题衬线（宋体族），元信息等宽 */
+  --r4ds-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Source Han Sans SC", -apple-system, "Segoe UI", sans-serif;
+  --r4ds-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC",
+    STSong, "SimSun", serif;
+  --r4ds-font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Menlo,
+    Consolas, "Liberation Mono", monospace;
+
   --bs-body-bg: var(--r4ds-paper);
+  --bs-body-font-family: var(--r4ds-font-sans);
 }
 
 /*-- scss:rules --*/
 
-/* 页面底色：Bootstrap 的 :root 会覆盖 --bs-body-bg，这里显式声明确保纸色生效 */
 html, body { background-color: var(--r4ds-paper); }
 
-/* -- 排版 -- */
-h1, h2, h3, .navbar-brand {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
-  color: var(--r4ds-ink);
+body {
+  font-family: var(--r4ds-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-a { color: var(--r4ds-crimson); }
-a:hover { color: color-mix(in srgb, var(--r4ds-crimson) 80%, black); }
+/* 标题：衬线 + 微紧字距，期刊刊头的气质；小标题在 components.css 里分层 */
+h1, h2, h3, h4, .navbar-brand {
+  font-family: var(--r4ds-font-serif);
+  color: var(--r4ds-ink);
+  letter-spacing: 0.005em;
+}
 
-/* -- 组件基元 -- */
+a {
+  color: var(--r4ds-crimson);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+a:hover { color: color-mix(in srgb, var(--r4ds-crimson) 78%, black); }
 
-/* 讲次信息条：从一根细线升级为可扫读的浅色条，左侧琥珀色条标记「元信息」 */
+/* -- 讲次元信息带：上下细线夹一行等宽小字，像期刊页眉的卷期信息 -- */
 .session-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.35rem 0.7rem;
   align-items: center;
-  border: 1px solid var(--r4ds-grid);
-  border-left: 3px solid var(--r4ds-amber);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--r4ds-amber) 5%, var(--r4ds-paper));
-  padding: 0.55rem 0.85rem;
-  margin-bottom: 1.5rem;
-  font-size: 0.875rem;
-  line-height: 1.6;
+  border-top: 1px solid var(--r4ds-rule);
+  border-bottom: 1px solid var(--r4ds-rule);
+  padding: 0.45rem 0;
+  margin: 0 0 1.6rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--r4ds-ink) 68%, transparent);
 }
 .session-meta > p {
   margin: 0;
@@ -62,50 +82,55 @@ a:hover { color: color-mix(in srgb, var(--r4ds-crimson) 80%, black); }
   display: inline-block;
   background: var(--r4ds-crimson);
   color: #fff;
-  border-radius: 0.3rem;
-  padding: 0.1rem 0.55rem;
+  border-radius: 2px;
+  padding: 0.08rem 0.45rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
 }
 
-/* 90 分钟时间条：统一内边距与字号，让每段标签在条内垂直居中 */
+/* 90 分钟时间条：等宽小字 + 细线分格，像期刊里的实验时间轴 */
 .time-budget {
   display: flex;
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.5rem;
+  border: 1px solid var(--r4ds-rule);
+  border-radius: 2px;
   overflow: hidden;
-  margin: 0.9rem 0;
-  font-size: 0.85rem;
-  box-shadow: 0 1px 2px rgba(var(--r4ds-shadow-rgb), 0.04);
+  margin: 0.9rem 0 0.6rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.76rem;
 }
 .time-budget > div {
-  padding: 0.55rem 0.5rem;
+  padding: 0.44rem 0.4rem;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .time-budget__lecture {
-  background: color-mix(in srgb, var(--r4ds-ink) 8%, var(--r4ds-paper));
+  background: color-mix(in srgb, var(--r4ds-ink) 5%, var(--r4ds-paper));
 }
 .time-budget__practice {
-  background: color-mix(in srgb, var(--r4ds-teal) 16%, var(--r4ds-paper));
+  background: color-mix(in srgb, var(--r4ds-teal) 14%, var(--r4ds-paper));
+  color: var(--r4ds-teal);
+  font-weight: 600;
 }
 
-/* 课堂实践框：与卡片体系同圆角、同阴影语言，左侧色条强调「要做的事」 */
+/* 课堂实践框：左侧青绿粗线 + 极淡青底，像期刊的边栏注释 */
 .practice-box {
-  border: 1px solid color-mix(in srgb, var(--r4ds-teal) 35%, transparent);
-  border-left: 4px solid var(--r4ds-teal);
-  border-radius: 0.65rem;
-  padding: 1.1rem 1.3rem;
+  border: 0;
+  border-left: 3px solid var(--r4ds-teal);
+  border-radius: 0;
+  padding: 0.85rem 1.1rem 0.9rem 1.2rem;
   margin: 1.5rem 0;
   background: color-mix(in srgb, var(--r4ds-teal) 4%, var(--r4ds-paper));
-  box-shadow: 0 1px 3px rgba(var(--r4ds-shadow-rgb), 0.05);
+  box-shadow: none;
 }
 
 .concept-anchor {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   color: var(--r4ds-amber);
   text-transform: uppercase;
   font-weight: 600;

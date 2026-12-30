@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://csu-dbi.github.io/bioinfo-r4ds-2027/sitemap.xml

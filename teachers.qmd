@@ -1,12 +1,12 @@
 ---
 title: "教学团队"
 subtitle: "生物医学信息学系 · 《R语言数据分析》课程组"
-description: "四位主讲教师的职称、研究方向与课程分工；信息以中南大学教师主页为主，数据文件维护"
+description: "四位主讲教师的职称、研究方向与课程分工；本页由 _data/teachers.yml 驱动"
 ---
 
 # 授课教师
 
-课程组四位教师同属生物医学信息学系。信息以中南大学教师主页（faculty.csu.edu.cn）为主、学院官网为辅，由 `_data/teachers.yml` 数据文件驱动本页——更新信息只需改该文件并重新渲染（维护手册见[运维页](ops.qmd#教师页维护)）。
+课程组四位教师同属生物医学信息学系。信息以中南大学教师主页（faculty.csu.edu.cn）为主、学院官网为辅，由 `_data/teachers.yml` 数据文件驱动本页——更新信息只需改该文件并重新渲染（维护手册见[运维页](ops.qmd#内容维护清单)）。
 
 ```{r}
 #| label: teachers-grid
@@ -39,7 +39,7 @@ cat(paste0('<div class="teacher-grid">', paste(vapply(teachers, card, character(
 
 # 分工与联系
 
-- **课程负责人**：王诗翔（wangshx@csu.edu.cn）——大纲、讲义、考核与网站的全部事务的对接人；学生事务（补交、答辩安排、申诉）请优先邮件联系。
+- **课程负责人**：王诗翔（wangshx@csu.edu.cn），大纲、讲义、考核与网站等事务的对接人；学生事务（补交、答辩安排、申诉）请优先邮件联系。
 - 主讲教师共同承担课堂讲授与实践指导；具体讲次分工在开课前公布，本页随任课信息更新。
 - 想了解教师的研究方向与招生信息，点各卡片的主页链接。
 
@@ -51,4 +51,5 @@ cat(paste0('<div class="teacher-grid">', paste(vapply(teachers, card, character(
 
 - 王诗翔、刘雪飞照片：中南大学生命科学学院官网师资页（2026-12-30 获取）；教师肖像仅用于本课程网站展示，版权归原作者。
 - 王诗翔简介：[中南大学教师主页](https://faculty.csu.edu.cn/wangshixiang)；刘雪飞简介：[中南大学教师主页](https://faculty.csu.edu.cn/liuxuefei1)。
-- 张伟、刘可夫的职称取自学院官网生物医学信息学系名册；主页、照片、研究方向待教师本人确认后回填。
+- 张伟的职称取自学院官网生物医学信息学系名册；简介与照片取自其[教师主页](https://faculty.csu.edu.cn/zhangwei1234)。
+- 刘可夫无教师主页：职称取自学院官网名册，头像与研究方向取自 GitHub [@liukf10](https://github.com/liukf10)。

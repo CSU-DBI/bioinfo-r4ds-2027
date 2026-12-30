@@ -1,0 +1,260 @@
+---
+title: "知识图谱"
+subtitle: "32 讲的先修关系、工具链与概念呼应"
+description: "R语言数据分析知识图谱：按五个模块分列的 32 讲节点与依赖连线，悬停查看前置后续，点击进入讲义"
+format:
+  html:
+    page-layout: full
+---
+
+# 怎么读这张图
+
+每一讲是一个节点，按五个模块从左到右分列（顺序即讲次顺序）。节点之间的连线表达三种关系之一，颜色与线型区分，不靠颜色单独编码：
+
+| 连线 | 含义 | 例子 |
+|---|---|---|
+| 实线 · 中南红 | **硬先修**：不学前者，后者的概念讲不通 | S16 距离与标准化 → S17 主成分分析 |
+| 虚线 · 青绿 | **工具链**：前者的输出（数据/清单/模型）是后者的输入 | S24 limma-voom → S27 富集分析 |
+| 点线 · 琥珀 | **概念呼应**：隔了若干讲的回响，非必需，但能说明工具为何长这样 | S22 经验贝叶斯 → S24 的 eBayes |
+
+悬停任意节点：它会点亮相连的边与相邻节点，下方信息栏显示前置/后续清单；点击节点进入该讲讲义。工具栏可按模块筛选。
+
+```{r}
+#| label: kg-data
+#| echo: false
+#| results: asis
+suppressPackageStartupMessages(library(yaml))
+sched <- read_yaml("_data/schedule.yml")$sessions
+kg <- read_yaml("_data/knowledge-graph.yml")
+nodes <- lapply(sched, function(s) {
+  id <- sprintf("S%02d", s$session)
+  list(id = id, n = s$session, title = s$title,
+       short = unname(kg$short[[id]]), module = s$module,
+       href = sprintf("lectures/lecture-%02d-%s.html", s$session, s$slug))
+})
+cat('<script id="kg-data" type="application/json">',
+    jsonlite::toJSON(list(nodes = nodes, edges = kg$edges), auto_unbox = TRUE),
+    "</script>")
+```
+
+<div class="kg-toolbar" role="group" aria-label="按模块筛选节点">
+<button type="button" class="kg-btn is-active" data-mod="all">全部 32 讲</button>
+<button type="button" class="kg-btn" data-mod="1">M1 工作流</button>
+<button type="button" class="kg-btn" data-mod="2">M2 推断</button>
+<button type="button" class="kg-btn" data-mod="3">M3 建模</button>
+<button type="button" class="kg-btn" data-mod="4">M4 组学</button>
+<button type="button" class="kg-btn" data-mod="5">M5 综合</button>
+</div>
+<div id="kg-stage"></div>
+<p id="kg-info" class="kg-info" aria-live="polite">悬停任一讲次，查看它连接的前置与后续；点击进入讲义。</p>
+
+<script>
+(function () {
+  var el = document.getElementById('kg-data');
+  if (!el) return;
+  var data = JSON.parse(el.textContent);
+  var NS = 'http://www.w3.org/2000/svg';
+  var W = 960, H = 500;
+  var nodeW = 160, nodeH = 28;
+  var colX = [20, 212, 404, 596, 788];
+  var topY = 66, gap = 10;
+  var modTitle = {1: 'M1 · 数据科学工作流', 2: 'M2 · 从不确定性到证据', 3: 'M3 · 建模与探索', 4: 'M4 · 基因组学数据科学', 5: 'M5 · 机器学习与综合实践'};
+
+  var pos = {};
+  var byMod = {};
+  data.nodes.forEach(function (n) { (byMod[n.module] = byMod[n.module] || []).push(n); });
+  Object.keys(byMod).forEach(function (m) {
+    byMod[m].forEach(function (n, i) {
+      pos[n.id] = { x: colX[m - 1], y: topY + 24 + i * (nodeH + gap) };
+    });
+  });
+
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('id', 'kg-svg');
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', '32 讲知识图谱：按五个模块分列的讲次节点与先修连线');
+
+  var defs = document.createElementNS(NS, 'defs');
+  var kinds = ['prereq', 'tool', 'idea'];
+  kinds.forEach(function (k) {
+    var marker = document.createElementNS(NS, 'marker');
+    marker.setAttribute('id', 'kg-arrow-' + k);
+    marker.setAttribute('viewBox', '0 0 8 8');
+    marker.setAttribute('refX', '7'); marker.setAttribute('refY', '4');
+    marker.setAttribute('markerWidth', '5.5'); marker.setAttribute('markerHeight', '5.5');
+    marker.setAttribute('orient', 'auto');
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M0,0 L8,4 L0,8 z');
+    path.setAttribute('class', 'kg-arrow kg-arrow-' + k);
+    marker.appendChild(path); defs.appendChild(marker);
+  });
+  svg.appendChild(defs);
+
+  Object.keys(modTitle).forEach(function (m) {
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', colX[m - 1]); t.setAttribute('y', 32);
+    t.setAttribute('class', 'kg-modtitle m' + m);
+    t.textContent = modTitle[m];
+    svg.appendChild(t);
+    var rule = document.createElementNS(NS, 'line');
+    rule.setAttribute('x1', colX[m - 1]); rule.setAttribute('x2', colX[m - 1] + nodeW);
+    rule.setAttribute('y1', 42); rule.setAttribute('y2', 42);
+    rule.setAttribute('class', 'kg-modrule m' + m);
+    svg.appendChild(rule);
+  });
+
+  var edgeLayer = document.createElementNS(NS, 'g');
+  edgeLayer.setAttribute('class', 'kg-edges');
+  svg.appendChild(edgeLayer);
+  var nodeLayer = document.createElementNS(NS, 'g');
+  svg.appendChild(nodeLayer);
+
+  var kindCn = { prereq: '先修', tool: '工具链', idea: '呼应' };
+  var edgeEls = {}, nodeEls = {};
+  data.edges.forEach(function (e, i) {
+    var p = pos[e.from], q = pos[e.to];
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('class', 'kg-edge kg-edge-' + e.kind);
+    path.setAttribute('data-i', i);
+    var d;
+    if (p.x === q.x) {
+      var bend = p.x - 14;
+      d = 'M ' + p.x + ' ' + (p.y + nodeH) +
+          ' C ' + bend + ' ' + (p.y + nodeH + 18) + ', ' +
+          bend + ' ' + (q.y - 18) + ', ' + q.x + ' ' + q.y;
+    } else {
+      var x1 = p.x + nodeW, y1 = p.y + nodeH / 2;
+      var x2 = q.x, y2 = q.y + nodeH / 2;
+      var dx = Math.max(26, (x2 - x1) * 0.42);
+      d = 'M ' + x1 + ' ' + y1 + ' C ' + (x1 + dx) + ' ' + y1 + ', ' +
+          (x2 - dx) + ' ' + y2 + ', ' + x2 + ' ' + y2;
+    }
+    path.setAttribute('d', d);
+    path.setAttribute('marker-end', 'url(#kg-arrow-' + e.kind + ')');
+    path.setAttribute('fill', 'none');
+    edgeLayer.appendChild(path);
+    edgeEls[i] = path;
+  });
+
+  data.nodes.forEach(function (n) {
+    var p = pos[n.id];
+    var a = document.createElementNS(NS, 'a');
+    a.setAttribute('href', n.href);
+    a.setAttribute('aria-label', n.id + ' ' + n.title);
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'kg-node m' + n.module);
+    g.setAttribute('data-id', n.id);
+
+    var bar = document.createElementNS(NS, 'rect');
+    bar.setAttribute('x', p.x); bar.setAttribute('y', p.y);
+    bar.setAttribute('width', 3); bar.setAttribute('height', nodeH);
+    bar.setAttribute('class', 'kg-bar');
+    g.appendChild(bar);
+
+    var r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', p.x); r.setAttribute('y', p.y);
+    r.setAttribute('width', nodeW); r.setAttribute('height', nodeH);
+    r.setAttribute('rx', 2);
+    g.appendChild(r);
+
+    var txt = document.createElementNS(NS, 'text');
+    txt.setAttribute('x', p.x + 9); txt.setAttribute('y', p.y + 18);
+    txt.setAttribute('class', 'kg-label');
+    txt.textContent = n.id + '  ' + n.short;
+    g.appendChild(txt);
+
+    a.appendChild(g);
+    nodeLayer.appendChild(a);
+    nodeEls[n.id] = g;
+  });
+
+  var info = document.getElementById('kg-info');
+  function setActive(id) {
+    var rel = {};
+    rel[id] = true;
+    data.edges.forEach(function (e, i) {
+      var on = e.from === id || e.to === id;
+      edgeEls[i].classList.toggle('kg-hi', on);
+      edgeEls[i].classList.toggle('kg-dim', !on);
+      if (on) { rel[e.from] = true; rel[e.to] = true; }
+    });
+    Object.keys(nodeEls).forEach(function (k) {
+      nodeEls[k].classList.toggle('kg-dim', !rel[k]);
+      nodeEls[k].classList.toggle('kg-hi', k === id);
+    });
+    var n = data.nodes.filter(function (x) { return x.id === id; })[0];
+    var ins = data.edges.filter(function (e) { return e.to === id; })
+      .map(function (e) { return e.from + '（' + (kindCn[e.kind] || e.kind) + '）'; });
+    var outs = data.edges.filter(function (e) { return e.from === id; })
+      .map(function (e) { return e.to + '（' + (kindCn[e.kind] || e.kind) + '）'; });
+    info.textContent = n.id + ' · ' + n.title + ' ｜ 前置：' + (ins.length ? ins.join('、') : '无') +
+      ' ｜ 后续：' + (outs.length ? outs.join('、') : '无');
+  }
+  function clearActive() {
+    Object.keys(edgeEls).forEach(function (i) { edgeEls[i].classList.remove('kg-hi', 'kg-dim'); });
+    Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.remove('kg-hi', 'kg-dim'); });
+    info.textContent = '悬停任一讲次，查看它连接的前置与后续；点击进入讲义。';
+  }
+  Object.keys(nodeEls).forEach(function (k) {
+    nodeEls[k].addEventListener('mouseenter', function () { setActive(k); });
+    nodeEls[k].addEventListener('mouseleave', clearActive);
+    var anchor = nodeEls[k].parentNode;
+    anchor.addEventListener('focus', function () { setActive(k); });
+    anchor.addEventListener('blur', clearActive);
+  });
+
+  var btns = document.querySelectorAll('.kg-btn');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x) { x.classList.remove('is-active'); });
+      b.classList.add('is-active');
+      var mod = b.getAttribute('data-mod');
+      clearActive();
+      if (mod === 'all') return;
+      var inMod = {};
+      data.nodes.forEach(function (n) { if (String(n.module) === mod) inMod[n.id] = true; });
+      data.edges.forEach(function (e, i) {
+        edgeEls[i].classList.toggle('kg-dim', !(inMod[e.from] || inMod[e.to]));
+      });
+      Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.toggle('kg-dim', !inMod[k]); });
+    });
+  });
+
+  document.getElementById('kg-stage').appendChild(svg);
+})();
+</script>
+
+# 三条推荐路径
+
+下面三条是学习上最连贯的主线（按讲次排列的学习建议；相邻讲次不一定都是上图的直接连线）：
+
+- **统计推理线**：S05 → S06 → S07 → S08 → S09 → S10 → S11 → S12 → S13 → S14 → S15 → S22 → S28。从「看数据」走到「对不确定性下结论」，再到回归、贝叶斯与生存分析。
+- **组学工具线**：S19 → S20 → S21 → S23 → S24 → S25 → S26 → S27 → S28。从 Bioconductor 容器到差异表达、区间注释、富集与生存终点。
+- **建模与验证线**：S12 → S16 → S17 → S18 → S29 → S30 → S31 → S32。线性代数与距离 → 降维聚类 → 机器学习验证纪律 → 项目收官。
+
+# 依赖一览
+
+全量 `r length(read_yaml('_data/knowledge-graph.yml')$edges)` 条边的文本表，与上图一一对应（无障碍等价物，也可当复习顺序清单用）。
+
+```{r}
+#| label: tbl-kg-edges
+#| echo: false
+#| tbl-cap: "32 讲依赖一览：前置 → 后续、类型与依据"
+suppressPackageStartupMessages(library(yaml))
+kg <- read_yaml("_data/knowledge-graph.yml")
+kind_cn <- c(prereq = "先修", tool = "工具链", idea = "呼应")
+ed <- data.frame(
+  前置 = vapply(kg$edges, `[[`, "", "from"),
+  后续 = vapply(kg$edges, `[[`, "", "to"),
+  类型 = unname(kind_cn[vapply(kg$edges, `[[`, "", "kind")]),
+  依据 = vapply(kg$edges, `[[`, "", "note"),
+  check.names = FALSE
+)
+knitr::kable(ed, row.names = FALSE)
+```
+
+# 怎么用
+
+- **学生**：预习前先看一眼今天这一讲有哪些前置（悬停即见）——如果前置讲次只剩模糊印象，回看它的一页小结再进新课。考前复习也可按「前置 → 后续」顺序过一遍，把依赖链当复习路线。
+- **教师**：命题范围以「依赖闭包」为准——一道题如果考到某讲，它的前置必须已在更早讲过；反过来，讲次之间的边也是「缺先修会卡在哪里」的诊断表（例如跳过 S16 的学生通常在 S17 的载荷解释处止步）。

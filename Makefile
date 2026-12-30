@@ -43,5 +43,5 @@ check: check-static render check-build ## 全部 QA（结构 + 内容 + 全量�
 clean: ## 清理 _site 与临时产物
 	rm -rf _site .quarto book/_book
 
-unfreeze: ## 移除某页 freeze 缓存（make unfreeze FILE=lectures/lecture-01-...；改 data/ 或共享 R 后使用）
+unfreeze: ## 移除某页 freeze 缓存（强制单页重算；本地缓存通常自动失效，一般不需要）
 	rm -rf $(if $(findstring _freeze/,$(FILE)),$(FILE:.qmd=),_freeze/$(FILE:.qmd=))

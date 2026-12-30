@@ -241,7 +241,7 @@
 - `slides/*.qmd` 声明 `format: pptx`：本地 Quarto 1.9.36 实测网站项目会把它们渲染为 `_site/slides/*.pptx` 并在 HTML 中保留 `.pptx` 链接。
 - 链接规则：站内页面用 `.qmd`；资源（pptx、数据）用相对路径；外链完整 URL。
 - `execute: freeze: auto`：freeze 缓存为**本地开发加速**，不入库（2026-12-29 修订，见 AGENTS §4.3）。CI 全量执行源文件，产物经 artifact 部署——上线内容永远等于最新源，不存在冻结漂移；代价是 CI 渲染耗时增加（R 环境已缓存，执行约 10–15 分钟）。
-- `project.execute-dir: project`（本地已实测；**必须放在 `project:` 下**，放顶层会被 1.9.36 静默忽略）：所有代码块以仓库根为工作目录，统一 `data/...` 路径。
+- `project.execute-dir: project`（本地已实测；**必须放在 `project:` 下**，放顶层会被 1.9.36 及更早版本静默忽略）：所有代码块以仓库根为工作目录，统一 `data/...` 路径。
 - 其他关键设置：`lang: zh`、`bibliography: references.bib`、Quarto 搜索（Fuse.js 对无空格中文短语效果需实测；标题/关键词保留英文术语兜底）、`repo-actions: [edit, source]`（不用 issue，避免学生身份暴露）、Open Graph 分享图、`favicon`、每页 `description`、`code-copy`、`toc`、`link-external-newwindow`、`page-footer: {left, right}`。
 - `execute.warning` 保持 `true`（教学警告有意义，按块关闭有意的警告）；`message: false`。
 - 侧栏用命名 id + `lectures/_metadata.yml`（`sidebar: lectures-nav`）；`slides/_metadata.yml` 放 `reference-doc`、`slide-level: 2`、`fig-dpi: 200` 与图尺寸（`fig-width/fig-height` 在 `format.html` 中不作用于 pptx）。
@@ -353,7 +353,7 @@ lang: zh
 
 ### 6.3 本地开发与验证
 
-- 环境：R 4.5.2、Quarto 1.9.36（内置 Pandoc）、Python 3.13、`pip install -r scripts/requirements.txt`。
+- 环境：R 4.5.2、Quarto 1.11.10（2026-12-30 升级，内置 Pandoc）、Python 3.13、`pip install -r scripts/requirements.txt`。
 - 常用命令见 `AGENTS.md` §4.1；单页迭代：`quarto render lectures/lecture-01-r-and-rstudio.qmd --to html`；单份 PPT：`quarto render slides/lecture-01-r-and-rstudio.qmd --to pptx`；改数据/共享 R 后本地缓存自动失效（freeze 按内容哈希不跟踪数据/R，故无须手动 unfreeze；`make unfreeze` 保留为强制单页重算工具）。
 - Preview：`quarto preview`；检查 `_site/slides/*.pptx` 可直接用 PowerPoint 打开；不手动编辑 `_site/` 或已生成的 `.pptx`。
 
@@ -514,7 +514,7 @@ jobs:
           cache: true
           extra-packages: any::BiocManager, any::sessioninfo, any::knitr, any::rmarkdown
       - uses: quarto-dev/quarto-actions/setup@v2
-        with: { version: '1.9.36' }
+        with: { version: '1.11.10' }
       - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk && fc-cache -f
       - run: quarto check knitr
       - run: quarto render

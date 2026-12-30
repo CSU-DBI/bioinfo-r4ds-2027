@@ -15,7 +15,7 @@ lang: zh
 <p class="hero-chips"><span>64 学时</span><span>32 讲</span><span>16 学时上机</span><span>2 次大作业</span></p>
 <div class="hero-cta">
 <a class="btn btn-primary btn-lg" href="guides/setup.qmd">① 三步开始：先装环境（第 0 讲）</a>
-<a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看课程地图与本讲预习要点</a>
+<a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看课程地图与 32 讲总表</a>
 <a class="btn btn-outline-secondary btn-lg" href="syllabus.qmd">③ 带问题来课堂</a>
 </div>
 <p class="hero-footnote">还没装 R？先看<a href="guides/setup.qmd">安装指南</a>；想先了解全貌，跳到<a href="syllabus.qmd">教学大纲</a>。</p>
@@ -43,7 +43,7 @@ lang: zh
 
 ::: {}
 **可重复报告贯穿全程**
-从第 2 讲起你就用 Quarto 写报告；期末你会完成两份可放进作品集的完整分析项目。
+从第 2 讲起你就用 Quarto 写报告；学期里你会完成两份可放进作品集的完整分析项目。
 :::
 
 :::
@@ -52,7 +52,7 @@ lang: zh
 
 ## 90 分钟的一堂课
 
-<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：开场 5 分钟，概念讲授约 25–45 分钟，微实践 5 分钟，当堂实践 30–45 分钟，小结 5 分钟；实践合计 30–45 分钟">
+<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：讲授约 45–60 分钟（开场 5 分钟、概念讲授、小结 5 分钟），实践 30–45 分钟（微实践 5 分钟 + 当堂实践 30–45 分钟）；S32 为 90 分钟全实践">
   <div class="time-budget__lecture" style="flex: 5;" title="开场 5′">5′</div>
   <div class="time-budget__lecture" style="flex: 25;">概念讲授</div>
   <div class="time-budget__practice" style="flex: 5;" title="微实践 5′">微</div>
@@ -124,13 +124,13 @@ cat('</div>\n')
 </div>
 
 ::: {.callout-note appearance="simple"}
-每人有独立变体编号（学号映射默认 + 可自选，布置后 2 周内可换 1 次）；统一 100 分 rubric + 可选进阶挑战；须附 AI 使用声明。详细规则见 [AI 使用与学术诚信](ai-policy.qmd)。
+大作业 1 每人一个变体编号、大作业 2 每组一个（默认映射 + 可自选，布置后 2 周内可换 1 次）；统一 100 分 rubric + 可选进阶挑战；须附 AI 使用声明。详细规则见 [AI 使用与学术诚信](ai-policy.qmd)。
 :::
 
 ## 课件与书籍下载
 
 - 每讲页面内都有本讲 PPTX 按钮（与讲义同步更新）；
-- [下载全部 32 讲课件](downloads/r4ds-2027-slides.zip)（约 1.5 MB）；
+- [下载全部 32 讲课件](downloads/r4ds-2027-slides.zip)（约 2 MB）；
 - [授课课件](teaching-slides.qmd)（教师实际上课版本的课堂归档，开课后逐讲更新）；
 - **书籍版**（32 讲完整讲义合集）：[网页版](downloads/r4ds-2027-book.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub)。
 

@@ -139,6 +139,55 @@ def bundle_slides(site_slides: Path) -> Path | None:
     return zip_path
 
 
+def write_llms_txt() -> None:
+    """生成 _site/llms.txt：全站页面的人机通读索引（llmstxt.org 约定）。
+
+    搜索引擎与 AI 工具读这个纯文本就能拿到 32 讲标题、链接与要点，
+    比从 HTML 里解析更快更准。内容从 _data/schedule.yml 与页面清单派生。
+    """
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    cfg = yaml.safe_load((root / "_quarto.yml").read_text())
+    base = cfg["website"].get("site-url", "").rstrip("/")
+    sched = yaml.safe_load((root / "_data" / "schedule.yml").read_text())["sessions"]
+    mod_titles = {1: "数据科学工作流", 2: "从不确定性到证据", 3: "建模与探索",
+                  4: "基因组学数据科学", 5: "机器学习与综合实践"}
+    lines = [
+        "# R语言数据分析",
+        "",
+        "> 中南大学生物医学信息系《R语言数据分析》（280520Z10）课程网站："
+        "32 讲 × 90 分钟，概念解构 + 课堂实践，含讲义、课件、书籍与作业。",
+        "",
+        "## 讲义",
+        "",
+    ]
+    for s in sched:
+        n = s["session"]
+        slug = s["slug"]
+        lines.append(
+            f"- [第{n:02d}讲 · {s['title']}]({base}/lectures/lecture-{n:02d}-{slug}.html): "
+            f"模块 M{s['module']}（{mod_titles[s['module']]}）· 大纲条目 {s['syllabus_item']}"
+        )
+    pages = [
+        ("课程地图", "/schedule.html"), ("知识图谱", "/knowledge-graph.html"), ("教学大纲", "/syllabus.html"),
+        ("考核总览", "/assessment.html"), ("大作业总览", "/assignments/index.html"),
+        ("大作业 1", "/assignments/assignment-1.html"), ("大作业 2", "/assignments/assignment-2.html"),
+        ("评分标准", "/assignments/rubrics.html"), ("变体库", "/assignments/variants/index.html"),
+        ("教学团队", "/teachers.html"), ("术语表", "/glossary.html"),
+        ("提交指南", "/guides/submit.html"), ("命名规范", "/guides/naming.html"),
+        ("AI 使用与学术诚信", "/ai-policy.html"), ("授课课件", "/teaching-slides.html"),
+        ("运维手册", "/ops.html"), ("延伸资源", "/resources.html"),
+    ]
+    lines += ["", "## 其他页面", ""]
+    for name, href in pages:
+        lines.append(f"- [{name}]({base}{href})")
+    lines += ["", "## 书籍", "",
+              f"- [书籍版 PDF（32 讲全文）]({base}/downloads/r4ds-2027-book.pdf)",
+              f"- [全部课件打包]({base}/downloads/r4ds-2027-slides.zip)"]
+    (Path("_site") / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("postrender: llms.txt written")
+
+
 def main() -> int:
     files = os.environ.get("QUARTO_PROJECT_OUTPUT_FILES")
     if files:
@@ -157,6 +206,8 @@ def main() -> int:
         if zip_path:
             n = len(zipfile.ZipFile(zip_path).namelist())
             print(f"postrender: bundled {n} decks -> {zip_path}")
+
+    write_llms_txt()
 
     # 教师授课版课件目录 → _site/teaching-slides/（二进制归档，Quarto 不复制）
     src_ts = Path(__file__).resolve().parents[1] / "teaching-slides"

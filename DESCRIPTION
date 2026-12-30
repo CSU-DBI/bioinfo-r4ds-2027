@@ -10,6 +10,7 @@ License: MIT
 Encoding: UTF-8
 Imports:
     yaml,
+    jsonlite,
     dplyr,
     readr,
     tidyr,

@@ -21,7 +21,15 @@ website:
   repo-actions: [edit, source]
   favicon: assets/img/favicon.svg
   open-graph: true
-  search: true
+  twitter-card: true
+  search:
+    location: navbar
+    type: overlay
+    limit: 40              # 结果上限（32 讲讲义全文都能被搜到）
+    collapse-after: 4      # 每条结果预展 4 行上下文
+    copy-button: true      # 结果可复制站内链接
+    keyboard-shortcut: /   # 按 / 直接唤起搜索
+    show-item-context: true
   page-navigation: true
   navbar:
     background: light
@@ -29,7 +37,11 @@ website:
       - text: 首页
         file: index.qmd
       - text: 课程地图
-        file: schedule.qmd
+        menu:
+          - text: 32 讲总表
+            file: schedule.qmd
+          - text: 知识图谱（先修关系）
+            file: knowledge-graph.qmd
       - text: 教学大纲
         file: syllabus.qmd
       - text: 讲义
@@ -146,6 +158,11 @@ format:
     css: styles/components.css
     toc: true
     toc-location: right
+    toc-depth: 2
     code-copy: true
+    grid:
+      sidebar-width: 260px
+      body-width: 800px
+      margin-width: 240px
     fig-width: 7.5
     fig-height: 5

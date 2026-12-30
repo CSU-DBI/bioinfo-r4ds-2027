@@ -275,15 +275,22 @@ make clean              # 清理 _site 与临时产物
 | `validate_curriculum.py` | `syllabus.yml` / `schedule.yml` 一致性：32 讲、20 条内容全覆盖且顺序一致、**逐条**比对大纲实践学时 × 45（`formal_lab` 合计 720 分钟）、学时加总（64=48+16）、每讲 `lecture+practice=90`、实践占比 30%–50%（S32 例外标记）、当堂交付物非空、LO 编号覆盖（每个学习目标被交付物/大作业/期末蓝图覆盖） |
 | `validate_content.py` | 用 markdown-it-py 按 AST 解析（跳过代码块/YAML）；讲义 frontmatter 与 `schedule.yml` 一致（键名统一：`syllabus_item`、`formal_lab`；`deliverable` 以 `schedule.yml` 为准）；9 个必备二级标题存在；唯一 `## 核心概念`，其下 `###` 概念数 ≤5，其中 2–3 个含「情境/直觉/定义/示例/边界」五锚点；≥3 条可测量学习目标（层级动词匹配）；常见误区 ≥3 条且带来源；`## 自测` 3–5 题；`## 延伸阅读` 每条带标签；无 `TODO/TBD/占位`；图片有替代文本（`#| fig-alt` + `#| label: fig-lXX-…`）；`eval: false` 须为 `#| eval: false # 原因: …`；引用 key 存在于 `references.bib`（排除 `fig-/tbl-/eq-/sec-` 与邮箱）；实践代码块只读 `data/` 或包内数据 |
 | `validate_build.py` | 渲染后检查 `_site`：32 个讲义 HTML、32 个 PPTX 存在；PPTX 为合法 zip 且页数 15–28；**内容页备注覆盖率 100%**（除 Title Slide/Section Header）；无残留 `.qmd` href；每页 PPTX 下载链接可达；`TODO/TBD` 扫描覆盖 notes；内部链接交给 lychee，脚本只查本地下载文件 |
+| `gen_nav.py` / `check_deps.py` | 侧栏由 `schedule.yml` 生成（`--check` 进 QA）；讲义 `library()` 调用与 `DESCRIPTION` 对账 |
+| `postrender.py` | post-render：PPTX 页脚注入、校徽图片关系补全、课件 zip 打包、`teaching-slides/` 复制、`_site/llms.txt` 生成 |
+| `collect_book.py` / `merge_book.py` | 书籍：合并分章 HTML → Chrome 无头打印 PDF → pandoc EPUB → 归档 `_site/downloads/r4ds-2027-book.*` |
+| `build_reference_pptx.py` / `patch_reference_pptx.py` | 课件母版：校徽 + 色带注入母版 XML；Arial/YaHei 正文、Consolas 代码字体 |
 
 ### 4.3 CI/CD（`.github/workflows/ci.yml`）
 
 - **触发**：`pull_request`、`push`（main）、`workflow_dispatch`。
 - **jobs**：
-  1. `qa-static`：checkout → setup-python（3.13，`cache: pip`，`pip install -r scripts/requirements.txt`）→ `validate_curriculum.py` + `validate_content.py`（快速失败）
-  2. `render`：setup-r（固定 `4.5.2`）→ `r-lib/actions/setup-r-dependencies@v2`（依据 `DESCRIPTION`，pak + PPM 二进制 + Bioconductor 二进制快照 + 缓存；显式 `BiocManager`/`knitr`/`rmarkdown`/`sessioninfo`）→ setup-quarto（`1.9.36`）→ 安装中文字体（`fonts-noto-cjk` + `fc-cache -f`）→ setup-python（同上）→ `quarto check knitr` → `quarto render` → `validate_build.py` → 上传 `_site` artifact 与 PPTX 打包产物
-  3. `link-check`：下载 `site` artifact 到 `_site`，lychee `--offline --root-dir _site _site` 只查站内链接（必须全部通过）；**外链另设 `schedule` 非阻断 job**（去掉 `--offline`，`lychee.toml` 逐条注明理由的 exclude/allowlist）
-  4. `deploy`：仅 main 且前序全部通过 → `actions/configure-pages@v6` + `actions/upload-pages-artifact@v5` + `actions/deploy-pages@v5`（job 级 `concurrency: {group: pages, cancel-in-progress: false}`、`environment: github-pages`、`permissions: pages write, id-token write`）
+  1. `qa-static`：checkout → setup-python（3.13，`cache: pip`，`pip install -r scripts/requirements.txt`）→ `gen_nav.py --check` + `check_deps.py` + `validate_curriculum.py` + `validate_content.py`（快速失败）
+  2. `deps`：setup-r（固定 `4.5.2`）→ 预装 BiocParallel（release 版；1.44.0 的 bundled boost 在 CI 编译器上编译失败）→ `setup-r-dependencies`（依据 `DESCRIPTION` 全量安装，Linux 无 Bioc 二进制、pak 源码编译整棵树需 40–60 分钟）→ 显式 `actions/cache` 持久化 R 库
+  3. `render`（needs: qa-static, deps）：恢复 R 库缓存（`setup-r-dependencies` 内部缓存跨 job 不可靠，故改为显式缓存）→ setup-quarto `1.11.10` → 安装中文字体（`fonts-noto-cjk` + `fc-cache -f`）→ setup-python → `quarto check knitr` → `make render`（网站 + PPTX + 书籍）→ `make check-build` → 上传 `_site` artifact
+  4. `link-check`：下载 `site` artifact 到 `_site`，lychee `--offline --root-dir _site _site` 只查站内链接（必须全部通过）；**外链另设 `schedule` 非阻断 job**（去掉 `--offline`，`lychee.toml` 逐条注明理由的 exclude/allowlist）
+  5. `deploy`：仅 main 且前序全部通过 → `actions/configure-pages@v6` + `actions/upload-pages-artifact@v5` + `actions/deploy-pages@v5`（job 级 `concurrency: {group: pages, cancel-in-progress: false}`、`environment: github-pages`、`permissions: pages write, id-token write`）
+- **runner**：钉 `ubuntu-24.04`（26.04 的 GCC 15 使 BiocParallel 源码编译失败）；第三方 action 以完整 40 位 commit SHA 锁定（短 SHA 不被 GitHub 接受），Dependabot 每周自动升级。
+- **Pages**：已通过 API 启用（`build_type=workflow`，一次性设置，无需再手动）。
 - **workflow 级 concurrency**：`group: ${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`（避免 PR 阻塞 main 部署）。
 - **质量门**：`qa-static`、`render`、`link-check` 全绿才允许合并；main 分支保护启用必需检查；Pages Source 须在仓库 Settings→Pages 手动设为 GitHub Actions（`configure-pages` 的 `enablement` 需 administration 权限，`GITHUB_TOKEN` 无此权限）。
 - **安全**：禁止在 workflow 中写入密钥；只使用 `GITHUB_TOKEN`；不使用 `pull_request_target` 执行 fork 代码；第三方 action 按 commit SHA 固定并启用 Dependabot；PR job 的 checkout 设 `persist-credentials: false`。

@@ -525,3 +525,14 @@
 | 教学专家（S15–S18，补位） | 10 High / 6 Med / 3 Low | 全部修复：**全库 32 讲 div 吞章节事故**（practice-box/自测 details 未闭合——pandoc 静默把误区/小结/自测吞进边框盒）以栈式检查器统一修复并 pandoc 逐讲验证清零；S17 PCA 结构叙事重写（QC23 离群点把条件挤到 PC3，剔除后 PC1 37%/PC2 24%，两联得分图前后对比）；S17 碎石图改方差口径（肘部 PC3 后，前 3 根 73.5%）；S15 F≈16、Cook 叙事（D28=0.19）；S16 gene1 占比 41%（前三 89.5%）、近邻图重画（同名单、序不同——实测 top5 集合恒等）；S18 稳定性代码行序 bug 修正 + set.seed、abline h=4（原 12 超出轴不可见）、heatmap scale="column"（行/列混淆）|
 | 生信应用专家（S26–S28/S30，补位，数值全部复算） | 4 High / 6 Med / 9 Low | 全部修复：S26「远端 peak」阈值 5000→3kb（实测最远 3,799bp，仅 peak03 远端）；fig-alt 位置关系全反 → 按 findOverlaps 实测重写（peak02 在 GENE2 体内+启动子窗、peak01 差 1 bp、8/10 有启动子命中）；链语义改写（ignore.strand 只管 +/− 匹配）；S27 超几何 m=1200→1000（p 1.5e-4 契合叙事）、dotplot alt、clusterProfiler::bitr；S28 5 年生存率→随访全程（lung 最长 1022 天）、Surv 1/2 自动识别 nuance；S30 varImp 真值对照不成立 → 实测排名（gene1 100/gene3 50.7/noise27 40.3/gene2 26.5）改写为「弱信号会被噪声淹没」、plot top 参数失效注明、显式 CV 折、λ.1se 空模型并列展示 |
 | CI 修复（详见提交历史） | 截断 SHA、BiocParallel 编译、caret randomForest、S02 未定义变量 | runner 24.04；完整 SHA + Dependabot；BiocParallel 走 release 纯 R 版；DESCRIPTION 补全依赖；Quarto 1.11.10 本地+CI 同步 |
+
+### 负责人指令轮：期刊风重设计 / 知识图谱 / 可检索性 / 概念渐进性（2026-12-30 下午）
+
+| 指令 | 落地 |
+|---|---|
+| 期刊风 redesign | `styles/course.scss` + `components.css` + `course-dark.scss` 整体重写（「学术期刊」版式）：章节 01/02 等宽编号、衬线标题、h3 无衬线、三线表（无斑马无竖线）、细线直角卡片（2px，hover 微抬）、刊头式 hero（墨线刊头 + 等宽眉题 + 方签数据行）、等宽元信息带、正文 800px / 侧栏 260px / 边栏 240px 的阅读网格。Chrome 截图逐页目检：首页、讲义、课程地图、教师页、知识图谱 |
+| 可检索性 | Quarto 搜索显式配置（limit 40、collapse-after 4、copy-button、keyboard-shortcut `/`、show-item-context）；twitter-card；`robots.txt`（Sitemap）；postrender 自动生成 `_site/llms.txt`（32 讲 + 其他页面索引）；search.json 121 篇文档，含知识图谱页 |
+| 知识图谱 | `_data/knowledge-graph.yml`：32 节点短标签 + 52 条边（先修 31 / 工具链 12 / 呼应 9，每边一句依据）；校验：端点合法、无重复、无倒序、无孤立节点。`knowledge-graph.qmd`：SVG 交互（悬停高亮邻接 + 信息栏、点击进讲义、模块筛选）、52 行三线表文本等价物、三条推荐路径；导航「课程地图」下拉 + llms.txt 收录 |
+| 概念渐进性 | 全 32 讲「术语首次出现 vs 正式讲授」扫描：提前 5+ 讲的词逐条核对上下文，几乎全是带指路的预告（「第 9 讲的 t 检验才给证据」「S23–S25 正式讲」）。真缺口：S01/S02 把基因表达、read count、文库大小、RNA-seq 当已知概念用。修复：S01 新增「读前须知」callout（#read-prereq：四个词 + 「计数表 = 行是基因、列是样本、格子是 read 数」）；S02 加指针；术语表补 5 个 S01 词条 |
+| 过时引用 | 旧 API 扫描：gather/spread/aes_string/mutate_at/funs 等 0 命中；`%>%` 与 `geom_bar(stat="count")` 系有意对比/合法用法。repository-plan 的 Quarto 1.9.36 → 1.11.10；AGENTS §4.2/§4.3 同步现 CI（deps job、显式缓存、runner 24.04、新脚本表） |
+| 链接修复 | guides/naming.qmd 两处相对链接（ops.qmd / teaching-slides.qmd）补 `../`——站内断链检查归零 |

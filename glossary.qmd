@@ -8,6 +8,11 @@ description: "课程术语表：中文（English）、一句话解释、首次�
 
 | 术语 | 一句话解释 | 首次出现 |
 |---|---|---|
+| 基因表达（gene expression） | 基因被转录成 RNA 的量；测序数据里用 read count 来量它 | S01 |
+| RNA 测序（RNA-seq） | 对样本中的 RNA 做高通量测序的技术；产出 reads | S01 |
+| read（读段） | 测序仪读出的每一条短序列；比对后落到基因上就是 count | S01 |
+| read count（计数） | 落到某基因上的 read 条数，即该基因在该样本中的表达计数 | S01 |
+| 文库大小（library size） | 一个样本测得的 read 总数；CPM 等标准化的分母 | S01 |
 | 向量（vector） | R 最基本的一维数据结构，所有元素同类型 | S01 |
 | `NA`（not available） | 缺失值标记；会随计算传播，除非显式忽略 | S01 |
 | 向量化（vectorization） | 对整个向量一次性应用运算，避免逐元素循环 | S01 |

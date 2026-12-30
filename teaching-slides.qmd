@@ -11,7 +11,7 @@ description: "各讲的教师授课版课件下载：PPTX 或 PDF，按讲次与
 | **自动生成版** | 讲义 qmd 源自动渲染（每讲页面的「下载本讲 PPTX」按钮） | 复习对照讲义用——与网站文字完全同步 |
 | **授课版**（本页） | 教师上课实际使用的课堂微调终稿，课后归档 | 复习「课堂上实际讲了什么」——含教师现场增补 |
 
-两版内容 95% 重合；授课版可能含教师现场补充的例子或删减。归档由教师课后自行提交，以下列表按讲次自动生成。
+两版大体一致；授课版可能含教师现场补充的例子或删减。归档由教师课后自行提交，以下列表按讲次自动生成。
 
 # 课件列表
 
@@ -40,17 +40,17 @@ if (length(files) == 0) {
     label <- if (is.na(n)) f else paste0("第 ", as.integer(n), " 讲 · ", teacher)
     fmt <- ifelse(ext == "pdf", "PDF", "PPTX")
     size <- format(file.size(file.path(d, f)) / 1024^2, digits = 2, nsmall = 1)
-    sprintf('<tr><td><a href="teaching-slides/%s">%s</a></td><td>%s</td><td class="text-nowrap">%s MB</td><td>%s</td></tr>',
-            f, label, fmt, size, teacher)
+    sprintf('<tr><td><a href="teaching-slides/%s">%s</a></td><td>%s</td><td class="text-nowrap">%s MB</td></tr>',
+            f, label, fmt, size)
   }, character(1))
-  cat('<table class="table table-striped"><thead><tr><th>讲次 · 教师</th><th>格式</th><th>大小</th><th>教师</th></tr></thead><tbody>',
+  cat('<table class="table table-striped"><thead><tr><th>讲次 · 教师</th><th>格式</th><th>大小</th></tr></thead><tbody>',
       paste(rows, collapse = ""), "</tbody></table>")
 }
 ```
 
 # 教师归档流程
 
-1. 课后把最终版课件命名为 `L{讲次两位数}-{姓名}.pptx`（或 `.pdf`，命名约定速查见[命名规范](../guides/naming.qmd)），放入仓库 `teaching-slides/` 目录；
+1. 课后把最终版课件命名为 `L{讲次两位数}-{姓名}.pptx`（或 `.pdf`，命名约定速查见[命名规范](guides/naming.qmd)），放入仓库 `teaching-slides/` 目录；
 2. 同名覆盖即替换；push 到 main 后本页自动更新（约 1–2 分钟）；
 3. 不必改动讲义源——自动生成版与授课版并存，学生两版都能拿到。
 

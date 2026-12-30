@@ -18,7 +18,8 @@ format:
 | `_data/schedule.yml` | 讲义侧栏（`_quarto.yml`）、[课程地图](schedule.qmd) 总表、书的项目章节 | `scripts/gen_nav.py`（侧栏）+ R 渲染（总表）；改讲次信息只改 yml |
 | `_data/teachers.yml` | [教学团队](teachers.qmd) 卡片 | R 渲染 `teachers.qmd`；照片放 `assets/img/teachers/` |
 | `_data/syllabus.yml` | [教学大纲](syllabus.qmd) 映射表 | R 渲染 |
-| `lectures/*.qmd` | 网站 HTML、32 份 PPTX、书籍全部格式 | `quarto render`（网站）→ `book/` 子项目（书）|
+| `lectures/*.qmd` | 网站讲义 HTML、书籍全部格式 | `quarto render`（网站）→ `book/` 子项目（书）|
+| `slides/*.qmd` | 32 份 PPTX（`_site/slides/`） | `quarto render` + postrender（页脚/校徽/打包）|
 | `data-raw/*.R` | `data/*.csv` 教学数据 | Rscript 逐个执行；新数据登记 `data/README.md` |
 
 **原则**：内容只写一处，其余全自动派生。手工改派生物（如直接编辑侧栏）会在下次构建时被覆盖——这也是 QA 门要拦截的操作。
@@ -32,7 +33,7 @@ make render      # 全量构建：网站 + 32 份 PPTX + 书籍（HTML/PDF/EPUB�
 make check       # 全部 QA：导航同步 + 依赖完整性 + 课程一致性 + 内容契约 + 构建产物
 make preview     # 本地预览
 make nav         # 改了 schedule.yml 后重新生成侧栏
-make unfreeze FILE=lectures/lecture-XX-….qmd   # 强制某页重算（一般不需要）
+make unfreeze FILE=lectures/lecture-XX-….qmd   # 强制某页重算（本地缓存通常自动失效，一般不需要）
 ```
 
 QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps → render → link-check → deploy。第三方 action 以完整 commit SHA 锁定，Dependabot 每周提升级 PR。R 依赖树（Bioconductor 无 Linux 二进制）由 deps job 源码编译一次并缓存，渲染 job 复用。
@@ -51,7 +52,7 @@ QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps �
 # 授课课件归档
 
 教师上课实际使用的课件（课堂微调终稿）归档在 `teaching-slides/` 目录，由
-[授课课件](teaching-slides.qmd) 页面自动列出（命名约定速查见[命名规范](../guides/naming.qmd)；解析 `L{讲次}-{姓名}.{pptx|pdf}`，
+[授课课件](teaching-slides.qmd) 页面自动列出（命名约定速查见[命名规范](guides/naming.qmd)；解析 `L{讲次}-{姓名}.{pptx|pdf}`，
 按讲次排序展示大小与教师）。
 
 - postrender 脚本把该目录复制进 `_site/teaching-slides/`——push 后自动上线；

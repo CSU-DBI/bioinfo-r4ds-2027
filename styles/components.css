@@ -1,118 +1,251 @@
-/* 细节组件样式（与 course.scss 设计令牌配套） */
+/* ============================================================
+   期刊版式组件 —— 「学术期刊 × 数据笔记」
+   原则：细线代替阴影、直角（2px）代替圆角、衬线标题 + 等宽元信息、
+   紧凑的垂直节奏、三线表、章节编号。品牌五色令牌不动。
+   ============================================================ */
 
-/* 记录本格线背景（首页 Hero 与区块分隔装饰，不抢内容） */
+/* ---------- 0. 版面基础：阅读宽度、行距、段落节奏 ---------- */
+#quarto-document-content {
+  font-size: 0.985rem;
+  line-height: 1.74;
+  letter-spacing: 0.004em;
+  counter-reset: r4ds-sec;   /* 章节编号计数器 */
+}
+#quarto-document-content p { margin: 0 0 0.9rem; }
+#quarto-document-content li { margin-bottom: 0.22rem; }
+#quarto-document-content hr {
+  border-color: var(--r4ds-rule);
+  opacity: 1;
+  margin: 2rem 0;
+}
+
+/* 记录本格线底（首页 hero） */
 .lab-grid {
   background-image:
     linear-gradient(var(--r4ds-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--r4ds-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size: 28px 28px;
 }
 
-/* 首页 Hero */
-.hero {
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.75rem;
-  padding: 0.25rem;
-  margin-bottom: 2rem;
+/* ---------- 1. 页首标题区 ---------- */
+#title-block-header.quarto-title-block {
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--r4ds-rule);
 }
-.hero-inner {
-  padding: 2.5rem clamp(1.25rem, 4vw, 3rem);
+.quarto-title .title {
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  line-height: 1.22;
+  letter-spacing: 0;
+  margin-bottom: 0.2rem;
 }
-.hero-title {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  margin: 0.5rem 0 0.75rem;
+.quarto-title .subtitle {
+  margin-top: 0.2rem;
+  font-size: 0.96rem;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--r4ds-ink) 64%, transparent);
 }
-.hero-chips {
+.quarto-title .description {
+  margin-top: 0.5rem;
+  font-size: 0.86rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 56%, transparent);
+}
+
+/* ---------- 2. 章节层级：h1 带 01/02 编号 + 底线，h2 衬线，h3 无衬线 ---------- */
+#quarto-document-content .level1 > h1 {
+  margin: 2.4rem 0 0.85rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--r4ds-rule);
+  font-size: 1.42rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+#quarto-document-content .level1 > h1::before {
+  counter-increment: r4ds-sec;
+  content: counter(r4ds-sec, decimal-leading-zero);
+  display: inline-block;
+  margin-right: 0.55rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.56em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--r4ds-amber);
+  vertical-align: 0.16em;
+}
+/* 第一章节紧接标题区，不留 2.4rem 大空白 */
+#title-block-header + .level1 > h1,
+#title-block-header + section.level1 > h1 { margin-top: 1.1rem; }
+
+#quarto-document-content .level2 > h2 {
+  margin: 1.7rem 0 0.55rem;
+  font-size: 1.16rem;
+  line-height: 1.4;
+  font-weight: 700;
+}
+#quarto-document-content .level3 > h3 {
+  margin: 1.3rem 0 0.4rem;
+  font-size: 1.02rem;
+  font-family: var(--r4ds-font-sans);   /* 三级标题回到无衬线，和衬线大标题分层 */
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#quarto-document-content .level4 > h4 {
+  margin: 1.1rem 0 0.35rem;
+  font-size: 0.93rem;
+  font-family: var(--r4ds-font-sans);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--r4ds-ink) 80%, transparent);
+}
+/* 标题锚点：默认隐藏，悬停才浮现（不打断刊头排版） */
+#quarto-document-content :is(h1, h2, h3) .anchor {
+  opacity: 0;
+  margin-left: 0.35em;
+  font-size: 0.7em;
+  transition: opacity 0.15s ease;
+}
+#quarto-document-content :is(h1, h2, h3):hover .anchor { opacity: 0.45; }
+
+/* ---------- 3. 代码、输出、表格、callout、details ---------- */
+/* 行内代码：青绿淡底，等宽 */
+code:not(.sourceCode) {
+  padding: 0.1em 0.34em;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--r4ds-teal) 9%, var(--r4ds-paper));
+  color: color-mix(in srgb, var(--r4ds-teal) 75%, var(--r4ds-ink));
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+/* 代码块：细线框 + 左侧青条 + 纸面微染，紧凑内边距 */
+div.sourceCode {
+  margin: 1rem 0;
+  border: 1px solid var(--r4ds-rule);
+  border-left: 2px solid color-mix(in srgb, var(--r4ds-teal) 75%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--r4ds-ink) 2.5%, var(--r4ds-surface));
+  overflow: hidden;
+}
+div.sourceCode pre.sourceCode {
+  margin: 0;
+  padding: 0.72rem 0.9rem 0.78rem 0.95rem;
+  background: transparent;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+pre.sourceCode { font-family: var(--r4ds-font-mono); }
+/* 运行输出：琥珀左线 + 淡琥珀底，与输入块同属一套细线语言 */
+.cell-output {
+  margin: 0.4rem 0 0.95rem;
+  padding: 0.48rem 0.85rem;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--r4ds-amber) 62%, transparent);
+  border-radius: 0 2px 2px 0;
+  background: color-mix(in srgb, var(--r4ds-amber) 4%, var(--r4ds-paper));
+  font-size: 0.82rem;
+}
+.cell-output pre,
+.cell-output pre:not([class]) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.82rem;
+}
+
+/* 表格：学术期刊三线表（粗顶线 + 表头下细线 + 粗底线，无竖线无斑马） */
+#quarto-document-content table {
+  font-size: 0.88rem;
+  border-collapse: collapse;
+  border-top: 2px solid var(--r4ds-rule-strong);
+  border-bottom: 2px solid var(--r4ds-rule-strong);
+  margin: 1.05rem auto 0.95rem;
+}
+#quarto-document-content table thead th {
+  padding: 0.42rem 0.62rem;
+  border-top: 0;
+  border-bottom: 1px solid var(--r4ds-rule-strong);
+  background: transparent;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+#quarto-document-content table td,
+#quarto-document-content table th {
+  padding: 0.36rem 0.62rem;
+  border-left: 0;
+  border-right: 0;
+  border-color: color-mix(in srgb, var(--r4ds-ink) 9%, transparent);
+  vertical-align: top;
+}
+#quarto-document-content table tbody tr:last-child > * { border-bottom: 0; }
+/* 期刊三线表不要斑马纹（Bootstrap 的 table-striped 给奇数行上了底色，一并清掉） */
+#quarto-document-content table tbody tr:nth-child(odd) > *,
+#quarto-document-content table tbody tr:nth-child(even) > * { background-color: transparent; }
+/* 表格内的短链接（讲义 / PPTX）不换行 */
+#quarto-document-content table td a { white-space: nowrap; }
+#quarto-document-content table tbody tr:hover > * {
+  background-color: color-mix(in srgb, var(--r4ds-amber) 6%, transparent);
+}
+#quarto-document-content table caption {
+  padding: 0 0 0.35rem;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent);
+}
+
+/* Callout：细线框 + 左侧类型色条，无阴影，直角 2px */
+div.callout {
+  margin: 1.2rem 0;
+  border-radius: 2px;
+  box-shadow: none;
+  overflow: hidden;
+}
+div.callout.callout-style-simple {
+  padding: 0.65rem 0.9rem 0.6rem 0.8rem;
+  border-top-color: var(--r4ds-rule);
+  border-right-color: var(--r4ds-rule);
+  border-bottom-color: var(--r4ds-rule);
+  border-left-width: 3px;
+}
+div.callout .callout-body-container { line-height: 1.68; }
+div.callout .callout-body-container > :first-child { margin-top: 0; }
+div.callout .callout-body-container > :last-child { margin-bottom: 0; }
+div.callout-header {
+  padding: 0.5rem 0.85rem;
+  border-radius: 0 !important;
   font-weight: 600;
   letter-spacing: 0.02em;
-  margin-bottom: 1.25rem;
-}
-.hero-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1rem 0 0.5rem;
-}
-.hero-inner .btn-primary {
-  background: var(--r4ds-crimson);
-  border-color: var(--r4ds-crimson);
-}
-.hero-inner .btn-outline-secondary {
-  border-color: color-mix(in srgb, var(--r4ds-ink) 30%, transparent);
-  color: var(--r4ds-ink);
+  font-size: 0.9rem;
 }
 
-/* 主张卡（这门课怎么学） */
-.proposition-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 1rem;
-  margin: 1.25rem 0;
+/* details：琥珀左线 + 细框，答案折叠块与 callout 同族 */
+details {
+  margin: 0.9rem 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--r4ds-rule);
+  border-left: 3px solid var(--r4ds-amber);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--r4ds-amber) 3%, var(--r4ds-paper));
 }
-.proposition-grid > div {
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.5rem;
-  padding: 1rem 1.1rem;
-}
-
-/* 32 讲瓦片 */
-.tile-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 0.75rem;
-}
-
-.tile {
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.5rem;
-  padding: 0.75rem 0.9rem;
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-.tile:hover { border-color: var(--r4ds-crimson); }
-
-.tile__no {
-  font-variant-numeric: tabular-nums;
-  color: var(--r4ds-amber);
+details summary {
+  cursor: pointer;
   font-weight: 600;
+  font-size: 0.92rem;
+  color: color-mix(in srgb, var(--r4ds-amber) 72%, var(--r4ds-ink));
 }
-.tile__title { font-weight: 600; margin: 0.2rem 0; }
-.tile__meta { font-size: 0.75rem; color: color-mix(in srgb, var(--r4ds-ink) 60%, transparent); }
-
-/* 模块色带（M1–M5，颜色之外附文字标签，不只靠颜色编码）
-   用自定义属性携带色值，便于瓦片 hover 时单独保留顶部色带 */
-.m1 { --module-accent: #8a1c2b; }
-.m2 { --module-accent: #1f6f6b; }
-.m3 { --module-accent: #b7791f; }
-.m4 { --module-accent: #4a5899; }
-.m5 { --module-accent: #6d4a7e; }
-.tile { border-top: 4px solid var(--module-accent, transparent); }
-
-/* 「当堂交付」印章式徽标 */
-.deliverable-stamp {
-  display: inline-block;
-  border: 2px solid var(--r4ds-teal);
-  color: var(--r4ds-teal);
-  border-radius: 0.25rem;
-  padding: 0 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  transform: rotate(-2deg);
+details summary:hover { color: var(--r4ds-amber); }
+details[open] summary {
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--r4ds-rule);
 }
-
-/* 时间条文本等价物 */
-.time-budget__caption {
-  font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--r4ds-ink) 70%, transparent);
-  margin-top: -0.5rem;
-}
+details > :last-child { margin-bottom: 0; }
 
 /* 键盘焦点可见性（WCAG 2.4.7） */
 :focus-visible {
-  outline: 3px solid var(--r4ds-amber);
+  outline: 2px solid var(--r4ds-amber);
   outline-offset: 2px;
 }
 
@@ -124,629 +257,411 @@
   }
 }
 
-/* 可折叠答案（details/summary） */
-details {
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.375rem;
-  padding: 0.5rem 0.9rem;
-  margin: 0.75rem 0;
-  background: color-mix(in srgb, var(--r4ds-amber) 4%, var(--r4ds-paper));
-}
-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--r4ds-amber);
-}
-details[open] summary { border-bottom: 1px solid var(--r4ds-grid); padding-bottom: 0.4rem; }
-
-/* ============ 教师页与首页团队瓦片 ============ */
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.9rem;
-  margin: 1.2rem 0;
-}
-.team-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 0.6rem;
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.6rem;
-  background: #fff;
-  text-align: center;
-  text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.team-tile:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(30, 30, 28, 0.10);
-  text-decoration: none;
-}
-.team-tile img,
-.tile-avatar {
-  width: 76px;
-  height: 96px;
-  object-fit: cover;
-  border-radius: 0.45rem;
-  border: 1px solid var(--r4ds-grid);
-}
-.tile-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(160deg, var(--r4ds-teal), var(--r4ds-crimson));
-}
-.team-tile__name { font-weight: 600; color: var(--r4ds-ink); font-size: 1.02rem; }
-.team-tile__role { color: #6b6b66; font-size: 0.78rem; line-height: 1.35; }
-
-.teacher-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.2rem;
-  margin: 1.4rem 0;
-}
-.teacher-card {
-  display: flex;
-  gap: 1rem;
-  padding: 1.1rem;
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.7rem;
-  background: #fff;
-}
-.teacher-card .teacher-photo {
-  width: 108px;
-  height: 138px;
-  object-fit: cover;
-  border-radius: 0.5rem;
-  border: 1px solid var(--r4ds-grid);
-  flex-shrink: 0;
-}
-.teacher-photo--placeholder {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.6rem;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(160deg, var(--r4ds-teal), var(--r4ds-crimson));
-}
-.teacher-body h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.12rem;
-}
-.teacher-badge {
+/* 「当堂交付」印章式徽标 */
+.deliverable-stamp {
   display: inline-block;
-  font-size: 0.7rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--r4ds-amber) 15%, white);
-  color: var(--r4ds-amber);
-  vertical-align: middle;
+  border: 1.5px solid var(--r4ds-teal);
+  color: var(--r4ds-teal);
+  border-radius: 2px;
+  padding: 0 0.38rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transform: rotate(-2deg);
 }
-.teacher-title { margin: 0 0 0.4rem; font-size: 0.9rem; color: var(--r4ds-ink); }
-.teacher-dept { color: #6b6b66; font-size: 0.82rem; }
-.teacher-research, .teacher-duties { font-size: 0.88rem; color: #3d3d38; margin: 0.3rem 0; }
-.teacher-links { font-size: 0.85rem; margin-top: 0.5rem; }
-.teacher-link--none { color: #9a9a94; font-size: 0.85rem; }
+.time-budget__caption {
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 68%, transparent);
+  margin-top: -0.35rem;
+}
 
-/* 深色模式适配 */
-.dark-mode .team-tile, .quarto-dark .team-tile,
-.dark-mode .teacher-card, .quarto-dark .teacher-card { background: #23211d; }
-.dark-mode .team-tile__name, .quarto-dark .team-tile__name,
-.dark-mode .teacher-body h3, .quarto-dark .teacher-body h3 { color: #f2efe9; }
-.dark-mode .teacher-research, .quarto-dark .teacher-research,
-.dark-mode .teacher-duties, .quarto-dark .teacher-duties { color: #c9c6bd; }
-
-/* ============================================================
-   视觉升级 —— 统一卡片体系、讲义排版、导航与深色适配
-   只调整布局 / 间距 / 阴影 / 过渡 / 层级，不改变 --r4ds-* 品牌色。
-   ============================================================ */
-
-/* ---------- 1. 首页 Hero：编辑设计感 ---------- */
-/* 纸面底色上叠两道极淡的品牌色光晕 + 记录本格线，顶部压一条三色细线：
-   有层次但不抢内容，替代原先只有边框的平盒子 */
+/* ---------- 4. 首页 Hero：期刊刊头 ---------- */
+/* 去掉卡片阴影与圆角：顶部墨线刊头 + 底部细线，内容在 50rem 内左对齐 */
 .hero {
   position: relative;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--r4ds-ink) 10%, transparent);
-  border-radius: 1rem;
+  border: 0;
+  border-top: 3px solid var(--r4ds-ink);
+  border-bottom: 1px solid var(--r4ds-rule-strong);
+  border-radius: 0;
   padding: 0;
-  margin: 0.5rem 0 2.75rem;
-  background-color: var(--r4ds-surface);
-  box-shadow: 0 18px 45px -30px rgba(var(--r4ds-shadow-rgb), 0.45);
+  margin: 0.25rem 0 2.2rem;
+  background: transparent;
+  box-shadow: none;
 }
 .hero.lab-grid {
   background-image:
-    radial-gradient(60rem 22rem at 88% -20%, color-mix(in srgb, var(--r4ds-crimson) 12%, transparent), transparent 70%),
-    radial-gradient(40rem 20rem at -10% 110%, color-mix(in srgb, var(--r4ds-teal) 10%, transparent), transparent 70%),
     linear-gradient(var(--r4ds-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--r4ds-grid) 1px, transparent 1px);
-  background-size: auto, auto, 24px 24px, 24px 24px;
+  background-size: 28px 28px;
 }
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--r4ds-crimson) 0%, var(--r4ds-amber) 55%, var(--r4ds-teal) 100%);
-  opacity: 0.85;
-}
-/* 内容区限制在 54rem 的阅读宽度内，留白更大、视线从眉题→主标题→导语逐层下落 */
 .hero-inner {
   position: relative;
-  max-width: 54rem;
-  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.35rem, 4.5vw, 3.5rem) clamp(1.75rem, 4vw, 2.75rem);
+  max-width: 50rem;
+  padding: 1.9rem 0 1.5rem;
 }
 .hero-eyebrow {
-  margin: 0 0 1.1rem;
-  font-size: 0.78rem;
+  margin: 0 0 0.85rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--r4ds-ink) 60%, transparent);
 }
 .hero-title {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
-  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-family: var(--r4ds-font-serif);
+  font-size: clamp(2.5rem, 6.2vw, 4rem);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.4rem;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  margin: 0 0 0.35rem;
   color: var(--r4ds-ink);
 }
 .hero-en {
-  margin: 0 0 1.2rem;
-  font-size: clamp(1rem, 2vw, 1.2rem);
+  margin: 0 0 1.1rem;
+  font-size: clamp(0.95rem, 1.8vw, 1.1rem);
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--r4ds-crimson);
 }
 .hero-deck {
-  max-width: 44rem;
-  margin: 0 0 1.4rem;
-  font-size: clamp(1rem, 1.5vw, 1.12rem);
-  line-height: 1.8;
+  max-width: 42rem;
+  margin: 0 0 1.25rem;
+  font-size: clamp(0.98rem, 1.4vw, 1.08rem);
+  line-height: 1.78;
   color: color-mix(in srgb, var(--r4ds-ink) 82%, transparent);
 }
-/* 课程规模数据做成胶囊标签：一眼可扫，比一串分隔符更有编辑排版感 */
+/* 数据标签：等宽小方签（直角），一眼可扫的课程规模 */
 .hero-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  margin: 0 0 1.6rem;
+  gap: 0.4rem;
+  margin: 0 0 1.4rem;
 }
 .hero-chips > span {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.7rem;
-  border: 1px solid color-mix(in srgb, var(--r4ds-amber) 40%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--r4ds-amber) 8%, transparent);
-  color: color-mix(in srgb, var(--r4ds-amber) 80%, var(--r4ds-ink));
-  font-size: 0.8rem;
+  padding: 0.16rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--r4ds-amber) 45%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--r4ds-amber) 6%, transparent);
+  color: color-mix(in srgb, var(--r4ds-amber) 82%, var(--r4ds-ink));
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.75rem;
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
 }
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin: 0 0 0.75rem;
+  gap: 0.55rem;
+  margin: 0 0 0.7rem;
 }
-/* Quarto 会把裸 div 内的行内锚点包进 <p>；display:contents 让按钮回到 flex 布局，gap 才生效 */
+/* Quarto 会把裸 div 内的行内锚点包进 <p>；display:contents 让按钮回到 flex 布局 */
 .hero-cta > p { display: contents; }
 .hero-cta .btn {
-  padding: 0.62rem 1.1rem;
-  border-radius: 0.55rem;
-  font-size: 0.95rem;
+  padding: 0.52rem 1rem;
+  border-radius: 2px;
+  font-size: 0.92rem;
   font-weight: 600;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .hero-cta .btn-primary {
   background: var(--r4ds-crimson);
   border-color: var(--r4ds-crimson);
   color: #fff;
-  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--r4ds-crimson) 70%, transparent);
 }
 .hero-cta .btn-primary:hover {
   background: color-mix(in srgb, var(--r4ds-crimson) 85%, black);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--r4ds-crimson) 85%, black);
 }
 .hero-cta .btn-outline-secondary {
-  border-color: color-mix(in srgb, var(--r4ds-ink) 25%, transparent);
+  border-color: color-mix(in srgb, var(--r4ds-ink) 28%, transparent);
   color: var(--r4ds-ink);
   background: transparent;
 }
 .hero-cta .btn-outline-secondary:hover {
-  border-color: color-mix(in srgb, var(--r4ds-ink) 45%, transparent);
-  background: color-mix(in srgb, var(--r4ds-ink) 6%, transparent);
+  border-color: color-mix(in srgb, var(--r4ds-ink) 50%, transparent);
+  background: color-mix(in srgb, var(--r4ds-ink) 5%, transparent);
   color: var(--r4ds-ink);
-  transform: translateY(-1px);
 }
 .hero-footnote {
-  margin: 0.85rem 0 0;
-  font-size: 0.86rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.84rem;
   color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent);
 }
 
 /* Quarto 会把原始 HTML 瓦片网格里的 <a> 统一包进一个 <p>；display:contents 让网格直接接管锚点 */
 .tile-grid > p { display: contents; }
-/* 首页 hero 自带 h1：隐藏 Quarto 自动标题区，避免重复大标题与重复 h1 */
+/* 首页 hero 自带 h1：隐藏 Quarto 自动标题区，避免重复大标题 */
 main#quarto-document-content:has(> .hero) > #title-block-header { display: none; }
 
-/* ---------- 2. 讲义排版：标题层级、正文密度 ---------- */
-/* 正文行高 1.78、段落留白略增，长文在屏幕上更容易逐行跟读 */
-#quarto-document-content {
-  font-size: 1.015rem;
-  line-height: 1.78;
-}
-#quarto-document-content p { margin-bottom: 1.05rem; }
-#quarto-document-content li { margin-bottom: 0.3rem; }
-
-/* 讲次标题区：底部细线 + 更紧的字距，把「标题」与「正文」分成两个清晰的平面 */
-#title-block-header.quarto-title-block {
-  padding-bottom: 1.1rem;
-  margin-bottom: 1.9rem;
-  border-bottom: 1px solid var(--r4ds-grid);
-}
-.quarto-title .title {
-  font-size: clamp(1.85rem, 3.4vw, 2.45rem);
-  line-height: 1.22;
-  letter-spacing: -0.01em;
-}
-.quarto-title .subtitle {
-  margin-top: 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 400;
-  color: color-mix(in srgb, var(--r4ds-ink) 68%, transparent);
-}
-.quarto-title .description {
-  margin-top: 0.6rem;
-  font-size: 0.92rem;
-  color: color-mix(in srgb, var(--r4ds-ink) 60%, transparent);
-}
-
-/* 讲义章节（qmd 中以 # 书写，渲染为 section.level1 > h1）：
-   大上边距 + 底部分隔线 + 左侧琥珀短线，给出明确的章节呼吸感 */
-#quarto-document-content .level1 > h1,
-#quarto-document-content .level2 > h2,
-#quarto-document-content .level3 > h3 {
-  line-height: 1.35;
-  letter-spacing: -0.005em;
-}
-#quarto-document-content .level1 > h1 {
-  position: relative;
-  margin: 3rem 0 1.15rem;
-  padding-bottom: 0.5rem;
-  font-size: 1.62rem;
-  border-bottom: 1px solid var(--r4ds-grid);
-}
-#quarto-document-content .level1 > h1::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 2.4rem;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--r4ds-amber);
-}
-/* 第一章节紧接标题区，不需要再留 3rem 大空白 */
-#title-block-header + .level1 > h1,
-#title-block-header + section.level1 > h1 { margin-top: 1.4rem; }
-#quarto-document-content .level2 > h2 {
-  margin: 2.2rem 0 0.85rem;
-  font-size: 1.3rem;
-}
-#quarto-document-content .level3 > h3 {
-  margin: 1.75rem 0 0.65rem;
-  font-size: 1.1rem;
-}
-#quarto-document-content .level4 > h4 {
-  margin: 1.4rem 0 0.5rem;
-  font-size: 0.98rem;
-  letter-spacing: 0.01em;
-  color: color-mix(in srgb, var(--r4ds-ink) 82%, transparent);
-}
-
-/* ---------- 3. 代码、输出、表格、callout、details ---------- */
-/* 行内代码：青绿淡底而非灰底，与「实践/代码」的语义色一致 */
-code:not(.sourceCode) {
-  padding: 0.12em 0.36em;
-  border-radius: 0.3rem;
-  background: color-mix(in srgb, var(--r4ds-teal) 9%, var(--r4ds-paper));
-  color: color-mix(in srgb, var(--r4ds-teal) 75%, var(--r4ds-ink));
-  font-size: 0.875em;
-  overflow-wrap: anywhere;
-}
-/* 代码块：圆角 + 左侧青色条 + 纸面微染底，让「输入」块一眼可辨 */
-div.sourceCode {
-  margin: 1.1rem 0;
-  border: 1px solid var(--r4ds-grid);
-  border-left: 3px solid color-mix(in srgb, var(--r4ds-teal) 70%, transparent);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--r4ds-ink) 2.5%, var(--r4ds-surface));
-  overflow: hidden;
-}
-div.sourceCode pre.sourceCode {
-  margin: 0;
-  padding: 0.9rem 1.05rem 0.95rem 1.15rem;
-  background: transparent;
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-/* 运行输出：琥珀淡底 + 虚色左条，与代码输入块区分但同属一套圆角语言 */
-.cell-output {
-  margin-top: 0.45rem;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--r4ds-grid);
-  border-left: 3px solid color-mix(in srgb, var(--r4ds-amber) 55%, transparent);
-  border-radius: 0.55rem;
-  background: color-mix(in srgb, var(--r4ds-amber) 4%, var(--r4ds-paper));
-  font-size: 0.86rem;
-}
-.cell-output pre,
-.cell-output pre:not([class]) {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 0.86rem;
-}
-/* 表格：表头琥珀浅底 + 底边强调线，斑马纹用墨色 3% 混纸色（深色模式自动反转） */
-#quarto-document-content table {
-  font-size: 0.92rem;
-}
-#quarto-document-content table thead th {
-  padding: 0.55rem 0.8rem;
-  border-bottom: 2px solid color-mix(in srgb, var(--r4ds-amber) 65%, transparent);
-  background: color-mix(in srgb, var(--r4ds-amber) 6%, var(--r4ds-paper));
-  font-weight: 600;
-  white-space: nowrap;
-}
-#quarto-document-content table td,
-#quarto-document-content table th {
-  padding: 0.52rem 0.8rem;
-  border-color: var(--r4ds-grid);
-  vertical-align: top;
-}
-#quarto-document-content table tbody tr:nth-child(even) > * {
-  background-color: color-mix(in srgb, var(--r4ds-ink) 3%, var(--r4ds-paper));
-}
-#quarto-document-content table tbody tr:hover > * {
-  background-color: color-mix(in srgb, var(--r4ds-amber) 8%, var(--r4ds-paper));
-}
-#quarto-document-content table caption {
-  font-size: 0.85rem;
-  color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent);
-}
-/* Callout：统一圆角与内边距，保留 Bootstrap 的类型色左条 */
-div.callout {
-  margin: 1.4rem 0;
-  border-radius: 0.6rem;
-  box-shadow: 0 1px 3px rgba(var(--r4ds-shadow-rgb), 0.05);
-  overflow: hidden;
-}
-div.callout.callout-style-simple {
-  padding: 0.75rem 1rem 0.65rem 0.85rem;
-  border-top-color: var(--r4ds-grid);
-  border-right-color: var(--r4ds-grid);
-  border-bottom-color: var(--r4ds-grid);
-  border-left-width: 4px;
-}
-div.callout .callout-body-container { line-height: 1.7; }
-div.callout .callout-body-container > :first-child { margin-top: 0; }
-div.callout .callout-body-container > :last-child { margin-bottom: 0; }
-div.callout-header {
-  padding: 0.55rem 0.9rem;
-  border-radius: 0 !important;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-/* details：琥珀色左条与小圆角，和 callout 视觉同族，折叠答案不再像「补丁」 */
-details {
-  margin: 1rem 0;
-  padding: 0.65rem 0.95rem;
-  border: 1px solid color-mix(in srgb, var(--r4ds-amber) 28%, transparent);
-  border-left: 4px solid var(--r4ds-amber);
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, var(--r4ds-amber) 4%, var(--r4ds-paper));
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-details:hover { box-shadow: 0 2px 8px rgba(var(--r4ds-shadow-rgb), 0.08); }
-details summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: color-mix(in srgb, var(--r4ds-amber) 80%, var(--r4ds-ink));
-}
-details summary:hover { color: var(--r4ds-amber); }
-details[open] summary {
-  margin-bottom: 0.5rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--r4ds-grid);
-}
-details > :last-child { margin-bottom: 0; }
-
-/* ---------- 4. 卡片体系：瓦片 / 主张卡 / 团队卡统一表面与微交互 ---------- */
-/* 统一「纸白表面 + 细描边 + 1px 底阴影」；hover 抬升 4px 并加深投影，
-   让可点击卡片有明确的可交互反馈，而不靠颜色闪烁 */
+/* ---------- 5. 卡片体系：细线直角，克制的微交互 ---------- */
+/* 统一「纸白表面 + 1px 细线」，无默认阴影；hover 时边框染红、上浮 2px */
 .tile,
 .proposition-grid > div,
 .team-tile,
 .teacher-card {
   background: var(--r4ds-surface);
-  border: 1px solid color-mix(in srgb, var(--r4ds-ink) 11%, transparent);
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 2px rgba(var(--r4ds-shadow-rgb), 0.05);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  border: 1px solid var(--r4ds-rule);
+  border-radius: 2px;
+  box-shadow: none;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 @media (hover: hover) {
   .tile:hover,
   .proposition-grid > div:hover,
   .team-tile:hover,
   .teacher-card:hover {
-    transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--r4ds-crimson) 38%, transparent);
-    box-shadow:
-      0 12px 28px -12px rgba(var(--r4ds-shadow-rgb), 0.32),
-      0 2px 6px rgba(var(--r4ds-shadow-rgb), 0.06);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--r4ds-crimson) 45%, transparent);
+    box-shadow: 0 8px 18px -12px rgba(var(--r4ds-shadow-rgb), 0.3);
     text-decoration: none;
   }
   .tile:hover { border-top-color: var(--module-accent, var(--r4ds-crimson)); }
 }
-.tile-grid { gap: 0.85rem; }
+
+/* 32 讲瓦片：2px 模块色顶条 + 等宽编号 */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.7rem;
+}
 .tile {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.85rem 1rem 0.9rem;
-  border-top: 4px solid var(--module-accent, transparent);
+  gap: 0.05rem;
+  padding: 0.7rem 0.85rem 0.75rem;
+  border-top: 2px solid var(--module-accent, transparent);
   color: inherit;
   text-decoration: none;
 }
 .tile__no {
-  font-size: 0.72rem;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--r4ds-amber);
 }
 .tile__title {
-  margin: 0.1rem 0 0.25rem;
-  font-size: 1rem;
+  margin: 0.08rem 0 0.22rem;
+  font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.4;
   color: var(--r4ds-ink);
 }
 .tile__meta {
   margin-top: auto;
-  font-size: 0.78rem;
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--r4ds-ink) 60%, transparent);
 }
-.proposition-grid { gap: 1.1rem; }
-.proposition-grid > div { padding: 1.05rem 1.15rem; }
+
+/* 模块色带（M1–M5，颜色之外附文字标签，不只靠颜色编码） */
+.m1 { --module-accent: #8a1c2b; }
+.m2 { --module-accent: #1f6f6b; }
+.m3 { --module-accent: #b7791f; }
+.m4 { --module-accent: #4a5899; }
+.m5 { --module-accent: #6d4a7e; }
+
+/* 主张卡（这门课怎么学） */
+.proposition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0;
+}
+.proposition-grid > div { padding: 0.9rem 1rem; }
 .proposition-grid > div > p:last-child { margin-bottom: 0; }
-/* 主张卡首行加粗改为块级小标题：四张卡的「论点」对齐成一行，扫读更快 */
 .proposition-grid strong:first-child {
   display: block;
-  margin-bottom: 0.35rem;
-  font-size: 1.02rem;
+  margin-bottom: 0.3rem;
+  font-family: var(--r4ds-font-serif);
+  font-size: 1rem;
   color: var(--r4ds-ink);
 }
-.team-grid { gap: 1rem; }
-.team-tile { padding: 1.05rem 0.7rem; }
-.teacher-card { padding: 1.15rem; }
 
-/* ---------- 5. 导航栏：纸色半透明底与清晰激活态 ---------- */
-/* 去掉默认的重灰色块：导航与纸面同色系、加毛玻璃与细底线；
-   激活项/悬停项用品牌红文字 + 下方 2px 红色指示线，状态一眼可辨 */
+/* 首页团队瓦片 */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.85rem;
+  margin: 1rem 0;
+}
+.team-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.9rem 0.6rem;
+  text-align: center;
+  text-decoration: none;
+}
+.team-tile img,
+.tile-avatar {
+  width: 70px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid var(--r4ds-rule);
+}
+.tile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(160deg, var(--r4ds-teal), var(--r4ds-crimson));
+}
+.team-tile__name { font-weight: 600; color: var(--r4ds-ink); font-size: 0.98rem; }
+.team-tile__role { color: color-mix(in srgb, var(--r4ds-ink) 58%, transparent); font-size: 0.76rem; line-height: 1.35; }
+
+/* 教师页卡片 */
+.teacher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.teacher-card {
+  display: flex;
+  gap: 0.95rem;
+  padding: 1rem;
+}
+.teacher-card .teacher-photo {
+  width: 102px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 2px;
+  border: 1px solid var(--r4ds-rule);
+  flex-shrink: 0;
+}
+.teacher-photo--placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(160deg, var(--r4ds-teal), var(--r4ds-crimson));
+}
+.teacher-body h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.teacher-badge {
+  display: inline-block;
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.68rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--r4ds-amber) 14%, white);
+  color: var(--r4ds-amber);
+  vertical-align: middle;
+}
+.teacher-title { margin: 0 0 0.35rem; font-size: 0.88rem; color: var(--r4ds-ink); }
+.teacher-dept { color: color-mix(in srgb, var(--r4ds-ink) 60%, transparent); font-size: 0.8rem; }
+.teacher-research, .teacher-duties { font-size: 0.85rem; color: color-mix(in srgb, var(--r4ds-ink) 80%, transparent); margin: 0.25rem 0; }
+.teacher-links { font-size: 0.84rem; margin-top: 0.45rem; }
+.teacher-link--none { color: color-mix(in srgb, var(--r4ds-ink) 45%, transparent); font-size: 0.84rem; }
+
+/* ---------- 6. 导航栏、侧栏、页脚 ---------- */
 #quarto-header .navbar {
   --bs-navbar-color: color-mix(in srgb, var(--r4ds-ink) 72%, transparent);
   --bs-navbar-hover-color: var(--r4ds-crimson);
   --bs-navbar-active-color: var(--r4ds-crimson);
   --bs-navbar-brand-color: var(--r4ds-ink);
   --bs-navbar-brand-hover-color: var(--r4ds-crimson);
-  background-color: color-mix(in srgb, var(--r4ds-paper) 88%, transparent);
+  background-color: color-mix(in srgb, var(--r4ds-paper) 92%, transparent);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
   backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--r4ds-grid);
+  border-bottom: 1px solid var(--r4ds-rule);
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
 }
-#quarto-header .navbar .navbar-brand { font-weight: 700; letter-spacing: 0.01em; }
+#quarto-header .navbar .navbar-brand { font-weight: 700; letter-spacing: 0.01em; font-size: 1.02rem; }
 #quarto-header .navbar .nav-link {
   position: relative;
-  margin: 0 0.55rem;
-  padding: 0.5rem 0.15rem;
+  margin: 0 0.5rem;
+  padding: 0.45rem 0.1rem;
+  font-size: 0.9rem;
   font-weight: 500;
+  letter-spacing: 0.02em;
 }
 #quarto-header .navbar .nav-link:not(.dropdown-toggle)::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -0.1rem;
-  height: 2px;
-  border-radius: 1px;
+  bottom: -0.05rem;
+  height: 1.5px;
   background: var(--r4ds-crimson);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.2s ease;
+  transition: transform 0.18s ease;
 }
 #quarto-header .navbar .nav-link:not(.dropdown-toggle):hover::after,
 #quarto-header .navbar .nav-link:not(.dropdown-toggle).active::after {
   transform: scaleX(1);
 }
 #quarto-header .dropdown-menu {
-  padding: 0.4rem;
-  border: 1px solid var(--r4ds-grid);
-  border-radius: 0.6rem;
-  box-shadow: 0 14px 34px -14px rgba(var(--r4ds-shadow-rgb), 0.3);
+  padding: 0.3rem;
+  border: 1px solid var(--r4ds-rule);
+  border-radius: 2px;
+  box-shadow: 0 10px 24px -14px rgba(var(--r4ds-shadow-rgb), 0.3);
 }
 #quarto-header .dropdown-item {
-  padding: 0.45rem 0.7rem;
-  border-radius: 0.4rem;
-  font-size: 0.9rem;
+  padding: 0.38rem 0.65rem;
+  border-radius: 2px;
+  font-size: 0.86rem;
 }
 #quarto-header .dropdown-item:hover,
 #quarto-header .dropdown-item:focus {
-  background: color-mix(in srgb, var(--r4ds-crimson) 8%, var(--r4ds-paper));
+  background: color-mix(in srgb, var(--r4ds-crimson) 7%, var(--r4ds-paper));
   color: var(--r4ds-crimson);
 }
-/* 侧栏当前讲高亮：左侧红条 + 浅红底，解决「32 讲里找不到自己在哪」 */
+/* 侧栏：紧凑行距 + 当前讲左红条 */
+#quarto-sidebar { font-size: 0.8rem; }
+#quarto-sidebar .sidebar-link,
+#quarto-sidebar .sidebar-item-text {
+  line-height: 1.45;
+  padding-top: 0.16rem;
+  padding-bottom: 0.16rem;
+}
 #quarto-sidebar .sidebar-link.active {
-  border-left: 3px solid var(--r4ds-crimson);
-  background: color-mix(in srgb, var(--r4ds-crimson) 7%, transparent);
+  border-left: 2px solid var(--r4ds-crimson);
+  background: color-mix(in srgb, var(--r4ds-crimson) 6%, transparent);
   color: var(--r4ds-crimson);
   font-weight: 600;
 }
-
-/* ---------- 6. 深色模式：只修写死的浅色表面与对比度 ---------- */
-.quarto-dark .hero {
-  box-shadow: 0 18px 45px -30px rgba(0, 0, 0, 0.85);
+/* 右侧 TOC：小而克制 */
+#quarto-margin-sidebar .toc-active,
+#TOC { font-size: 0.78rem; line-height: 1.45; }
+#TOC a.nav-link { padding: 0.1rem 0.5rem; }
+#TOC .nav-link.active { color: var(--r4ds-crimson); font-weight: 600; }
+/* 页脚 */
+footer.footer {
+  border-top: 1px solid var(--r4ds-rule);
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent);
 }
+/* 上一讲/下一讲 */
+.nav-page a { font-size: 0.85rem; }
+
+/* ---------- 7. 深色模式：只修写死的浅色表面与对比度 ---------- */
 .quarto-dark .teacher-badge {
   background: color-mix(in srgb, var(--r4ds-amber) 18%, var(--r4ds-surface));
 }
 .quarto-dark .teacher-title { color: var(--r4ds-ink); }
 .quarto-dark .team-tile__role,
 .quarto-dark .teacher-dept { color: #a5a29a; }
-.quarto-dark .dropdown-menu {
-  background-color: var(--r4ds-surface);
-}
-
-/* ---------- 7. 打印：去掉装饰层，卡片退化为细线框 ---------- */
-@media print {
-  .hero.lab-grid { background-image: none !important; }
-  .hero::before { display: none; }
-  .hero,
-  .tile,
-  .team-tile,
-  .teacher-card,
-  .proposition-grid > div {
-    box-shadow: none !important;
-  }
-  .tile:hover,
-  .team-tile:hover,
-  .teacher-card:hover,
-  .proposition-grid > div:hover { transform: none; }
-}
-
-/* ---------- 8. 深色模式对比度补丁：品牌色在深底上提亮明度（色相不变） ---------- */
+.quarto-dark .dropdown-menu { background-color: var(--r4ds-surface); }
 .quarto-dark code:not(.sourceCode) {
   color: color-mix(in srgb, var(--r4ds-teal) 55%, #ffffff);
   background: color-mix(in srgb, var(--r4ds-teal) 18%, var(--r4ds-paper));
 }
 .quarto-dark .hero-en,
-.quarto-dark .tile__no,
-.quarto-dark .concept-anchor {
-  color: color-mix(in srgb, var(--r4ds-crimson) 45%, #ffffff);
-}
 .quarto-dark .tile__no,
 .quarto-dark .concept-anchor {
   color: color-mix(in srgb, var(--r4ds-amber) 70%, #ffffff);
@@ -769,3 +684,76 @@ details > :last-child { margin-bottom: 0; }
   border-left-color: color-mix(in srgb, var(--r4ds-crimson) 48%, #ffffff);
   color: color-mix(in srgb, var(--r4ds-crimson) 48%, #ffffff);
 }
+
+/* ---------- 8. 打印：去掉装饰层 ---------- */
+@media print {
+  .hero.lab-grid { background-image: none !important; }
+  .hero,
+  .tile,
+  .team-tile,
+  .teacher-card,
+  .proposition-grid > div {
+    box-shadow: none !important;
+  }
+  .tile:hover,
+  .team-tile:hover,
+  .teacher-card:hover,
+  .proposition-grid > div:hover { transform: none; }
+  #quarto-header .navbar { position: static; }
+}
+
+/* ---------- 9. 知识图谱页 ---------- */
+.kg-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+.kg-btn {
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.74rem;
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--r4ds-rule);
+  border-radius: 2px;
+  background: var(--r4ds-surface);
+  color: var(--r4ds-ink);
+  cursor: pointer;
+}
+.kg-btn:hover { border-color: var(--r4ds-crimson); color: var(--r4ds-crimson); }
+.kg-btn.is-active { background: var(--r4ds-crimson); border-color: var(--r4ds-crimson); color: #fff; }
+#kg-stage { margin: 0.45rem 0 0.2rem; }
+#kg-svg { width: 100%; height: auto; display: block; }
+.kg-info {
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 72%, transparent);
+  min-height: 1.6em;
+  margin: 0.2rem 0 0;
+}
+.kg-modtitle { font-family: var(--r4ds-font-serif); font-size: 13.5px; font-weight: 700; fill: var(--r4ds-ink); }
+.kg-modrule { stroke: var(--module-accent, #8a1c2b); stroke-width: 2; }
+.kg-edge { stroke-width: 1.25; opacity: 0.5; transition: opacity 0.15s ease, stroke-width 0.15s ease; }
+.kg-edge-prereq { stroke: #8a1c2b; }
+.kg-edge-tool { stroke: #1f6f6b; stroke-dasharray: 4 3; }
+.kg-edge-idea { stroke: #b7791f; stroke-dasharray: 1.5 3; }
+.kg-edge.kg-hi { opacity: 1; stroke-width: 2; }
+.kg-edge.kg-dim { opacity: 0.08; }
+.kg-arrow-prereq { fill: #8a1c2b; }
+.kg-arrow-tool { fill: #1f6f6b; }
+.kg-arrow-idea { fill: #b7791f; }
+.kg-node { transition: opacity 0.15s ease; cursor: pointer; }
+.kg-node rect { fill: var(--r4ds-surface); stroke: var(--module-accent, #8a1c2b); stroke-width: 1.3; }
+.kg-node .kg-bar { fill: var(--module-accent, #8a1c2b); stroke: none; }
+.kg-node .kg-label { font-family: var(--r4ds-font-sans); font-size: 12.5px; fill: var(--r4ds-ink); }
+.kg-node.kg-hi rect { stroke-width: 2.2; }
+.kg-node.kg-dim { opacity: 0.16; }
+.kg-node:hover rect, .kg-node:focus-within rect { stroke-width: 2.2; }
+.kg-node:focus { outline: none; }
+#kg-svg a:focus-visible .kg-node rect { stroke: var(--r4ds-amber); stroke-width: 2.4; }
+/* 深色模式：模块色提亮一档（瓦片顶条与图谱节点共用） */
+.quarto-dark .m1 { --module-accent: #c85361; }
+.quarto-dark .m2 { --module-accent: #3fa39e; }
+.quarto-dark .m3 { --module-accent: #d9a03c; }
+.quarto-dark .m4 { --module-accent: #7f8fd6; }
+.quarto-dark .m5 { --module-accent: #a680bd; }
+.quarto-dark .kg-edge-prereq { stroke: #c85361; }
+.quarto-dark .kg-edge-tool { stroke: #3fa39e; }
+.quarto-dark .kg-edge-idea { stroke: #d9a03c; }
+.quarto-dark .kg-arrow-prereq { fill: #c85361; }
+.quarto-dark .kg-arrow-tool { fill: #3fa39e; }
+.quarto-dark .kg-arrow-idea { fill: #d9a03c; }
