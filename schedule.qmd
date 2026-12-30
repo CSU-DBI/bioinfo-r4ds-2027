@@ -13,6 +13,7 @@ format:
 
 ```{r}
 #| label: tbl-schedule
+#| echo: false
 #| tbl-cap: "32 讲课程地图（讲授/实践/上机，单位：分钟；占比 = 实践/90）"
 library(yaml)
 sched <- read_yaml("_data/schedule.yml")$sessions

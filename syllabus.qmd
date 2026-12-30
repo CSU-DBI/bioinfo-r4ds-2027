@@ -23,6 +23,7 @@ format:
 
 ```{r}
 #| label: tbl-item-map
+#| echo: false
 #| tbl-cap: "20 条教学内容与 32 讲的映射及学时核对"
 library(yaml)
 syn <- read_yaml("_data/syllabus.yml")$items
@@ -42,6 +43,7 @@ knitr::kable(df, align = c("c", "l", "c", "c", "c", "c", "l"))
 
 ```{r}
 #| label: tbl-hours-check
+#| echo: false
 #| tbl-cap: "学时核对：大纲条目加总与 32 讲时间预算逐条比对（1 学时 = 45 分钟）"
 sched <- read_yaml("_data/schedule.yml")$sessions
 item_ok <- sapply(syn, function(it) {
