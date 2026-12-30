@@ -510,7 +510,10 @@
 | 运维分离 | `ops.qmd` 运维手册（数据派生/构建/QA/部署/维护清单/已知坑）；schedule 页的机制表述改为学生语言；导航加「运维手册（教师）」 |
 | PPTX 模板 | `build_reference_pptx.py`：校徽注入母版（WangLabCSU/courses/logo）、Arial+雅黑正文、Consolas 代码（otherStyle 机制）、中南红顶带；postrender 修复 pandoc 丢图片关系问题；32 份课件全部重建并过 QA |
 | UI 美化 | subagent 执行中（对照 WangLabCSU/courses 设计手法，统一卡片体系/hero/讲义排版/深色模式） |
-| AI 感清除 | subagent 执行中（评审标记的口号/破折号密集段落定点改写） |
+| AI 感清除 | **完成**：49 条定点改写（16 讲 + 首页）——口号/双破折号/排比转直陈，密度实测下降（S17 11‰→5.6‰）；数字代码零改动 |
+| UI 美化 | **完成 + 根因修复**：format 块缺失（三份样式从未编译加载）已修；gen_nav 吞文件尾配置的边界 bug 已修；hero/卡片体系/讲义排版/导航/深色模式全部上线并经 Chrome 截图逐页目检 |
+| 视觉验证 | 首页（hero/瓦片/时间条）、教师页（4 卡片真实照片）、讲义页（面包屑/琥珀标题/代码左条/斑马表格）Chrome 截图目检通过；PPTX 封面+内容页经 LibreOffice 渲染目检（校徽/色带/雅黑标题确认；中文正文消失为 LO 缺 YaHei 的预览怪癖——deck 数据完好，QuickLook 渲染正常，机房 Windows PowerPoint 为目标环境） |
+
 ### 全内容多角色评审（2026-12-29，终极轮）
 
 | 角色 | 范围 | 发现与处置 |
