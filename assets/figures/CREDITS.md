@@ -37,3 +37,4 @@
 ## 外部素材
 
 （暂无。使用外部图片前必须核实许可为 CC0 / CC BY / 公有领域，并在此登记：文件、作者、来源 URL、许可、获取日期。规则见 `AGENTS.md` §7 与 `docs/design/content-rebuild.md` §2.9。不得使用版权保留的图片，例如 <https://book.bioinfo.info/> 的图。）
+| `l26-coordinate-systems.svg` | S26 概念一 | 1-based closed（GRanges/GFF）与 0-based half-open（BED）两套坐标的读数与换算示意，peak01 实例（原创） |

@@ -26,49 +26,75 @@ source("R/fonts.R")
 <span class="session-badge">第 26 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 16（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-26-genomic-ranges.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-差异表达回答「哪些基因变了」；ChIP/ATAC/变异分析要回答「**信号落在基因组的哪里**」。这需要用坐标与区间来表示，`GRanges` 是处理它们的标准数据结构：染色体 + 起止 + 链 + 注释，向量化地做「重叠、取 promoter、按注释打标签」。
+::: {.callout-note #readprereq title="读前须知：四个会用到的词"}
+本讲的案例来自染色质免疫共沉淀测序（ChIP-seq）与基因注释，先认识四个词：
 
-本讲自带一个轻量教学案例（`chip_peaks.csv` + `gene_model.csv`，合成坐标）：10 个 peak、12 个基因模型，包括 `chrM`、星号链、远端 peak（距最近基因 >3 kb）等真实世界会遇到的边角。生产场景把基因模型换成 TxDb 注释包（S27 的 org.Hs.eg.db 同族），**用法不变，注释范围更大**。
+- **peak**：测序读段在基因组上富集的一段区域，用染色体、起点、宽度和链来表示。
+- **基因模型（gene model）**：一个基因在基因组上的起止坐标与链方向，是注释的底图。
+- **启动子（promoter）**：转录起始位点上游一段、加上下游一点的调控区域；本讲把它取成一个固定长度的窗口，参数写进代码。
+- **链（strand）**：`+` 表示基因从坐标小的一侧向大的一侧转录，`−` 表示方向相反，`*` 表示没有方向信息。
+:::
+
+第 25 讲比较了 DESeq2 与 edgeR 的差异表达结果，回答的是「哪些基因的表达变了」。换一份 ChIP-seq 或 ATAC-seq 实验的数据，问题变成另一个问法：信号富集在基因组的哪一段，它落在哪个基因的启动子里，离最近的基因有多远？回答这类问题要用到区间（range）：染色体编号、起点、终点、链方向，再挂上基因名或分数这样的附加信息。
+
+前面几讲打交道的对象是表达矩阵，行是基因、列是样本，位置只藏在行名里。区间数据没有这样的行列结构，两个区间之间的关系是「是否重叠」「相距多远」「谁包含谁」。Bioconductor 给出的标准容器叫 GRanges，它把染色体、起止、链和附加列放进一个向量化对象，十段区间和十万段区间用同一套函数处理。@davis2025rbioc 把这种对象当作 Bioconductor 的核心图式之一来讲，本讲的用法与它一致。
+
+本讲用一份合成教学数据走完整个流程：`data/chip_peaks.csv` 有 10 个 peak，`data/gene_model.csv` 有 12 个基因模型，坐标约定和真实数据相同，里面特意保留了 chrM、星号链和远处的 peak。前两个概念讲坐标怎么读、GRanges 怎么建、建完核对什么，第三个概念讲五类区间运算，落到一张逐 peak 的注释表。生产分析中的基因模型来自 TxDb 注释包，调用方式与这里的基因模型相同。本讲对应官方大纲第 16 条「基因组范围与注释」。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO26-1** 能区分 1-based closed 与 0-based half-open 坐标并转换；
-2. **LO26-2** 能构建/子集 GRanges 并核对 seqinfo、链方向与基因组版本；
-3. **LO26-3** 能用区间运算与注释包为 peak 添加基因注释并检查版本一致性。
+1. **LO26-1** 给定 BED 与 GFF/GRanges 两种写法的区间记录，能区分 1-based closed 与 0-based half-open 坐标，写出两者互换后的 start、end 与 width；
+2. **LO26-2** 给定一张含染色体、起点、宽度、链与分数的 peak 表，能构建 GRanges 并用 seqlevels、genome 与 strand 核对染色体命名、基因组版本和链方向；
+3. **LO26-3** 给定 peak 与基因模型两个 GRanges，能用 promoters、findOverlaps、countOverlaps、subsetByOverlaps 与 distanceToNearest 生成每个 peak 的最近基因、距离与启动子归属注释，并说明版本一致性的检查方法。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
 | 开场 | 5′ | 从「基因变了」到「信号在哪」 |
-| 概念讲授 | 25′ | 坐标约定 → GRanges 构建与核对 |
-| 微实践 | 5′ | 一行 findOverlaps 小练（计入实践） |
-| 概念讲授 | 25′ | 区间运算五件套 → peak 注释案例 + liftOver 知晓级 |
-| 当堂实践 | 25′ | GRanges 练习单 |
-| 小结 | 5′ | 要点回顾 + 预习卡 |
+| 概念讲授 | 25′ | 概念一 坐标约定（12′）；概念二 GRanges、seqinfo 与链方向（13′） |
+| 微实践 | 5′ | BED 记录换算的小练（计入实践） |
+| 概念讲授 | 25′ | 概念三 区间运算五件套与 peak 注释 |
+| 当堂实践 | 25′ | 区间运算与注释表（见下方「课堂实践」，计入实践） |
+| 小结与预习 | 5′ | 要点回顾，布置预习 |
 
-**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
+**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时；剩余的 180 分钟正式上机安排在 S30–S32。
 
 ## 核心概念
 
-### 概念一 · 坐标约定：1-based vs 0-based
+### 概念一 · 坐标约定：1-based closed 与 0-based half-open
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：同一个 peak，两种写法差 1
 
-**情境**。同一篇文献里「peak 在 1000–1250」——GFF 写法（1-based，含两端）与 BED 写法（0-based，含头不含尾 `999 1250`）相差 1；跨工具处理时 1 的偏移是最经典的灾难源。
+peak01 在 chr1 上，`data/chip_peaks.csv` 里记的是 start = 1000、width = 250。用 GRanges 的写法，它是 chr1 的 1000 到 1249，覆盖 250 个碱基。把同一段 DNA 写成 BED 文件，起点却变成 999，终点仍写 1249。同一个区间，一处的起点是 1000，另一处是 999，这 1 的差距来自两套编号约定从不同的位置开始数。
 
-**直觉**。GRanges/Bioconductor 用 **1-based closed**（数数从 1 起、两端都含）；BED/UCSC 用 **0-based half-open**（从 0 起、含头不含尾）。宽度计算两法一致：end − start + 1（GRanges）= end2 − start2（BED）。
+这 1 bp 在边界上会改变结论。GENE1 的启动子窗口结束于 999，peak01 从 1000 开始；窗口终点与 peak 起点贴在一起，它们算不算重叠，决定了 peak01 会不会被注释到 GENE1 的启动子。把两套约定混用，类似判断会悄悄换答案，程序不报任何错。
 
-**定义**。转换口诀：BED→GRanges start +1（end 不变）；GRanges→BED start −1。`GRanges(seqnames, IRanges(start, width), strand)` 构造；链取值 +/−/*（* = 不确定/不适用，如 chrM 某些特征）。
+#### 直觉：数格子还是数栅栏
 
-**示例**。
+把 DNA 想成一排紧挨着的格子，每格一个碱基。1-based closed 的编号写在格子上，第一格编号 1，区间 [start, end] 把两端的格子都算进去，宽度就是格子数。0-based half-open 的编号写在格子的边线上，第一条边线编号 0，区间 [start, end) 从第 start 条边线走到第 end 条边线，含左不含右，宽度是跨过的格子数。
+
+看一段 5 个碱基的片段：格子编号 1000 到 1004，边线编号 999 到 1004。格子编号比它左边那条边线大 1，右边线的编号与最后一格的编号相同。图 @fig-l26-coordinate-systems 把两套读数画在同一段 DNA 上。
+
+![同一段 5 个碱基的 DNA（1-based 位置 1000–1004）在两套坐标下的读数：GRanges 的 start 为 1000、end 为 1004、宽度 5；BED 的 start 为 999、end 为 1004（不含）、宽度 5。两边 end 相同、start 差 1；下方用 peak01 说明 GRanges chr1 1000–1249 与 BED chr1 999 1249 等价](../assets/figures/l26-coordinate-systems.svg){#fig-l26-coordinate-systems width=92%}
+
+#### 定义：两套约定与换算
+
+设一段区间覆盖的碱基在 1-based 编号下从 s 到 e，且 s ≤ e。
+
+- **1-based closed**（GRanges、GFF 等使用）：包含第 s 与第 e 个碱基，宽度 w = e − s + 1。
+- **0-based half-open**（BED、UCSC 基因组浏览器等使用）：起点 s0 是 0-based 的边线编号，终点 e0 是排他的边线编号，宽度 w = e0 − s0。
+
+两套写法之间只有起点差 1：s = s0 + 1，e = e0；反过来 s0 = s − 1，e0 = e。换算口诀是 BED 转 GRanges 时 start 加 1、end 不动，GRanges 转 BED 时 start 减 1、end 不动；两种写法算出的宽度一样，公式不同。图 @fig-l26-coordinate-systems 底部的 peak01 就是这条规则：GRanges 的 1000–1249 对应 BED 的 999 和 1249，两边宽度都是 250。
+
+R 里构造 GRanges 的写法是 `GRanges(seqnames, IRanges(start, width), strand, 附加列)`，也可以用 `IRanges(start, end)` 直接给终点。`IRanges()` 的第二个位置参数是 `end`，不是 `width`，传宽度时必须写出 `width =`。下一段示例里如果漏掉这个参数名，就会看到一条关于 end 与 start 的报错。
+
+#### 示例：把 10 个 peak 建成 GRanges
 
 ```{r}
-#| label: granges-build
+#| label: l26-build-peaks
 library(GenomicRanges)
 peaks <- read.csv("data/chip_peaks.csv")
 gr <- GRanges(peaks$seqnames,
@@ -77,169 +103,263 @@ gr <- GRanges(peaks$seqnames,
               peak_id = peaks$peak_id, score = peaks$score)
 gr[1:3]
 width(gr)[1:3]
+data.frame(peak = gr$peak_id[1:2],
+           gr_start = start(gr)[1:2], gr_end = end(gr)[1:2],
+           bed_start = start(gr)[1:2] - 1, bed_end = end(gr)[1:2])
 ```
 
-**边界**。`strand = "*"` 与 +/− 的重叠计算不等价（`ignore.strand` 参数决定）；chrM 无链方向是真实数据常态——别把 * 当 + 处理。
+`gr` 打印出来是 10 个区间、2 个元数据列（`peak_id` 与 `score`）。前 3 行里，peak01 的 `ranges` 显示为 `1000-1249`，链是 `+`，分数 199；peak02 是 `5000-5299`，peak03 是 `9000-9199`。`width(gr)[1:3]` 给出 250、300、200，与 CSV 里的 width 列一致。第三段输出把前两个区间换成 BED 写法：`bed_start` 是 999 与 4999，`bed_end` 是 1249 与 5299，终点原样不动，只有起点减了 1。
 
-### 概念二 · seqinfo、链方向与版本一致性
+构造时如果不写 `width =`，`IRanges(peaks$start, peaks$width)` 会被读成 start = 1000、end = 250，R 报错「each range must have an end that is greater or equal to its start minus one」。参数名不是装饰，它决定了第二个数被当成终点还是宽度。
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 边界：差 1 会改变重叠，相邻不算重叠
 
-**情境**。「chr1」在 hg19 和 hg38 上不是同一段 DNA；「chr1」与「1」是同一染色体的两种写法——**版本与命名**是区间分析的隐形地雷。
+回到 GENE1。GENE1 在 + 链，坐标 800–1200；按上游 2000 bp、下游 200 bp 取启动子窗口，得到的是 chr1 的 −1200 到 999（这个窗口的算法在概念三展开）。peak01 是 1000–1249，起点 1000 正好在窗口终点 999 的右边 1 bp。GRanges 的区间是闭区间，两个区间没有共享任何碱基，`findOverlaps()` 判为不重叠。
 
-**直觉**。`seqinfo` 是 GRanges 的「户口本」：有哪些染色体、长度、基因组版本（genome 字段）。peak（hg38）对基因模型（hg19）求重叠 = 拿甲国的地图找乙国的地址。
-
-**定义**。`seqinfo(gr)`、`seqlevels(gr)`（染色体清单）、`genome(gr)`（版本标签）；两对象求重叠前先对齐 seqlevels 与 genome——`keepStandardChromosomes()` 清理杂项 contig。
-
-**示例**。
+把 peak 的 start 全部减 1，相当于误把 BED 的起点当成 1-based 起点，peak01 会变成 999–1248，与 GENE1 启动子共享 999 这一个碱基，`%over%` 的回答随之翻转：
 
 ```{r}
-#| label: seqinfo-demo
+#| label: l26-off-by-one
+gr_shift <- gr
+start(gr_shift) <- start(gr_shift) - 1
+g1_prom <- GRanges("chr1", IRanges(-1200, 999))
+gr[1] %over% g1_prom
+gr_shift[1] %over% g1_prom
+```
+
+第一行返回 `FALSE`，第二行返回 `TRUE`。同样一段 DNA，只因为起点少 1，就从「不在启动子里」变成「在启动子里」。这类错误不会触发警告，要靠构造后打印坐标、对照约定来发现。
+
+另一条边界关乎「相邻」：两个闭区间紧挨着、中间没有碱基时，它们不重叠，而 `distanceToNearest()` 也许会把距离报成 0（距离的定义在概念三说明）。判断重叠要用 `findOverlaps()` 或 `%over%`，别拿距离等于 0 代替。
+
+### 概念二 · GRanges、seqinfo 与链方向
+
+#### 情境：chr1 在两张地图上不是同一段 DNA
+
+区间分析开始前，有两个问题是数据本身回答不了的：这些染色体叫什么名字，它们来自哪个基因组版本。`data/chip_peaks.csv` 与 `data/gene_model.csv` 都写 `chr1`、`chr2`、`chr3`、`chrM`、`chr9`，看起来对得上。把两个 GRanges 建出来打印一下，末尾写着「5 sequences from an unspecified genome; no seqlengths」：版本标签是空的，每个 seqnames 的长度也是 NA。
+
+这行小字值得多看几眼。若基因模型来自某个注释包，染色体写成不带 `chr` 的 `1`、`2`，而 peak 写 `chr1`、`chr2`，两个对象求重叠会得到 0 个配对，附一条「no sequence levels in common」的警告。若两边的 seqnames 同名，一边标 hg19、一边标 hg38，`findOverlaps()` 不会去比较版本标签，照样给出重叠结果，只是这些坐标本来就不在同一张地图上。
+
+#### 直觉：户口本与地图
+
+seqinfo 像是 GRanges 的户口本：这个对象涉及哪几条染色体、每条多长、是不是环状的、属于哪个基因组版本。seqlevels 是户口本上的名字清单，seqlengths 是每个人的身长，genome 是这本户口本按哪一版地图登记。两个区间对象能放在一起相减、求重叠，前提是它们在同一张地图上：名字对得上，版本也要对得上。
+
+链方向是另一个维度。基因像一支带箭头的线段，+ 链从坐标小的一端指向大的一端，− 链反过来。ChIP-seq 的 peak 来自读段堆叠，结合本身没有方向，数据里因此常见 `*`。链的值写 `+`、`−`、`*` 三种，它在重叠计算里的角色比看上去重要。
+
+#### 定义：seqinfo 的字段与核对函数
+
+`seqlevels(x)` 返回染色体名字的字符向量，按它们在对象里出现的顺序排列；`seqlengths(x)` 返回每条染色体的长度，文件里没提供时就是 NA；`genome(x)` 返回版本标签，未设置时也是 NA；`seqinfo(x)` 把这几项打包成一个对象显示。`strand(x)` 返回每个区间的链，它是 Rle 对象，需要逻辑筛选时先用 `as.character()` 转成字符向量，例如 `gr[as.character(strand(gr)) == "*"]`。
+
+取子集用方括号：`gr[1:3]` 取前三个，`gr[gr$score >= 500]` 按元数据列筛选，`mcols(gr)` 拿出全部元数据列。核对版本一致性没有专门的校验函数，做法就是比较两个对象的标签：`identical(genome(gr), genome(gmodel))` 返回 TRUE 才算对上了。生产环境里注释包的版本写在包名里，例如 `TxDb.Hsapiens.UCSC.hg38.knownGene`；选包之前先查数据的基因组版本，跨版本转换用 liftOver，这一步会带来未映射区间和误差，本讲不展开操作。
+
+#### 示例：构建基因模型并核对三件事
+
+```{r}
+#| label: l26-build-genes
 genes <- read.csv("data/gene_model.csv")
 gmodel <- GRanges(genes$seqnames,
                   IRanges(genes$start, genes$end),
                   strand = genes$strand,
                   gene_id = genes$gene_id, symbol = genes$symbol)
-seqlevels(gr) ; seqlevels(gmodel)
-genome(gr) <- "synthetic-hg38-like"
-genome(gmodel) <- "synthetic-hg38-like"   # 教学数据统一版本标签
+seqlevels(gr)
+genome(gr)
+genome(gr) <- "hg38-teaching"
+genome(gmodel) <- "hg38-teaching"
+identical(genome(gr), genome(gmodel))
+table(strand(gr))
+gr[as.character(strand(gr)) == "*"]
 ```
 
-**边界**。生产场景：`TxDb.Hsapiens.UCSC.hg38.knownGene` 的版本写在包名里——**注释包与数据版本配对**是不可妥协的纪律（S19 版本配套思想的延续）；liftOver 链文件跨版本转换（知晓级：知道它存在与局限，非精确变换）。
+`gmodel` 用 `IRanges(start, end)` 直接给终点，12 个基因的起止与 CSV 一致。`seqlevels(gr)` 打印出 `chr1`、`chr2`、`chr3`、`chrM`、`chr9`，两个文件用的是同一套命名。`genome(gr)` 打印五条 `NA`，说明还没有登记版本；给两个对象都赋上 `"hg38-teaching"` 后，`identical()` 返回 TRUE。真实数据里这一步应填实际版本，例如 `"hg38"`，这里的标签是教学用名。
 
-### 概念三 · 区间运算五件套与 peak 注释
+`table(strand(gr))` 给出 + 链 4 个、− 链 4 个、星号链 2 个。`gr[as.character(strand(gr)) == "*"]` 筛出星号链的 peak：chr2 2000–2399 的 peak04 与 chrM 500–599 的 peak09。顺带看一下 `seqlengths(gr)`，五条都是 NA：教学表格没有给染色体长度，需要长度才能做的运算（比如按染色体全长画图）就得从别处补上。
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 边界：版本、命名与链方向的失效点
 
-**情境**。拿到 10 个 ChIP-seq peak，领导问「每个 peak 离最近的基因多远、落在谁身上」——区间运算的教科书场景。
+版本和命名有三处容易失效。seqlevels 改名之后，`findOverlaps()` 不会报错，只给警告与 0 个配对，结果看起来像「没有重叠」，其实是两张地图对不上。genome 标签不同但 seqnames 同名时，函数连警告都没有，这一点比前一种更隐蔽，所以必须自己写 `identical(genome(...))` 核对。第三处是命名风格：有的注释用 `chr1`，有的用 `1`，有的用 `NC_000001.11`，读入外部文件后先打印 `seqlevels()`，再决定怎么统一。
 
-**直觉**。五件套分工：`promoters()`（基因上游取调控区）、`findOverlaps()`（谁与谁重叠）、`countOverlaps()`（每个基因压了几个 peak）、`subsetByOverlaps()`（直接筛出重叠子集）、`distanceToNearest()`（最近的距离）。
+链方向的默认行为也值得交代。`findOverlaps()`、`countOverlaps()`、`distanceToNearest()` 默认 `ignore.strand = FALSE`，要求两边的链相同才能配成一对；链为 `*` 的区间当作没有方向，可以和任意链匹配。用本讲数据，启动子与 peak 的默认重叠只有 5 对，传入 `ignore.strand = TRUE` 之后是 8 对：GENE2 与 peak02、GENE5 与 peak05、GENE11 与 peak06 这三对因为链不同被默认参数滤掉了。ChIP-seq 的 peak 常常没有链方向，注释时通常传 `ignore.strand = TRUE`，每个对象该不该忽略链要按生物学问题决定，并在代码与报告中写明。
 
-**定义**。重叠判据默认「任一共同碱基」；`ignore.strand = TRUE` 跨链匹配（peak 常无生物学链方向——与基因链不同）；注释 = findOverlaps 的 hits 表 + 基因属性右连接。
+还有一处与星号链有关。`promoters()` 对 `*` 链基因把 start 当作转录起始位点，和 + 链的算法相同。MT-GENE 位于 chrM 400–700，链是 `*`，它的启动子窗口算出来是 −1600 到 599，起点成了负数。peak09（500–599）虽然落在这个窗口里，这个窗口本身并没有生物学依据；星号链基因做启动子注释之前，要回过头看这个基因的方向是否真的未知，还是注释文件给了 `*`。
 
-**示例**。
+### 概念三 · 区间运算与注释：给每个 peak 找最近基因
+
+#### 情境：10 个 peak 要填一张注释表
+
+实验给回 10 个 peak，下一步要回答四个问题：每个 peak 在谁的启动子里，落在哪个基因的范围内，离哪个基因最近，最近的距离是多少。手工比对一条染色体上几十个区间还能凑合，换成全基因组几万个 peak 就不现实。需要一组函数把「取启动子窗口、判断重叠、数个数、找最近」变成可重复的几步操作。
+
+#### 直觉：五件套各拿一把尺
+
+Bioconductor 为区间准备的常用函数可以想成五件工具，各解决一个动作。`promoters()` 从基因模型造出启动子窗口；`findOverlaps()` 拿两组区间两两比较，列出所有重叠的配对；`countOverlaps()` 对第一组里的每个区间数一数它和第二组有几个重叠；`subsetByOverlaps()` 从第一组里挑出与第二组有重叠的元素；`distanceToNearest()` 给第一组每个区间在第二组里找最近的一个，并报出距离。
+
+参数顺序决定结果怎么读。`findOverlaps(query, subject)` 的 `queryHits()` 是 query 的下标，`subjectHits()` 是 subject 的下标。把 `promoters(gmodel, ...)` 放 query、`gr` 放 subject 时，`queryHits` 指向基因，`subjectHits` 指向 peak，取 peak 编号要写 `gr$peak_id[subjectHits(hits)]`。搞反了会得到一串基因下标配上 peak 向量，长度碰巧对得上，内容却全错。
+
+#### 定义：重叠判据、启动子窗口与距离
+
+两个闭区间共享至少 1 个碱基就算重叠，这是 `findOverlaps()` 的判据；`ignore.strand = FALSE` 时另加链相同的条件，星号链按通配处理。`promoters(x, upstream = 2000, downstream = 200)` 对每个基因生成一个窗口：+ 链基因的窗口从 start − upstream 到 start + downstream − 1，− 链基因的窗口从 end − downstream + 1 到 end + upstream。两种方向的窗口宽度都是 upstream + downstream = 2200。按这个公式，GENE1（+ 链，800–1200）的窗口是 −1200 到 999，GENE2（− 链，4800–5200）的窗口是 5001 到 7200，后者位于基因坐标较大的一侧。
+
+`distanceToNearest(x, subject)` 给 `x` 的每个元素找 `subject` 里距离最小的元素，返回对象同样带 `queryHits()` 与 `subjectHits()`，距离放在 `mcols()` 的 `distance` 列。距离按两个区间之间相隔的碱基数计算，重叠或相邻时为 0。注释表就是把这些结果拼成一个数据框：peak 编号、最近基因名、距离，再加一列是否落在启动子窗口内。
+
+#### 示例：跑一遍启动子重叠与最近距离
 
 ```{r}
-#| label: annotate-peaks
+#| label: l26-promoter-overlaps
 prom <- promoters(gmodel, upstream = 2000, downstream = 200)
+prom[1:2]
 hits <- findOverlaps(prom, gr, ignore.strand = TRUE)
-ans <- data.frame(
-  peak = gr$peak_id[subjectHits(hits)],
-  gene = gmodel$symbol[queryHits(hits)],
-  within_promoter = TRUE
-)
-ans[1:5, ]
+length(hits)
+length(unique(subjectHits(hits)))
+gr$peak_id[!(gr$peak_id %in% gr$peak_id[subjectHits(hits)])]
+sum(countOverlaps(prom, gr, ignore.strand = TRUE) > 0)
+length(subsetByOverlaps(gr, prom, ignore.strand = TRUE))
 ```
 
-**边界**。`promoters()` 的 upstream/downstream 沿**基因自身链方向**（− 链基因的 promoter 在坐标右侧）——链方向搞反，调控区就找错了；「最近基因」用 `distanceToNearest` 而非硬性 promoter 判定（远端调控是真实生物学）。
+`prom[1:2]` 打印两个窗口，GENE1 是 −1200–999 的 + 链窗口，GENE2 是 5001–7200 的 − 链窗口，宽度都是 2200。`length(hits)` 是 8，`length(unique(subjectHits(hits)))` 也是 8：10 个 peak 里 8 个落在了某个启动子窗口内，每个命中一次。没有命中的两个是 peak01 与 peak03，前者贴在 GENE1 启动子终点外 1 bp，后者在 chr1 9000 附近、周围没有基因。`countOverlaps()` 大于 0 的基因有 8 个，`subsetByOverlaps()` 返回的正是那 8 个 peak。
+
+```{r}
+#| label: l26-annotate-peaks
+nearest <- distanceToNearest(gr, gmodel, ignore.strand = TRUE)
+in_prom <- gr$peak_id %in% gr$peak_id[subjectHits(hits)]
+annot <- data.frame(
+  peak = gr$peak_id,
+  nearest_gene = gmodel$symbol[subjectHits(nearest)],
+  distance = mcols(nearest)$distance,
+  in_promoter = in_prom
+)
+annot
+sum(annot$distance > 3000)
+```
+
+`annot` 有 10 行。8 个 peak 的 `distance` 为 0，表示它们落在基因范围内；peak06 的最近基因是 GENE11，距离 999；peak03 的最近基因是 GENE2，距离 3799。`in_promoter` 一列有 8 个 TRUE，但与 `distance == 0` 的那 8 个不是同一批：peak01 距离 GENE1 为 0（落在基因体内），却不在启动子里；peak06 距离 GENE11 999 bp，却在 GENE11 的启动子里。`sum(annot$distance > 3000)` 等于 1，超过 3 kb 的远端候选只有 peak03。
+
+#### 边界：距离 0、最近基因与调控归属
+
+`distance` 为 0 有两种情况：重叠，或者只是相邻（中间没有碱基，却不共享碱基）。peak01 到 GENE1 的 distance 是 0，因为它与 GENE1 的基因体 800–1200 重叠了 201 bp；`findOverlaps()` 却判它不在 GENE1 的启动子里，因为启动子窗口到 999 为止，peak01 从 1000 开始，与窗口只是相邻。拿距离 0 当作「在启动子里」的证据，会把只在基因体内或只是相邻的区间错算进来。
+
+「最近基因」和「启动子内的基因」也不是同一个概念。peak06 在 chr2 12000–12299，GENE11 的基因体是 10000–11000，二者相距 999 bp，最近基因是 GENE11；GENE11 在 − 链，启动子窗口为 10801–13000，peak06 整段落在这个窗口内。于是最近基因与启动子归属给出同一个名字，理由却不同；换一个 peak，两者可能给出不同的基因。注释表把 `nearest_gene` 与 `in_promoter` 分成两列，读表的人才知道每一列的来源。
+
+远端 peak 要标出来，不要删掉。peak03 距 GENE2 3799 bp，超过本讲定的 3 kb 阈值，记作远端候选。远端增强子与绝缘子在真实调控里很常见，把「不在启动子里」的 peak 直接丢掉会漏掉它们。阈值是人为约定，报告里要写明选了多少、依据是什么；启动子窗口的 2000 与 200 同样是约定，换一组参数结果会变（课堂练习换成 1500 与 500，启动子内的 peak 从 8 个增加到 9 个）。
 
 ### 一幅图看数据
 
 ```{r}
-#| label: fig-l26-peaks
-#| fig-alt: "chr1 上三个 peak（琥珀条带）与基因模型（青绿条带）：peak01 在 GENE1 基因体内、距其启动子窗口右端差 1 bp；peak02 同时落在 GENE2 的启动子窗口与基因体内；peak03 远离基因（距最近基因 3.8 kb）——三类位置关系同框"
-d1 <- peaks[peaks$seqnames == "chr1", ]
-g1 <- genes[genes$seqnames == "chr1", ]
-plot(0, 0, type = "n", xlim = c(0, 21000), ylim = c(0.5, 3.5),
-     xlab = "chr1 坐标（bp）", ylab = "", yaxt = "n",
-     main = "peak 与基因模型的位置关系")
-segments(g1$start, 2, g1$end, 2, lwd = 6, col = "#1f6f6b")
-text((g1$start + g1$end) / 2, 2.25, g1$symbol, cex = 0.8)
-segments(d1$start, 1, d1$start + d1$width - 1, 1, lwd = 6, col = "#b7791f")
-text((d1$start + d1$width) / 2, 0.7, d1$peak_id, cex = 0.8)
-legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
-       legend = c("基因模型", "ChIP peak"))
+#| label: fig-l26-chr1-annotation
+#| fig-alt: "chr1 上的三轨区间图：基因模型 GENE1、GENE2、GENE3（实线），各自的启动子窗口（虚线，GENE1 为 −1200–999，GENE2 为 5001–7200，GENE3 为 15801–18000），以及 3 个 ChIP peak。peak01 起点 1000 紧挨 GENE1 启动子终点 999 而不重叠，peak02 落在 GENE2 启动子窗口内，peak03 距最近基因 GENE2 3799 bp"
+#| fig-width: 9
+#| fig-height: 4.2
+library(ggplot2)
+tracks <- data.frame(
+  start = c(800, 4800, 15000, -1200, 5001, 15801, 1000, 5000, 9000),
+  end   = c(1200, 5200, 16000, 999, 7200, 18000, 1249, 5299, 9199),
+  label = c("GENE1 (+)", "GENE2 (−)", "GENE3 (−)", "GENE1 启动子", "GENE2 启动子",
+            "GENE3 启动子", "peak01", "peak02", "peak03"),
+  track = rep(c("基因模型", "启动子窗口", "ChIP peak"), each = 3)
+)
+tracks$track <- factor(tracks$track, levels = c("基因模型", "启动子窗口", "ChIP peak"))
+ggplot(tracks) +
+  geom_segment(aes(x = start, xend = end, y = track, yend = track,
+                   colour = track, linetype = track),
+               linewidth = 2.2, lineend = "butt") +
+  geom_text(aes(x = (start + end) / 2, y = as.numeric(track) + 0.22, label = label),
+            size = 3.1) +
+  annotate("text", x = 1050, y = 1.55, hjust = 0, size = 3.0, colour = "#8a1c2b",
+           label = "peak01 起点 1000 紧挨启动子终点 999") +
+  annotate("text", x = 9000, y = 1.55, hjust = 0.5, size = 3.0, colour = "#22272b",
+           label = "peak03 距最近基因 3799 bp") +
+  scale_colour_manual(values = c("#1f6f6b", "#b7791f", "#8a1c2b")) +
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  scale_x_continuous(limits = c(-1500, 20000), breaks = seq(0, 20000, 5000)) +
+  labs(x = "chr1 坐标（bp）", y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        panel.grid.major.y = element_blank(),
+        panel.grid.minor = element_blank())
 ```
 
-上图 把位置关系画在一条染色体上：peak01 在 GENE1 基因体内、距其启动子窗口右端差 1 bp；peak02 同时落在 GENE2 的启动子窗口与基因体内（promoters 的 200bp 下游与基因体重叠——窗口定义要写进注释）；peak03 远离基因。全库 10 个 peak 里 8 个有启动子命中、1 个远端（3.8 kb）——区间运算就是把这些判断**自动化**。
+图 @fig-l26-chr1-annotation 把 chr1 上的三个基因组装进三条轨道，横轴是 bp 坐标。基因模型用实线，启动子窗口用虚线，两者用不同的线型和文字标签区分，不靠颜色单独编码。读图时先找 peak01：它从 1000 开始，GENE1 的启动子窗口在 999 结束，两条轨道看上去几乎相接，`findOverlaps()` 却判为不重叠。peak02 的线段与 GENE2 的启动子虚线有一段重合，落在窗口内。peak03 孤零零在 9000 附近，离最近的 GENE2 还有 3799 bp。全基因组 10 个 peak 里 8 个在启动子内，图上这三个 peak 恰好覆盖了「在启动子内」「边界相邻但不在」「远端」三种情形，后两种就是注释表里 `in_promoter` 为 FALSE 的那两行。
 
 ## 课堂实践
 
 ::: {.practice-box}
 
-**微实践（5′）**：一行代码——有多少 peak 落在某基因 promoter（±2kb/200bp）内？
+**微实践（5′）**：不打开电脑。BED 记录 `chr2 1999 2399` 对应数据里的哪个 peak？写出它的 GRanges start、end 与 width。
 
-**当堂任务（25′）——GRanges 练习单**
+**当堂任务（25′）· 区间运算与注释表**
 
-使用 `data/chip_peaks.csv` + `data/gene_model.csv`。完成：
+数据用 `data/chip_peaks.csv` 与 `data/gene_model.csv`。讲义示例的启动子窗口是 2000 与 200、远端阈值 3000，这次都换掉：启动子取 upstream = 1500、downstream = 500，远端阈值取 2000 bp，注释表要按新参数重算。
 
-1. **构建与核对**（8′）：双 GRanges 构建（含 mcols）；`seqlevels` 对齐；打印每对象 width 总和。
-2. **区间运算**（9′）：promoters(±2kb/200bp) + findOverlaps(ignore.strand=TRUE) + countOverlaps（每基因 peak 数）+ `distanceToNearest`（每个 peak 到最近基因的距离）。
-3. **注释表**（8′）：peak×最近基因×距离×是否 promoter 的汇总表；标出「远端 peak（距最近基因 >3 kb）」；一句版本一致性说明。
+1. **构建与核对（6′）**：从两张表各建一个 GRanges，peak 带上 `peak_id` 与 `score` 两列；给两个对象设置同一个 genome 标签，打印 `seqlevels()`、`table(strand(gr))` 与 `sum(width(gr))`，确认染色体命名一致、链计数正确。
+2. **区间运算（10′）**：用 `promoters(gmodel, upstream = 1500, downstream = 500)` 生成窗口；用 `findOverlaps()` 与 `countOverlaps()`（均 `ignore.strand = TRUE`）统计启动子内的 peak 与基因；用 `subsetByOverlaps()` 取出这些 peak；用 `distanceToNearest()` 列出每个 peak 的最近基因与距离。
+3. **注释表（9′）**：拼出一张 10 行的数据框，列为 `peak`、`nearest_gene`、`distance`、`in_promoter`；把 `distance > 2000` 的 peak 标为远端候选；用一句话写明两个对象的 genome 标签与 seqlevels 做了哪些核对。
 
-::: {.details}
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- promoters(gmodel, upstream=2000, downstream=200)：− 链基因自动换向——打印核对方位。
-- distanceToNearest 默认 ignore.strand=FALSE；peak 有 * 链时传 TRUE。
-- 远端判定：distance > 3000 bp 即「远端候选」（阈值写进注释）。
-- chrM 的 MT-GENE 与 peak09（* 链）的匹配结果是 ignore.strand 的活教材。
+- 构造 peak 时 `IRanges(peaks$start, width = peaks$width)` 必须写 `width =`；基因模型直接用 `IRanges(genes$start, genes$end)`。
+- `promoters()` 沿基因链取窗口，− 链基因的窗口在坐标较大的一侧，打印前两个窗口核对方向。
+- `findOverlaps(prom, gr)` 的 query 是基因、subject 是 peak，取 peak 编号用 `subjectHits(hits)`。
+- `distanceToNearest()` 默认按链匹配，peak 有星号链，传 `ignore.strand = TRUE`。
+- 远端只标不删：`annot$distance > 2000` 得到逻辑向量，可以用它筛行，也可以加一列。
+- `countOverlaps()` 返回与第一个参数等长的整数向量，报告「有几个基因」之前先 `sum(... > 0)`。
+
 </details>
 
 **验收标准**
 
-- [ ] 双 GRanges 构建成功：`length(gr)` = `r length(gr)`、`length(gmodel)` = `r length(gmodel)`；
-- [ ] promoter 内 peak 数 = `r {hits2 <- findOverlaps(promoters(gmodel, 2000, 200), gr, ignore.strand=TRUE); length(unique(subjectHits(hits2)))}`（去重后）；
-- [ ] 注释表含 peak/gene/distance/is_promoter 四列；远端 peak（距最近基因 >3 kb）被标出（共 `r {dt <- distanceToNearest(gr, gmodel, ignore.strand = TRUE); sum(mcols(dt)$distance > 3000)}` 个）；
-- [ ] 版本一致性说明一句（教学数据同标签；生产场景 TxDb 配对）；
-- [ ] `results-l26.qmd` 渲染提交。
+- [ ] 两个 GRanges 的长度分别为 `r nrow(read.csv("data/chip_peaks.csv"))` 与 `r nrow(read.csv("data/gene_model.csv"))`，`sum(width(gr))` = `r sum(read.csv("data/chip_peaks.csv")$width)`；
+- [ ] `table(strand(gr))` 的 +、−、* 分别为 `r {t <- table(read.csv("data/chip_peaks.csv")$strand); sprintf("%d、%d、%d", t[["+"]], t[["-"]], t[["*"]])}`；
+- [ ] 启动子内（1500/500）的 peak 共 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); length(unique(subjectHits(findOverlaps(promoters(g, 1500, 500), p, ignore.strand = TRUE))))}` 个，不在启动子内的是 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); h <- findOverlaps(promoters(g, 1500, 500), p, ignore.strand = TRUE); paste(pk$peak_id[!(pk$peak_id %in% pk$peak_id[subjectHits(h)])], collapse = "、")}`；
+- [ ] 有至少一个启动子 peak 的基因共 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); sum(countOverlaps(promoters(g, 1500, 500), p, ignore.strand = TRUE) > 0)}` 个；
+- [ ] `distance > 2000` 的远端候选 peak 共 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); sum(mcols(distanceToNearest(p, g, ignore.strand = TRUE))$distance > 2000)}` 个，是 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); d <- mcols(distanceToNearest(p, g, ignore.strand = TRUE))$distance; paste(pk$peak_id[d > 2000], collapse = "、")}`；
+- [ ] 注释表 10 行 4 列；有一句 genome 标签与 seqlevels 的核对说明；代码只用相对路径。
 
-**自检清单**：坐标约定我说清了吗？promoter 沿基因链了吗？远端 peak（距最近基因 >3 kb） 我标了吗？
+**自检清单**：两个对象的 seqlevels 对得上吗？genome 标签都设了并且相同吗？`ignore.strand` 传了吗？注释表四列齐吗？远端 peak 标出来了吗？
 
-**当堂交付物**：`results-l26.qmd`（构建 + 区间运算 + 注释表）。
+**当堂交付物**：一份 `results-l26.qmd`（或同内容的 R 脚本加渲染结果），含两个 GRanges 的构建与核对、四类区间运算的输出、10 行注释表。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-:::
-
+**提交说明**：课内按教师指引提交（电子收集或纸质打印件）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「BED 和 GFF 坐标就差个习惯」**。为什么错：0-based half-open 与 1-based closed 混用会整体偏移 1bp——启动子、剪接位点全错位且不报错（来源：Bioconductor 官方 FAQ 头号条目）。**正确理解**：转换口诀（BED start+1）+ 构造后打印核对；读外部文件先确认其约定。诊断题：BED 记录 `999 1250` 转成 GRanges 的 start/end 是多少？
-2. **「promoter 就是在基因左边取一段」**。为什么错：− 链基因的 promoter 在坐标**右侧**（转录方向相反）；不沿链取段 = 一半基因的调控区找错（来源：promoters() 的链语义）。**正确理解**：promoters() 沿链取段；打印正负链各一个核对方向。诊断题：− 链基因 start=5000 end=8000，promoter(2kb/200) 的区间是？
-3. **「chrM 和星号链按 + 处理就行」**。为什么错：* 表示方向未知/不适用；ignore.strand 决定它能否匹配——把 * 强当 + 会漏掉真实重叠（来源：GRanges 语义）。**正确理解**：明确 ignore.strand 的取值并在报告说明；chrM 特征如实保留 *。诊断题：peak09（* 链）能匹配 MT-GENE（*）吗？能匹配 GENE1（+）吗？
-4. **「注释包随便拿一个 hg19 的也能用于 hg38 数据」**。为什么错：跨版本坐标系统不同，重叠结果全是错位假象且无报错（来源：S19 版本配套纪律的组学版）。**正确理解**：注释包版本与数据版本**配对**（包名里带 hg38）；跨版本必须 liftOver 并接受转换误差。诊断题：hg38 peak 对 hg19 TxDb 求 overlaps——报错吗？（不报，更危险。）
+1. **误区：BED 和 GRanges 只差一个书写习惯，差 1 无所谓。** 为什么错：同样的 DNA，BED 的 999 与 GRanges 的 1000 指同一条边线；把 BED 的起点直接当 1-based 起点，区间整体左移 1 bp。按本讲数据实测，把 10 个 peak 的 start 全部减 1 后，落进启动子的 peak 从 8 个变成 9 个，多出来的正是 peak01（依据：本讲数据实测，见概念一与概念三示例）。正确理解：BED 转 GRanges 时 start 加 1、end 不变，构造完打印坐标核对。诊断题：BED 记录 `chr1 999 1249` 的 GRanges start、end 与 width 各是多少？
+2. **误区：promoter 就是在基因左边取一段。** 为什么错：`promoters()` 沿基因自身的链方向取窗口，− 链基因的转录起点在终点一侧。GENE2 的坐标是 4800–5200、链为 −，它的窗口是 5001–7200，位于坐标较大的一侧，长度 2200 bp（依据：本讲 `prom[1:2]` 输出）。不按链取窗口，全部 − 链基因的调控区都会找错。正确理解：把 `promoters()` 理解为沿转录方向往上游取，打印一对正负链基因的窗口核对。诊断题：chr2 5000–5200 的 − 链基因，`promoters(gmodel, 2000, 200)` 的起点与终点是多少？
+3. **误区：星号链按 + 链处理就行，默认参数省事。** 为什么错：默认 `ignore.strand = FALSE` 时链要相同才配对，星号链只是通配，不是加号。本讲数据默认只得到 5 对启动子重叠，改成 `ignore.strand = TRUE` 得到 8 对，被滤掉的是 GENE2–peak02、GENE5–peak05、GENE11–peak06 三对（依据：本讲数据实测）。另外 MT-GENE 的链是 `*`，`promoters()` 把它的起点 400 当成转录起始位点，窗口算成 −1600–599，出现负坐标。正确理解：按生物学问题显式传 `ignore.strand` 并在报告中说明；星号链基因的启动子窗口单独检查。诊断题：peak09（chrM 500–599，`*`）与 MT-GENE（`*`）在 `ignore.strand = FALSE` 时算重叠吗？与 GENE1（`+` 链，在 chr1）呢？
+4. **误区：`distanceToNearest()` 等于 0 就是重叠，最近基因就是被调控的基因。** 为什么错：peak01 到 GENE1 的最近距离是 0，但它在 GENE1 的启动子窗口之外，只是与窗口终点相邻；peak06 的最近基因 GENE11 距离 999 bp，可它落在 GENE11 的启动子窗口（10801–13000）内（依据：本讲 `annot` 表）。重叠与否要用 `findOverlaps()` 判断，最近基因与启动子归属回答的是两个问题。正确理解：注释表同时保留 `nearest_gene`、`distance` 与 `in_promoter`，读表时看列名。诊断题：一个 peak 与某基因的距离为 0，能否断定它落在该基因的启动子里？还需要什么证据？
+5. **误区：hg19 的注释包配 hg38 的数据只是旧一点，凑合能用。** 为什么错：把基因模型的 seqlevels 改成不带 `chr` 的写法后，`findOverlaps()` 返回 0 个重叠并警告「no sequence levels in common」，结果看起来像没有信号；两份数据 seqnames 同名、genome 标签不同时，`findOverlaps()` 根本不比较 genome 字段，会静默给出错位的重叠（依据：本讲数据实测与 GenomicRanges 文档）。正确理解：构建后先核对 `identical(genome(gr), genome(gm))` 与 `seqlevels()`，注释包选包名里写明版本的（如 `TxDb.Hsapiens.UCSC.hg38.knownGene`），跨版本用 liftOver 并报告未映射区间。诊断题：两个 GRanges 的 seqlevels 完全相同，`genome(gr)` 是 `"hg19"`、`genome(gm)` 是 `"hg38"`，`findOverlaps()` 会报错、警告，还是什么都不说？
 
 ## 小结
 
-- 坐标两法：GRanges 1-based closed / BED 0-based half-open；转换口诀 +1。
-- seqinfo/seqlevels/genome 是「户口本」；版本配对不可妥协。
-- 五件套：promoters/findOverlaps/countOverlaps/subsetByOverlaps/distanceToNearest。
-- promoters 沿基因链；* 链用 ignore.strand 显式决定。
-- 教学用轻量基因模型，生产换 TxDb/org.Hs（用法不变，注释范围更大）。
+1. 坐标有两套约定：GRanges 用 1-based closed（含两端，宽度 = end − start + 1），BED 用 0-based half-open（含左不含右，宽度 = end − start）；BED 转 GRanges 时 start 加 1、end 不变。
+2. 用 `GRanges(seqnames, IRanges(start, width), strand, 附加列)` 构建区间，`IRanges` 的第二个位置参数是 end，传宽度要写 `width =`；构造后核对 seqlevels、seqlengths、genome 与 strand。
+3. 两份区间求重叠之前先确认染色体命名与 genome 标签一致；`findOverlaps()` 不比较 genome，默认还要求链相同（星号链作通配），`ignore.strand = TRUE` 才能跨链比较。
+4. `promoters()` 沿基因链取窗口，− 链基因的窗口在坐标较大的一侧；窗口参数 upstream、downstream 与远端阈值都要写进注释，星号链基因的窗口会出现负坐标。
+5. `findOverlaps()`、`countOverlaps()`、`subsetByOverlaps()` 与 `distanceToNearest()` 分别回答「谁与谁重叠」「每个区间重叠几个」「留下哪些」「最近多远」；距离 0 包含相邻，最近基因与启动子归属要分两列报告。
 
 ## 自测
 
-1. BED `999 1250` 的 GRanges start/width 是多少？
-2. promoters(upstream=2000, downstream=200) 的默认窗口多长？− 链怎么走？
-3. 五件套各解决什么问题？
-4. ignore.strand=TRUE 时 * 链能匹配 + 链吗？
-5. 为什么「hg38 数据对 hg19 注释」危险且无报错？
+1. BED 记录 `chr1 999 1249` 对应 GRanges 的 start、end 与 width 各是多少？
+2. 写成 `IRanges(peaks$start, peaks$width)` 会得到什么？为什么？
+3. 一个 − 链基因在 chr1 4800–5200，`promoters(gmodel, upstream = 2000, downstream = 200)` 给它的窗口起止与宽度是多少？
+4. `findOverlaps(prom, gr, ignore.strand = TRUE)` 返回 8 个配对，`countOverlaps(prom, gr, ignore.strand = TRUE) > 0` 也数出 8 个基因，这两个 8 是同一件事吗？`subsetByOverlaps(gr, prom, ignore.strand = TRUE)` 返回的又是谁？
+5. peak01 到 GENE1 的 `distanceToNearest()` 距离是 0，为什么它不在 GENE1 的启动子窗口内？
 
-::: {.details}
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. start = 1000、width = 251（end 1250 不变；BED end 为 exclusive）。
-2. 上游 2000 + 下游 200（不含转录起始点本身邻域语义按函数文档），总宽 2200；− 链沿转录方向反向取段。
-3. promoters（取调控区）、findOverlaps（谁碰谁）、countOverlaps（数命中数）、subsetByOverlaps（筛子集）、distanceToNearest（最近距离）。
-4. 能——ignore.strand 忽略链差异（* 与任意链按坐标判重叠）。
-5. 跨版本坐标系统不同，错位重叠不报错——「沉默的错误」最危险；必须配对版本或 liftOver。
+1. start = 1000、end = 1249、width = 250。BED 的 start 加 1 得到 GRanges 的 start，end 不变，宽度 1249 − 1000 + 1 = 250。
+2. R 会把第二个位置参数当成 end，也就是 start = 1000、end = 250，报错「each range must have an end that is greater or equal to its start minus one」。传宽度必须写 `width =`。
+3. 起点 5001、终点 7200，宽度 2200。− 链的窗口从 end − downstream + 1 = 5200 − 200 + 1 = 5001 到 end + upstream = 5200 + 2000 = 7200。
+4. 不是同一件事，数值相同只是巧合。8 个配对说明 10 个 peak 里有 8 个与某个启动子窗口重叠，每个 peak 只命中一次；`countOverlaps() > 0` 的 8 是 12 个基因里有 8 个的窗口内有 peak。`subsetByOverlaps()` 返回那 8 个有启动子命中的 peak（peak02、peak04、peak05、peak06、peak07、peak08、peak09、peak10）。
+5. GENE1 是 + 链基因，坐标 800–1200，启动子窗口是 −1200–999；peak01 是 1000–1249，起点在窗口终点右边 1 bp。两个闭区间不共享碱基，所以不重叠。它到 GENE1 的距离为 0，是因为它与 GENE1 的基因体 800–1200 重叠；距离 0 只说明最近，不能代替「在启动子窗口内」的判断。
+
 </details>
-
-:::
 
 ## 延伸阅读
 
-- **必读** *The RBioc Book*「GenomicRanges」章（约 45 分钟）@davis2025rbioc
-- **必读** GenomicRanges 官方 vignette「GRanges / GRangesList」（约 30 分钟）
-- **选读** `?GRanges`、`?promoters`、`?findOverlaps` 帮助页（约 20 分钟）
-- **中文替代** 《R语言实战》无对应章节——以 RBiocBook 中文笔记检索为准
+- **必读** @davis2025rbioc 的 GenomicRanges 章（约 45 分钟）：GRanges 与 GRangesList 的构造、seqinfo、区间运算与元数据列，配图与本讲的术语一致，适合读完本讲后完整看一遍。
+- **必读** GenomicRanges 官方 vignette 与参考手册（约 30 分钟）：`promoters()`、`findOverlaps()`、`distanceToNearest()` 的参数说明和边界例子，遇到参数疑问时优先查这里。
+- **选读** R 帮助页 `?GRanges`、`?promoters`、`?findOverlaps`、`?distanceToNearest`（约 20 分钟）：在 RStudio 里逐页看 Examples 一节，试着把本讲的 `gr` 与 `gmodel` 换成自己的数据复现。
+- **中文替代** @bookbioinfo2026 中 Bioconductor 数据结构与基因组区间相关的部分（在线浏览，约 30 分钟）：中文叙述，适合把 GRanges 的构造与常用操作再串一遍。
 
 ---
 
