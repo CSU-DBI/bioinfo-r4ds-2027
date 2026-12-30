@@ -34,6 +34,7 @@
 | `l24-voom-pipeline.svg` | S24 概念一 | limma-voom 六对象链路：63,677 基因 → 过滤 15,050 → TMM 因子 0.952–1.055 → voom 权重 1.4–99.9 → eBayes df.prior 5.56 → topTable 5,007 个显著（上调 2,512、下调 2,495；\|logFC\| ≥ 1 为 951）（原创） |
 | `l25-lfc-shrink.svg` | S25 概念三 | lfcShrink 前后对照示意：低计数基因的 logFC 被拉向 0（ENSG00000265702 从 5.19 到 0.24），高计数基因几乎不动；padj<0.05 前后均为 3,993，显著且 \|log2FC\|>1 从 1,011 降到 816（原创） |
 | `l26-coordinate-systems.svg` | S26 概念一 | 1-based closed（GRanges/GFF）与 0-based half-open（BED）两套坐标的读数与换算示意，peak01 实例（原创） |
+| `l27-ora-gsea.svg` | S27 概念三 | ORA 与 GSEA 对比：同一份 15,050 个基因，ORA 按 adj.P.Val<0.05 切出 5,007 个做超几何（N=11,500、M=389、n=4,168、k=223，p=6.5×10⁻¹⁸），GSEA 沿 t 排序累加得 ES/NES；首条目 128 上调、94 下调（原创） |
 
 ## 外部素材
 

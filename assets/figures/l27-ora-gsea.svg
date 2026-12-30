@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l27-title l27-desc">
+<title id="l27-title">ORA 与 GSEA 对比：同一份基因清单的两种富集问法</title>
+<desc id="l27-desc">左侧 ORA：15,050 个基因按 adj.P.Val 小于 0.05 切成 5,007 个显著基因，用超几何检验得 N=11,500、M=389、n=4,168、k=223，p=6.5e-18；右侧 GSEA：同一批基因按 t 排序不设阈值，沿排序累加得 ES 与 NES，本例首条目成员 128 上调、94 下调，平均 logFC 0.07。底部说明共同前提与解读三关：冗余、幅度与粒度、注释偏差。</desc>
+<rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+<text x="40" y="44" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="24" fill="#22272b" text-anchor="start" font-weight="700">ORA 与 GSEA：同一份基因清单，两种问法</text>
+<text x="40" y="72" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" text-anchor="start">输入都是 S24 的 15,050 个基因；分歧在于先不先设阈值</text>
+<rect x="32" y="100" width="440" height="320" rx="10" fill="#f6f5f1" stroke="#8a1c2b" stroke-width="2"/>
+<text x="48" y="134" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="20" fill="#8a1c2b" text-anchor="start" font-weight="700">ORA · 超几何检验</text>
+<rect x="48" y="152" width="176" height="42" rx="6" fill="#f6f5f1" stroke="#8a1c2b" stroke-width="1.6"/>
+<text x="136" y="179" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="middle">15,050 个基因</text>
+<line x1="226" y1="173" x2="250" y2="173" stroke="#22272b" stroke-width="1.8"/>
+<polygon points="243,168 243,178 250,173" fill="#22272b"/>
+<rect x="252" y="152" width="204" height="42" rx="6" fill="#f6f5f1" stroke="#8a1c2b" stroke-width="1.6"/>
+<text x="354" y="179" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="middle">阈值：adj.P.Val &lt; 0.05</text>
+<line x1="354" y1="194" x2="354" y2="216" stroke="#22272b" stroke-width="1.8"/>
+<polygon points="349,209 359,209 354,216" fill="#22272b"/>
+<rect x="48" y="218" width="408" height="44" rx="6" fill="#f6f5f1" stroke="#8a1c2b" stroke-width="1.6"/>
+<text x="252" y="246" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="middle">5,007 个显著基因：2,512 上调 + 2,495 下调</text>
+<line x1="252" y1="262" x2="252" y2="276" stroke="#22272b" stroke-width="1.8"/>
+<polygon points="247,269 257,269 252,276" fill="#22272b"/>
+<rect x="48" y="278" width="408" height="88" rx="6" fill="#f6f5f1" stroke="#8a1c2b" stroke-width="1.6"/>
+<text x="64" y="300" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b" text-anchor="start">N = 11,500   M = 389</text>
+<text x="440" y="300" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="end">N 背景 · M 条目</text>
+<text x="64" y="322" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b" text-anchor="start">n = 4,168    k = 223</text>
+<text x="440" y="322" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="end">n 清单 · k 命中</text>
+<text x="64" y="348" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" fill="#8a1c2b" text-anchor="start" font-weight="700">p = 6.5 × 10⁻¹⁸</text>
+<text x="48" y="386" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">问：清单里的条目成员是否超额出现？</text>
+<text x="48" y="406" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#b7791f" text-anchor="start">丢掉：方向、效应大小、临界基因</text>
+<rect x="488" y="100" width="440" height="320" rx="10" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="504" y="134" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="20" fill="#1f6f6b" text-anchor="start" font-weight="700">GSEA · 排序清单上的游走</text>
+<rect x="504" y="152" width="408" height="42" rx="6" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="1.6"/>
+<text x="708" y="179" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="middle">15,050 个基因按 t 排序（不设阈值）</text>
+<line x1="708" y1="194" x2="708" y2="210" stroke="#22272b" stroke-width="1.8"/>
+<polygon points="703,203 713,203 708,210" fill="#22272b"/>
+<rect x="504" y="212" width="408" height="58" rx="6" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="1.6"/>
+<text x="518" y="246" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#1f6f6b" text-anchor="start" font-weight="700">高</text>
+<line x1="542" y1="238" x2="846" y2="238" stroke="#22272b" stroke-width="1.6"/>
+<polygon points="846,233 856,238 846,243" fill="#22272b"/>
+<text x="900" y="246" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#1f6f6b" text-anchor="end" font-weight="700">低</text>
+<circle cx="552" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="564" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="575" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="586" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="600" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="618" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="640" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="680" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="745" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="800" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<circle cx="830" cy="238" r="4" fill="#1f6f6b" stroke="#f6f5f1" stroke-width="1"/>
+<text x="708" y="262" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="middle">圆点 = 条目成员（位置为示意）</text>
+<line x1="708" y1="270" x2="708" y2="284" stroke="#22272b" stroke-width="1.8"/>
+<polygon points="703,277 713,277 708,284" fill="#22272b"/>
+<rect x="504" y="286" width="408" height="74" rx="6" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="1.6"/>
+<text x="520" y="308" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">沿排序累加：命中按统计量加分，未命中扣分</text>
+<text x="520" y="330" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">输出：ES / NES、leading edge</text>
+<text x="520" y="352" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">本例 top 条目：128 上调、94 下调（平均 logFC 0.07）</text>
+<text x="504" y="386" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">问：成员是否整体偏向排序一端？</text>
+<text x="504" y="406" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#b7791f" text-anchor="start">方向相抵时，带符号的排序看不到它</text>
+<rect x="32" y="436" width="896" height="92" rx="10" fill="#f6f5f1" stroke="#22272b" stroke-width="1.5"/>
+<text x="48" y="462" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">共同前提：背景基因集要对准检验实际发生的集合；本讲 N = 11,500 个有 GO BP 注释的基因</text>
+<text x="48" y="486" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">过三关：冗余（前两条目共享 193/223 个基因）· 幅度与粒度 · 注释偏差</text>
+<text x="48" y="514" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#8a1c2b" text-anchor="start" font-weight="700">统计显著 ≠ 生物学意义：p 值小只说明超额，不说明机制或方向</text>
+</svg>

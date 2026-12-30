@@ -26,213 +26,367 @@ source("R/fonts.R")
 <span class="session-badge">第 27 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 17（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-27-enrichment-analysis.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-S24 给出 5007 个差异基因的清单——然后呢？「这串基因在干什么」的生物学翻译就是**富集分析**：把清单投进 GO/KEGG 的功能字典，问「哪些功能条目出现得**不成比例**地多」。工具是 clusterProfiler（Yu 实验室，本领域标准件）。
+::: {.callout-note #readprereq title="读前须知：三个词撑起本讲"}
+- **基因本体（Gene Ontology，GO）**：一个给基因功能贴标签的字典，分成生物学过程（biological process，BP）、分子功能（molecular function，MF）与细胞组分（cellular component，CC）三个分支。本讲用 BP，例如「循环系统过程」。
+- **通路（pathway）**：把一组协同完成某项功能的基因画成一条线或一张网络。KEGG 是常用的通路数据库，需要联网查询，本讲在边界里说明。
+- **基因编号**：S24 的表格用 Ensembl ID（如 `ENSG00000165995`），GO 注释常用 Entrez ID（一串数字）。两者之间要用注释包做转换。
+:::
 
-本讲的重点是两个判断，代码只有三行：**背景基因集选谁**（选错结论全变）与**结果怎么解读**（统计显著 ≠ 生物学意义）。`deg_limma.csv` 承接 S24 的输出，进入工具链的第五步。
+S24 的 limma 分析交给我们一张表：`data/deg_limma.csv`，15,050 个基因里 5,007 个通过 `adj.P.Val < 0.05`，其中 2,512 个上调、2,495 个下调。表格的每一行都有名字、倍数变化和校正后的 p 值。问题在于，把 5,007 个基因编号念给导师听，导师也听不懂：这串基因究竟在细胞里做什么？
+
+把这串编号翻译成功能语言的工作叫富集分析（enrichment analysis）。做法是把清单投进 GO 或 KEGG 这样的功能字典，逐个条目数一数：清单里属于这个条目的基因有多少，和随机挑同样多的基因相比算不算多。工具用 clusterProfiler，代码只有几行。真正难的是之前和之后的两个判断：投进字典之前，背景基因集（background gene set）选哪个；拿到结果之后，怎么从几百个显著条目里读出能写进报告的结论。
+
+本讲沿着这两件事展开。先讲最经典的过表征分析（over-representation analysis，ORA）与它背后的超几何分布，再走一遍从 Ensembl 编号到 GO 条目表的完整流程，接着看基因集富集分析（gene set enrichment analysis，GSEA）与 ORA 的分工，并用一节讨论统计显著与生物学意义之间的距离。大纲条目 17 在本课程里对应「理解」层级：你要能解释每种检验在算什么、为什么成立、什么时候失效。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO27-1** 能解释 ORA 超几何检验原理并正确选择背景基因集；
-2. **LO27-2** 能用 clusterProfiler 完成 GO ORA 并解读 dotplot/barplot；
-3. **LO27-3** 能解释 GSEA 与 ORA 的区别并说明统计显著 ≠ 生物学意义。
+1. **LO27-1** 给定一份差异基因清单和它的检验范围，能写出超几何检验的四个数（N、M、n、k），解释 ORA 的原理，并为它选择与检验范围一致的背景基因集；
+2. **LO27-2** 给定 Ensembl ID 清单与 `org.Hs.eg.db`，能用 `bitr` 与 `enrichGO` 完成 GO ORA，读出 dotplot 或条形图里的 GeneRatio、Count 与 p.adjust，并如实报告 ID 转换损耗；
+3. **LO27-3** 能用自己的话比较 GSEA 与 ORA 的输入和回答的问题，并用本讲数据举例说明统计显著不等于生物学意义。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 清单到故事的翻译问题 |
-| 概念讲授 | 25′ | ORA 原理与背景 → ID 转换与实战 |
-| 微实践 | 5′ | 一行 enrichGO 小练（计入实践） |
-| 概念讲授 | 25′ | GSEA vs ORA → 解释边界（冗余/偏差） |
-| 当堂实践 | 25′ | deg_limma 的 GO ORA + 解读段 |
-| 小结 | 5′ | 要点回顾 + 预习卡 |
+| 开场 | 5′ | 5,007 个差异基因的清单提出了什么问题 |
+| 概念讲授 | 50′ | ORA 超几何与背景（15′）；ID 转换与 enrichGO（15′）；GSEA 与 ORA 的区别（10′）；解读边界（10′） |
+| 微实践 | 5′ | 纸笔写出超几何四数，判断 N 的含义（计入实践） |
+| 当堂实践 | 25′ | 上调基因的 GO ORA、富集图与解读段（见下方「课堂实践」，计入实践） |
+| 小结与预习 | 5′ | 要点回顾，布置第 28 讲预习 |
 
-**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
+**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时。
 
 ## 核心概念
 
-### 概念一 · ORA 原理与背景基因集
+### 概念一 · ORA 超几何检验与背景基因集
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：5,007 个差异基因里的 223 个
 
-**情境**。5007 个差异基因里，「免疫应答」条目的基因有 300 个——多吗？答案取决于「本来该有多少」：免疫基因占 1000/20000（5%）的话，随机抽 5007 个期望约 250 个；300 算多吗？**超几何检验**就是回答这个「抽样是否异常」的正式工具。
+把 S24 的 5,007 个显著基因放进 GO 的「循环系统过程（circulatory system process）」条目，有 223 个成员命中。这个数字是大是小，单看它自己说明不了。换一个参照：本讲数据的背景里有 11,500 个带 BP 注释的基因，其中 389 个属于这个条目，占 3.4%。如果从这 11,500 个基因里随便抽 4,168 个（清单里有 BP 注释的那些），按比例应该抽到 389 × 4168 / 11500 ≈ 141 个。实际抽到 223 个，比期望多了 82 个。超额多少才算「不是运气」，需要一把尺子来量。
 
-**直觉**。从 N 个球（全基因组）中 M 个红球（某通路基因），抽 n 个（你的清单）观察到 k 个红球的概率——超几何分布给出精确值；p 值小 = 你的清单「偏爱」该通路。
+#### 直觉：从一袋球里不放回地摸出一把
 
-**定义**。`enrichGO(gene, universe, OrgDb, ont)`：gene = 目标清单（ENTREZID），**universe = 背景基因集**（超几何的 N）。背景的正确选择 = **你的检验实际发生在哪个集合上**——S24 过滤后的 ~15000 个基因（不是全基因组 2 万+，更不是注释全集）。
+把背景想成一个装了 N 个球的袋子，其中 M 个是红球（属于某一条目）。你的基因清单相当于从袋子里一把抓出 n 个球，不放回；抓到 k 个红球。如果清单和功能毫无关系，这 n 个球就是从 N 个球里随机抓的，红球个数服从超几何分布（hypergeometric distribution）。超几何分布能精确算出「随机抓取时抓到 k 个或更多红球」的概率，这个概率就是 p 值。p 值很小，说明清单对红球有偏好，红球在这把球里出现得不成比例地多。
 
-**示例**。
+不放回这一点很关键。一个基因在清单里只能出现一次，每次抽取都会改变袋子里剩余的组成，所以用超几何分布，不用二项分布。清单里的基因也远谈不上相互独立（同一条通路上的基因常常一起变化），这正是后面「边界」要讨论的地方。
+
+#### 定义：四个数、一个分布与背景的选法
+
+超几何检验由四个数决定：
+
+| 符号 | 含义 | 本讲 top 条目 |
+|---|---|---:|
+| N | 背景中参与检验的基因数（有 BP 注释） | 11,500 |
+| M | 背景中属于该条目的基因数 | 389 |
+| n | 清单中参与检验的基因数（有 BP 注释） | 4,168 |
+| k | 清单中属于该条目的基因数 | 223 |
+
+零假设是：这 n 个基因是从 N 个基因里随机抽出来的，清单对任何条目都没有偏好。在这个假设下，命中数 X 服从超几何分布，观测到 k 个或更多成员的概率是：
+
+$$P(X \ge k) = \sum_{i=k}^{\min(M,\,n)} \frac{\binom{M}{i}\binom{N-M}{n-i}}{\binom{N}{n}}$$ {#eq-l27-hypergeom}
+
+分子前一项是从 M 个条目基因里选 i 个，后一项是从其余 N − M 个基因里选 n − i 个；分母是从 N 个基因里选 n 个的全部选法。求和从 k 开始，因为「至少这么多」才支持富集。p 值回答的是「若清单只是随机抽样，出现这么极端结果的概率」，它不回答「这个条目就是致病机制」。
+
+背景基因集（universe）是 N 的来源。选它的原则只有一条：清单是从哪个集合里筛出来的，N 就用哪个集合。S24 的检验跑了 15,050 个基因，这 15,050 个就是检验范围；经过 ID 转换和 GO 注释，真正能进入超几何计算的 N 是其中 11,500 个有 BP 注释的基因。把背景换成全基因组两万多个基因，或者只换成 5,007 个显著基因本身，都会让抽样模型和实际实验对不上。
+
+#### 示例：用四个数复算 top 条目的 p 值
+
+下面这段代码把表里的四个数代进 `phyper()`，再算一个「背景换错」的对照。
 
 ```{r}
-#| label: ora-principle
-# 教学示意：通路 1000/20000，清单 5007 中观察到 300 个——p = 1.5e-4
-p_ge <- phyper(299, m = 1000, n = 20000 - 1000, k = 5007, lower.tail = FALSE)
-round(p_ge, 8)
+#| label: l27-hypergeom
+N <- 11500; M <- 389; n <- 4168; k <- 223
+expected <- M * n / N                     # 随机抽样时的期望命中数
+expected
+p_top <- phyper(k - 1, M, N - M, n, lower.tail = FALSE)  # P(X >= k)
+p_top
+phyper(k - 1, M, 13492 - M, n, lower.tail = FALSE)       # 背景换成 13,492 个 Entrez
 ```
 
-**边界**。背景选错的三种典型：用全基因组（忽视过滤，稀释显著性）、用注释全集（与过滤口径不符）、用 S24 之前的清单（口径漂移）。**背景必须与「检验时实际考虑的基因集合」严格一致**——这是 ORA 最常见的翻车点。
+三行输出各有用处。`expected` 是 140.9871，和心算的 141 一致，说明实际命中 223 约是期望的 1.58 倍。`p_top` 是 6.539406e-18，与后面 `enrichGO` 输出里这一行的 `pvalue` 完全相同，说明 clusterProfiler 做的就是这道超几何题。第三行把 N 换成 13,492（全表转换出的全部唯一 Entrez，包括没有 BP 注释的基因），p 值变成 6.93e-28，小了十个数量级。多出来的近两千个基因根本不可能被算进 k，却把 N 撑大，模型就偏了。`phyper()` 的写法值得记一下：第一个参数要写 k − 1 再配 `lower.tail = FALSE`，才是「≥ k」；直接写 k 会漏掉「正好等于 k」这一项。
 
-### 概念二 · ID 转换与 clusterProfiler 实战
+#### 边界：背景选错，结论会换
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+背景不是一个可以随手填默认值的参数。同一份 5,007 个基因的清单，调用 `enrichGO()` 时不传 `universe`，clusterProfiler 会用 `org.Hs.eg.db` 里全部有 BP 注释的 18,860 个基因作背景。概念二末尾的代码会复算这个对照：显著条目从 711 条变成 1,149 条，排第一的条目从「循环系统过程」换成「对肽类激素的反应（response to peptide hormone）」。同一份数据、同一个检验，换一个背景就换了一个故事，报告里必须写清 N 是怎么来的。
 
-**情境**。limma 的行名是 ENSEMBL ID（ENSG…），GO 字典说 ENTREZID——**ID 转换**（`bitr`）是富集前的必经工序，一对多映射（一个 ENSG 对多个 Entrez）与丢失（部分 ID 查不到）都要如实报告。
+另外三条边界。超几何检验把基因当成相互独立的球，同一条通路上的基因常常共表达，p 值会偏乐观，这不是它能修正的偏差。p 值也不衡量效应大小：例子里的富集倍数只有 1.58，p 值却小到 10⁻¹⁸，因为 n = 4,168 很大。注释本身还有偏差：研究得多的基因注释更全，冷门基因常常没有条目，清单里「没有富集」不等于「没有功能」。这些限制会在概念四展开。
 
-**直觉**。转换后两份清单：目标 gene 与 universe——**两者必须经同一转换**（各自丢掉的基因不同会扭曲超几何的 N 与 k）。
+### 概念二 · 从 Ensembl 到 GO 条目：ID 转换与 enrichGO
 
-**定义**。`bitr(ids, fromType="ENSEMBL", toType="ENTREZID", OrgDb=org.Hs.eg.db)`；`enrichGO` 输出按 `p.adjust` 排序；`dotplot(ego)` 的 x 轴 GeneRatio = k/n（条目在清单中的富集强度）。
+#### 情境：limma 给的是 ENSG，GO 字典说的是 Entrez
 
-**示例**。
+打开 `data/deg_limma.csv`，行名是 `ENSG00000165995` 这样的 Ensembl ID。`enrichGO()` 要的 `gene` 是 Entrez ID 向量，GO 注释也是按 Entrez 组织的。中间隔着一道翻译工序：用 `bitr()` 按 `org.Hs.eg.db` 的映射，把 Ensembl 换成 Entrez。翻译会丢字，也会一字多译：有的 Ensembl 在注释包里查不到对应 Entrez，有的对应两个以上。清单和背景各自丢了多少、留下多少，决定了后面四个数里的 n 和 N 是多少。
+
+#### 直觉：查字典时的漏字与多义
+
+把 `bitr()` 想成翻字典。输入 5,007 个词条，字典里有 4,652 个能查到，355 个查不到；有 49 个词条给出不止一个译名，于是 5,007 个输入得到 4,702 行结果，去重后是 4,694 个唯一的 Entrez。背景那本更厚的词典也一样：15,050 个 Ensembl 里有 1,690 个查不到，155 个有多重对应，最后留下 13,492 个唯一 Entrez。
+
+关键是两边用同一本字典、同一套规则。清单漏 7.1%、背景漏 11.2%，两边的损耗比例并不相同，所以报告里要分别写出输入数、映射数和唯一 Entrez 数，读者才能判断 n 和 N 是怎么缩水的。
+
+#### 定义：bitr、enrichGO 与输出的六列
+
+`bitr()` 的调用是 `bitr(ids, fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)`，返回一个两列数据框，`ENSEMBL` 列与 `ENTREZID` 列。它不做去重，也不保证一对一，调用者自己用 `unique()` 处理。
+
+`enrichGO()` 的关键参数有五个。`gene` 是清单的 Entrez 向量；`universe` 是背景的 Entrez 向量，不写就用注释全集；`OrgDb` 指定物种注释包；`ont` 选本体，`"BP"`、`"MF"`、`"CC"` 三选一；`pAdjustMethod = "BH"` 指定多重检验校正（multiple testing correction）用 Benjamini–Hochberg 法。输出是一个 `enrichResult` 对象，用 `as.data.frame()` 转成表格，常用列如下：
+
+| 列名 | 含义 | 本讲 top 条目 |
+|---|---|---:|
+| GeneRatio | k / n，分子是清单命中数，分母是清单中有该本体注释的基因数 | 223/4168 |
+| BgRatio | M / N，分母是背景中有该本体注释的基因数 | 389/11500 |
+| pvalue | 超几何检验的原始 p 值 | 6.5 × 10⁻¹⁸ |
+| p.adjust | BH 校正后的 p 值 | 2.99 × 10⁻¹⁴ |
+| Count | 清单中命中该条目的基因数 k | 223 |
+| geneID | 命中基因的 Entrez ID，斜杠分隔 | 223 个 |
+
+`GeneRatio` 和 `BgRatio` 的两个分母最容易说错。清单有 5,007 个 Ensembl、4,694 个唯一 Entrez，但 GeneRatio 的分母是 4,168，因为只有这么多基因有 GO BP 注释；背景有 13,492 个唯一 Entrez，BgRatio 的分母却是 11,500。把分母念成 5,007 或 13,492，别人就无法复核你的数。
+
+#### 示例：一次完整的 GO ORA
+
+先做 ID 转换，把两份映射存下来：
 
 ```{r}
-#| label: bitr-step
-suppressPackageStartupMessages({
-  library(clusterProfiler); library(org.Hs.eg.db)
-})
+#| label: l27-bitr
+suppressWarnings(suppressPackageStartupMessages({
+  library(clusterProfiler)
+  library(org.Hs.eg.db)
+}))
 deg <- read.csv("data/deg_limma.csv", row.names = 1)
-sig <- rownames(deg[deg$adj.P.Val < 0.05, ])
-sig_ez <- suppressWarnings(bitr(sig, fromType = "ENSEMBL",
-                                toType = "ENTREZID", OrgDb = org.Hs.eg.db)$ENTREZID)
-length(sig); length(sig_ez)     # 转换损耗如实报告
+sig <- rownames(deg)[deg$adj.P.Val < 0.05]
+sig_map <- suppressWarnings(bitr(sig, fromType = "ENSEMBL",
+  toType = "ENTREZID", OrgDb = org.Hs.eg.db))
+uni_map <- suppressWarnings(bitr(rownames(deg), fromType = "ENSEMBL",
+  toType = "ENTREZID", OrgDb = org.Hs.eg.db))
+data.frame(
+  清单 = c("显著基因", "背景基因"),
+  输入数 = c(length(sig), nrow(deg)),
+  映射Ensembl = c(length(unique(sig_map$ENSEMBL)), length(unique(uni_map$ENSEMBL))),
+  唯一Entrez = c(length(unique(sig_map$ENTREZID)), length(unique(uni_map$ENTREZID)))
+)
 ```
 
-**边界**。KEGG 在线版 `enrichKEGG` 需联网——本课程构建期禁网，练习用 GO（`org.Hs.eg.db` 本地注释包，离线可用）；KEGG 留作课后自主练习并注明网络要求。一对多映射可用 `clusterProfiler::bitr` 参数收紧或去重（如实报告映射损耗）。
-
-### 概念三 · GSEA 与解释边界
-
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
-
-**情境**。ORA 丢信息：只看「显著/不显著」的 0/1，丢弃了排序与连续的 logFC。**GSEA**（基因集富集分析）直接吃**全排序清单**（按 logFC 或信号噪声排序），问「某通路的基因是否整体偏向排序的一端」。
-
-**直觉**。ORA 答「清单里通路多不多」；GSEA 答「通路整体上移还是下移」——小而一致的变化（每基因 p=0.06）ORA 看不见，GSEA 能抓到。两者互补，不是替代。
-
-**定义**。GSEA 关键词：排序清单、 running sum、ES/NES、leading edge。clusterProfiler 的 `GSEA()` 接口同族（知晓级：接口与思想，参数细节不考）。
-
-**示例**。
+表格给出两行：显著基因 5,007 个输入，4,652 个 Ensembl 有映射，得到 4,694 个唯一 Entrez；背景 15,050 个输入，13,360 个有映射，得到 13,492 个唯一 Entrez。两行的「映射 Ensembl」和「唯一 Entrez」之间的差来自一对多，输入数与映射数之间的差是查不到的部分。做完转换，把两个唯一 Entrez 向量交给 `enrichGO()`：
 
 ```{r}
-#| label: ora-vs-gsea
-ora_vs_gsea <- data.frame(
-  维度 = c("输入", "捕获信号", "典型盲区"),
-  ORA = c("显著清单（0/1）", "清单内通路超额", "临界显著基因、方向"),
-  GSEA = c("全排序清单", "通路整体偏移", "个别强信号基因")
-)
-ora_vs_gsea
+#| label: l27-enrichgo
+# 首次调用要加载注释并统计全部 BP 条目大小，本机约 10–20 秒
+gene <- unique(sig_map$ENTREZID)
+universe <- unique(uni_map$ENTREZID)
+ego <- enrichGO(gene = gene, universe = universe, OrgDb = org.Hs.eg.db,
+                ont = "BP", pAdjustMethod = "BH")
+res <- as.data.frame(ego)
+nrow(res)
+head(res[, c("Description", "GeneRatio", "BgRatio", "pvalue", "p.adjust", "Count")], 8)
 ```
 
-**边界**。解释边界四条：**统计显著 ≠ 生物学意义**（p 小的条目可能是凡俗通路如「细胞核」）；**冗余**（GO 祖先条目互相包含——`simplify()` 或按 IC 挑选）；**数据库偏差**（GO 注释偏爱研究多的基因）；**方向要读**（上调/下调分开跑，混跑会互相抵消）。
+`nrow(res)` 是 711，默认的 `pvalueCutoff = 0.05` 与 `qvalueCutoff = 0.2` 已经只留下了显著条目，711 条的 `p.adjust` 都小于 0.05。前八行里，「循环系统过程」以 223/4168、389/11500、p = 6.539406e-18、p.adjust = 2.985378e-14 排在第一；紧接着是「血液循环（blood circulation）」、「血管形态发生（blood vessel morphogenesis）」和「血管生成（angiogenesis）」。这组条目在气道平滑肌细胞对地塞米松反应的研究背景里讲得通：糖皮质激素会影响血管与平滑肌相关的过程。读表时先看 GeneRatio 与 BgRatio 的对比，再看 p.adjust；只看最后一列会漏掉效应大小的信息。
+
+#### 边界：ID 损耗、注释覆盖面与 KEGG
+
+ID 转换的损耗要写进报告。清单丢了 355 个 Ensembl（7.1%），背景丢了 1,690 个（11.2%），两边的比例不同，所以从 5,007 与 15,050 直接算比值会算错。转换之后，注释又筛掉一批：4,694 个唯一 Entrez 里只有 4,168 个有 BP 注释，13,492 个里只有 11,500 个。富集分析只能对「有注释的基因」下结论，查不到注释的基因不会出现在 n 和 N 里。
+
+背景的影响可以现场复算：
+
+```{r}
+#| label: l27-background
+ego_all <- enrichGO(gene = gene, OrgDb = org.Hs.eg.db, ont = "BP",
+                    pAdjustMethod = "BH")
+res_all <- as.data.frame(ego_all)
+c(有背景 = nrow(res), 无背景 = nrow(res_all))
+head(res_all[, c("Description", "GeneRatio", "BgRatio", "p.adjust")], 3)
+```
+
+不传 `universe` 时，背景变成注释全集里 18,860 个有 BP 注释的基因：显著条目从 711 条涨到 1,149 条，排第一的变成「对肽类激素的反应」，GeneRatio 为 174/4168，BgRatio 461/18860，p.adjust 为 6.1 × 10⁻¹¹。条目数和排名都变了。这说明背景是模型的一部分，不是技术细节。
+
+KEGG 是另一本常用字典，`enrichKEGG()` 通过 KEGG 的在线 API 取通路，需要网络连接。本课程的构建期禁止联网，课上的代码全部用本地 `org.Hs.eg.db` 做 GO；课后自己练习时可以运行 `enrichKEGG(gene = gene, universe = universe, organism = "hsa")`，记得在报告里注明需要联网，并且 KEGG 通路成员会随版本更新，结果要与运行日期一起记录。
+
+### 概念三 · GSEA 与 ORA：阈值之外的信息
+
+#### 情境：1,319 个「差一点」的基因被扔掉了
+
+ORA 的第一步是把连续的统计量切成 0 和 1：`adj.P.Val < 0.05` 的进来，其余全部出去。看本讲数据，p.adjust 落在 0.05 到 0.1 之间的基因有 1,319 个，它们被一刀切掉；一个 p.adjust = 0.051 的基因和一个 0.9 的基因在 ORA 眼里没有区别。方向也被丢掉了：清单里 2,512 个上调、2,495 个下调混在一起，ORA 只数「在不在清单里」。把「循环系统过程」的 222 个成员按 logFC 看，128 个上调、94 个下调，平均 logFC 只有 0.07。这个条目在 ORA 里 p 值极小，成员变化的方向却并不一致。
+
+#### 直觉：只看入选名单，还是看整张成绩单
+
+把基因按差异程度排出名次，像一张成绩单。ORA 只问「这个班有几个学生进了光荣榜」，先得划一条线，线外的人连分数都不看。GSEA 把整张成绩单摊开，从第一名念到最后一名，每念到一个条目成员就往上加一分，不是成员就往下扣一分，看走完整张名单时分数最高偏离零有多远。条目的成员如果集中在名单前段（整体上调）或后段（整体下调），曲线会明显拱起来；如果成员散在各处，曲线就在零附近晃。那些单个看不显著、但整组朝着同一个方向挪了一小步的基因，GSEA 有机会抓到，ORA 看不见。
+
+#### 定义：排序清单、running sum 与 ES/NES
+
+GSEA 的输入有两样。一份是全部基因的排序统计量，通常用 limma 的调节 t 值或 logFC，长度是 15,050，每个基因一个数；另一份是基因集，比如某个 GO 条目的成员名单。算法沿排序清单从头走到尾，维护一条累积和（running sum）：遇到基因集成员就加上该基因统计量的绝对值（默认权重为 1），遇到非成员就减去一个固定量，使得走完整张表后总和回到零。累积和曲线偏离零的最大距离叫富集分数（enrichment score，ES）。ES 为正，说明成员集中在高表达端；为负，说明集中在低表达端。把 ES 按基因集大小和与表达的相关性标准化，再通过置换得到 p 值和错误发现率（false discovery rate，FDR），得到标准化富集分数（normalized enrichment score，NES）。对 ES 贡献最大的那批成员叫前沿子集（leading edge）。clusterProfiler 的 `gseGO()` 接口接受一个有名字的数值向量作排序统计量，本讲只要求理解接口与思想，不考参数细节。
+
+@fig-l27-ora-gsea 把两条路线画在一起：同一份 15,050 个基因，左边 ORA 先切阈值再算超几何，右边 GSEA 不切阈值，沿整张排序清单累加。
+
+![ORA 与 GSEA 对比：同一份 15,050 个基因，ORA 先按 adj.P.Val < 0.05 切成 5,007 个显著基因再做超几何检验（N = 11,500、M = 389、n = 4,168、k = 223，p = 6.5 × 10⁻¹⁸）；GSEA 用全部基因按 t 排序，沿排序累加得到 ES/NES，本例 top 条目成员 128 上调、94 下调，方向相抵](../assets/figures/l27-ora-gsea.svg){#fig-l27-ora-gsea width=92%}
+
+两种方法的分工可以列成一张表：
+
+| 维度 | ORA | GSEA |
+|---|---|---|
+| 输入 | 阈值切出的显著清单（0/1） | 全部基因的排序统计量 |
+| 检验 | 超几何分布，与背景比较 | 沿排序累加，置换检验得 NES 与 FDR |
+| 回答 | 清单里条目成员是否超额 | 条目成员是否集中在排序的高端或低端 |
+| 盲区 | 临界基因、方向、效应大小 | 单个超强基因被平均；依赖可信的排序 |
+
+#### 示例：同一个条目在排序清单上的位置
+
+把概念二 top 条目的成员对回表达表，看它们在 t 值排序里的位置：
+
+```{r}
+#| label: l27-rank
+top_entrez <- strsplit(res$geneID[1], "/")[[1]]
+top_ens <- unique(uni_map$ENSEMBL[uni_map$ENTREZID %in% top_entrez])
+top_ens <- top_ens[top_ens %in% rownames(deg)]
+c(能对回表达表 = length(top_ens),
+  上调 = sum(deg[top_ens, "logFC"] > 0),
+  下调 = sum(deg[top_ens, "logFC"] < 0),
+  平均logFC = round(mean(deg[top_ens, "logFC"]), 2))
+rank_t <- rank(-deg$t)
+names(rank_t) <- rownames(deg)
+c(平均名次 = round(mean(rank_t[top_ens]), 0),
+  随机期望 = (nrow(deg) + 1) / 2)
+```
+
+223 个 Entrez 经 `uni_map` 对回 Ensembl 后有 222 个不同的 Ensembl（`ENSG00000160200` 一个基因对着 875 和 102724560 两个 Entrez），都在表达表里。这 222 个基因里 128 个上调、94 个下调，平均 logFC 是 0.07；按 t 从大到小排名，平均名次是 6,606，随机期望是 7,525.5，只比随机略靠前。原因很清楚：上调的成员把平均名次往前拉，下调的成员把它往后拉，两个方向大体抵消。用带符号的 t 排序做 GSEA，这个条目不会显出明显的一端偏移；ORA 看到的「成员超额」来自它在两个方向上都有大量强变化基因。两种方法给出的是两个问题的答案：清单里成员多不多，成员是否整体朝一个方向偏。
+
+#### 边界：GSEA 的前提与代价
+
+GSEA 的结果取决于排序统计量是否可靠。如果一份数据只有 30 个基因达到显著，其余 14,000 个的 p 值都散在 0.5 附近，排序本身就接近噪声，GSEA 读到的偏移也没有意义。排序统计量用 t、logFC 还是调节 t，对结果也会有影响，方法部分要写明。基因集的大小同样影响结果：GO 条目里几百个基因的大集合容易得到平滑的曲线，十几个基因的小集合波动大；`gseGO()` 默认只保留 10 到 500 个基因的条目，就是这个原因。方向要分开读：ES 的正负对应排序的两端，一个双向变化的条目在带符号的排序里会被抵消，必要时可以按 |t| 排序或把上调、下调基因分别分析。GSEA 不需要超几何意义上的背景，但注释覆盖面、冗余和数据库偏差照样存在。
+
+### 概念四 · 解读边界：显著之后还要过三关
+
+#### 定义：显著之后的三关
+
+富集表有 711 行，按 p.adjust 从小到大排，并不意味着从上往下抄 10 条就能写结论。第一关是冗余（redundancy）：GO 是一个有向无环图（directed acyclic graph，DAG），子条目继承父条目的基因，相邻条目的成员大量重叠，同一群基因会被数上好几遍。第二关是幅度与粒度：p.adjust 的大小受 n 与条目大小影响，判断效应强弱要看 GeneRatio 与 BgRatio 的比值，也就是富集倍数；过于宽泛的条目即使显著也难指导实验，读表时要看具体程度是否匹配研究问题。第三关是注释偏差（annotation bias）：注释来自文献积累，研究热门的基因和通路条目更细、更全，冷门基因缺失注释，「没有富集」不能当作「没有功能」。
+
+#### 示例：前两条目共享 193 个基因
+
+```{r}
+#| label: l27-redundancy
+g_first <- strsplit(res$geneID[1], "/")[[1]]
+g_second <- strsplit(res$geneID[2], "/")[[1]]
+g_third <- strsplit(res$geneID[3], "/")[[1]]
+g_fourth <- strsplit(res$geneID[4], "/")[[1]]
+c(前两条目共享 = length(intersect(g_first, g_second)),
+  第二条目总数 = length(g_second),
+  第一二重叠比例 = round(length(intersect(g_first, g_second)) / length(g_first), 2),
+  第三四条目共享 = length(intersect(g_third, g_fourth)),
+  第四条目总数 = length(g_fourth))
+```
+
+「循环系统过程」的 223 个基因里有 193 个同时属于「血液循环」，而「血液循环」总共只有 193 个基因，整个是前者的子集，两者共享首条目 87% 的成员。第三、四条目的关系一样：「血管生成」的 222 个基因全部包含在「血管形态发生」的 253 个基因里。这两对条目是同一个信号被数了两遍，写报告时挑更具体的子条目作代表，或说明父子关系；也可以调用 `simplify()` 按条目相似度合并冗余。读表时把 `geneID` 列做一次交集，比盯着 p.adjust 排序更早发现问题。
+
+#### 边界：p.adjust 小不等于结论重要
+
+首条目的富集倍数只有 `r round((223 / 4168) / (389 / 11500), 2)` 倍：清单中 5.35% 的基因属于它，背景里是 3.38%，差得并不算悬殊；p.adjust 能小到 10⁻¹⁴，靠的是 n = 4,168 这样大的分母。第三个条目「血管形态发生」的 Count 是 253，比首条目的 223 还大，p.adjust 却排到第三，因为它的背景比例也高（470/11500），富集倍数只有 1.49。报告里的结论要和领域知识对话：这些条目在气道平滑肌细胞和糖皮质激素处理的背景下讲不讲得通，有没有文献支持，是否需要实验验证。统计显著只说明「超出随机期望」这一件事，它不说明机制，也不说明方向。
 
 ### 一幅图看数据
 
 ```{r}
-#| label: fig-l27-dotplot
-#| fig-alt: "GO BP 富集 dotplot 前 10 条目：横轴 GeneRatio（富集强度）、点大小为 Count、颜色为校正后 p 值，循环系统过程条目居首——生物结论需结合领域解读"
-suppressPackageStartupMessages({
-  library(clusterProfiler); library(org.Hs.eg.db)
-})
-deg <- read.csv("data/deg_limma.csv", row.names = 1)
-sig_ez <- suppressWarnings(bitr(rownames(deg[deg$adj.P.Val < 0.05, ]),
-    fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)$ENTREZID)
-universe <- suppressWarnings(bitr(rownames(deg), fromType = "ENSEMBL",
-    toType = "ENTREZID", OrgDb = org.Hs.eg.db)$ENTREZID)
-ego <- enrichGO(gene = sig_ez, universe = universe, OrgDb = org.Hs.eg.db,
-                ont = "BP", pAdjustMethod = "BH", readable = TRUE)
-dotplot(ego, showCategory = 10) +
-  ggplot2::ggtitle("GO BP：dex 处理差异基因（前 10 条目）")
+#| label: fig-l27-top-terms
+#| fig-alt: "GO BP 富集前 10 条目的横向条形图：横轴为 Count，条形颜色为 -log10(p.adjust)，条形末端标注 GeneRatio；循环系统过程 223 个基因（223/4168，p.adjust 2.99×10⁻¹⁴）居首，其后为血液循环、血管形态发生、血管生成等血管与肌肉相关条目"
+#| fig-width: 8.4
+#| fig-height: 5.2
+library(ggplot2)
+top10 <- res[order(res$p.adjust), ][1:10, ]
+top10$Term <- factor(top10$Description, levels = rev(top10$Description))
+ggplot(top10, aes(Count, Term)) +
+  geom_col(aes(fill = -log10(p.adjust)), width = 0.7) +
+  geom_text(aes(label = GeneRatio), hjust = -0.08, size = 3.1) +
+  scale_fill_gradient(low = "#b7791f", high = "#8a1c2b") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.28))) +
+  labs(x = "条目内差异基因数（Count）", y = NULL, fill = "-log10(p.adjust)") +
+  theme_minimal(base_size = 12)
 ```
 
-上图 是 S24 清单的生物学翻译初稿：循环系统/血管形态条目居前（气道组织对糖皮质激素反应的已知生物学）——**解读要与领域对话**，这正是「显著 ≠ 意义」的练习场。
+图里从上到下是 p.adjust 最小的 10 个条目。条形长度是 Count，颜色深浅是 −log10(p.adjust)，条形末端写出了 GeneRatio。排在最上面的四条都与循环系统和血管有关：循环系统过程（223 个，223/4168）、血液循环（193 个，193/4168）、血管形态发生（253 个，253/4168）、血管生成（222 个，222/4168）。第三个条形最长，颜色却不是最深，原因在 BgRatio：这个条目的背景成员有 470 个，富集倍数只有 1.49，而首条目是 1.58。前两条目共享 193 个基因，第三、四条目也高度重叠，图上前四名其实只代表两群基因。把这张图和概念三的排序结果放在一起读，就能看出这批差异基因的主线：血管与平滑肌相关的功能条目成员多、变化大，但方向不齐；这正是一个需要继续用领域知识和实验去追问的问题。
 
 ## 课堂实践
 
 ::: {.practice-box}
 
-**微实践（5′）**：一行代码——S24 清单经 bitr 后丢失多少基因？
+**微实践（5′）**：合上电脑，在纸上写出「循环系统过程」超几何检验的四个数 N、M、n、k（用讲义 top 条目的值）。再想一步：如果 N 误用 13,492（全部转换出的 Entrez）而 M、n、k 不变，p 值会比 6.5 × 10⁻¹⁸ 大还是小？为什么？
 
-**当堂任务（25′）——deg_limma 的 GO ORA 报告**
+**当堂任务（25′）· 上调基因的 GO ORA 与解读**
 
-使用 `data/deg_limma.csv`（S24 快照）。完成：
+打开 RStudio 项目，新建 `results-l27.qmd`。输入仍是 `data/deg_limma.csv`，这次只取上调基因（`adj.P.Val < 0.05 & logFC > 0`），背景仍用全表 15,050 个基因经同一转换得到的唯一 Entrez。讲义示例用的是全部 5,007 个显著基因，这次换成了其中的上调子集。
 
-1. **转换与 ORA**（10′）：bitr 两清单（损耗报告）；enrichGO（BP、BH、universe=全表转换集）；记录条目数。
-2. **解读**（8′）：dotplot 前 10 条目（fig-alt）；挑 2 条目写「GeneRatio/Count/p.adjust 三件套」解读；冗余示例（找两个相近条目）。
-3. **边界段**（7′）：5 句——背景选择依据、ORA vs GSEA 适用、显著≠意义的两条证据（凡俗条目/冗余）、GSEA 展望一句。
+**第 1 步 · 筛选与转换（7′）** 取上调基因名，用 `bitr()` 转成 Entrez；对全表 15,050 个基因做同一转换得到背景。把输入数、映射 Ensembl 数、唯一 Entrez 数与未映射数写进报告。
 
-::: {.details}
+**第 2 步 · 富集与作图（10′）** 用 `enrichGO(gene, universe, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH")` 做 ORA，记录显著条目数。用 `dotplot(ego_up, showCategory = 10)` 或自定义 `ggplot2` 条形图画前 10 条目，图写 `#| fig-alt`（对象 + 结论）。
+
+**第 3 步 · 解读（8′）** 挑 2 个条目写「GeneRatio、Count、p.adjust」三件套解读；找出一对冗余条目，写出它们的共享基因数或祖先关系；用两句话说明只取上调基因的理由，以及结果与全清单相比有什么不同。
+
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 两清单各 bitr 一次；损耗 = length 差值，写进报告。
-- enrichGO 约 6–16 秒：分块跑（bitr 一块、enrichGO 一块），单块 <15s 纪律仍成立。
-- dotplot 需要 ggplot2（已装）；标题写清清单来源。
-- 冗余示例：GO 条目的祖先关系（「免疫应答」与其子条目）。
+- 筛选：`up <- rownames(deg)[deg$adj.P.Val < 0.05 & deg$logFC > 0]`，应有 2,512 个基因。
+- ID 转换沿用讲义：`bitr(up, fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)`；去重后 2,369 个唯一 Entrez，未映射 162 个。
+- `universe` 用讲义里的 `uni_map`，背景有 BP 注释的基因仍是 11,500 个。
+- `enrichGO` 首次调用约 10–20 秒，等到结果再打印；显著条目应有 375 个左右。
+- GeneRatio 的分母是 2,123（有 BP 注释的上调基因），不是 2,512；BgRatio 的分母仍是 11,500。
+- 冗余示例：比一比 `geneID` 列。第一与第三条目（循环系统过程、血液循环）共享 111 个基因，血液循环的 111 个成员全部在第一条目里；第二与第四条目（血管形态发生、血管生成）共享 131 个基因。
+- 微实践答案：N = 11,500，M = 389，n = 4,168，k = 223；N 换成 13,492 后 p 变成 6.9 × 10⁻²⁸，更小。因为多出的 1,992 个基因没有 BP 注释，不可能被算进 k，却把 N 撑大，抽样模型偏离了实际检验范围。
+
 </details>
 
 **验收标准**
 
-- [ ] 转换损耗如实报告（sig `r 4702`/`r length(read.csv("data/deg_limma.csv", row.names=1)[read.csv("data/deg_limma.csv", row.names=1)$adj.P.Val < 0.05, ])`，universe `r 13526`）；
-- [ ] dotplot 有 fig-alt；GO 条目数 = `r 711`（±50）；
-- [ ] 两个条目的三件套解读 + 冗余示例；
-- [ ] 边界段四条齐；`results-l27.qmd` 渲染提交。
+- [ ] 上调基因 = `r format(sum(read.csv("data/deg_limma.csv", row.names = 1)$adj.P.Val < 0.05 & read.csv("data/deg_limma.csv", row.names = 1)$logFC > 0), big.mark = ",")` 个；ID 转换损耗写明：映射到 2,369 个唯一 Entrez，未映射 162 个；
+- [ ] 显著 GO BP 条目约 375 个；首条为 circulatory system process，GeneRatio 129/2123，Count 129，p.adjust = 6.5 × 10⁻⁹；
+- [ ] 富集图前 10 条目有 `fig-alt`，图注写清对象与结论；
+- [ ] 两个条目的三件套解读 + 一对冗余条目及其共享基因数；
+- [ ] 解读段包含「只取上调基因的理由」与「统计显著不等于生物学意义」各一句。
 
-**自检清单**：背景选对了吗（S24 过滤口径）？损耗报告了吗？条目解读带领域对话了吗？
+**自检清单**：背景用的还是全表转换出的 13,492 个 Entrez 吗？GeneRatio 分母写的是 2,123 还是错写成 2,512？图上长度、颜色、标注各代表什么说清了吗？冗余条目找出来了吗？
 
-**当堂交付物**：`results-l27.qmd`（dotplot + 解读段）。
+**当堂交付物**：`results-l27.qmd`（富集图 + 解读段）。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-:::
-
+**提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「背景用全基因组最保险」**。为什么错：检验实际发生在过滤后的基因集上，背景用全集会把未测基因算进 N——超几何的「随机抽样」前提被破坏，显著性被系统性稀释（来源：富集分析方法学共识）。**正确理解**：背景 = 过滤后清单经同一 ID 转换的集合。诊断题：过滤后 15000、背景用 20000，p 值会偏大还是偏小？
-2. **「ID 转换损耗无所谓」**。为什么错：一对多与查不到的损耗**不对称地**改变 k 与 N——清单与背景损耗不同步时 ORA 系统性偏倚（来源：bitr 文档与常见报告缺陷）。**正确理解**：两清单同一转换 + 损耗数字进报告。诊断题：清单丢 5%、背景丢 20%——比值往哪偏？
-3. **「GSEA 比 ORA 高级，直接用 GSEA」**。为什么错：两者输入与回答的问题不同；GSEA 需要可靠的全排序（低信号时排序本身是噪声）（来源：Subramanian 2005 与 ORA 原文）。**正确理解**：有清晰阈值清单用 ORA、有可信排序用 GSEA，或两者互证。诊断题：只有 30 个显著基因、其余全不显著——适合 GSEA 吗？
-4. **「p.adjust 最小的条目就是结论」**。为什么错：凡俗条目（细胞核、翻译）与冗余条目（GO 祖先链）常年霸榜；生物学解读必须过「领域对话」这道闸（来源：本讲解释边界）。**正确理解**：simplify 去冗余 + 排除凡俗 + 领域文献对照。诊断题：「cellular process」p=1e-40——写进结论吗？
+1. **误区：背景基因集用全基因组或注释全集最保险。** 为什么错：超几何的抽样框架是「清单从哪个集合里抽出来」，S24 的检验只覆盖 15,050 个过滤后的基因；不设背景时 clusterProfiler 用 18,860 个有 BP 注释的人类基因，本讲同一份 5,007 基因清单的显著条目从 711 条变成 1,149 条，榜首从循环系统过程换成对肽类激素的反应（依据：本讲 `l27-background` 代码实测，接口见 @wu2021clusterprofiler）。正确理解：背景要与实际检验范围一致，并经过同一套 ID 转换；报告里写清 N 是怎么缩到 11,500 的。诊断题：为什么本讲的 N 是 11,500，而不是 15,050 或 13,492？
+2. **误区：GeneRatio 的分母就是清单的基因数 5,007。** 为什么错：GeneRatio 只统计有 GO BP 注释的基因。本讲 5,007 个显著 Ensembl 转出 4,694 个唯一 Entrez，其中只有 4,168 个有 BP 注释；BgRatio 的 11,500 也不是 13,492。分母说错，富集强度就无法复核（依据：`l27-enrichgo` 输出）。正确理解：GeneRatio = k/n，n 是清单中有该本体注释的基因数；BgRatio = M/N，N 是背景中有该本体注释的基因数，两者都要在解读里写出。诊断题：若 4,694 个唯一 Entrez 里只有 3,000 个有 BP 注释，GeneRatio 的分母是多少？
+3. **误区：GSEA 比 ORA 高级，直接用 GSEA 就好。** 为什么错：两者的输入和回答的问题不同。GSEA 依赖一份可信的全基因排序，排序不稳或信号很弱时结果没有意义；ORA 则会丢掉方向与临界基因。本讲首条 ORA 条目的 222 个基因里 128 个上调、94 个下调，平均 logFC 0.07，带符号的排序看不出方向一致的偏移（依据：`l27-rank` 实测）。正确理解：按问题选工具，有明确阈值清单用 ORA 直接；关心通路整体偏向一端或存在大量小而一致的变化时用 GSEA；两者可以互证。诊断题：只有 30 个显著基因、其余 14,000 个 p 值都在 0.5 附近时，GSEA 的排序还有多少信息？
+4. **误区：p.adjust 最小的条目就是生物学结论。** 为什么错：p 值受 n 和条目大小影响，n 越大越容易显著；首条目的富集倍数只有 `r round((223 / 4168) / (389 / 11500), 2)` 倍，p.adjust 却小到 10⁻¹⁴；前两条目共享 193 个基因，占首条目的 87%，是同一信号的两次计数（依据：`l27-redundancy` 实测）。正确理解：先看 GeneRatio、Count、富集倍数与条目重叠，冗余用 `simplify()` 或挑代表条目，结论还要与领域知识对照。诊断题：「cellular process」这类宽泛条目 p.adjust = 10⁻⁴⁰，可以直接写进结论吗？
 
 ## 小结
 
-- ORA = 超几何：「清单抽到某通路是否异常」；**背景 = 检验时的实际集合**。
-- bitr 两清单同转换；损耗如实报告。
-- dotplot 三件套：GeneRatio/Count/p.adjust；冗余用 simplify。
-- GSEA 吃排序、抓整体偏移；与 ORA 互补。
-- 四条解释边界：背景、损耗、冗余、显著 ≠ 意义。
+1. ORA 用超几何检验比较清单中的条目成员数 k 与随机抽样时的期望 M × n / N，p 值衡量超额是否超出随机波动。
+2. 背景基因集要与实际进入检验的基因范围一致：本讲是 15,050 个基因经同一转换、再有 GO BP 注释的 11,500 个，换成注释全集会改变条目数与排名。
+3. `bitr()` 把 Ensembl 转成 Entrez 会有丢失和一对多，清单与背景要走同一套转换，并报告损耗以及 GeneRatio、BgRatio 的两个分母。
+4. GSEA 使用全部基因的排序统计量，回答条目成员是否整体偏向排序一端，与 ORA 的「清单内是否超额」互补；本讲首条 ORA 条目方向混杂，128 个上调、94 个下调。
+5. 统计显著不等于生物学意义：要同时看富集倍数、条目冗余、注释偏差与方向，再回到领域问题判断。
 
 ## 自测
 
-1. 超几何检验的四个数（N/M/n/k）各是什么？
-2. 背景为什么必须用过滤后清单？
-3. bitr 损耗为什么必须报告？
-4. GSEA 能看见 ORA 的什么盲区？
-5. 四条解释边界各举一例。
+1. 用一句话解释超几何检验的 N、M、n、k，并写出本讲 top 条目的四个数。
+2. 为什么 `enrichGO()` 的 GeneRatio 是 223/4168 而不是 223/5007？BgRatio 的 389/11500 是怎么来的？
+3. 某同学调用 `enrichGO()` 时忘了设 `universe`，显著条目从 711 条变成 1,149 条，top 条目也换了。这是程序 bug 还是背景选择的结果？说明理由。
+4. ORA 与 GSEA 的输入分别是什么？各适合回答什么问题？
+5. 本讲 top 条目的 222 个基因中 128 个上调、94 个下调，平均 logFC 为 0.07。这组数字说明「统计显著」与「方向」是什么关系？写解读时怎么处理？
 
-::: {.details}
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. N=背景全集、M=通路基因数（背景中）、n=清单大小、k=清单内通路基因数。
-2. 检验发生在过滤集合上；用全集稀释显著性、破坏超几何前提。
-3. 一对多与查不到的损耗在两清单不对称时扭曲 k/N 比值。
-4. 小而一致的变化（每基因略不显著但方向一致）——ORA 的 0/1 输入看不见。
-5. 背景（过滤口径）、损耗（不对称转换）、冗余（GO 祖先链）、凡俗条目（细胞核/翻译）。
+1. N 是背景中有 BP 注释的基因数（11,500）；M 是背景中属于该条目的基因数（389）；n 是清单中有 BP 注释的基因数（4,168）；k 是清单中属于该条目的基因数（223）。p = P(X ≥ 223) = 6.5 × 10⁻¹⁸。
+2. GeneRatio 只统计有 GO BP 注释的输入基因：5,007 个 Ensembl 转换去重得到 4,694 个 Entrez，其中 4,168 个有 BP 注释。BgRatio 的分母是背景中同样有 BP 注释的 11,500 个基因，分子是其中属于该条目的 389 个。
+3. 这只是背景选择的结果。不传 `universe` 时，clusterProfiler 用 `org.Hs.eg.db` 中全部有 BP 注释的 18,860 个基因作背景，N 与 M 同时改变，条目数与排名随之改变。背景是模型的一部分，必须和检验范围对齐。
+4. ORA 的输入是按阈值切出的显著清单（0/1），GSEA 的输入是全部基因按统计量排好的清单。ORA 回答「清单里条目的成员是否超额」，GSEA 回答「条目的成员是否集中在排序的高端或低端」。
+5. p 值来自超几何检验，只说明成员数超出随机期望；平均 logFC 为 0.07 说明两个方向的成员几乎抵消。解读时要报告上调与下调的个数，或把上下调基因分开分析，不能把这条目写成「上调通路」。
+
 </details>
-
-:::
 
 ## 延伸阅读
 
-- **必读** clusterProfiler 书「Over-Representation Analysis」+「GSEA」章（约 50 分钟）
-- **选读** @wu2021clusterprofiler 摘要与图 1（约 20 分钟）
-- **选读** `?enrichGO`、`?bitr` 帮助页（约 15 分钟）
-- **中文替代** Yu 实验室书籍即中文原版——直接阅读推荐章节
+- **必读** @wu2021clusterprofiler 正文与 Figure 1（约 30 分钟）：clusterProfiler 4.0 对 ORA 与 GSEA 的统一接口，对照本讲 `enrichGO()` 的输出列读。
+- **必读** @ashburner2000gene（约 25 分钟）：GO 的三个本体与有向无环图结构，解释条目为什么会冗余。
+- **选读** @subramanian2005gsea（约 40 分钟）：GSEA 原始论文，重点读 running sum 与 ES 的构造。
+- **选读** @kanehisa2000kegg（约 20 分钟）：KEGG 通路数据库的原始介绍；课后用 `enrichKEGG()` 时需要联网。
+- **选读** @conesa2016survey（约 35 分钟）：差异表达后续功能分析的综述，了解 ORA 与 GSEA 之外的路线。
+- **中文替代** 本仓库 [术语表](../glossary.qmd) 的「富集分析」条目，以及 R 帮助页 `?enrichGO`、`?bitr`（约 15 分钟）。
 
 ---
 
