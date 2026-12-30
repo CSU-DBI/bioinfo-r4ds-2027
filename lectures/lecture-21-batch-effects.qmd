@@ -26,218 +26,353 @@ source("R/fonts.R")
 <span class="session-badge">第 21 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 13（理解·熟悉工具）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-21-batch-effects.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-批次三部曲在本讲合龙：S17 的 PCA **指认**了批次，S20 的设计公式**调整**了批次，今天回答剩下的实操问题——什么时候用哪种策略？`ComBat` 与 `removeBatchEffect` 到底做了什么？以及那条最重要的边界：**校正后的数据只许画图，不许直接做差异检验**（检验交给带 batch 的设计公式）。
+第 17 讲看 PCA 的时候，数据里有一团按批次分开的点：PC1 与 batch 的相关系数是 0.569，批次差异的检验 p = 0.0043。第 20 讲把混杂写进了设计公式，说清了 batch 与 condition 的交叉表是调整能否成立的前提。两讲留下了同一个缺口：真正要拿出门用的工具还没出场。有人想在图上把批次洗掉再画 PCA，有人想在模型里把批次算进去做差异检验，这两件事用的手段不同，产物也不一样。
 
-教学数据沿用 `rnaseq_pca_qc.csv`（S17 真值：PC1=批次、PC2=条件，且二者**交叉平衡**）——交叉平衡是今天一切校正策略成立的前提，完全混杂的反例放在边界里讲透。
+本讲沿用同一份 `data/rnaseq_pca_qc.csv`：24 个样本、8 个基因，batch 与 condition 各有 12 个样本，每个批次里 control 与 treated 各 6 个，四格都是 6。这种交叉平衡（cross-balanced）的设计是今天一切校正策略成立的前提，完全混杂的反例放在概念四里讲透。我们先看批次效应从哪里来、有什么危害、靠哪几件证据认出来，再走两条路线：把 batch 写进设计公式的模型路线，用 ComBat 或 `removeBatchEffect` 直接改数据的路线。收尾一节处理最容易被忽略的问题：校正什么时候会过头，把生物学信号一并洗掉，以及一份能留给合作者复查的分析记录该写什么。
+
+模块 M4 里处理「测出来的数据不干净」的问题，到这一讲收尾。从下一讲的统计工具开始，到 S24 的差异表达分析，默认数据已经过了质控、设计与批次这三道关。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO21-1** 能解释批次效应的来源并用 PCA/箱线图/设计表识别它；
-2. **LO21-2** 能比较「模型纳入批次」与「ComBat 后校正」两种策略的假设与产物；
-3. **LO21-3** 能说明过度校正风险与校正后数据的适用边界。
+1. **LO21-1** 给定一份带批次标签的表达矩阵，能说出批次效应的常见来源，并解释它与处理条件混杂时为什么无法校正；
+2. **LO21-2** 给定一份 24 样本的表达数据，能用 PCA、热图、箱线与交叉表识别批次，并比较 ComBat 与 `removeBatchEffect` 的假设、输入与适用边界；
+3. **LO21-3** 给定一个校正前后的对比结果，能判断是否存在过度校正，并按识别证据、策略取舍、过度校正风险与分析记录要点写出一份分析记录。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 三部曲合龙图 |
-| 概念讲授 | 20′ | 来源与识别 → 策略一：模型纳入批次 |
-| 微实践 | 5′ | 一行 ComBat 小练（计入实践） |
-| 概念讲授 | 15′ | 策略二：ComBat/removeBatchEffect → 过度校正与边界 |
-| 当堂实践 | 40′ | 正式上机：校正前后 PCA 对比 + 两策略对照 |
-| 小结 | 5′ | 要点回顾 + 预习卡 |
+| 开场 | 5′ | 从 S17 的 PCA 与 S20 的交叉表接上本讲问题 |
+| 概念讲授 | 35′ | 概念一 来源与识别（10′）；概念二 设计公式纳入批次（10′）；概念三 ComBat 与 removeBatchEffect（10′）；概念四 过度校正（5′） |
+| 微实践 | 5′ | 完全混杂时 ComBat 会怎样（计入实践） |
+| 当堂实践 | 40′ | 正式上机：4 基因切片上的识别、两策略对照与策略说明（见下方「课堂实践」，计入实践） |
+| 小结与预习 | 5′ | 要点回顾，布置预习 |
 
 **文本等价物**：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲为第 10 次正式上机（45′）。
 
 ## 核心概念
 
-### 概念一 · 批次效应：来源与识别
+本讲的四个概念沿着「认出来、怎么处理、处理的底线」排列。先看路线图：数据经过三件证据确认批次后，分成两条分工不同的路线，底部是贯穿全讲的纪律。
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+![批次效应识别与校正路线图：PCA、箱线/热图与交叉表三件识别证据汇入两条路线，策略一产出带标准误的估计进入差异检验，策略二产出校正后数据只用于 PCA、热图与聚类；底部列出校正前查交叉表、校正后数据不进检验、对比图验收三条纪律](../assets/figures/l21-batch-strategy.svg){#fig-l21-batch-strategy width=92%}
 
-**情境**。同一天处理的样本共享试剂批次、仪器状态、操作者手感——这些「与生物学无关」的因素系统性改变测量值，就是**批次效应**。S17 的 PCA 已经把它抓出来：PC1 分两团，恰好对应 batch1/batch2。
+### 概念一 · 批次效应：来源、危害与识别
 
-**直觉**。识别 = 「把元数据叠上结构」：PCA 得分图按批次着色（S17）、箱线图按批次分层（表达分布系统性偏移）、设计表查交叉（批次与处理的分配是否平衡）。
+#### 情境：同一批样本，分两天测完
 
-**定义**。危害有二：**假阳性**（把批次差当生物学差）与**遮蔽**（真效应被批次噪声淹没）。识别三件套缺一不可——只看 PCA 会漏掉弱批次，只看设计表会漏掉分布偏移。
+设想你手上有一项 24 个样本的转录组实验。方案写得一样：同一批病人来源的样本，control 与 treated 各 12 个。实验室排期排不开，前 12 个样本在周一提取 RNA、上机测序，后 12 个样本在周三完成。周一的试剂盒是旧批号，周三换了一批新的；两次运行的仪器通道也不完全相同。数据回来之后，PCA 第一主成分把样本分成两团，恰好就是周一和周三这两组，PC1 解释了 27.2% 的方差，PC1 与 batch 的相关系数 0.569，批次差异的检验 p = 0.0043。再挑一个基因看，gene1 在 batch1 里的均值为 9.60，在 batch2 里是 12.85，在对数尺度上差了 3.25。
 
-**示例**。
+这就是批次效应（batch effect）：处理日期、试剂批号、仪器状态、操作者习惯这些与生物学问题无关的因素，系统性地改变了测量值。它与生物学问题无关，却和分组变量一样能分开样本，麻烦就出在这里。
+
+#### 直觉：两把刻度不同的尺子
+
+可以把两个批次想成两把刻度错开的尺子。同一株植物，用第一把尺子量是 9.6 厘米，换成第二把量成 12.85 厘米，植物没变，尺子变了。拿第一把尺子下的植株和第二把尺子下的植株直接比高矮，比出来的是两把尺子的差。想比较真实的高低，有两个办法：把两把尺子对齐，或者在每把尺子内部比较同一处理的植株。
+
+我们的数据里每个批次都同时有 control 与 treated，各 6 个，批次偏移像尺子的零点漂移，在两个处理组里同时存在。对齐这把尺子，处理差就显出来；这份平衡设计让「对齐尺子」与「保留处理差」能同时做到。
+
+#### 定义：批次效应的危害与三件识别证据
+
+批次效应指同一实验内因技术因素（处理日期、试剂批次、仪器、操作者）造成的、与生物学条件无关的系统性测量偏移。它有两种危害。假阳性是忽略批次时把批次差当成条件差报出去。遮蔽（masking）发生在批次方差混进残差时：组内波动被批次撑大，真实的条件效应显得不显著，统计功效下降。本数据不调整批次时 gene1 的 condition 标准误 0.939，调整后 0.649，这是遮蔽的数量表现。
+
+识别批次要靠三件证据，各自看一个侧面：
+
+| 证据 | 看什么 | 本数据里的读数 |
+|---|---|---|
+| PCA 得分图 | 整体结构，按批次着色是否分团 | PC1 27.2%，PC1 与 batch 相关 0.569，p = 0.0043 |
+| 箱线图 / 热图 | 单个基因的分布偏移；基因按批次排序后是否整块变色 | gene1 批次均值 9.60 对 12.85 |
+| 交叉表 | 设计与可校正性：批次与条件是否交叉平衡 | `table(batch, condition)` 四格各 6 |
+
+热图和箱线图属于同一类证据：把样本按批次排开，看某一个基因（或一组基因）的分布是否随批次整体平移。PCA 抓的是多个基因共同的方差方向，弱批次在整体方差里占比很小，未必能推到 PC1 上；交叉表不看数值，只看设计，完全混杂只有它最先暴露。三件证据缺一件，就可能误判。
+
+#### 示例：三件证据在一个 24×8 数据上的数字
 
 ```{r}
-#| label: identify-batch
-#| fig-alt: "PC1 得分按批次分组的箱线图：两个批次的 PC1 分布上下分层不重叠，说明批次是 PC1 的主要驱动——批次效应的识别证据"
+#| label: l21-identify
 d <- read.csv("data/rnaseq_pca_qc.csv")
-Ms <- scale(as.matrix(d[, 4:11]))
-pc <- prcomp(Ms)
-boxplot(pc$x[, 1] ~ d$batch, col = c("#1f6f6b", "#8a1c2b"),
-        ylab = "PC1 得分", main = "PC1 按批次分层")
-table(d$batch, d$condition)   # 交叉平衡：校正策略成立的前提
+M <- as.matrix(d[, 4:11])
+pc <- prcomp(M, center = TRUE, scale. = TRUE)
+round(summary(pc)$importance[2, 1:3], 3)       # 前三个主成分的方差占比
+sprintf("%.4f", t.test(pc$x[, 1] ~ d$batch)$p.value)  # PC1 与批次
+table(d$batch, d$condition)                    # 交叉表：可校正性的前提
+round(tapply(d$gene1, d$batch, mean), 2)       # 箱线图背后的两个均值
+round(colMeans(M[d$batch == "batch2", ]) - colMeans(M[d$batch == "batch1", ]), 2)
 ```
 
-**边界**。批次与处理**完全混杂**（confounded，比如所有 batch1 都是 drug）时不可校正——批次与生物学在数学上无法区分（S20 的 table 检查就是为此）；本数据交叉平衡（batch 与 condition 独立），是「可校正」的示范情形。
+逐行读输出。前三个主成分解释 27.2%、25.5%、20.9% 的方差，与 S17 的碎石图一致。`t.test()` 给出 PC1 在批次间的 p 值 0.0043，只有 0.4% 的概率恰好看到这么大的批次差。交叉表四格都是 6，说明 batch 与 condition 正交，批次偏移不会和条件差混在一起。gene1 在 batch2 比 batch1 平均高 3.25，这是箱线图上会看到的整体上移。最后一行把八个基因的批次均值差一起打出来，从 −0.66 到 3.25 都有：批次效应是逐基因的偏移，每个基因各有自己的大小和方向，处理时要逐基因估计。
 
-### 概念二 · 策略一：模型纳入批次
+#### 边界：完全混杂、弱批次与离群点
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+第一处边界是混杂。如果某次实验里周一做的全是 control，周三做的全是 treated，交叉表变成 12/0/0/12，batch 与 condition 成了同一个变量，设计矩阵列共线，条件效应估成 NA（S20 用 airway 演示过）。这时无论 ComBat 还是设计公式，都分不开批次差与条件差，因为数据里没有「同批次内的对照」。本讲的 6/6/6/6 是能校正的底线，拿到数据先查交叉表。
 
-**情境**。第一策略不「动数据」：把 batch 作为协变量放进设计公式 `~ batch + condition`——批次效应被系数吸收，condition 的估计在「同批次内比较」中进行。
+第二处边界是弱批次。批次导致的基因平均偏移只有 0.2 个对数单位时，PC1 照旧被处理效应或离群点占据，PCA 上看不出分团；单基因的箱线图或按批次排序的热图反而能看出来。第三处来自 S17 认出的离群样本 QC23（batch2 的 control，PC1 得分 5.12，其余样本最大绝对值 2.69）。ComBat 要用每个批次的均值和方差估计校正参数，离群点会把 batch2 的参数拉偏，先处理离群点再做批次校正。批次效应与生物学效应都是真实的测量差异，区分它们靠的是实验设计、样本注释与交叉表，不靠数值大小。
 
-**直觉**。S14 的混杂调整原样适用：batch 系数吃掉批次方差，condition 的估计更稳。**优点**：统计上最干净（检验在原始尺度、有正式推断）；**缺点**：下游可视化（PCA/热图）不会自动变干净。
+### 概念二 · 策略一：把批次写进设计公式
 
-**定义**。`lm(y ~ batch + condition)` 的 condition 系数 = 调整批次后的效应；对每个基因跑一遍 = 差异表达（S24 的 limma 就是这么干的——voom + 设计公式带 batch）。
+#### 情境：不洗数据，改问法
 
-**示例**。
+拿到一盘有批次的表达矩阵，最稳妥的做法其实是最朴素的一条：一个数值都不改，把 batch 作为协变量写进回归模型。对每个基因拟合
+
+`lm(y ~ condition + batch, data = d)`
+
+模型里的 condition 系数就是「在同一批次内比较 treated 与 control」得到的条件效应，batch 系数吸收批次带来的平均偏移。S14 讲混杂调整时的做法原样适用，只是那时候的混杂变量是年龄或性别，现在的变量叫 batch。S24 的 limma 差异表达走的就是这条路：`voom()` 之后把设计公式交给 `lmFit()`——airway 的配对设计写 `~ cell + dex`，有批次时再加 `batch`——不修改表达值，照样给出每个基因的系数、标准误与 p 值。
+
+#### 直觉：在同一把尺子内部比较
+
+接着尺子的比喻。既然两把尺子的刻度不同，那就只在同一把尺子内部比较：batch1 里 treated 比 control 高多少，batch2 里 treated 又比 control 高多少，把两个批次的组内差合起来，就是去掉尺子差异后的条件效应。批次偏移在两个处理组里同时出现，相减时自然消掉。
+
+写成一个简单的加性模型：
+
+$$y_i = \beta_0 + \beta_1 \cdot \text{treated}_i + \beta_b \cdot \text{batch2}_i + \varepsilon_i$$
+
+其中 $y_i$ 是某个基因在第 $i$ 个样本的对数表达值，$\text{treated}_i$ 与 $\text{batch2}_i$ 是 0/1 指示变量，$\varepsilon_i$ 是残差。$\beta_1$ 衡量同批次内 treated 与 control 的差，$\beta_b$ 衡量同处理组内 batch2 与 batch1 的差。因为本数据每个批次里两个处理组各有 6 个样本，$\text{treated}$ 与 $\text{batch2}$ 这两列正交，$\hat\beta_1$ 与不加 batch 时的估计完全相同；变动的是残差：batch 的方差被 $\beta_b$ 吸收以后，$\varepsilon_i$ 的方差变小，$\hat\beta_1$ 的标准误随之变小。
+
+#### 定义：条件系数、标准误与正交设计
+
+对每个基因 $g$ 拟合 $y_{gi} = \beta_{g0} + \beta_{g1} \text{treated}_i + \beta_{gb} \text{batch2}_i + \varepsilon_{gi}$，$\varepsilon_{gi} \sim N(0, \sigma_g^2)$。$\beta_{g1}$ 是调整批次后的条件效应，$\hat\beta_{g1}$ 的标准误为
+
+$$\text{SE}(\hat\beta_{g1}) = \frac{\hat\sigma_g}{\sqrt{\sum_i (\text{treated}_i - \bar x)^2 \, (1 - R^2_{\text{treated}|\text{batch}})}}$$
+
+分母里 $R^2_{\text{treated}|\text{batch}}$ 是 treated 对 batch 回归的 $R^2$。交叉平衡时 $R^2 = 0$（正交），分母与不加 batch 时相同；但 $\hat\sigma_g$ 去掉了批次方差，比原来小，标准误就下降。若 batch 与 condition 部分相关，$R^2 > 0$，分母变大，系数本身也会改变，这正是 S14 讲的混杂调整逻辑。模型路线给出的产物是每个基因的一组**估计**（系数、标准误、p 值），供检验与推断使用。
+
+#### 示例：三个基因的系数与标准误对照
 
 ```{r}
-#| label: model-batch
-d <- read.csv("data/rnaseq_pca_qc.csv")
-res <- t(sapply(c("gene1", "gene3", "gene5"), function(g) {
-  y <- d[[g]]
-  m1 <- summary(lm(y ~ condition, data = d))$coefficients["conditiontreated", ]
-  m2 <- summary(lm(y ~ condition + batch, data = d))$coefficients["conditiontreated", ]
-  c(coef_crude = m1[1], coef_adj = m2[1], SE_crude = m1[2], SE_adj = m2[2])
-}))
-round(res, 3)
+#| label: l21-model
+fit_row <- function(gene) {
+  f1 <- lm(d[[gene]] ~ condition, data = d)
+  f2 <- lm(d[[gene]] ~ condition + batch, data = d)
+  c(crude = coef(f1)["conditiontreated"], adj = coef(f2)["conditiontreated"],
+    se_crude = summary(f1)$coefficients["conditiontreated", 2],
+    se_adj = summary(f2)$coefficients["conditiontreated", 2])
+}
+round(t(sapply(c("gene1", "gene3", "gene5"), fit_row)), 3)
 ```
 
-本数据是平衡设计——batch 与 condition 正交，所以 condition 系数在调整前后**逐位相同**（正交性的直接体现，S12 的正交设计）。策略一的收益不在系数，在**标准误**：gene1 从 0.939 降到 0.649、gene3 从 0.854 降到 0.631。批次方差被吸收后，估计的不确定性下降、检验更有力。
+输出有三行四列。gene1、gene3、gene5 的 condition 系数在调整前后都是 −0.421、−0.703、1.443，逐位相同，这是平衡设计下两列正交的直接结果：加不加 batch，条件效应的点估计不变。变化的是标准误：gene1 从 0.939 降到 0.649，gene3 从 0.854 降到 0.631，gene5 从 0.398 降到 0.393。前两个基因的批次方差占比大，去掉批次后标准误缩小 26%–31%；gene5 的批次均值差较小（0.49，见上一节最后一行输出），残差方差主要来自条件与随机误差，标准误几乎不动。同一个模型、同一个 batch 协变量，对不同基因的收益不一样，收益大小取决于那个基因的方差里批次占多少。
 
-**边界**。适用于**一切统计下游**（检验、预测）；但它改变的是「估计」，不是「数据」——想画一张批次干净的 PCA，还得靠策略二。
+#### 边界：产物是估计，不是干净的数据
 
-### 概念三 · 策略二：ComBat 与过度校正边界
+模型路线改变的是「估计」，不是「数据」。它不会生成一张去掉批次的表达矩阵，所以你想画一张批次干净的 PCA 或热图，直接拿原始矩阵来画，PC1 仍然按批次分团（27.2% 的方差还在）。想给图一个干净的样子，要么走概念三的路线二，要么把 `lm()` 的残差或 `removeBatchEffect()` 的输出拿来做图。
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+模型路线还依赖两个条件。批次必须是已知的、可写进设计矩阵的变量；未知的批次或隐藏的技术因素，模型里放不进去，只能借助 sva 一类方法从数据里估计替代变量（@leek2012sva）。每个批次的样本量也要够：每多一个批次水平就多消耗一个自由度，24 个样本分成 24 个批次时，`~ condition + batch` 会饱和，什么也估不出来。本讲 2 个批次、每批 12 个样本是宽裕的设计。
 
-**情境**。想画图、想跨批次合并数据集——需要一个「**把批次效果从数据里洗掉**」的工具。ComBat（sva 包）按经验贝叶斯（empirical Bayes）调整每基因的批次均值/方差；limma 的 `removeBatchEffect` 用线性模型残差化，专供可视化。
+### 概念三 · 策略二：ComBat 与 removeBatchEffect
 
-**直觉**。两者都是「对齐各批次的分布」：ComBat 保留样本间差异结构、只对齐批次参数；removeBatchEffect 直接把 batch 系数的贡献减掉。
+#### 情境：想画一张不带批次的 PCA
 
-**定义**。`ComBat(dat, batch, mod = model.matrix(~ condition))`（输入：特征×样本矩阵；mod 里的生物学协变量在调整中受保护，不写就可能被一起洗掉）；`removeBatchEffect(M, batch = d$batch, design = model.matrix(~ condition, data = d))` 同理（design 保护生物学协变量）。**铁律**：校正后数据只用于**可视化与聚类**；差异检验仍用「带 batch 的设计公式」在原始数据上做——ComBat 的输出没有正式的统计推断框架。
+模型路线给了 p 值，可导师要的是一张把批次洗掉之后的 PCA 图，好把 control 与 treated 的结构看清楚；或者手上有两批样本要合在一起做聚类，需要一张对齐过的矩阵。这时候需要一种工具，能直接修改表达值，输出一份「校正后数据」。常用的是两个：sva 包的 `ComBat()` 与 limma 包的 `removeBatchEffect()`。
 
-**示例**。
+#### 直觉：把每条带偏移的曲线对齐
+
+把每个基因想象成一条随样本起伏的曲线。批次效应在这条曲线上表现为两段台阶：batch2 整体比 batch1 高一截（位置偏移），波动幅度也可能更大（尺度偏移）。ComBat 为每个基因、每个批次估计位置参数 $\gamma_{ig}$ 与尺度参数 $\delta_{ig}$，把 batch2 对齐到参考水平。每个批次只有十来个样本，逐基因估计很吵，ComBat 用经验贝叶斯（empirical Bayes）在基因之间借用信息，把估计向全体基因的分布收缩（@johnson2007combat；S22 展开）。
+
+`removeBatchEffect()` 更直接：在 `t(M)` 上拟合线性模型，自变量是 batch 与 `design` 保护的生物学结构，再把 batch 对应的系数从观测里减掉，不做跨基因收缩。两者的共同点是都要知道生物学协变量：`mod` 与 `design` 写的是同一件事。
+
+#### 定义：输入方向、mod 保护与假设
+
+两个工具都要求特征×样本的矩阵，行是基因、列是样本。读进来的 `M` 是 24 行样本 × 8 列基因，要转置 `t(M)` 得到 8 × 24。`ComBat()` 的调用是 `ComBat(dat = t(M), batch = d$batch, mod = model.matrix(~ condition, data = d))`：`dat` 是特征×样本，`batch` 是批次因子，`mod` 是保护生物学协变量的设计矩阵。不写 `mod` 时默认 `mod = NULL`，工具只按批次校正，数据里与批次相关的生物学结构就有被一起洗掉的风险。`removeBatchEffect()` 的调用是 `removeBatchEffect(t(M), batch = d$batch, design = model.matrix(~ condition, data = d))`，返回特征×样本的矩阵，再转置回样本×基因。
+
+两者的假设有三条。批次标签已知且正确；批次效应在（对数）表达尺度上近似可加（ComBat 还允许尺度差异）；`mod` 或 `design` 里列出了所有要保护的生物学结构。limma 文档特别注明 `removeBatchEffect()` 只用于可视化和探索性分析，不用于差异表达：它的输出没有针对检验的方差结构。ComBat 的原始论文同样把校正后的矩阵定位为下游探索与合并的输入。
+
+#### 示例：ComBat 与 removeBatchEffect 的数字对照
 
 ```{r}
-#| label: combat-demo
+#| label: l21-combat
 library(sva)
-M <- as.matrix(d[, 4:11])                              # 样本×特征（24×8）
-combat <- ComBat(dat = t(M), batch = d$batch,          # ComBat 输入：特征×样本
+combat <- ComBat(dat = t(M), batch = d$batch,
                  mod = model.matrix(~ condition, data = d))
-pc_raw <- prcomp(scale(M))$x                           # 逐基因 z 化后做 PCA
-pc_cb <- prcomp(scale(t(combat)))$x
-c(p_PC1_batch_raw = signif(summary(aov(pc_raw[, 1] ~ d$batch))[[1]][["Pr(>F)"]][1], 2),
-  p_PC1_batch_combat = signif(summary(aov(pc_cb[, 1] ~ d$batch))[[1]][["Pr(>F)"]][1], 2),
-  p_PC2_cond_raw = signif(summary(aov(pc_raw[, 2] ~ d$condition))[[1]][["Pr(>F)"]][1], 2),
-  p_PC2_cond_combat = signif(summary(aov(pc_cb[, 2] ~ d$condition))[[1]][["Pr(>F)"]][1], 2))
+pc_cb <- prcomp(t(combat), center = TRUE, scale. = TRUE)
+round(summary(pc_cb)$importance[2, 1:2], 3)          # 校正后 PC1、PC2 方差占比
+sprintf("%.3f", t.test(pc_cb$x[, 1] ~ d$batch)$p.value)  # PC1 与批次
+cor.test(pc_cb$x[, 2], as.numeric(d$condition == "treated"))[c("estimate", "p.value")]
+eff_before <- coef(lm(M ~ batch + condition, data = d))["conditiontreated", ]
+eff_after <- coef(lm(t(combat) ~ condition, data = d))["conditiontreated", ]
+round(cor(eff_before, eff_after), 3)                  # 条件效应在 8 个基因上是否保留
 ```
 
-**边界**。**过度校正**两连问：批次与生物学**完全混杂**时，ComBat 会把生物信号一起洗掉；batch 内无重复设计同样危险。纪律三条：校正前查交叉表；校正后数据不进检验；保留原始数据永远可见（对比图）。
+读输出。校正后 PC1 解释 36.2%、PC2 解释 24.7% 的方差；PC1 与批次的 t 检验 p = 0.861，批次在 PC1 上的痕迹没了。PC2 与条件的相关系数是 −0.845，p = 2.0 × 10⁻⁷，条件结构比校正前更集中（校正前 condition 最强的方向在 PC3，r = −0.755；PC2 只有 0.413）。最后一行用线性模型在 8 个基因上分别取出条件效应，校正前后的两组效应量相关系数 0.995：ComBat 洗掉的是批次，条件效应的大小和相对次序基本没动。逐基因看，gene5 从 1.443 到 1.447，gene1 从 −0.421 到 −0.272，有轻微收缩，这与经验贝叶斯收缩的方向一致。
+
+```{r}
+#| label: l21-remove
+library(limma)
+M_rbe <- t(removeBatchEffect(t(M), batch = d$batch,
+                             design = model.matrix(~ condition, data = d)))
+pc_rbe <- prcomp(M_rbe, center = TRUE, scale. = TRUE)
+round(summary(pc_rbe)$importance[2, 1:2], 3)
+sprintf("%.3f", t.test(pc_rbe$x[, 1] ~ d$batch)$p.value)
+cor.test(pc_rbe$x[, 2], as.numeric(d$condition == "treated"))[c("estimate", "p.value")]
+round(c(max_abs = max(abs(t(combat) - M_rbe)), mean_abs = mean(abs(t(combat) - M_rbe))), 3)
+round(cor(pc_cb$x[, 2], pc_rbe$x[, 2]), 3)
+```
+
+`removeBatchEffect()` 的结果与 ComBat 几乎一样：PC1、PC2 方差占比 40.0% 与 23.5%，PC1 与批次 p = 1.000，PC2 与条件 r = −0.835（p = 4.0 × 10⁻⁷）。两份校正矩阵的逐格差最大 0.712、平均 0.154（对数尺度），PCA 的 PC2 得分相关系数 0.994。差异来自方法本身：ComBat 在基因之间收缩并允许尺度调整，`removeBatchEffect()` 做普通最小二乘残差化。对这份 8 个基因、每批 12 个样本的数据，两者结论一致；基因数多、每批样本少时，ComBat 的收缩让估计更稳。
+
+#### 边界：校正后的数据不能进差异检验
+
+两行代码就能洗掉批次，代价是这份矩阵不再有标准的统计推断框架。`removeBatchEffect()` 的文档写明它只用于作图；ComBat 校正后的值经过了逐基因位置与尺度变换，基因之间、样本之间的方差结构都被人为调整过。拿它去跑 `lm()`、`t.test()` 或 limma，标准的误差估计与 p 值都不再成立。差异检验回到原始数据，用概念二的设计公式 `~ condition + batch`。S24 的差异表达会把这套分工落成代码：`voom()` 与 `lmFit()` 吃原始矩阵与设计公式，`removeBatchEffect()` 或 ComBat 的输出留给 PCA、热图、聚类与跨数据集合并。
+
+还有两条容易踩的边线。`mod` 或 `design` 必须写全所有要保护的生物学协变量：本数据只研究 condition，写 `~ condition` 就够；如果还有年龄、性别或配对设计，也要一起写进 `mod`。批次标签本身要可信：如果「批次」其实按医院或病历来源划分，而医院对应不同的病人群体，那么批次里混着真实的人群差异，校正会把它们一起洗掉，这种情况要靠设计解决，不能靠软件参数。
+
+### 概念四 · 过度校正与校正后的使用边界
+
+#### 定义：过度校正与完全混杂
+
+过度校正（over-correction）指去批次的同时把生物学变异也去掉。表现是 condition 效应缩小甚至消失，PCA 里处理组不再分开，显著的基因变得不显著。触发条件有两类。一类是批次与条件完全混杂：每一批次里只有一种处理，例如 batch1 全是 control、batch2 全是 treated，交叉表是 12/0/0/12。这时条件与批次是同一个变量，设计矩阵列共线，条件效应在原始数据里就估不出来（S20 演示过）。另一类是校正时没有保护生物学协变量，或者把实际上与处理相关的变量（例如给药后的采样顺序）标成了批次，此时即使交叉表看起来平衡，调整也可能朝消除条件差异的方向走。判断是否过度校正，看对比图与条件效应的保留程度，不能只看批次是否消失。
+
+#### 示例：完全混杂时 ComBat 的两种结局
+
+```{r}
+#| label: l21-overcorrect
+d_conf <- d
+d_conf$batch <- ifelse(d_conf$condition == "treated", "batch2", "batch1")
+table(d_conf$batch, d_conf$condition)                 # 12/0/0/12：完全混杂
+tryCatch(
+  suppressMessages(ComBat(dat = t(M), batch = d_conf$batch,
+                          mod = model.matrix(~ condition, data = d_conf))),
+  error = function(e) conditionMessage(e)
+)                                                     # 带 mod：ComBat 直接拒绝
+combat_wrong <- suppressMessages(ComBat(dat = t(M), batch = d_conf$batch))
+pc_wrong <- prcomp(t(combat_wrong), center = TRUE, scale. = TRUE)
+cor.test(pc_wrong$x[, 1], as.numeric(d_conf$condition == "treated"))[c("estimate", "p.value")]
+round(coef(lm(t(combat_wrong) ~ condition, data = d_conf))["conditiontreated", ], 3)
+```
+
+输出说清了完全混杂下的两件事。交叉表变成 batch1 的 12 个全是 control、batch2 的 12 个全是 treated。把 `mod = model.matrix(~ condition)` 写对，ComBat 并不硬算，它停下来报错：`The covariate is confounded with batch! Remove the covariate and rerun ComBat`。条件效应无从保护，工具干脆拒绝。如果听从提示删掉 `mod` 让它强行跑，校正完成，但 PC1 与条件的相关系数变成 −0.076、p = 0.725，条件方向已经找不到。八个基因的条件效应都与原来对不上：原来为正的六个基因里，gene5 从 1.443 变成 0.274、gene6 从 1.472 变成 0.322，gene2 与 gene4 翻成负号（0.645 → −0.141、0.900 → −0.155）；原本为负的 gene1 与 gene3 从 −0.421、−0.703 变成 −0.715、−0.764。绝对值最大的 gene3 是 0.764，比校正前绝对值最大的 gene6（1.472）小了将近一半。这份「干净」的数据把真实的处理效应一起洗掉了，这就是过度校正的极端例子。
+
+#### 边界：分析记录要留下什么
+
+分析记录（analysis record）是这套流程收尾的一道保险。它不必长，但要能让没参加分析的人复查你的每一步判断。下面五栏可以当模板，贴在 `results-l21.qmd` 末尾或写进方法附录：
+
+| 记录项 | 写什么 | 本讲示例 |
+|---|---|---|
+| 数据与设计 | 维度、分组、交叉表 | 24 样本 × 8 基因，batch 与 condition 四格各 6 |
+| 批次来源与识别证据 | 批次是什么，PCA/箱线/交叉表读到什么数字 | PC1 27.2%，批次 p = 0.0043；gene1 均值 9.60 对 12.85 |
+| 采用的策略与参数 | 用了哪条路线、哪些参数 | 检验用 `~ condition + batch`；作图用 ComBat，`mod = ~ condition` |
+| 校正前后对照 | 批次是否消失、生物学是否保留 | PC1 批次 p 0.861；PC2 条件 r −0.845；条件效应相关 0.995 |
+| 使用边界声明 | 校正后数据用在哪里、没用来做什么 | 仅用于 PCA 与热图，未用于差异检验 |
+
+五栏里最不能省的是边界声明这一栏。写清楚「校正后数据没有进入差异检验」，合作者、审稿人与半年后的你自己，才会去原始数据上找 `~ condition + batch` 的模型。三条纪律贯穿本讲：校正前查交叉表；校正后数据不进检验；原始矩阵与前后对比图始终保留。
 
 ### 一幅图看数据
 
 ```{r}
 #| label: fig-l21-before-after
-#| fig-alt: "校正前后 PCA 对比：左图 PC1 按批次分离（两团），右图 ComBat 后批次团合并、条件方向（PC2）保留——批次被洗掉、生物学被保留"
-par(mfrow = c(1, 2), mar = c(3, 3, 2, 1))
-col <- ifelse(d$batch == "batch2", "#8a1c2b", "#1f6f6b")
-plot(pc_raw[, 1], pc_raw[, 2], col = col, pch = 16,
-     xlab = "PC1", ylab = "PC2", main = "校正前：批次分团")
-plot(pc_cb[, 1], pc_cb[, 2], col = col, pch = 16,
-     xlab = "PC1", ylab = "PC2", main = "ComBat 后：批次消失")
+#| fig-alt: "并排 PCA 得分图（按条件着色、按批次分形状）：左图校正前 batch1 与 batch2 沿 PC1 分成两团，PC1 解释 27.2% 方差；右图 ComBat 后两种形状混合、control 与 treated 沿 PC2 分开（r = −0.845），批次被洗掉而条件结构保留"
+#| fig-width: 9
+#| fig-height: 4.2
+library(ggplot2)
+d_plot <- rbind(
+  data.frame(pc$x[, 1:2], batch = d$batch, condition = d$condition, stage = "校正前"),
+  data.frame(pc_cb$x[, 1:2], batch = d$batch, condition = d$condition, stage = "ComBat 后")
+)
+names(d_plot)[1:2] <- c("PC1", "PC2")
+v_raw <- round(100 * summary(pc)$importance[2, 1:2], 1)
+v_cb <- round(100 * summary(pc_cb)$importance[2, 1:2], 1)
+d_plot$stage <- factor(d_plot$stage, levels = c("校正前", "ComBat 后"),
+  labels = c(paste0("校正前（PC1 ", v_raw[1], "% · PC2 ", v_raw[2], "%）"),
+             paste0("ComBat 后（PC1 ", v_cb[1], "% · PC2 ", v_cb[2], "%）")))
+ggplot(d_plot, aes(PC1, PC2, colour = condition, shape = batch)) +
+  geom_point(size = 2.8) +
+  facet_wrap(~ stage, scales = "free") +
+  scale_colour_manual(values = c(control = "#1f6f6b", treated = "#8a1c2b")) +
+  labs(x = "PC1 得分", y = "PC2 得分", colour = "条件", shape = "批次") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom", strip.text = element_text(size = 10))
 ```
 
-上图 是本讲的「对照实验」：同一数据、同一着色，ComBat 后批次两团合并而条件结构保留。判读校正是否成功看**关联**而不是方差：PC1 与批次的关联从 p=0.004 消失到 p=0.86，条件信号在 PC2 上反而更集中（p 从 0.045 收紧到 2×10⁻⁷）——批次被洗掉、生物学被保住。
+@fig-l21-before-after 是本讲验收图。左图里，颜色（条件）在水平方向上没有分开，形状（批次）却沿 PC1 分成两团，说明校正前 PC1 主要装的是批次；右图把 ComBat 的校正值拿来做同一套 PCA，两种形状混在了一起，两种颜色沿 PC2 上下分开，批次结构消失、条件结构保留。图注标了各面板的方差占比：PC1 从 27.2% 变成 36.2%，PC2 从 25.5% 变成 24.7%。方差占比本身不是验收标准，要看的是 PC1 与批次关联从 p = 0.0043 变成 0.861，PC2 与条件的相关系数从 0.413 变成 −0.845。颜色与形状同时编码了两个变量，即使去掉颜色，形状与上下位置也足以读出结论。
 
 ## 课堂实践
 
 ::: {.practice-box}
 
-**微实践（5′）**：一行代码——ComBat 后 PC1 与批次关联的 p 值是多少？
+**微实践（5′）**：不看电脑，先写下答案。若把 `d$batch` 改成与 `d$condition` 完全一致（batch1 全是 control，batch2 全是 treated），运行 `ComBat(dat = t(M), batch = d$batch, mod = model.matrix(~ condition, data = d))` 会得到什么？为什么？课上口头对答案。
 
-**当堂任务（40′，正式上机）——校正前后对比报告**
+**当堂任务（40′，正式上机）· 4 基因切片上的校正对比**
 
-使用 `data/rnaseq_pca_qc.csv`（交叉平衡前提）。完成：
+数据：`data/rnaseq_pca_qc.csv` 的 4 基因切片 `gene1`、`gene3`、`gene5`、`gene7`（24 个样本，batch 与 condition 仍是 6/6/6/6 交叉平衡）。讲义示例用了全部 8 个基因，这次换成 4 个基因的切片，步骤同构。
 
-1. **识别**（10′）：PCA 分团 + PC1 按批次箱线图 + 交叉表（三件套，S17/S20 技能复用）。
-2. **两策略对照**（18′）：策略一 m1 `~condition` vs m2 `~condition+batch` 的系数与标准误对比；策略二 ComBat 前后 PCA 并排图 + 前后 p 值；两策略各写一行「产物是什么」。
-3. **边界段**（12′）：5–6 句——识别证据、两策略取舍（检验用模型、画图用 ComBat）、过度校正风险（完全混杂反例）、纪律三句。
+**任务 1 · 识别（10′）** 读入切片，做标准化 PCA；报告 PC1 与批次的 t 检验 p 值、PC2 与条件的相关系数，画 PC1 按批次的箱线图，打印 batch × condition 交叉表。写一句话：三条证据里哪一条最先暴露问题，为什么。
 
-::: {.details}
+**任务 2 · 两策略对照（20′）**
+
+1. 策略一：对 gene1、gene3、gene5、gene7 各拟合 `~ condition` 与 `~ condition + batch`，列出一张四个基因的条件系数与标准误表。
+2. 策略二：用 `ComBat()` 校正（`mod = model.matrix(~ condition, data = ds)`，注意 `t()` 的方向），做校正前后 PCA 并排对比图：颜色编码 condition、形状编码 batch，两个面板只差校正这一件事。记录校正前后 PC1 与批次的 t 检验 p 值、PC2 与条件的相关系数。
+3. 用一行代码计算 ComBat 矩阵与 `removeBatchEffect()` 矩阵的最大绝对差，说明两者产物是否一致。
+
+**任务 3 · 策略说明（10′）** 写 4–6 句话，覆盖：识别证据（带数字）、两策略的产物与适用下游、过度校正的触发条件（完全混杂反例）、分析记录五项、纪律「校正后数据不进检验」。全部分析写入 `results-l21.qmd` 并渲染提交。
+
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- ComBat 输入：特征×样本矩阵（记得 t()，S19 方向纪律）；mod 用 `model.matrix(~ condition)` 保护生物学协变量。
-- PCA 并排图：`par(mfrow=c(1,2))` + 相同着色——「对照实验」的关键是只变一件事。
-- 策略一在平衡设计下系数不变——对比的是标准误（gene1 的 SE 前后值）。
-- 边界段模板：识别证据 → 策略取舍 → 完全混杂反例 → 纪律三句。
+- 切片写法：`ds <- d[, c("sample_id", "batch", "condition", "gene1", "gene3", "gene5", "gene7")]`，PCA 用 `prcomp(ds[, 4:7], center = TRUE, scale. = TRUE)`。
+- ComBat 输入是特征×样本：`ComBat(dat = t(Ms), batch = ds$batch, mod = model.matrix(~ condition, data = ds))`。
+- 并排图用 ggplot2 的 `facet_wrap(~ stage)`：`stage` 是「校正前 / ComBat 后」两水平；颜色与形状分别编码 condition 与 batch。
+- 策略一在 6/6/6/6 平衡设计下条件系数不会变，对比的是标准误：gene1 的 SE 从 0.939 降到 0.649。
+- 过度校正的数字在概念四示例里：完全混杂时 ComBat 带 `mod` 会报错；删掉 `mod` 强行校正，gene5 的条件效应从 1.443 缩到 0.274。
+
 </details>
 
 **验收标准**
 
-- [ ] 识别三件套齐全；交叉表显示平衡（各格 = `r max(table(d$batch, d$condition))`）；
-- [ ] 策略一（gene5）：condition 系数调整前后相同（`r round(coef(lm(d$gene5 ~ condition, data = d))["conditiontreated"], 2)` 对 `r round(coef(lm(d$gene5 ~ condition + batch, data = d))["conditiontreated"], 2)`，正交性）；gene1 的 SE 从 0.939 降到 `r round(summary(lm(d$gene1 ~ condition + batch, data = d))$coefficients["conditiontreated", 2], 3)`；
-- [ ] 策略二：ComBat 后 PC1 与批次的关联消失（记录前后 p 值）；PCA 并排图有 fig-alt；
-- [ ] 边界段含「校正后数据不进检验」与完全混杂反例；
-- [ ] `results-l21.qmd` 渲染提交。
+- [ ] 交叉表四格各 `r max(table(d$batch, d$condition))`；4 基因切片标准化 PCA 的 PC1 与批次 t 检验 p = `r {d0 <- read.csv("data/rnaseq_pca_qc.csv"); pc0 <- prcomp(d0[, c("gene1", "gene3", "gene5", "gene7")], center = TRUE, scale. = TRUE); sprintf("%.1f × 10⁻⁵", t.test(pc0$x[, 1] ~ d0$batch)$p.value * 1e5)}`，PC2 与条件相关系数 = `r {d0 <- read.csv("data/rnaseq_pca_qc.csv"); pc0 <- prcomp(d0[, c("gene1", "gene3", "gene5", "gene7")], center = TRUE, scale. = TRUE); round(cor(pc0$x[, 2], as.numeric(d0$condition == "treated")), 3)}`；
+- [ ] 策略一四个基因的条件系数调整前后一致（gene5 为 `r round(coef(lm(gene5 ~ condition, data = read.csv("data/rnaseq_pca_qc.csv")))["conditiontreated"], 3)`），gene1 的 SE 从 `r round(summary(lm(gene1 ~ condition, data = read.csv("data/rnaseq_pca_qc.csv")))$coefficients["conditiontreated", 2], 3)` 降到 `r round(summary(lm(gene1 ~ condition + batch, data = read.csv("data/rnaseq_pca_qc.csv")))$coefficients["conditiontreated", 2], 3)`；
+- [ ] ComBat 后 PC1 与批次 t 检验 p = `r {d0 <- read.csv("data/rnaseq_pca_qc.csv"); Ms <- as.matrix(d0[, c("gene1", "gene3", "gene5", "gene7")]); cb <- suppressMessages(sva::ComBat(dat = t(Ms), batch = d0$batch, mod = model.matrix(~ condition, data = d0))); round(t.test(prcomp(t(cb), center = TRUE, scale. = TRUE)$x[, 1] ~ d0$batch)$p.value, 3)}`，PC2 与条件相关系数 = `r {d0 <- read.csv("data/rnaseq_pca_qc.csv"); Ms <- as.matrix(d0[, c("gene1", "gene3", "gene5", "gene7")]); cb <- suppressMessages(sva::ComBat(dat = t(Ms), batch = d0$batch, mod = model.matrix(~ condition, data = d0))); round(cor(prcomp(t(cb), center = TRUE, scale. = TRUE)$x[, 2], as.numeric(d0$condition == "treated")), 3)}`；
+- [ ] 对比图两联并排，颜色编码条件、形状编码批次，两个面板只改校正一件事，带图注与 `#| fig-alt`；
+- [ ] 策略说明包含「校正后数据不进检验」、完全混杂反例与分析记录五项；
+- [ ] `results-l21.qmd` 从头渲染成功，无报错。
 
-**自检清单**：交叉表查了吗？两策略产物分清了吗？校正后数据拿去做检验了吗（不许）？
+**自检清单**：交叉表现在查了吗？两策略的产物分清了吗？校正后的数据拿去做检验了吗（不许）？对比图只变了校正这一件事吗？策略说明里的数字与输出一致吗？
 
-**当堂交付物**：`results-l21.qmd`（识别 + 两策略对照 + 边界段）。
+**当堂交付物**：对比图 + 策略说明（`results-l21.qmd` 渲染件）。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-:::
-
+**提交说明**：课内按教师指引提交（电子收集）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「ComBat 完一切工作，检验也用它」**。为什么错：ComBat 输出无推断框架，检验必须回到带 batch 的设计公式（来源：sva 文档与下游方法学共识）。**正确理解**：检验用策略一、可视化用策略二，分工明确。诊断题：用 ComBat 后数据跑 t 检验找 DE 基因——错在哪？
-2. **「批次校正总能做」**。为什么错：批次与处理完全混杂（batch1 全是 drug）时校正 = 洗掉生物学（来源：S20 交叉表检查）。**正确理解**：校正前的交叉表检查是铁纪律。诊断题：batch 与 condition 的 table 出现 12/0/0/12——还能 ComBat 吗？
-3. **「校正后 PCA 变干净 = 数据变好了」**。为什么错：干净也可能意味着**信号一起被洗掉**（过度校正）；判断标准是「条件结构保留 + 批次结构消失」（来源：本讲对照实验设计）。**正确理解**：并排对比图是校正的验收单。诊断题：ComBat 后条件也分不出团了——说明什么？
-4. **「识别批次只看 PCA」**。为什么错：弱批次在 PCA 上不可见、强混杂在设计表里才暴露；三件套缺一可能漏判（来源：本讲识别三件套）。**正确理解**：PCA + 箱线 + 交叉表三证齐全。诊断题：PC 上看不出、箱线图分布有偏移——是批次吗？
+1. **误区：ComBat 校正完，拿这张表直接做差异检验。** 为什么错：ComBat 输出的是调整后的表达值，没有标准误、自由度与检验框架；limma 文档明确 `removeBatchEffect()` 只用于作图，不用于差异表达（依据：@ritchie2015limma 与 @johnson2007combat 的方法定位）。校正值的方差结构已被改动，p 值不再可信。正确理解：差异检验回到原始数据，用 `~ condition + batch` 的设计公式（概念二；S24 展开）；校正数据只用于 PCA、热图、聚类这类探索。诊断题：同学把 ComBat 后的矩阵交给 `lm(gene ~ condition)`，得到的 p 值能写进论文吗？缺了什么？
+2. **误区：只要有批次标签，ComBat 总能校正。** 为什么错：批次与条件完全混杂时，带 `mod = ~ condition` 的 ComBat 报错 `The covariate is confounded with batch!`；删掉 `mod` 强行校正，gene5 的条件效应从 1.443 缩到 0.274，PC1 与条件的相关变成 −0.076（p = 0.725）（依据：概念四示例的实测输出）。正确理解：校正前先看交叉表（S20）；每格都有两类样本，校正才有可分离的信息。诊断题：`table(batch, condition)` 出现 12/0/0/12，你应该先做什么？
+3. **误区：校正后 PCA 上批次分团消失，就说明校正成功。** 为什么错：把生物学信号一并洗掉同样能让图变「干净」；完全混杂示例校正后 PC1 与条件 p = 0.725，条件结构已经消失（依据：概念四示例）。正确理解：验收要两件事同时成立，批次结构消失（PC1 与批次 p 从 0.0043 到 0.861），生物学结构保留（PC2 与条件 r 从 0.413 到 −0.845，8 个基因的条件效应相关 0.995）。诊断题：校正后条件和批次都分不出团，说明什么？该查哪张图？
+4. **误区：识别批次只看 PCA 就够了。** 为什么错：弱批次在整体方差里占比小，PCA 上可能看不出；单个基因的分布偏移要箱线图或热图，设计上的混杂要交叉表（依据：概念一的识别三件套）。本数据里八个基因的批次均值差从 −0.66 到 3.25，大小方向都不一致，gene1 的 9.60 对 12.85 只是其中一个。正确理解：PCA、箱线图（或按批次排序的热图）与交叉表三件证据合起来判断。诊断题：PC1 与 batch 无关，但箱线图显示某基因在两批次差 3 个单位，先怀疑什么？
 
 ## 小结
 
-- 批次来源：时间/试剂/仪器/操作者；识别三件套：PCA + 箱线 + 交叉表。
-- 策略一（~batch + condition）：检验正道，产物是估计。
-- 策略二（ComBat/removeBatchEffect）：可视化正道，产物是数据。
-- 完全混杂不可校正；过度校正洗掉信号——对照图是验收单。
-- 纪律三句：先查交叉表；校正后不进检验；原始数据永远可见。
+1. 批次效应来自处理日期、试剂批次、仪器状态与操作者这类非生物学因素，它会制造假阳性，也会因为撑大残差而遮蔽真实的条件效应。
+2. 识别批次要三件证据：PCA 看整体结构，箱线图或热图看单基因分布偏移，交叉表看批次与条件是否交叉平衡。
+3. 策略一把 `batch` 写进设计公式，在原始数据上给出带标准误的估计；6/6/6/6 的平衡设计里条件系数不变，gene1 的标准误从 0.939 降到 0.649。
+4. 策略二用 ComBat 或 `removeBatchEffect()` 产出一份对齐后的数据，只用于 PCA、热图与聚类；ComBat 的 `mod` 必须保护生物学协变量。
+5. 批次与条件完全混杂时校正不可做，强行校正会把条件效应洗掉；验收标准是批次结构消失且条件结构保留，分析记录要同时留下前后对比图与「校正后数据不进检验」的声明。
 
 ## 自测
 
-1. 批次效应的四个来源举例。
-2. 识别三件套各抓什么信号？
-3. 两策略的产物分别是什么？各适用什么下游？
-4. 完全混杂为什么不可校正？
-5. 校正成功的判据是什么（对照实验语言）？
+1. 列举批次效应的四个常见来源，并说明它造成假阳性的机制。
+2. 在 6/6/6/6 的平衡设计里，`~ condition` 与 `~ condition + batch` 的 condition 系数为什么相同，标准误为什么不同？
+3. `ComBat()` 的 `mod` 参数起什么作用？如果漏写会发生什么？
+4. 把 `batch` 改成与 `condition` 完全一致后，带 `mod = ~ condition` 的 ComBat 会怎样？去掉 `mod` 呢？分别说明原因。
+5. 判断校正是否成功的两条标准是什么？为什么校正后的数据不能拿去做差异检验？
 
-::: {.details}
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. 处理日期、试剂/试剂盒批次、测序仪/通道、操作者。
-2. PCA 抓整体结构分团；箱线抓分布偏移；交叉表抓混杂设计与可校正性。
-3. 策略一产物=带推断的估计（进检验）；策略二产物=干净数据（进可视化/聚类）。
-4. 批次与生物学完全交叉时两者数学上不可分，校正必然连信号一起洗掉。
-5. 并排 PCA：批次结构消失、条件（生物学）结构保留。
+1. 处理日期、试剂或试剂盒批次、测序仪或通道、操作者。批次造成的基因平均偏移被当成组间差，就会产生假阳性；同时批次方差进入残差，又会遮蔽真实的条件效应。
+2. 平衡设计里 batch 与 condition 正交，条件系数等于各批次内条件差的平均，调整前后相同（gene1 都是 −0.421）。调整后批次方差从残差中移走，残差标准差变小，标准误随之下降，gene1 从 0.939 降到 0.649。
+3. 保护生物学协变量，让 ComBat 调整批次均值与方差时不改动 `mod` 描述的结构。漏写时，条件与批次相关或完全混杂会让条件效应被一起移除：完全混杂示例里 gene5 从 1.443 缩到 0.274，PC1 与条件 p = 0.725。完全混杂时即使写了 mod，ComBat 也会因共线报错。
+4. 带 `mod` 时 ComBat 报错 `The covariate is confounded with batch! Remove the covariate and rerun ComBat`，因为设计矩阵列共线，条件与批次无法区分。去掉 `mod` 后它把批次差异当成技术差异洗掉，条件效应随之消失，校正后的 PC1 与条件相关只有 −0.076（p = 0.725）。
+5. 批次结构消失（PC1 与批次 p 从 0.0043 到 0.861）同时条件结构保留（PC2 与条件 r 从 0.413 到 −0.845，条件效应相关 0.995）。校正后的矩阵没有推断框架，方差结构经过逐基因调整，p 值不可信；差异检验要在原始数据上用带 batch 的设计公式。
+
 </details>
-
-:::
 
 ## 延伸阅读
 
-- **必读** *Data Analysis for the Life Sciences*「Modeling batch effects」节（约 45 分钟）
-- **选读** sva 包 ComBat 论文（Johnson et al. 2007）摘要与方法概览（约 30 分钟）@johnson2007combat
-- **选读** `?ComBat`、`?removeBatchEffect` 帮助页（约 15 分钟）
-- **中文替代** 《R语言实战》无对应章节——以 RBiocBook 批次节检索为准
+- **必读** @johnson2007combat 的摘要、模型设定与参数估计部分（约 30 分钟）：ComBat 的位置—尺度模型与经验贝叶斯收缩从哪里来。
+- **选读** @leek2012sva 关于批次效应与替代变量（surrogate variables）的章节（约 25 分钟）：批次标签未知时 sva 的思路。
+- **选读** @ritchie2015limma 中 `removeBatchEffect()` 的说明与 `?removeBatchEffect` 帮助页（约 15 分钟）：limma 为什么把它限定在可视化。
+- **选读** @irizarry2024life 中批次效应相关章节（约 35 分钟）：生物医学案例讲批次与混杂。
+- **中文替代** @bookbioinfo2026 中数据预处理与批次校正相关小节（约 25 分钟）。
+- **选读** 本仓库 S17 与 S20 两讲（复习，约 20 分钟）：本讲沿用的 PCA 证据与交叉表检查。
 
 ---
 
