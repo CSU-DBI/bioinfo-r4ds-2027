@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="t d">
+<title id="t">贝叶斯更新与经验贝叶斯收缩：先验与证据合成后验，群体方差先验稳定每个基因的估计</title>
+<desc id="d">左栏：患病率 1%、灵敏度 95%、特异度 95% 时，一次阳性把后验从 1% 抬到 16.1%，复检仍阳性升到 78.5%；10000 人中真阳性 95、假阳性 495，阳性池 590 人里真病人 95，故为 16.1%。右栏：8 个基因的原始样本方差（圆圈，n=4）散布在群体中心 s0²=1.39（琥珀虚线）两侧，收缩后（方块，d0=1）沿连线移向中心，权重 (n−1)/(n−1+d0)=75%。底栏：limma 的 eBayes 逐基因回归 df=6，从全部基因估计 s0²=0.78、d0=8.35，df.total=14.35；模拟实测普通 t + BH 显著 0 个，eBayes 显著 53 个（52 个真差异），前 200 名真差异从 131 升到 155。</desc>
+<rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+<text x="40" y="44" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="23" fill="#22272b" font-weight="bold" text-anchor="start">贝叶斯更新与经验贝叶斯：把群体信息借给每一次估计</text>
+<rect x="32" y="64" width="432" height="360" rx="12" fill="#ffffff" stroke="#22272b" stroke-width="1.5"/>
+<text x="52" y="96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" fill="#8a1c2b" font-weight="bold" text-anchor="start">① 贝叶斯更新：阳性 ≠ 患病</text>
+<rect x="52" y="112" width="392" height="44" rx="8" fill="#4a5899"/>
+<text x="248" y="141" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" fill="#f6f5f1" font-weight="bold" text-anchor="middle">先验：患病率 1%</text>
+<rect x="52" y="192" width="392" height="44" rx="8" fill="#1f6f6b"/>
+<text x="248" y="221" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" fill="#f6f5f1" font-weight="bold" text-anchor="middle">后验：1% → 16.1%</text>
+<rect x="52" y="272" width="392" height="44" rx="8" fill="#8a1c2b"/>
+<text x="248" y="301" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" fill="#f6f5f1" font-weight="bold" text-anchor="middle">再后验：16.1% → 78.5%</text>
+<text x="248" y="180" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="middle">↓ 检测阳性：灵敏度 95%，特异度 95%</text>
+<text x="248" y="260" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="middle">↓ 复检仍阳性</text>
+<text x="52" y="342" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">10000 人：真阳性 95 人，假阳性 495 人</text>
+<text x="52" y="366" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">阳性池 590 人 → 95 / 590 = 16.1%</text>
+<text x="52" y="390" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">先验拖住证据：灵敏度 95% 不等于后验 95%</text>
+<rect x="496" y="64" width="432" height="360" rx="12" fill="#ffffff" stroke="#22272b" stroke-width="1.5"/>
+<text x="516" y="96" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" fill="#1f6f6b" font-weight="bold" text-anchor="start">② 经验贝叶斯收缩：向群体中心靠拢</text>
+<line x1="532" y1="168" x2="532" y2="326" stroke="#22272b" stroke-width="1.5"/>
+<text x="514" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">方差</text>
+<line x1="532" y1="250" x2="908" y2="250" stroke="#b7791f" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="908" y="240" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="end">s0² = 1.39</text>
+<line x1="566" y1="184" x2="566" y2="195.5" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="611" y1="318" x2="611" y2="306.0" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="656" y1="204" x2="656" y2="210.5" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="701" y1="312" x2="701" y2="301.5" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="746" y1="174" x2="746" y2="188.0" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="791" y1="322" x2="791" y2="309.0" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="836" y1="194" x2="836" y2="203.0" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<line x1="881" y1="304" x2="881" y2="295.5" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
+<circle cx="566" cy="184" r="6" fill="#1f6f6b"/>
+<circle cx="611" cy="318" r="6" fill="#1f6f6b"/>
+<circle cx="656" cy="204" r="6" fill="#1f6f6b"/>
+<circle cx="701" cy="312" r="6" fill="#1f6f6b"/>
+<circle cx="746" cy="174" r="6" fill="#1f6f6b"/>
+<circle cx="791" cy="322" r="6" fill="#1f6f6b"/>
+<circle cx="836" cy="194" r="6" fill="#1f6f6b"/>
+<circle cx="881" cy="304" r="6" fill="#1f6f6b"/>
+<rect x="561" y="195.5" width="10" height="10" fill="#8a1c2b"/>
+<rect x="606" y="296.0" width="10" height="10" fill="#8a1c2b"/>
+<rect x="651" y="210.5" width="10" height="10" fill="#8a1c2b"/>
+<rect x="696" y="291.5" width="10" height="10" fill="#8a1c2b"/>
+<rect x="741" y="188.0" width="10" height="10" fill="#8a1c2b"/>
+<rect x="786" y="299.0" width="10" height="10" fill="#8a1c2b"/>
+<rect x="831" y="203.0" width="10" height="10" fill="#8a1c2b"/>
+<rect x="876" y="285.5" width="10" height="10" fill="#8a1c2b"/>
+<circle cx="536" cy="352" r="6" fill="#1f6f6b"/>
+<text x="550" y="357" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">原始样本方差</text>
+<rect x="730" y="347" width="10" height="10" fill="#8a1c2b"/>
+<text x="748" y="357" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">收缩后</text>
+<text x="516" y="384" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">权重 = (n − 1) / (n − 1 + d0)；n = 4、d0 = 1 → 自己 75%</text>
+<text x="516" y="406" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">d0 越大、n 越小，拉力越强</text>
+<rect x="32" y="436" width="896" height="104" rx="12" fill="#22272b"/>
+<text x="52" y="468" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" fill="#f6f5f1" font-weight="bold" text-anchor="start">③ limma 的 eBayes：2000 个基因共用一套方差先验</text>
+<text x="52" y="496" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#f6f5f1" font-weight="normal" text-anchor="start">逐基因回归（df = 6）→ 全体基因估计 s0² = 0.78、d0 = 8.35 → df.total = 14.35</text>
+<text x="52" y="524" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#f6f5f1" font-weight="normal" text-anchor="start">模拟实测：普通 t + BH 显著 0 个 → eBayes 53 个（52 个真差异）；前 200 名真差异 131 → 155</text>
+</svg>
