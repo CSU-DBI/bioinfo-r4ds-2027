@@ -62,4 +62,4 @@ teachers:
     research: 生物信息学与神经科学
     duties: 主讲教师
     email: null
-    verify: true          # 教师主页未开通；GitHub 资料补充（头像/bio，2026-12-30）——正式照片与完整履历待核实
+    verify: false         # 头像与 bio 取自 GitHub @liukf10（2026-12-30）
