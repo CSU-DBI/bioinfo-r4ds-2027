@@ -19,6 +19,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import re
+
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.util import Inches, Pt
@@ -27,6 +29,7 @@ FOOTER_NAME = "r4ds-footer"
 COURSE_TAG = "R语言数据分析"
 FOOTER_COLOR = (0x7F, 0x7F, 0x7F)
 ZIP_NAME = "r4ds-2027-slides.zip"
+LOGO_MEDIA = "ppt/media/csu_logo.png"
 
 
 def lecture_tag(deck: Path) -> str:
@@ -76,6 +79,51 @@ def annotate_deck(deck: Path) -> int:
     return touched
 
 
+def ensure_csu_logo(deck: Path) -> None:
+    """pandoc 重建母版时会丢掉注入的校徽图片关系——按母版 XML 里引用的
+    r:embed id 补回媒体文件与关系（内容类型一并处理）。"""
+    import zipfile
+    import shutil
+
+    with zipfile.ZipFile(deck) as z:
+        names = z.namelist()
+        if LOGO_MEDIA in names:
+            return  # 已有（幂等）
+        master = z.read("ppt/slideMasters/slideMaster1.xml").decode("utf-8")
+        if "r4ds_csu_logo" not in master:
+            return  # 模板未注入，跳过
+        m = re.search(r'r:embed="(rId\d+)"[^>]*/>?<a:stretch', master)
+        if m is None:
+            m = re.search(r'<p:cNvPr id="9003" name="r4ds_csu_logo"/>.*?r:embed="(rId\d+)"', master, re.S)
+        if m is None:
+            return
+        rid = m.group(1)
+        rels_name = "ppt/slideMasters/_rels/slideMaster1.xml.rels"
+        rels = z.read(rels_name).decode("utf-8")
+        ct = z.read("[Content_Types].xml").decode("utf-8")
+
+    if f'Id="{rid}"' not in rels:
+        rels = rels.replace("</Relationships>",
+            f'<Relationship Id="{rid}" '
+            'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
+            'Target="../media/csu_logo.png"/></Relationships>')
+    if 'Extension="png"' not in ct:
+        ct = ct.replace("</Types>", '<Default Extension="png" ContentType="image/png"/></Types>')
+
+    logo_path = Path(__file__).resolve().parents[1] / "assets" / "img" / "csu_logo.png"
+    tmp = deck.with_suffix(".tmp.pptx")
+    with zipfile.ZipFile(deck) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == rels_name:
+                data = rels.encode("utf-8")
+            elif item.filename == "[Content_Types].xml":
+                data = ct.encode("utf-8")
+            zout.writestr(item, data)
+        zout.writestr(LOGO_MEDIA, logo_path.read_bytes())
+    shutil.move(tmp, deck)
+
+
 def bundle_slides(site_slides: Path) -> Path | None:
     """Zip every deck in _site/slides into _site/downloads/<ZIP_NAME>."""
     decks = sorted(site_slides.glob("*.pptx"))
@@ -99,6 +147,7 @@ def main() -> int:
         for d in decks:
             if d.exists():
                 injected += annotate_deck(d)
+                ensure_csu_logo(d)
         print(f"postrender: {len(outputs)} output file(s), footers on {injected} slide(s)")
 
     site_slides = Path(os.environ.get("QUARTO_PROJECT_GALLERY_DIR", "_site")) / "slides"

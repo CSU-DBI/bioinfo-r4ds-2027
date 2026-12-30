@@ -20,8 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / "assets" / "slides" / "reference.pptx"
 
-MAJOR_LATIN = "Georgia"
-MINOR_LATIN = "Calibri"
+MAJOR_LATIN = "Arial"
+MINOR_LATIN = "Arial"
 EA_FONT = "Microsoft YaHei"
 
 
