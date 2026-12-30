@@ -235,7 +235,7 @@ plot(pc_cb[, 1], pc_cb[, 2], col = col, pch = 16,
 ## 延伸阅读
 
 - **必读** *Data Analysis for the Life Sciences*「Modeling batch effects」节（约 45 分钟）
-- **选读** sva 包 ComBat 论文（Johnson et al. 2007）摘要与方法概览（约 30 分钟）@law2012combat
+- **选读** sva 包 ComBat 论文（Johnson et al. 2007）摘要与方法概览（约 30 分钟）@johnson2007combat
 - **选读** `?ComBat`、`?removeBatchEffect` 帮助页（约 15 分钟）
 - **中文替代** 《R语言实战》无对应章节——以 RBiocBook 批次节检索为准
 

@@ -106,6 +106,10 @@ website:
         aria-label: GitHub 仓库
   page-footer:
     left: "© 2027 中南大学 · 生物医学信息系 · 《R语言数据分析》"
+    center: |
+      <span class="busuanzi" id="busuanzi_container_site_pv">本站访问 <span id="busuanzi_value_site_pv">…</span> 次</span>
+      <span class="busuanzi" id="busuanzi_container_site_uv">· 访客 <span id="busuanzi_value_site_uv">…</span> 人</span>
+      <span class="busuanzi" id="busuanzi_container_page_pv">· 本页 <span id="busuanzi_value_page_pv">…</span> 次</span>
     right: "内容 CC BY-NC-SA 4.0 · 代码 MIT"
   sidebar:
     - id: lectures-nav
@@ -175,3 +179,6 @@ format:
       margin-width: 240px
     fig-width: 7.5
     fig-height: 5
+    include-after-body:
+      - assets/includes/busuanzi.html
+      - assets/includes/giscus.html

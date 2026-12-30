@@ -13,6 +13,7 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | [*Modern Statistics for Modern Biology*, Holmes & Huber](https://www.huber.embl.de/msmb/) | 距离、聚类、PCA、模拟的现代统计视角 | 仅引用来源 |
 | [*The RBioc Book*, Davis, Shepherd & Morgan](https://seandavi.github.io/RBiocBook) | Bioconductor 对象（SE、GRanges）与工程实践 | CC BY 4.0；复用图/段署名 |
 | [*R for Bio Data Science*, DTU 22100/22160](https://r4bds.github.io/) | 课程元素（Lab/Primer/Guide、AI 声明） | CC BY-NC-ND 4.0；仅借鉴结构 |
+| [《在 AI 时代写给每一位的生信入门书》](https://book.bioinfo.info/) @bookbioinfo2026 | 图文并茂的生信入门读本：测序技术、RNA-seq、统计与机器学习入门；本课程用它的章节线索做延伸阅读推荐 | 版权归作者所有（© 2026 MENG Haowei），仅在线浏览与推荐链接，不转载正文与图 |
 
 ## 官方文档（遇到问题先查这里）
 

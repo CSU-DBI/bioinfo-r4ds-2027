@@ -1,0 +1,65 @@
+<!-- 讨论区：giscus（https://giscus.app/zh-CN）——挂在内容页正文末尾，跟随站点深浅色 -->
+<script>
+(function () {
+  var path = window.location.pathname;
+  var isContentPage =
+    /\/(lectures|guides|assignments|modules)\//.test(path) ||
+    (/\/[^\/]+\.html$/.test(path) &&
+      !/\/(index|teachers|downloads|teaching-slides|ops|knowledge-graph)\.html$/.test(path));
+  if (!isContentPage || document.getElementById("giscus-section")) return;
+
+  var main = document.getElementById("quarto-document-content") || document.querySelector("main");
+  if (!main) return;
+
+  var section = document.createElement("section");
+  section.id = "giscus-section";
+  section.className = "giscus-section";
+  section.setAttribute("aria-label", "讨论与提问");
+  section.innerHTML =
+    '<h2 class="giscus-title">讨论与提问</h2>' +
+    '<p class="giscus-hint">读到这里有疑问？在下方留下评论（需 GitHub 账号登录），教师与助教会回复。</p>' +
+    '<div class="giscus"></div>';
+  main.appendChild(section);
+
+  function currentTheme() {
+    return document.body.classList.contains("quarto-dark") ? "dark" : "light";
+  }
+
+  var script = document.createElement("script");
+  script.src = "https://giscus.app/client.js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  var attrs = {
+    "data-repo": "CSU-DBI/bioinfo-r4ds-2027",
+    "data-repo-id": "R_kgDOWkwrIg",
+    "data-category": "Announcements",
+    "data-category-id": "DIC_kwDOWkwrIs4DOvGU",
+    "data-mapping": "pathname",
+    "data-strict": "0",
+    "data-reactions-enabled": "1",
+    "data-emit-metadata": "0",
+    "data-input-position": "top",
+    "data-theme": currentTheme(),
+    "data-lang": "zh-CN",
+    "data-loading": "lazy"
+  };
+  Object.keys(attrs).forEach(function (key) {
+    script.setAttribute(key, attrs[key]);
+  });
+  section.querySelector(".giscus").appendChild(script);
+
+  var lastTheme = currentTheme();
+  new MutationObserver(function () {
+    var theme = currentTheme();
+    if (theme === lastTheme) return;
+    lastTheme = theme;
+    var frame = document.querySelector("iframe.giscus-frame");
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: theme } } },
+        "https://giscus.app"
+      );
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>

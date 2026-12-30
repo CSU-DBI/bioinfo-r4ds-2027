@@ -771,3 +771,16 @@ footer.footer {
 }
 .ts-empty p { margin: 0 0 0.3rem; }
 .ts-empty p:last-child { margin-bottom: 0; }
+
+/* 站点页脚：访问统计（busuanzi） */
+.nav-footer-center .busuanzi { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nav-footer-center .busuanzi + .busuanzi { margin-left: 0.35rem; }
+
+/* 正文末尾讨论区（giscus） */
+.giscus-section {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--r4ds-rule, #dee2e6);
+}
+.giscus-section .giscus-title { font-size: 1.25rem; margin-bottom: 0.35rem; }
+.giscus-section .giscus-hint { color: var(--r4ds-muted, #6c757d); font-size: 0.92rem; margin-bottom: 1rem; }
