@@ -784,3 +784,5 @@ footer.footer {
 }
 .giscus-section .giscus-title { font-size: 1.25rem; margin-bottom: 0.35rem; }
 .giscus-section .giscus-hint { color: var(--r4ds-muted, #6c757d); font-size: 0.92rem; margin-bottom: 1rem; }
+/* 访问统计在脚本成功返回前保持隐藏（busuanzi 成功后会写入 display:inline） */
+.nav-footer-center [id^="busuanzi_container_"] { display: none; }
