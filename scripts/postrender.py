@@ -175,7 +175,7 @@ def write_llms_txt() -> None:
         ("评分标准", "/assignments/rubrics.html"), ("变体库", "/assignments/variants/index.html"),
         ("教学团队", "/teachers.html"), ("术语表", "/glossary.html"),
         ("提交指南", "/guides/submit.html"), ("命名规范", "/guides/naming.html"),
-        ("AI 使用与学术诚信", "/ai-policy.html"), ("授课课件", "/teaching-slides.html"),
+        ("AI 使用与学术诚信", "/ai-policy.html"), ("授课课件", "/teaching-slides.html"), ("下载", "/downloads.html"),
         ("运维手册", "/ops.html"), ("延伸资源", "/resources.html"),
     ]
     lines += ["", "## 其他页面", ""]
@@ -214,12 +214,15 @@ def main() -> int:
     if src_ts.is_dir():
         dst_ts = Path("_site") / "teaching-slides"
         dst_ts.mkdir(parents=True, exist_ok=True)
-        copied = 0
-        for f in src_ts.iterdir():
-            if f.suffix.lower() in {".pptx", ".pdf"}:
-                shutil.copy2(f, dst_ts / f.name)
-                copied += 1
-        print(f"postrender: teaching-slides copied {copied} file(s)")
+        wanted = {f.name for f in src_ts.iterdir() if f.suffix.lower() in {".pptx", ".pdf"}}
+        # 镜像同步：源里删掉的文件也从输出里清掉（避免陈旧的授课版残留）
+        for stale in dst_ts.glob("*"):
+            if stale.name not in wanted and stale.suffix.lower() in {".pptx", ".pdf"}:
+                stale.unlink()
+                print(f"postrender: removed stale teaching-slides/{stale.name}")
+        for name in sorted(wanted):
+            shutil.copy2(src_ts / name, dst_ts / name)
+        print(f"postrender: teaching-slides mirrored {len(wanted)} file(s)")
     return 0
 
 

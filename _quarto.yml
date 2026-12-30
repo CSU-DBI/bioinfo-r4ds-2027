@@ -90,6 +90,8 @@ website:
             file: ops.qmd
       - text: 授课课件
         file: teaching-slides.qmd
+      - text: 下载
+        file: downloads.qmd
       - text: 教学团队
         file: teachers.qmd
       - text: 资源
@@ -150,6 +152,9 @@ website:
             - lectures/lecture-30-ml-validation-omics.qmd
             - lectures/lecture-31-capstone-workshop.qmd
             - lectures/lecture-32-presentations-review.qmd
+bibliography: references.bib
+link-citations: true
+
 format:
   html:
     theme:

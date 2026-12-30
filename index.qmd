@@ -18,7 +18,7 @@ lang: zh
 <a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看课程地图与 32 讲总表</a>
 <a class="btn btn-outline-secondary btn-lg" href="syllabus.qmd">③ 带问题来课堂</a>
 </div>
-<p class="hero-footnote">还没装 R？先看<a href="guides/setup.qmd">安装指南</a>；想先了解全貌，跳到<a href="syllabus.qmd">教学大纲</a>。</p>
+<p class="hero-footnote">还没装 R？先看<a href="guides/setup.qmd">安装指南</a>；想先了解全貌，跳到<a href="syllabus.qmd">教学大纲</a>；整本讲义见<a href="downloads.qmd">下载页</a>。</p>
 </div>
 </div>
 
@@ -52,16 +52,12 @@ lang: zh
 
 ## 90 分钟的一堂课
 
-<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：讲授约 45–60 分钟（开场 5 分钟、概念讲授、小结 5 分钟），实践 30–45 分钟（微实践 5 分钟 + 当堂实践 30–45 分钟）；S32 为 90 分钟全实践">
-  <div class="time-budget__lecture" style="flex: 5;" title="开场 5′">5′</div>
-  <div class="time-budget__lecture" style="flex: 25;">概念讲授</div>
-  <div class="time-budget__practice" style="flex: 5;" title="微实践 5′">微</div>
-  <div class="time-budget__lecture" style="flex: 15;">概念讲授</div>
-  <div class="time-budget__practice" style="flex: 35;">当堂实践 30–45′</div>
-  <div class="time-budget__lecture" style="flex: 5;" title="小结 5′">5′</div>
+<div class="time-budget" role="img" aria-label="90 分钟课堂时间条：教师讲授约 45–60 分钟，学生实践 30–45 分钟">
+  <div class="time-budget__lecture" style="flex: 55;">教师讲授 45–60′</div>
+  <div class="time-budget__practice" style="flex: 35;">学生实践 30–45′</div>
 </div>
 
-文本等价物：**讲授约 45–60 分钟**（开场、概念、小结），**实践 30–45 分钟**（微实践 + 当堂实践，占 30%–50%；S32 为 90 分钟全实践）。每次课的精确预算见[课程地图](schedule.qmd)。
+每一讲由两段组成：**教师讲授**（开场、核心概念、小结）与**学生实践**——当堂 30–45 分钟自己写代码、跑分析、出图，完成任务并当堂提交。每讲的精确时间表见[课程地图](schedule.qmd)；S32 是例外，90 分钟全部用于汇报与互评。
 
 ## 五个学习模块
 
@@ -72,6 +68,16 @@ lang: zh
 <a class="tile m4" href="modules/module-04-genomics.qmd"><span class="tile__no">M4</span><span class="tile__title">基因组学数据科学</span><span class="tile__meta">S19–S28｜大纲 12–18<br>Bioconductor、批次、差异表达、GRanges、富集、生存分析</span></a>
 <a class="tile m5" href="modules/module-05-capstone.qmd"><span class="tile__no">M5</span><span class="tile__title">机器学习与综合实践</span><span class="tile__meta">S29–S32｜大纲 19–20<br>交叉验证、glmnet/随机森林、项目工作坊与汇报</span></a>
 </div>
+
+## 下载：书籍与课件
+
+| 内容 | 入口 |
+|---|---|
+| **书籍版** · 32 讲讲义合集（约 355 页） | [网页版](downloads/r4ds-2027-book.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub) |
+| 全部 32 讲课件（PPTX 打包，约 2 MB） | [课件打包](downloads/r4ds-2027-slides.zip) ｜ 单讲按钮在每讲页面顶部 |
+| 授课版课件（教师课堂版，逐讲归档） | [授课课件](teaching-slides.qmd) |
+
+全部下载入口与说明见[下载页](downloads.qmd)。
 
 ## 32 讲一览
 
@@ -126,13 +132,6 @@ cat('</div>\n')
 ::: {.callout-note appearance="simple"}
 大作业 1 每人一个变体编号、大作业 2 每组一个（默认映射 + 可自选，布置后 2 周内可换 1 次）；统一 100 分 rubric + 可选进阶挑战；须附 AI 使用声明。详细规则见 [AI 使用与学术诚信](ai-policy.qmd)。
 :::
-
-## 课件与书籍下载
-
-- 每讲页面内都有本讲 PPTX 按钮（与讲义同步更新）；
-- [下载全部 32 讲课件](downloads/r4ds-2027-slides.zip)（约 2 MB）；
-- [授课课件](teaching-slides.qmd)（教师实际上课版本的课堂归档，开课后逐讲更新）；
-- **书籍版**（32 讲完整讲义合集）：[网页版](downloads/r4ds-2027-book.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub)。
 
 ## 教学团队与资源
 

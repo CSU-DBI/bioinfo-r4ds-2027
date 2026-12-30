@@ -536,3 +536,4 @@
 | 概念渐进性 | 全 32 讲「术语首次出现 vs 正式讲授」扫描：提前 5+ 讲的词逐条核对上下文，几乎全是带指路的预告（「第 9 讲的 t 检验才给证据」「S23–S25 正式讲」）。真缺口：S01/S02 把基因表达、read count、文库大小、RNA-seq 当已知概念用。修复：S01 新增「读前须知」callout（#read-prereq：四个词 + 「计数表 = 行是基因、列是样本、格子是 read 数」）；S02 加指针；术语表补 5 个 S01 词条 |
 | 过时引用 | 旧 API 扫描：gather/spread/aes_string/mutate_at/funs 等 0 命中；`%>%` 与 `geom_bar(stat="count")` 系有意对比/合法用法。repository-plan 的 Quarto 1.9.36 → 1.11.10；AGENTS §4.2/§4.3 同步现 CI（deps job、显式缓存、runner 24.04、新脚本表） |
 | 链接修复 | guides/naming.qmd 两处相对链接（ops.qmd / teaching-slides.qmd）补 `../`——站内断链检查归零 |
+| 细节修正（负责人反馈） | 首页「这门课怎么学」主张卡 3+1 → 4 张一行（minmax 230→170）；授课课件页的示例占位文件 L01-王诗翔.pptx 删除，postrender 改为镜像同步清陈旧文件；空状态与「教师如何提交」重写；表格列改为 讲次/教师/格式/大小/下载 |
