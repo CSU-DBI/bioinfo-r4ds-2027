@@ -4,118 +4,295 @@ subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 25
 ---
 
+## 今天要带走的三件事
+
+- DESeq2 三步：大小因子 → 离散度 → Wald，原始计数直进，`results()` 六列读懂
+- `~ cell + dex` 先 `relevel` 到 untrt，再用 `name` 或 `contrast` 问对比
+- lfcShrink 只改 logFC；与 voom 对照要报集合、方向与差异来源
+
+::: notes
+开场 1 分钟，念完三条即可，不必展开。提问：这三条里哪一条你现在最没把握？记住它，下课前回头再看。第 24 讲的 voom 清单还在手边吗？今天要拿它与 DESeq2 对照。
+:::
+
 # 开场
 
-## 两台机器同一问题
-
-- voom 报 5007、DESeq2 会报 3993——差异不是 bug，是建模路径
-- DESeq2 吃**原始计数**：size factors → 离散度（EB）→ Wald
-- edgeR 选学对照表；「如实报告差异」是本讲方法论
-
 ::: notes
-S24 结尾的悬念兑现。开卷对照设计：真值已知（voom 侧），DESeq2 侧学生自己跑出来再对照。
+先抛数字，别急着讲步骤。提问：同样的数据、同样的设计，换一个工具，显著基因数会一样吗？
 :::
 
-# 概念一 · DESeq2 三步
+## 同一个 airway，第二台机器
 
-## 情境与直觉
-
-- estimateSizeFactors：文库折算（中位数比路线）
-- estimateDispersions：逐基因离散度 + EB 稳住（S22 兑现）
-- nbinomWaldTest：NB 下的检验（三步可分块、DESeq() 是封装）
+- S24 voom：15,050 个过滤基因，5,007 个 FDR < 0.05
+- 今天 DESeq2：63,677 个原始计数，3,993 个 padj < 0.05
+- 差 1,014 个：方差怎么估、基因集怎么过滤、独立过滤怎么切
+- edgeR QL 路线：4,922 个（选学对照）
 
 ::: notes
-三步分块跑、每块 class() 打印（链路进度条纪律延续）。原始计数直接进——与 voom 输入差异是第一考点。
+让全班先猜：差这么多，是 bug 吗？提问：如果两个工具都自称没错，你打算信谁？把这个问题留到概念 4：差异可解释，要如实报告。注意 DESeq2 的 3,993 是在 63,677 个基因里数的，口径与 voom 的 15,050 不同。
 :::
 
-## 定义与边界
-
-- `DESeqDataSet(se, design=~cell+dex)`：S19 容器直通
-- `results(contrast=c("dex","trt","untrt"))`：显式方向（S14 纪律函数化）
-- DESeq2 吃原始整数计数——喂 logCPM 是头号误用
+# 概念 1 · DESeq2 三步
 
 ::: notes
-resultsNames(dds) 现场打印：系数名是 dex_trt_vs_untrt 风格——lfcShrink 用它（今天踩过的真实报错）。
+第一块：原始计数怎样变成一张结果表。提问：还记得第 23 讲负二项方差比 Poisson 多出来的那一项吗？
 :::
 
-# 概念二 · lfcShrink
+## 原始计数直接进模型
 
-## 情境与直觉
-
-- 低表达基因 logFC 被少数 reads 抬上天 → 向 0 收缩（S22 变体）
-- shrink 管 logFC（展示排序）、不管 p（Wald 原值）
-- 规范组合：shrink logFC + 原始 p
+- voom：logCPM + 精度权重 + 线性模型
+- DESeq2：原始计数 + 负二项 GLM + Wald 检验
+- 方差 `Var = μ + φμ²`：均值越大，超出 Poisson 越多
+- 不预先变换，大小因子自己做文库折算
 
 ::: notes
-「shrink 后更显著」是错觉——当堂击破。apeglm 类型说明一句（需要额外包，本环境已装）。
+提问：第 23 讲里 15,050 个过滤基因中，方差大于均值的占多少？（99.6%，方差与均值之比的中位数 30.3）这就是 φμ² 这一项的来由。强调「原始计数」四个字，它是今天第一考点：DESeq2 不吃 logCPM，也不吃过滤后的矩阵。
 :::
 
-# 概念三 · 对照与假设检查
+## 三步流水线
 
-## 对照协议
+```r
+dds <- DESeqDataSet(airway, design = ~ cell + dex)
+dds$dex <- relevel(dds$dex, "untrt")
+dds <- estimateSizeFactors(dds)        # size factors 0.67-1.40
+dds <- estimateDispersions(dds, quiet = TRUE)  # median 0.346
+dds <- nbinomWaldTest(dds, quiet = TRUE)
+res <- results(dds, name = "dex_trt_vs_untrt")
+sum(res$padj < 0.05, na.rm = TRUE)     # 3993
+```
 
-- 同设计/同口径 → 交集/Jaccard/方向相关/top 基因对照表
-- Jaccard ≈0.7 量级属健康；差异来源 = 建模路径
-- 「如实声明」进报告段（rubric 硬项）
+- `DESeq(dds)` 是三步的封装，教学上分开跑看清每一步
+- `results()` 六列：baseMean、log2FoldChange、lfcSE、stat、pvalue、padj
 
 ::: notes
- voom 5007 vs DESeq2 3993、Jaccard 行内算出。掩饰差异才是问题——对照协议三件是本讲验收核心。
+先让学生预测最后一行输出，再揭晓 3,993。提问：大小因子与离散度的中位数各是多少？（0.67 到 1.40；0.346）提醒：log2FoldChange 除以 lfcSE 就是 stat，p 值由 stat 算出，padj 还经过独立过滤与 BH 校正。
 :::
 
-## 假设检查与 edgeR 选学
+## 当堂检测：先猜再跑
 
-- plotDispEsts：EB 收缩是否合理的体检图
-- edgeR：QL 检验更保守稳健；流程平行（选学对照表）
-- 火山图用 shrink logFC
+**Q1** DESeq2 的输入是什么？logCPM 能直接递给 `DESeqDataSet` 吗？
+
+**Q2** `dispersions(dds)` 里有 30,208 个 NA，它们来自哪些基因？
+
+**Q3** `padj` 有 45,659 个 NA，3,993 个显著是在多少个基因里数出来的？
 
 ::: notes
-plotDispEsts 一句话判读（贴趋势线=健康）。edgeR 对照表 30 秒——了解层级不展开。
+答案：Q1 原始非负整数计数，logCPM 不行，负二项似然与大小因子都以计数为输入；Q2 8 个样本里总计数全为 0 的基因；Q3 18,018 个，用 63,677 − 45,659 即得。先举手投票再逐题揭晓。Q3 最容易错，提示学生想想 45,659 由哪两笔组成。追问：为什么不能用 3,993 ÷ 63,677 当作显著比例？
+:::
+
+## 边界：独立过滤与 45,659 个 NA
+
+- 33,469 个基因有计数，其中 15,451 个平均计数 < 5，被独立过滤
+- 30,208 个全零基因：离散度与 padj 都是 NA
+- 剩 18,018 个进入 BH 校正，3,993 个显著（上调 2,196，下调 1,797）
+- `summary(res)` 默认按 0.1 汇总，读 3,993 要写 `alpha = 0.05`
+
+::: notes
+强调 NA 不等于「不显著」，而是没有检验效力。提问：把阈值换成 0.01，独立过滤会变吗？本数据把 alpha = 0.01 传给 results() 时过滤与 padj 都不变。提醒 summary 的默认 alpha 是 0.1，直接读它的上下调会得到 4,820，这是读数最容易翻车的地方。
+:::
+
+# 概念 2 · 设计公式与对比
+
+::: notes
+第二块：系数表里的哪一列回答处理问题？提问：如果只写 ~ dex，细胞系之间的差异会跑到哪里去？
+:::
+
+## ~ cell + dex：同一条船上比较
+
+- 4 个细胞系 × 2 个处理 = 8 个样本，处理不是随机分配的
+- `cell` 给每条船一个基线，`dex` 一列在 trt 取 1、untrt 取 0
+- `dex_trt_vs_untrt` 是同一条船内处理相对对照的平均差
+- 8 个样本 − 5 个参数 = 3 个残差自由度
+
+::: notes
+提问：如果直接拿 4 个 trt 与 4 个 untrt 做两样本比较，会漏掉什么？细胞系的基线差会混进处理效应。提醒 ~ cell + dex 假设 4 条船的处理效应相同，这是一个假设而不是事实；要放宽就加 cell:dex 交互项。
+:::
+
+## 参照水平决定符号
+
+```r
+dds <- DESeqDataSet(airway, design = ~ cell + dex)
+levels(dds$dex)                       # "trt" "untrt": trt first
+dds$dex <- relevel(dds$dex, "untrt")
+resultsNames(dds)                     # 5 names, last dex_trt_vs_untrt
+res <- results(dds, name = "dex_trt_vs_untrt")
+res2 <- results(dds, contrast = c("dex", "trt", "untrt"))
+```
+
+- 不 relevel 时最后一列叫 `dexuntrt`（untrt vs trt），符号相反
+- `name` 要精确匹配系数名，`contrast` 不依赖系数名
+
+::: notes
+现场打印 resultsNames 的 5 个名字：Intercept、三个 cell_*_vs_N052611、dex_trt_vs_untrt。提问：三个 cell_ 系数回答处理问题吗？（不，是细胞系基线差）提醒：results(dds) 不给 name 时用最后一个系数，换一个设计就不一定是处理效应。
+:::
+
+## 当堂检测：对比往哪个方向？
+
+**Q1** 不 `relevel()` 时 `resultsNames(dds)` 最后一列叫什么？符号相对 trt vs untrt 是反的吗？
+
+**Q2** `cell_N061011_vs_N052611` 回答的是处理问题吗？
+
+**Q3** 想检验 4 个细胞系的处理效应是否相同，设计公式加什么？用什么检验？
+
+::: notes
+答案：Q1 `dexuntrt`，是 untrt vs trt，符号相反；Q2 不是，它是细胞系 N061011 相对 N052611 的基线差；Q3 加 `cell:dex` 交互项，用 `results(dds, test = "LRT", reduced = ~ cell)`，或写对比矩阵把四列合起来。学生易错：以为不带参数的 results() 天然给处理效应。追问：如果忘了 relevel，怎样用一句话向同学说明 logFC 的符号要反过来读？
+:::
+
+# 概念 3 · lfcShrink
+
+::: notes
+第三块：为什么结果表里要有两套 logFC？提问：baseMean 只有 3.3 的基因，logFC 5.19 你敢信吗？
+:::
+
+## 低计数基因的 logFC 会飘
+
+- ENSG00000265702：baseMean 3.33，MLE log2FC 5.19 → apeglm 0.24
+- 显著且 |log2FC| > 1：1,011 → 816
+- 最显著的高表达基因几乎不动：ENSG00000152583 4.57 → 4.56
+
+::: notes
+先抛出 5.19，再给 0.24，问学生：哪个数字更可信，为什么？补充这个基因的 padj 是 NA，被独立过滤掉了，可要按 logFC 排序它会冲到最前。这不是编程 bug；小计数下最大似然估计本来就会这样波动。
+:::
+
+## 收缩：证据少，向 0 拉
+
+- 先验来自全体基因的 logFC 分布，多数在 0 附近（经验贝叶斯，S22）
+- 标准误大（计数少）→ 被拉得多；标准误小 → 几乎不动
+- apeglm 用混合先验，容得下离群的大值
+
+::: notes
+用「只考 1 道题与考 100 道题估水平」的比喻。提问：一个 baseMean 1000、标准误很小的基因，收缩会把它拉走很多吗？不会，数据的声音盖过先验。提醒收缩后的 logFC 不保证每个基因都更接近真值，它保证排序不被偶然极值主导。
+:::
+
+## 两套 logFC 各司其职
+
+```r
+res_s <- lfcShrink(dds, coef = "dex_trt_vs_untrt",
+                   type = "apeglm", quiet = TRUE)
+sum(res$padj < 0.05, na.rm = TRUE)              # 3993
+sum(res_s$padj < 0.05 & abs(res_s$log2FoldChange) > 1,
+    na.rm = TRUE)                               # 816
+```
+
+- padj 与收缩前完全一致；筛选用 padj
+- 排序、画图、热图用收缩后的 logFC，报告里注明 type
+
+::: notes
+提问：如果让 shrink 顺手把 p 值也重算，结果会变吗？（不会，lfcShrink 不重算 p 值，padj 原样来自 Wald 检验）提醒 apeglm 只接受 coef，找不到系数名会报错，先跑 resultsNames。收缩前显著且 |logFC|>1 是 1,011 个。
+:::
+
+## 当堂检测：shrink 改了什么？
+
+**Q1** `lfcShrink` 改哪两列、不改哪两列？
+
+**Q2** `lfcShrink(dds, contrast = c("dex", "trt", "untrt"), type = "apeglm")` 行不行？
+
+**Q3** 报告里 logFC 用收缩版、p 值用原版，自洽吗？
+
+::: notes
+答案：Q1 改 log2FoldChange 与 lfcSE，不改 pvalue、padj；Q2 不行，apeglm 只接受 coef；Q3 自洽，这正是规范组合，写明 type = "apeglm" 即可。易错：以为 shrink 后 padj 会变小或变大。追问：shrink 前后 padj 完全相同，说明它没有改哪一步？
+:::
+
+# 概念 4 · 三台机器的对照
+
+::: notes
+第四块：把三个答案摆到一张表上。提问：看到显著数不同，第一件事应该做什么？（对齐口径）
+:::
+
+## 同一问题，三个答案
+
+| 工具 | 基因数 | 显著数 |
+|---|---|---|
+| DESeq2 | 63,677 | 3,993 |
+| edgeR QL | 15,050 | 4,922 |
+| limma-voom | 15,050 | 5,007 |
+
+::: notes
+同为 FDR < 0.05，同设计、同对比，差别在方差模型与过滤口径。提问：DESeq2 与 voom 的数字能直接相减说「多 1,014 个」吗？不能，基因集不同，63,677 对 15,050。edgeR 的共同离散度 0.0109，是 S23 用过的数。提醒：显著数多寡不是比赛成绩，先定主分析工具。
+:::
+
+## 对照协议：集合、方向、并排表
+
+| 基因 | DESeq2 收缩后 | voom |
+|---|---|---|
+| ENSG00000152583 | 4.56 | 4.55 |
+| ENSG00000165995 | 3.28 | 3.27 |
+
+::: notes
+交集 3,877，并集 5,123，Jaccard 0.757；公共基因 logFC 相关 0.996，共同显著方向全部一致。提问：Jaccard 0.757 怎么读？（约四分之三重叠）让学生先猜交集再揭晓。并集 5,123 来自 3,877 共同加上 116 个 DESeq2 独有与 1,130 个 voom 独有。提醒 top 5 的 logFC 相差不超过 0.03，主结论一致。
+:::
+
+## 差异从哪来：1,130 个 voom 独有
+
+- 1,130 个 voom 独有：DESeq2 侧 padj 中位 0.097，954 个 P < 0.05，停在阈值边缘
+- 116 个 DESeq2 独有：中位 baseMean 9.7，85 个不在 voom 的 15,050 个里
+- 3,877 个共同显著：logFC 相关 0.999，方向全部一致
+- 阈值改成 0.01：Jaccard 升到 0.829（当堂实践会算到）
+
+::: notes
+提问：这些差异说明谁错了吗？没有方向冲突，只是阈值边缘与过滤口径。提醒报告要写「差异来源 + 不能下的结论」：两个工具用同一批样本，不构成互相验证，也不能凭显著数宣布谁更准。
+:::
+
+## edgeR QL：选学对照
+
+- 路线：DGEList → TMM → estimateDisp → glmQLFit → glmQLFTest(coef = "dextrt")
+- 共同离散度 0.0109；FDR < 0.05 有 4,922 个
+- 与 voom 的 Jaccard 0.958，与 DESeq2 的 0.759
+- QL 在负二项方差外再估基因水平的波动，对离散度估计误差更稳
+
+::: notes
+了解层级，不要求独立跑通。提问：edgeR 与谁更像，为什么？（voom：两者用的是同一批过滤后的 15,050 个基因）三套工具的哲学一致，会读输出、能迁移即可。
 :::
 
 # 课堂实践
 
-## 任务卡：双机器对照报告（40′）
-
-1. **DESeq2 全流程**（15′）：三步分块 + results(contrast) + lfcShrink
-2. **对照**（13′）：交集/Jaccard/方向相关 + top5 双工具 logFC 表
-3. **报告段**（12′）：参数摘要 + 对照结果 + 差异来源解释 + 如实声明
-
 ::: notes
-计时 15/13/12。验收：显著 3993（行内值）、Jaccard ≥0.5、top5 表、如实声明句。跑全流程约 7 秒——快得可以现场改参数重跑。
+进入 40 分钟正式上机，投屏计时器。提问：这次对照的阈值用多少？（α = 0.01，不是讲义的 0.05）
 :::
 
-## 提交说明
+## 任务卡：双机器对照表 + 结论段（40′）
 
-- 交付：`results-l25.qmd`（流程 + 对照表 + 报告段），课内提交
-- 自检清单：contrast 显式了吗？口径一致吗？差异解释了吗？
-- 补交规则见考核总览
+**数据** `data/airway` + `data/deg_limma.csv`　**阈值** α = 0.01
+
+1. DESeq2 全流程（15′）：三步 → results → lfcShrink；记离散度中位数与 padj < 0.01 的个数
+2. 对照（12′）：交集、并集、Jaccard、logFC 相关、符号一致、top 5 并排表
+3. 结论段（13′）：参数摘要 + 对照数字 + 差异来源 + 如实声明
 
 ::: notes
-口播预告：S26 GRanges——离开表达矩阵，进入基因组坐标世界（BED/GTF、区间运算）。
+计时 15 / 12 / 13。提问：这次与讲义示例有哪一处不同？（阈值从 0.05 改成 0.01）巡视重点：relevel 做了没有，Jaccard 的分母是不是并集，top 5 表用的是不是收缩后的 logFC。
 :::
 
-# 小结
+## 验收标准与提示
 
-## 五点小结
-
-- DESeq2 三步；原始计数直进
-- contrast 显式方向；resultsNames 是 coef 名
-- lfcShrink 管 logFC 不管 p
-- 对照协议三件 + 如实声明
-- edgeR 选学：QL 保守、哲学一致
+- 离散度中位 0.346 ｜ padj < 0.01：2,901 个 ｜ 收缩后 |log2FC| > 1：767 个
+- 交集 2,590 ｜ 并集 3,124 ｜ Jaccard 0.829 ｜ 公共基因 logFC 相关 0.996
+- 共同显著符号一致 100%；两工具各自最显著的基因不同
+- 提示：`res[rownames(deg), "log2FoldChange"]`，相关记得 `use = "complete.obs"`
+- 微实践：`dex_trt_vs_untrt` 排第 5；跳过 relevel 则是 `dexuntrt`，符号相反
 
 ::: notes
-齐读 30 秒。预习卡：RBiocBook GenomicRanges 章 + ?GRanges，带一个预测——「BED 和 GRanges 的起点为什么差 1」。
+先让学生自查再对答案。提问：为什么阈值降到 0.01 时 Jaccard 反而更高？（阈值边缘的基因被筛走）提醒 top 5 并排表要注明两工具各排第一的基因：DESeq2 是 ENSG00000152583，voom 是 ENSG00000165995。细节看讲义课堂实践一节。
+:::
+
+## 五句话带走
+
+1. DESeq2 三步：大小因子 → 离散度 → Wald，原始计数直进，`results()` 六列读懂
+2. `~ cell + dex` 先 `relevel` 到 untrt，`name` 或 `contrast` 明确方向
+3. lfcShrink 只改 logFC 与标准误，筛选用 padj，展示用收缩 logFC
+4. 对照三件：集合（Jaccard 0.757）、方向（相关 0.996）、top 表
+5. 差异来自方差模型与过滤口径；如实报告，不挑显著最多的
+
+::: notes
+带全班齐读 30 秒。提问：五句话里哪一句你还没把握？请一位同学说，课后到页面底部讨论区提问。指到讲义的 5 道自测题作为课后任务，下一讲前完成。
 :::
 
 ## 下一讲预告
 
-**第 26 讲 · 基因组范围与注释（GRanges）**
+**第 26 讲 · 基因组范围与注释（GRanges）**（60′ 讲授 + 30′ 实践）
 
-- 坐标约定：1-based closed vs 0-based half-open
-- GRanges/IRanges 与 seqinfo、链方向
-- 区间运算五件套 + peak 注释案例
+- 坐标约定：1-based closed 与 0-based half-open 的起点差 1
+- GRanges / IRanges、seqinfo 与链方向
+- 区间运算与 peak 注释：从表达矩阵走进基因组坐标
 
 ::: notes
-预告 30 秒。差异表达收官，下一站是「位置」的语言——GenomicRanges 是 ChIP/ATAC/变异分析的通用底座。
+预告 30 秒。差异表达收官，下一站是位置的语言。提问：BED 和 GRanges 的起点为什么差 1？带这个问题预习 RBiocBook 的 GenomicRanges 章与 `?GRanges`。
 :::

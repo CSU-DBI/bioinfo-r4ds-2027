@@ -14,7 +14,6 @@
 | `l04-grammar-of-graphics.svg` | S04 概念二 | ggplot2 图形语法五层（data、mapping、geom、scale、facet）与 BMI 分组直方图真实计数的对应示意（原创） |
 | `l05-robust-shift.svg` | S05 概念二 | 一个 96.7 对四个统计量的影响：均值 5.40→14.53、SD 0.43→28.87 被拉动，中位数 5.20→5.25、MAD 0.15→0.37 几乎不动（原创） |
 | `l06-distribution-language.svg` | S06 概念一/概念二 | 离散 B(24, 0.2) PMF 与连续 N(170, 8²) 密度对比（P(X > 178) = 0.159），及按三问选二项/Poisson/正态与负二项边界的概念图（原创） |
-
 | `l07-clt-sampling.svg` | S07 概念一 | 中心极限定理示意：右偏总体反复抽样后样本均值分布趋近钟形，标注 SE = σ/√n 与独立、方差有限、n 够大三个条件（原创） |
 | `l08-sampling-ci.svg` | S08 概念一/概念三 | 从总体到抽样分布再到 95% 置信区间覆盖的机制示意（SD 描述个体、SE = σ/√n 描述均值估计、12 个区间中 1 个未罩住 μ = 24）（原创） |
 | `l09-type-errors.svg` | S09 概念二 | 假设检验 2×2 判决表（第一类错误 α、第二类错误 β 与对应的正确判断）与 H0 为真时 100 次检验约 5 次误报的圆点示意（原创） |
@@ -32,9 +31,10 @@
 | `l21-batch-strategy.svg` | S21 概念一/二/三 | 批次效应路线图：三件识别证据、策略一与策略二的产物分工、三条纪律（原创） |
 | `l22-bayes-eb.svg` | S22 概念一–三 | 贝叶斯更新（1%→16.1%→78.5%）与经验贝叶斯收缩（群体中心 s0²、权重 75%）及 limma eBayes 实测数字（原创） |
 | `l23-nb-dispersion.svg` | S23 概念二 | 从 Poisson 到负二项：技术抽样的 μ 与生物学差异的 φμ² 相加为 Var = μ + φμ²；φ = 0.0109 的曲线对比，μ = 100 与 500 时标准差 10→14.5、22.4→56.8（airway 实测，原创） |
-| `l24-voom-pipeline.svg` | S24 概念一 | limma-voom 六对象链路：63,677 基因 → 过滤 15,050 → TMM 因子 0.952–1.055 → voom 权重 1.4–99.9 → eBayes df.prior 5.56 → topTable 5,007 个显著（上调 2,512、下调 2,495；|logFC| ≥ 1 为 951）（原创） |
+| `l24-voom-pipeline.svg` | S24 概念一 | limma-voom 六对象链路：63,677 基因 → 过滤 15,050 → TMM 因子 0.952–1.055 → voom 权重 1.4–99.9 → eBayes df.prior 5.56 → topTable 5,007 个显著（上调 2,512、下调 2,495；\|logFC\| ≥ 1 为 951）（原创） |
+| `l25-lfc-shrink.svg` | S25 概念三 | lfcShrink 前后对照示意：低计数基因的 logFC 被拉向 0（ENSG00000265702 从 5.19 到 0.24），高计数基因几乎不动；padj<0.05 前后均为 3,993，显著且 \|log2FC\|>1 从 1,011 降到 816（原创） |
+| `l26-coordinate-systems.svg` | S26 概念一 | 1-based closed（GRanges/GFF）与 0-based half-open（BED）两套坐标的读数与换算示意，peak01 实例（原创） |
 
 ## 外部素材
 
 （暂无。使用外部图片前必须核实许可为 CC0 / CC BY / 公有领域，并在此登记：文件、作者、来源 URL、许可、获取日期。规则见 `AGENTS.md` §7 与 `docs/design/content-rebuild.md` §2.9。不得使用版权保留的图片，例如 <https://book.bioinfo.info/> 的图。）
-| `l26-coordinate-systems.svg` | S26 概念一 | 1-based closed（GRanges/GFF）与 0-based half-open（BED）两套坐标的读数与换算示意，peak01 实例（原创） |
