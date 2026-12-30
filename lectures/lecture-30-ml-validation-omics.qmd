@@ -26,210 +26,386 @@ source("R/fonts.R")
 <span class="session-badge">第 30 讲</span> 模块 M5 · 机器学习与综合实践 ｜ 大纲条目 19（了解）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-30-ml-validation-omics.pptx) ｜ [模块导览](../modules/module-05-capstone.qmd)
 :::
 
-S29 立了纪律，今天跑机器：`omics_ml.csv`（80 样本 × 30 特征，3 个真信号基因埋在 27 个噪声里——**真值已知**）上端到端走一遍「划分 → 折内流程（本数据已近标准化，glmnet 内部自行标准化——无泄漏；真实数据要加 preProcess） → CV 调参 → 测试评估 → 模型比较」。两个主角：**glmnet**（正则化回归：岭与 LASSO，p≫n 的老朋友）与**随机森林**（树集成：非线性 + 自带变量重要性）；**caret** 是统一的指挥台。
+S29 讲清了模型评估的纪律：先留出一份测试集，在训练集里做交叉验证，预处理不能偷看验证折。纪律有了，这一讲把模型真正跑起来。数据是 `data/omics_ml.csv`，80 个样本各测了 30 个基因，其中只有 gene1、gene2、gene3 三个基因真正随分组变化，另外 27 个 noise 基因是标准正态噪声。这份合成数据的真值写在生成脚本里，模型有没有把真信号找出来，课堂上可以当场对答案。
 
-本讲的深层问题：弱信号小样本里，模型比较的「第一名」有多少是噪声？这要靠测试集指标与 CV SD 来判断。这也是 A2 Track E 的完整预演。
+今天的主角有两位。`glmnet` 用正则化把回归系数往零压：岭回归把系数压小，LASSO 把一部分系数压到正好为零，惩罚强度 λ 交给交叉验证来选。随机森林让几百棵决策树投票，自带袋外误差和变量重要性。`caret` 是一张统一的指挥台，两种模型放进同一个 `trainControl`、用同一批折子训练，比较才谈得上公平。
+
+还有一个更深的问题：信号这么弱、样本这么少，模型比较里的「第一名」有多少是运气？我们会看到，5 折交叉验证的第一名到了 20 个样本的测试集上落到第二，两个模型的差距都落在噪声带里。学会把差距放进噪声带里看，是这一讲想留下的习惯，也是大作业 2 Track E 的完整预演。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO30-1** 能用 `glmnet` 拟合岭/LASSO 并解释交叉验证调参（λ 的作用）；
-2. **LO30-2** 能用 `randomForest` 与 `caret` 完成训练/调参/评估全流程；
-3. **LO30-3** 能比较两个模型并给出泛化评估与规范报告（含局限）。
+1. **LO30-1** 给定一份 30 个特征、二分类结局的数据，能用 `glmnet` 拟合岭回归与 LASSO，读出交叉验证选出的 λ，并解释 λ.min 与 λ.1se 的差别以及非零系数个数怎样随 λ 变化；
+2. **LO30-2** 能用 `randomForest` 与 `caret` 完成训练、调参与评估，说出 OOB 误差、mtry 与变量重要性各自的含义；
+3. **LO30-3** 给定两个模型的交叉验证结果与测试集结果，能用混淆矩阵、灵敏度、特异度与 AUC 比较模型，结合标准差与置信区间判断差距是否超出噪声，并写出一段含口径、指标、变量、局限与下一步的规范报告。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 数据亮相（真值已知）+ 端到端地图 |
-| 概念讲授 | 20′ | glmnet 与 λ → 随机森林与 caret |
-| 微实践 | 5′ | 一行 cv.glmnet 小练（计入实践） |
-| 概念讲授 | 15′ | 模型比较纪律 → 报告规范 + 混杂调整（知晓级） |
-| 当堂实践 | 40′ | 正式上机：端到端 + 性能表 + 报告 |
-| 小结 | 5′ | 要点回顾 + 预习卡 |
+| 开场 | 5′ | 真值已知的数据：80 个样本、3 个信号基因、27 个噪声 |
+| 概念讲授 | 20′ | 正则化回归与 λ 的选择（10′）；随机森林、OOB 与变量重要性（10′） |
+| 微实践 | 5′ | 一行 `cv.glmnet`：λ.min 的 12 个非零系数里有几个是噪声（计入实践） |
+| 概念讲授 | 15′ | caret 统一工作流（5′）；分类指标、模型比较与报告规范（10′） |
+| 当堂实践 | 40′ | 正式上机：端到端训练、性能表与解释（计入实践） |
+| 小结 | 5′ | 要点回顾与预习 |
 
-**文本等价物**：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲为第 13 次正式上机（45′）。
+**文本等价物**：讲授 45′（开场 5′ + 概念讲授 20′ + 概念讲授 15′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲是第 13 次正式上机（45′），正式上机学时计入大纲的 16 学时实践。
 
 ## 核心概念
 
-### 概念一 · glmnet：正则化与 λ
+### 概念一 · 正则化回归：岭、LASSO 与 λ 的选择
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：30 个特征，只有 3 个真信号
 
-**情境**。30 个特征只有 3 个有用——普通 logistic 回归会在 27 个噪声上「浪费」系数（S14 的共线性放大版）。正则化给系数加上惩罚，把没用的压向 0。
+80 个样本，每个样本 30 个基因。按分组算均值，gene1 在 case 组比 control 组高约 1.03，gene2 高 0.60，gene3 高 0.46，三者的标准差都在 1 附近；单独拿一个基因做判别，AUC 只有 0.76、0.69、0.67。剩下 27 个基因是纯噪声，两组之间的差异只是抽样波动。把 30 个基因全部放进普通 logistic 回归，60 个训练样本要估计 31 个参数，每个噪声基因都能分到一个系数，换一批样本这些系数就变了。这类特征多、样本少、信号又弱的场面，要靠正则化（regularization）来约束模型：拟合时对系数加一项惩罚，把没用的系数压小或压到零。
 
-**直觉**。λ = 惩罚强度滑块：λ=0 退回普通回归（过拟合风险），λ→∞ 全部系数归 0。**LASSO（L1）把没用的系数压成正好 0**（自带变量筛选）；岭回归（L2）只压小不归零。λ 用交叉验证选（`cv.glmnet` 的 λ.min 与 λ.1se——后者更简约）。
+#### 直觉：λ 是旋钮，L1 与 L2 是两种收缩方式
 
-**定义**。`cv.glmnet(as.matrix(tr_x), tr_y, family = "binomial")`；`coef(fit, s = "lambda.1se")` 查收缩后系数。岭/LASSO 的取舍：LASSO 要稀疏解、岭要共线稳定（S14 的 VIF 病的正则化解）。
+把 λ 想成一个控制惩罚力度的旋钮。λ 等于 0 时惩罚消失，模型退回普通 logistic 回归；λ 很大时所有系数被压成 0，模型只剩截距，对每个人都给出同一个概率。有用的 λ 在两者之间，由交叉验证从数据里挑：把训练集分成若干折，轮流留一折作验证，看哪个 λ 的平均验证误差最小。
 
-**示例**。
+惩罚项有两种常见形状。岭回归（ridge regression）用系数平方和作惩罚（L2），系数被均匀地压小，很少恰好等于 0；LASSO 用系数绝对值之和作惩罚（L1），能把一部分系数压到正好为 0，相当于顺手做了变量筛选（@hoerl1970ridge；@tibshirani1996lasso）。几何上，L1 的等值线是带尖角的菱形，目标函数往外扩时容易撞在尖角上，尖角对应的坐标恰好是 0；L2 的等值线是圆，撞上的点坐标一般不为零。
+
+#### 定义：目标函数、alpha 与两个候选 λ
+
+glmnet 解的是
+
+$$ \min_{\beta_0,\beta} \; -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log p_i + (1-y_i)\log(1-p_i)\right] + \lambda\left[\frac{1-\alpha}{2}\|\beta\|_2^2 + \alpha\|\beta\|_1\right] $$ {#eq-l30-penalty}
+
+其中 $p_i$ 是第 $i$ 个样本被判为 case 的概率，$\|\beta\|_1 = \sum_j |\beta_j|$，$\|\beta\|_2^2 = \sum_j \beta_j^2$。$\alpha$ 决定两种惩罚的配比：$\alpha = 1$ 是纯 LASSO，$\alpha = 0$ 是纯岭回归，$0 < \alpha < 1$ 叫弹性网（elastic net）。$\lambda \ge 0$ 管总强度。`cv.glmnet()` 对一串 λ 逐个做 K 折交叉验证，给出两个候选：`lambda.min` 是验证偏差最小的 λ；`lambda.1se` 是「验证偏差不超过最小值一个标准误」的模型里 λ 最大的那个，也就是系数最少的模型，这条选择规则叫 1SE 规则。`coef(fit, s = "lambda.1se")` 取出该 λ 下的系数。
+
+#### 示例：在 omics_ml 上拟合 LASSO 与岭回归
 
 ```{r}
-#| label: glmnet-demo
+#| label: l30-glmnet
 library(glmnet)
 d <- read.csv("data/omics_ml.csv")
+d$label <- factor(d$label, levels = c("control", "case"))   # 第二个水平是事件
 set.seed(2027)
 idx <- caret::createDataPartition(d$label, p = 0.75, list = FALSE)
-tr <- d[idx, ]; te <- d[-idx, ]
-cvfit <- cv.glmnet(as.matrix(tr[, -31]), tr$label, family = "binomial")
-cat("lambda.min 非零系数:", sum(coef(cvfit, s = "lambda.min")[-1] != 0), "\n")
-cat("lambda.1se 非零系数:", sum(coef(cvfit, s = "lambda.1se")[-1] != 0), "\n")   # 弱信号下可能为 0：1SE 选出空模型是正常结果
+tr <- d[idx, ]
+te <- d[-idx, ]
+x_tr <- as.matrix(tr[, 1:30])
+set.seed(2027)
+cvfit <- cv.glmnet(x_tr, tr$label, family = "binomial", alpha = 1)
+c(lambda.min = cvfit$lambda.min, lambda.1se = cvfit$lambda.1se)
+c(nz_min = sum(coef(cvfit, s = "lambda.min")[-1, 1] != 0),
+  nz_1se = sum(coef(cvfit, s = "lambda.1se")[-1, 1] != 0))
+names(which(coef(cvfit, s = "lambda.1se")[-1, 1] != 0))
 ```
 
-**边界**。LASSO 在相关特征间「随意挑一个」——解释时要查全部相关集（S14 共线性思想的正则化版）；λ.1se 与 λ.min 的选择是「简约 vs 性能」的权衡（报告里注明用了哪个）。
-
-### 概念二 · 随机森林与 caret 工作流
-
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
-
-**情境**。信号若是非线性（基因间交互），线性家族够不着——随机森林用「多棵树投票」抓非线性与交互，还自带变量重要性。
-
-**直觉**。Bootstrap 抽样建森林 + 每节点随机选特征子集 → 每棵树不同 → 集体投票方差更小。OOB（袋外）误差是「免费的内建 CV」。
-
-**定义**。caret 统一接口：`train(label ~ ., method = "rf"/"glmnet", trControl = trainControl(method = "cv"), tuneLength)`——同一套 train/predict 管两种模型（比较实验的公平性由此而来：同折、同预处理）。
-
-**示例**。
+首行输出告诉我们，交叉验证（默认 10 折）选出的 `lambda.min` 是 `r sprintf("%.4f", cvfit$lambda.min)`，`lambda.1se` 是 `r sprintf("%.3f", cvfit$lambda.1se)`。第二组输出是两种 λ 下非零系数的个数：`lambda.min` 留下 `r sum(coef(cvfit, s = "lambda.min")[-1, 1] != 0)` 个，`lambda.1se` 只留下 `r sum(coef(cvfit, s = "lambda.1se")[-1, 1] != 0)` 个。末行的名字是 `r names(which(coef(cvfit, s = "lambda.1se")[-1, 1] != 0))`，三个真信号里最响的那个。`lambda.min` 的 12 个非零系数里，9 个是 noise 基因（noise1、noise3、noise4、noise6、noise9、noise12、noise17、noise18、noise25）。LASSO 并不知道真值，它只按惩罚强度筛选，弱信号下多留几个噪声并不奇怪。
 
 ```{r}
-#| label: caret-demo
+#| label: l30-ridge
+set.seed(2027)
+cvridge <- cv.glmnet(x_tr, tr$label, family = "binomial", alpha = 0)
+c(ridge_nz = sum(coef(cvridge, s = "lambda.min")[-1, 1] != 0),
+  lasso_nz = sum(coef(cvfit, s = "lambda.min")[-1, 1] != 0))
+round(c(ridge_cvm = min(cvridge$cvm), lasso_cvm = min(cvfit$cvm)), 3)
+```
+
+换成岭回归，30 个系数一个都没有归零，验证偏差的最小值 `r round(min(cvridge$cvm), 3)` 还低于 LASSO 的 `r round(min(cvfit$cvm), 3)`。空模型把每个样本都判为 0.5 时，二项偏差是 $2\log 2 \approx 1.386$，这两个数离它都不远，说明信号本来就弱，模型能改善的空间有限。岭回归多留了 27 个噪声基因换来一点偏差的下降；如果目标是预测，可以接受；如果目标是一份候选基因短名单，LASSO 的稀疏解更好用。
+
+#### 边界：类别顺序、默认标准化与 λ.1se 的空模型
+
+三条容易吃亏的地方。
+
+- `family = "binomial"` 时，glmnet 把响应因子的第二个水平当作事件，输出的概率是这个水平的概率。如果 `label` 的因子水平按字母排成 `case`、`control`，模型算出来的其实是 P(control)，你拿 `p > 0.5` 当 case 用，结论会整个反过来。本讲一开始就写 `factor(d$label, levels = c("control", "case"))`，原因在这里。
+- glmnet 默认 `standardize = TRUE`，先标准化每一列再拟合。本数据的基因都近似标准正态，标准与否差别不大；换成表达计数、年龄这类量纲悬殊的特征时，保留这个默认值，除非你已经自己标准化过。
+- λ.1se 在信号很弱时可能选出一个全部系数为 0 的空模型。这时模型没有任何特征，数据在说这些基因加起来也不比常数模型强多少；照实报告，并把 1SE 规则与 λ.min 的结果一起列出来。
+
+### 概念二 · 随机森林：树投票、OOB 与变量重要性
+
+#### 情境：线性加权和够不着的地方
+
+logistic 回归加上惩罚项以后，判别分数仍是 30 个基因的加权和。如果真正的信号藏在基因之间的交互里，比如 gene1 高且 gene3 低才偏向 case，加权和这种形式很难表达。随机森林（random forest）换了一条路：训练几百棵决策树，每棵树自己挑特征、自己定切分点，让它们投票（@breiman2001random）。它还给出每个特征的重要性排序，在这份真值已知的数据上正好拿来对答案。
+
+#### 直觉：去相关的树，投票更稳
+
+一棵决策树训练时，每个节点在所有特征里挑一个切分点。单棵树的毛病是方差大：换一批训练样本，树的结构可能面目全非。随机森林做两件事把树之间的相关性打散。每棵树用自助抽样（bootstrap）从训练集里有放回地抽取 60 个样本；每个节点只随机挑 mtry 个特征参与切分，不看全部 30 个。树与树长得不一样，各自犯的错也不一样，几百棵树投票以后，个别树的怪错误被平均掉。
+
+自助抽样会漏掉一部分样本：每棵树平均只用到约 63% 的训练样本，剩下约 37% 叫袋外样本（out-of-bag，OOB）。对每个训练样本，只用那些训练时没见过它的树来预测，汇总起来就是 OOB 误差。这相当于模型免费做了一次交叉验证，不用额外划折。
+
+#### 定义：ntree、mtry 与 OOB 误差
+
+`randomForest(x, y, ntree = 500)` 里，`ntree` 是树的数量，`mtry` 是每个节点随机候选的特征数。分类问题的默认 mtry 是 $\lfloor\sqrt{p}\rfloor$，本讲 $p = 30$，默认 mtry = 5。`print()` 给出 OOB 误差与混淆矩阵；`importance(fit, type = 2)` 返回平均基尼下降（MeanDecreaseGini），数值越大表示这个特征在各节点上带来的不纯度下降越多。树只看特征的次序和阈值，对单调变换不敏感，所以不需要标准化。
+
+#### 示例：默认随机森林的 OOB 误差与变量重要性
+
+```{r}
+#| label: l30-rf
+library(randomForest)
+set.seed(2027)
+rf_raw <- randomForest(x = tr[, 1:30], y = tr$label, ntree = 500)
+rf_raw
+```
+
+输出里 OOB 误差是 `r round(rf_raw$err.rate[nrow(rf_raw$err.rate), 1] * 100, 2)`%，混淆矩阵的两行是 20/10 与 10/20，mtry 是 `r rf_raw$mtry`，树有 `r rf_raw$ntree` 棵。OOB 准确率 66.7%，和后面测试集上的 65% 基本持平：信号弱的时候，随机森林也只能做到三分之二对。默认 mtry = 5 意味着每个节点只随机看 5 个基因，碰到真信号的机会有限，下一节 caret 会把 mtry 当超参数来调。
+
+```{r}
+#| label: fig-l30-varimp
+#| fig-alt: "随机森林变量重要性（MeanDecreaseGini 前 10）条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后是噪声基因 noise9 1.50 与 noise6 1.43；三个真信号排在前三，但 gene2 只比 noise9 高 0.26"
+#| fig-width: 8
+#| fig-height: 4.4
+library(ggplot2)
+imp <- importance(rf_raw, type = 2)[, 1]
+imp_tbl <- data.frame(gene = names(imp), gini = as.numeric(imp))
+imp_tbl <- imp_tbl[order(imp_tbl$gini, decreasing = TRUE), ][1:10, ]
+imp_tbl$type <- ifelse(grepl("^gene", imp_tbl$gene), "真信号", "噪声")
+imp_tbl$gene <- factor(imp_tbl$gene, levels = rev(imp_tbl$gene))
+ggplot(imp_tbl, aes(x = gini, y = gene, fill = type)) +
+  geom_col(width = 0.68) +
+  geom_text(aes(label = sprintf("%.2f", gini)), hjust = -0.2, size = 3.2) +
+  scale_fill_manual(values = c("真信号" = "#8a1c2b", "噪声" = "#8a9a98")) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.16))) +
+  labs(x = "平均基尼下降（MeanDecreaseGini）", y = NULL, fill = "特征类型") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+见 @fig-l30-varimp。前 10 个特征按重要性从高到低排开，gene1 的 3.34 遥遥领先，gene3 的 1.77 与 gene2 的 1.76 几乎并排，往下一格就是噪声 noise9 的 1.50 和 noise6 的 1.43。三个真信号都排在前三，说明随机森林的眼睛大致是干净的；可 gene2 只比 noise9 高 0.26，信号很弱时，一句「gene2 比噪声重要」并不稳当。重要性排名要对照真值读，不能照单全收。
+
+#### 边界：森林也会记住噪声，重要性也有偏
+
+OOB 误差用同一份训练数据算出来，比交叉验证省事，却不能替代测试集：先看 OOB 再挑模型、改特征，OOB 就被用成了验证集。变量重要性在相关特征之间会分摊，一组同向变化的基因里，单个基因的重要性可能被摊薄；弱信号数据里，重要性排名对随机种子和样本扰动也敏感，换一个种子，gene2 完全可能掉到噪声后面。树模型省掉了标准化，mtry 与 ntree 仍然要调，默认参数不一定合适。
+
+### 概念三 · caret 统一工作流：同一把尺子比较模型
+
+#### 定义：trainControl、train 与统一的折
+
+caret 把建模拆成三件事：怎样重采样（`trainControl`）、用什么模型（`method`）、怎样调参（`tuneLength` 或 `tuneGrid`）。`trainControl(method = "cv", number = 5, index = folds, classProbs = TRUE, summaryFunction = twoClassSummary)` 指定 5 折交叉验证、每一折用哪些样本训练、输出类别概率、用二分类汇总函数计算 ROC、灵敏度与特异度。`train(label ~ ., data = tr, method = "glmnet", trControl = ctrl, metric = "ROC")` 训练一个模型；`tuneLength = 5` 让 caret 自动生成候选超参数。`method = "glmnet"` 默认的网格同时调 alpha 与 lambda，所以 caret 训练出的「glmnet」可能是弹性网，而不一定是纯 LASSO。
+
+#### 示例：同一批折上训练 glmnet 与 rf
+
+```{r}
+#| label: l30-caret
 library(caret)
-ctrl <- trainControl(method = "cv", number = 5,
-                     index = caret::createFolds(tr$label, k = 5))  # 显式折：glmnet 与 rf 同折可比
+set.seed(2027)
+folds <- createFolds(tr$label, k = 5, returnTrain = TRUE)
+ctrl <- trainControl(method = "cv", number = 5, index = folds,
+                     classProbs = TRUE, summaryFunction = twoClassSummary,
+                     savePredictions = "final")
+set.seed(2027)
 fit_glm <- train(label ~ ., data = tr, method = "glmnet",
-                 trControl = ctrl, tuneLength = 5)
+                 trControl = ctrl, tuneLength = 5, metric = "ROC")
+set.seed(2027)
 fit_rf <- train(label ~ ., data = tr, method = "rf",
-                trControl = ctrl, tuneLength = 3)
-c(glmnet = max(fit_glm$results$Accuracy),
-  rf = max(fit_rf$results$Accuracy))
+                trControl = ctrl, tuneLength = 3, metric = "ROC", ntree = 500)
+fit_glm$bestTune
+fit_rf$bestTune
+c(glm_cv_roc = max(fit_glm$results$ROC), rf_cv_roc = max(fit_rf$results$ROC))
 ```
 
-**边界**。随机森林在高维噪声里也可能「记住」噪声（树会拿噪声特征做分裂）——OOB/CV 之外的测试集仍是唯一裁判；重要性排名（`varImp`）在高相关特征间不稳定（S14 老话）。
+`fit_glm$bestTune` 显示 caret 在 25 组（5 个 alpha × 5 个 lambda）里选中了 alpha = `r fit_glm$bestTune$alpha`、lambda = `r sprintf("%.3f", fit_glm$bestTune$lambda)`；`fit_rf$bestTune` 显示 3 个 mtry 候选（2、16、30）里选中 mtry = `r fit_rf$bestTune$mtry`。末行是两次交叉验证的最优 ROC：glmnet `r round(max(fit_glm$results$ROC), 3)`，随机森林 `r round(max(fit_rf$results$ROC), 3)`。同一批折上 glmnet 领先 0.067。这个 ROC 是 5 折的平均值，各折自己的 ROC 标准差是 0.136 与 0.149，下一节会看到这个数字有多重要。
 
-### 概念三 · 模型比较纪律与报告规范
+#### 边界：统一尺子不会自动公平
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+`trainControl` 默认的 `method = "boot"`（25 次 bootstrap 重采样），不是交叉验证；要 5 折得明确写 `method = "cv", number = 5`。不传 `index` 时，每次 `train()` 会在内部自己抽折，两次调用之间没有共享的折；自己用 `createFolds` 抽好、存进 `index` 再传进去，两个模型才落在同一批样本上。`classProbs = TRUE` 不开，`twoClassSummary` 要的类别概率就得不到，AUC 计算会报错。预处理（中心化、标准化、缺失值插补）要放进 `preProcess` 参数，在每折内部完成；先在全数据上标准化、或者先在全数据上筛特征再做交叉验证，验证折的信息已经漏进训练，CV 分数会系统性偏高。S29 立过的规矩，caret 把它写成了一行代码。
 
-**情境**。glmnet 与随机森林的测试准确率差 0.05——能下「森林更好」的结论吗？测试集 20 例、SD ≈ ±0.1——**差距在噪声带内**。模型比较也要做「S11 式的判断」。
+### 概念四 · 模型比较与泛化评估：把差距放进噪声带
 
-**直觉**。公平比较三原则：同一划分、同一 CV 折、同一预处理；指标多折 SD 并列；测试集只碰一次（S29 纪律延续）。混杂调整（知晓级）：若样本含批次/供体，分组划分（按供体切）比随机切更诚实。
+#### 情境：交叉验证的第一名，测试集上落到第二
 
-**定义**。规范报告五件套：划分与口径 → 两模型的 CV/测试指标（含 SD）→ 重要变量 → 局限（样本量、单一划分）→ 下一步（更多数据/嵌套 CV）。
+caret 的 5 折交叉验证里，glmnet 的 ROC 是 0.806，随机森林是 0.739，差了 0.067。到了 20 个样本的测试集，glmnet 准确率 0.50，10 个判对；随机森林 0.65，13 个判对。AUC 是 0.54 对 0.71。交叉验证的第一名在测试集上低了 0.15 的准确率，AUC 也低了 0.17。能不能据此说随机森林更好？或者说交叉验证不可信？先把这两个数放进它们各自的噪声带里。
 
-**示例**。
+#### 直觉：20 个测试样本的准确率有多不确定
+
+测试集只有 20 个样本，10 个 case、10 个 control。即使用真实准确率 0.65 的模型去测，20 次判对判错也服从二项分布，标准差约 $\sqrt{0.65 \times 0.35 / 20} \approx 0.11$。准确率 0.65 的 95% 置信区间是 0.41 到 0.85，准确率 0.50 的区间是 0.27 到 0.73，两个区间大幅重叠，0.15 的差距完全放得进噪声带。交叉验证那边同样如此，5 折 ROC 的标准差分别是 0.136 与 0.149，0.067 的领先还不到半个标准差。
+
+#### 定义：混淆矩阵、灵敏度、特异度、AUC 与报告五件套
+
+从混淆矩阵（confusion matrix）出发，以 case 为正类：模型判对的 case 是真阳性（TP），被判成 case 的 control 是假阳性（FP），其余同理。
+
+| 指标 | 公式 | 回答的问题 |
+|---|---|---|
+| 准确率（accuracy） | (TP + TN) / (TP + TN + FP + FN) | 全部样本里判对的比例 |
+| 灵敏度（sensitivity） | TP / (TP + FN) | 真正的 case 里抓到多少 |
+| 特异度（specificity） | TN / (TN + FP) | 真正的 control 里判对多少 |
+| AUC（ROC 曲线下面积） | 正例得分高于负例得分的概率 | 不指定阈值时把 case 排在前面的能力 |
+
+AUC 可以用秩来算：把全部样本按预测概率从小到大排名 $r_i$，$n_1$ 个 case 的秩和减去 $n_1(n_1+1)/2$，再除以 $n_1 n_0$。这正是 Mann–Whitney 检验的统计量；AUC 等于 0.5 相当于随机猜，等于 1 表示完美排序。把指标算齐以后，一份规范报告要写清五件事：评估口径（划分、折数、调参规则）、两模型的交叉验证与测试指标（附标准差或置信区间）、重要变量与真值的对照、局限（样本量、单一划分）、下一步（更多数据、重复划分或嵌套交叉验证）。
+
+#### 示例：两个模型的性能表
 
 ```{r}
-#| label: compare-demo
-pr_glm <- predict(fit_glm, te); pr_rf <- predict(fit_rf, te)
-perf <- data.frame(
-  model = c("glmnet", "rf"),
-  accuracy = c(mean(pr_glm == te$label), mean(pr_rf == te$label)),
-  cv_best = c(max(fit_glm$results$Accuracy), max(fit_rf$results$Accuracy))
-)
-perf
+#| label: l30-compare
+auc <- function(y, p) { r <- rank(p); n1 <- sum(y); n0 <- length(y) - n1
+  (sum(r[y]) - n1 * (n1 + 1) / 2) / (n1 * n0) }
+pred_glm <- predict(fit_glm, te)
+pred_rf <- predict(fit_rf, te)
+prob_glm <- predict(fit_glm, te, type = "prob")[, "case"]
+prob_rf <- predict(fit_rf, te, type = "prob")[, "case"]
+cm_glm <- confusionMatrix(pred_glm, te$label, positive = "case")
+cm_rf <- confusionMatrix(pred_rf, te$label, positive = "case")
+cm_glm$table
+cm_rf$table
+round(c(glm_sens = cm_glm$byClass[["Sensitivity"]], glm_spec = cm_glm$byClass[["Specificity"]],
+        rf_sens = cm_rf$byClass[["Sensitivity"]], rf_spec = cm_rf$byClass[["Specificity"]]), 2)
+c(glm_acc = mean(pred_glm == te$label), rf_acc = mean(pred_rf == te$label),
+  glm_auc = auc(te$label == "case", prob_glm), rf_auc = auc(te$label == "case", prob_rf))
+c(glm_cv_sd = sd(fit_glm$resample$ROC), rf_cv_sd = sd(fit_rf$resample$ROC))
 ```
 
-**边界**。单一划分的测试指标本身有 CI（S29）——理想做法是重复划分或嵌套 CV（知晓级）；「测试集分数最差的模型」也可能因划分运气而排错——结论语气保持谦逊。
+两张混淆矩阵的列是真实标签、行是预测标签。glmnet 把 10 个 case 只判对了 3 个（灵敏度 0.30），10 个 control 判对 7 个（特异度 0.70），准确率 0.50；随机森林对应的是 6 个、7 个、0.65。AUC 0.54 对 0.71。交叉验证那边 glmnet 领先 0.067，测试集这边随机森林领先 0.15 的准确率与 0.17 的 AUC，两边的领先都小于各自的标准差或置信区间宽度。能写进报告的结论是「两者在这份数据上无法区分，随机森林在测试集上略高，样本量不足以分出高下」。把交叉验证第一名直接写成最终赢家，就忽略了这一层。
+
+#### 边界：单一划分、测试集复用与分组结构
+
+- 测试集只能碰一次。S29 立过这条纪律：先看测试集成绩、再回去改模型，测试集就变成了第二个验证集，报出的分数不再是无偏的泛化估计。稳妥的做法是嵌套交叉验证（nested cross-validation）：外层折估性能，内层折调 λ 和 mtry，把调参带来的乐观偏差也算进去。
+- 20 个样本的测试准确率只能分辨很大的差别。要在 0.65 附近分辨 0.1 的差距，两组各需要三百多例（两比例检验的粗算），组学队列里往往做不到；能做的替代是重复划分、报告置信区间、语气克制。
+- 如果样本不独立，比如同一名供体有多份组织、或者不同批次混在一起，随机切分会让同一供体的样本同时落在训练集和测试集，准确率虚高。切分时按供体或批次分组，比多换几个随机种子有用。
+
+![第 30 讲概念图：80 例数据按 3:1 分为训练集 60 例（内部 5 折交叉验证）与测试集 20 例；实测 5 折 CV ROC 为 glmnet 0.806、rf 0.739，而测试集 AUC 为 glmnet 0.54、rf 0.71（准确率 0.50 对 0.65），5 折 ROC 的 SD 为 0.136 与 0.149、n = 20 的 95% 置信区间重叠，排名相反但差距都在噪声带内](../assets/figures/l30-evaluation-workflow.svg){#fig-l30-eval-workflow width=92%}
+
+见 @fig-l30-eval-workflow：左半边是 60/20 的划分与 5 折流程，右半边把交叉验证与测试集的两次排名反转放在一起，标出各自的噪声带。
 
 ### 一幅图看数据
 
 ```{r}
-#| label: fig-l30-varimp
-#| fig-alt: "随机森林变量重要性 dotplot：gene1（100）、gene3（50.7）居前，gene2（26.5）弱于噪声基因 noise27（40.3）——弱信号在真实排名中可能被噪声淹没，重要性要对照真值读"
-plot(varImp(fit_rf), main = "随机森林变量重要性（全部 30 个特征）",
-     col = "#1f6f6b", lwd = 2)   # varImp.train 的 plot 会画全部变量（top 参数不生效）
+#| label: fig-l30-cv-curve
+#| fig-alt: "LASSO 的 10 折交叉验证偏差随 log(lambda) 变化的 U 形曲线：log lambda 约 -10 时偏差 5.66，降到 lambda.min = 0.0535 的 1.245（12 个非零系数），再升高到空模型的 1.386 附近；虚线为 lambda.min，点线为 lambda.1se = 0.149（1 个非零系数，偏差 1.329）"
+#| fig-width: 8
+#| fig-height: 4.6
+library(ggplot2)
+set.seed(2027)
+cvplot <- cv.glmnet(x_tr, tr$label, family = "binomial", alpha = 1)
+cv_tbl <- data.frame(log_lambda = log(cvplot$lambda), cvm = cvplot$cvm,
+                     cvlo = cvplot$cvlo, cvup = cvplot$cvup)
+lab_min <- sprintf("lambda.min = %.4f（%d 个非零系数）", cvplot$lambda.min,
+                   cvplot$nzero[which(cvplot$lambda == cvplot$lambda.min)])
+lab_1se <- sprintf("lambda.1se = %.3f（%d 个非零系数）", cvplot$lambda.1se,
+                   cvplot$nzero[which(cvplot$lambda == cvplot$lambda.1se)])
+ggplot(cv_tbl, aes(log_lambda, cvm)) +
+  geom_errorbar(aes(ymin = cvlo, ymax = cvup), width = 0.12, colour = "grey70") +
+  geom_line(colour = "#1f6f6b", linewidth = 0.7) +
+  geom_vline(xintercept = log(cvplot$lambda.min), linetype = "dashed", colour = "#8a1c2b") +
+  geom_vline(xintercept = log(cvplot$lambda.1se), linetype = "dotted", colour = "#4a5899") +
+  labs(x = "log(λ)", y = "交叉验证偏差（binomial deviance）",
+       title = "LASSO 的交叉验证曲线：λ 太小过拟合，λ 太大欠拟合",
+       subtitle = sprintf("虚线 %s ｜ 点线 %s", lab_min, lab_1se)) +
+  theme_minimal(base_size = 12) +
+  theme(plot.title = element_text(size = 12),
+        plot.subtitle = element_text(size = 9))
 ```
 
-上图 是「真值已知」设计的回报：gene1（100）与 gene3（50.7）稳居前两名；gene2（26.5）被噪声基因 noise27（40.3）压过——弱信号在真实排名里可能被淹没，重要性排名必须对照真值读，而不是照单全收。
+见 @fig-l30-cv-curve。横轴是 log(λ)，从 -10 到 -1.44；纵轴是 10 折交叉验证的二项偏差，误差棒是正负一个标准误。左端 λ 很小时偏差升到 5.66，模型在训练折上几乎完美，在验证折上却错得离谱，这是过拟合；往右偏差降到 `lambda.min` 处的 1.245，此时有 12 个非零系数。再往右 λ 继续增大，模型变空，偏差回到空模型的 1.386 附近。1SE 规则的阈值是最小偏差加上它的标准误，约 1.33；在偏差不超过 1.33 的 λ 里挑最大的，就是 `lambda.1se`，只剩 gene1 一个非零系数，偏差 1.329。这条 U 形曲线把「λ 太小过拟合、λ 太大欠拟合」和「1SE 选简约模型」画在同一屏上，值得多看两眼。
 
 ## 课堂实践
 
+```{r}
+#| label: setup-practice
+#| include: false
+d <- read.csv("data/omics_ml.csv")
+d$label <- factor(d$label, levels = c("control", "case"))
+set.seed(2030)
+idx_p <- caret::createDataPartition(d$label, p = 0.70, list = FALSE)
+tr_p <- d[idx_p, ]
+te_p <- d[-idx_p, ]
+set.seed(2030)
+folds_p <- caret::createFolds(tr_p$label, k = 5, returnTrain = TRUE)
+ctrl_p <- caret::trainControl(method = "cv", number = 5, index = folds_p,
+                              classProbs = TRUE, summaryFunction = twoClassSummary,
+                              savePredictions = "final")
+set.seed(2030)
+glm_p <- caret::train(label ~ ., data = tr_p, method = "glmnet",
+                      trControl = ctrl_p, tuneLength = 5, metric = "ROC")
+set.seed(2030)
+rf_p <- caret::train(label ~ ., data = tr_p, method = "rf",
+                     trControl = ctrl_p, tuneLength = 3, metric = "ROC", ntree = 500)
+prac_pred_glm <- predict(glm_p, te_p)
+prac_pred_rf <- predict(rf_p, te_p)
+prac_prob_glm <- predict(glm_p, te_p, type = "prob")[, "case"]
+prac_prob_rf <- predict(rf_p, te_p, type = "prob")[, "case"]
+prac_cm_glm <- caret::confusionMatrix(prac_pred_glm, te_p$label, positive = "case")
+prac_cm_rf <- caret::confusionMatrix(prac_pred_rf, te_p$label, positive = "case")
+prac_vi <- caret::varImp(rf_p, scale = TRUE)$importance
+prac_vi$gene <- rownames(prac_vi)
+prac_vi <- prac_vi[order(-prac_vi$Overall), ]
+```
+
 ::: {.practice-box}
 
-**微实践（5′）**：一行代码——λ.1se 下 LASSO 保留了几个非零系数？
+**微实践（5′）**：不打开电脑也能做。讲义示例在 `lambda.min` 下保留了 12 个非零系数，其中几个是 noise 基因？（提示：看概念一的示例输出与基因名。）如果把这 12 个基因当成候选名单，你会怎样评价 LASSO 这份「筛选」？
 
-**当堂任务（40′，正式上机）——端到端性能报告**
+**当堂任务（40′，正式上机）· 模型性能表 + 解释**
 
-使用 `data/omics_ml.csv`（真值：gene1–3 为信号）。完成：
+打开 RStudio 项目，新建 `results-l30.qmd`。用 `data/omics_ml.csv`，把讲义示例的随机种子换成 `set.seed(2030)`，训练集比例从 0.75 改成 0.70（56 例训练、24 例测试），其余流程与讲义同构。分三步完成：
 
-1. **端到端**（15′）：划分（分层）→ caret 训练 glmnet 与 rf（同一 trainControl）→ 测试集预测；记录两模型 CV 最优与测试准确率。
-2. **性能表**（13′）：混淆矩阵 ×2 + 灵敏度/特异度/AUC（`pROC` 或 caret 的混淆矩阵统计）；varImp 图（fig-alt）；与真值对照（gene1–3 是否进前列）。
-3. **报告段**（12′）：5–6 句——口径声明（划分/折数/λ 选择）、两模型指标（含 SD 或 CI 语）、比较结论的谦逊语气（差距 vs SD）、局限（单一划分、n=80）与下一步。
+**第 1 步 · 端到端训练（15′）** 用 `createDataPartition` 分层划分（p = 0.70）；用 caret 在同一份 `trainControl`（5 折、同一 `index`、`classProbs = TRUE`、`twoClassSummary`）下训练 `method = "glmnet"`（`tuneLength = 5`）与 `method = "rf"`（`tuneLength = 3`，`ntree = 500`），记录两者 `bestTune` 与最优 ROC。
 
-::: {.details}
+**第 2 步 · 性能表（13′）** 在 24 例测试集上算两个模型的混淆矩阵、灵敏度、特异度、准确率与 AUC（用概念四的秩公式函数），把交叉验证 ROC 及 5 折 SD 并排列进一张表；画随机森林 `varImp` 条形图，写 `fig-alt`，并对照 gene1–gene3 真值写一句结论。
+
+**第 3 步 · 解释段（12′）** 写 5–6 句完整的话：口径（种子、划分、折数、调参规则）、两模型指标（含 SD 与置信区间）、比较结论（差距是否超出噪声带）、重要变量与真值对照、局限与下一步。
+
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 分层划分：`createDataPartition` 保比例（S29 纪律）。
-- 同一 trainControl 给两模型——公平比较的最低要求。
-- AUC：`pROC::roc(te$label, predict(fit_glm, te, type="prob")[,1])` 后 `auc()`。
-- varImp 对照真值：gene1–3 排名靠前说明重要性排序与真值一致；排名乱先查泄漏。
+- 分层划分：`set.seed(2030); idx <- createDataPartition(d$label, p = 0.70, list = FALSE)`，测试集应有 24 例，两组各 12 例。
+- 同一批折：`set.seed(2030); folds <- createFolds(tr$label, k = 5, returnTrain = TRUE)` 写进 `trainControl(index = folds)`，两个模型的 `train()` 之前都 `set.seed(2030)`。
+- 概率与 AUC：`predict(fit, te, type = "prob")[, "case"]` 取 case 概率，再套概念四的 `auc()` 函数。
+- 交叉验证 SD：`sd(fit_glm$resample$ROC)` 与 `sd(fit_rf$resample$ROC)`，别用测试集的 24 例去估 SD。
+- varImp：`varImp(fit_rf, scale = TRUE)$importance` 的 `Overall` 列，排序后看 gene1–gene3 的位置。
+
 </details>
 
 **验收标准**
 
-- [ ] 端到端链路齐（划分/两模型/测试预测）；glmnet 测试准确率 = `r round(mean(pr_glm == te$label), 2)`、rf = `r round(mean(pr_rf == te$label), 2)`（同 seed ±0.1）；
-- [ ] 混淆矩阵 ×2 + 灵敏度/特异度 + AUC（记录数值）；
-- [ ] varImp 图有 fig-alt 且与真值对照写结论；
-- [ ] 报告段五件套齐 + 谦逊语气（差距 vs SD 论证）；`results-l30.qmd` 渲染提交。
+- [ ] 划分：训练 `r nrow(tr_p)` 例、测试 `r nrow(te_p)` 例（case `r sum(te_p$label == "case")`、control `r sum(te_p$label == "control")`）；
+- [ ] 同一 `trainControl` 训练两模型；glmnet 最优 CV ROC = `r sprintf("%.2f", max(glm_p$results$ROC))`（SD `r sprintf("%.2f", sd(glm_p$resample$ROC))`），rf 最优 CV ROC = `r sprintf("%.2f", max(rf_p$results$ROC))`（SD `r sprintf("%.2f", sd(rf_p$resample$ROC))`）；
+- [ ] 测试集：glmnet 准确率 `r sprintf("%.2f", mean(prac_pred_glm == te_p$label))`、灵敏度 `r sprintf("%.2f", prac_cm_glm$byClass[["Sensitivity"]])`（特异度 `r sprintf("%.2f", prac_cm_glm$byClass[["Specificity"]])`）、AUC `r sprintf("%.2f", auc(te_p$label == "case", prac_prob_glm))`；rf 准确率 `r sprintf("%.2f", mean(prac_pred_rf == te_p$label))`、灵敏度 `r sprintf("%.2f", prac_cm_rf$byClass[["Sensitivity"]])`（特异度 `r sprintf("%.2f", prac_cm_rf$byClass[["Specificity"]])`）、AUC `r sprintf("%.2f", auc(te_p$label == "case", prac_prob_rf))`；
+- [ ] varImp 图有 `fig-alt`，写出 gene1–gene3 在 `Overall` 中的名次（参考：`r paste(prac_vi$gene[1:5], collapse = "、")` 居前）并说明 gene2 与噪声的关系；
+- [ ] 解释段五件套齐，比较结论明确写出「差距是否超出噪声带」，并给出至少一条局限与一条下一步。
 
-**自检清单**：两模型同一 trainControl 吗？测试集碰了一次吗？比较结论过 SD 吗？
+**自检清单**：两个模型是同一批折吗？测试集只碰了一次吗？准确率、灵敏度、特异度、AUC 的定义写对了吗？比较结论有没有拿 SD 或置信区间说话？varImp 的名次与真值对照了吗？
 
-**当堂交付物**：`results-l30.qmd`（链路 + 性能表 + varImp + 报告段）。
+**当堂交付物**：`results-l30.qmd` 渲染的 HTML，含性能表（两模型 × 指标，附 CV SD）、varImp 图与解释段。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-:::
-
+**提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「λ 越小模型越准」**。为什么错：λ→∞ 欠拟合、λ→0 过拟合；「准」只对训练集成立（来源：S29 U 形曲线的正则化版）。**正确理解**：λ 由 CV 选（λ.min/λ.1se），报告选哪个及理由。诊断题：λ.min 与 λ.1se 的测试表现差 0.03——选谁？为什么两可？
-2. **「随机森林不需要调参也不用标准化」**。为什么错：树对单调变换不敏感（免标准化 ✓）但 mtry/ntree 影响明显；「免调参」误解会让 OOB 虚高（来源：randomForest 文档）。**正确理解**：tuneLength 扫 mtry；树模型免标准化但免不了调参。诊断题：mtry=30（全特征）与 mtry=√30 的 OOB 差距说明什么？
-3. **「两个模型测试分差 0.05，森林胜出」**。为什么错：n_test=20 的准确率 SD ≈ ±0.1，差距在噪声带内——比较结论需要 SD/CI 论证（来源：S29 指标纪律）。**正确理解**：并列报告 + 「差距不超出噪声带」的表述。诊断题：如何让比较更有力？（重复划分/更多样本——诚实地说。）
-4. **「caret 的 trainControl 全默认就行」**。为什么错：默认不做分层抽样、不平衡数据 CV 折内比例失衡；classProbs 不开时部分模型设置算不了概率，AUC 会报错——本例 glmnet/rf 恰好不依赖它（来源：caret 文档）。**正确理解**：trainControl 里 sampling/selectionFunction 按需配置；配置本身就是报告的一部分。诊断题：case:control = 9:1 时 5 折 CV 不分层会怎样？
+1. **误区：λ 越小，模型越准。** 为什么错：λ 减小让模型在训练集上拟合得更好，验证偏差却先降后升。本讲数据里 λ 从 0.0535 再往小走到 0.000041，10 折验证偏差从 1.245 升到 5.66（依据：本讲示例与 @fig-l30-cv-curve 的实测）。正确理解：λ 由交叉验证选，报告里写明用了 λ.min 还是 λ.1se 以及理由。诊断题：同事说「我用了 λ = 0.001，训练集 AUC 0.99」，这句话少了什么？
+2. **误区：随机森林不用调参也不用标准化，所以省事。** 为什么错：树对单调变换不敏感，省掉的是标准化；mtry 与 ntree 仍要选。本数据默认 mtry = 5 的 OOB 误差 33.33%，caret 把 mtry 调到 16 后 5 折 CV ROC 为 0.739（依据：概念二、三的实测输出）。正确理解：树模型免标准化，不免调参；调参结果要用同一批折和测试集验证。诊断题：mtry 等于特征总数（30）时，随机森林和装袋（bagging）还有什么区别？
+3. **误区：交叉验证第一名就是最终赢家。** 为什么错：本讲 5 折 CV 里 glmnet 的 ROC 0.806 高于 rf 的 0.739，测试集上 glmnet 准确率 0.50、AUC 0.54，反而低于 rf 的 0.65 与 0.71；两边差 0.067 与 0.15，都小于各自的 5 折 SD（0.136、0.149）与 n = 20 的置信区间宽度（依据：概念四示例的实测）。正确理解：模型比较要并列报告 CV 与测试指标，写明 SD 与置信区间，差距在噪声带内就照实说「无法区分」。诊断题：如果一定要分出高下，下一步该增加样本量、重复划分，还是换一批测试集？各自代价是什么？
+4. **误区：测试集分数不好，可以回头改模型。** 为什么错：测试集一旦参与模型选择，它给出的分数就带上了选择的乐观偏差，不再是泛化估计（依据：S29 的评估纪律与概念四的边界）。正确理解：调参和选模型只用训练集里的交叉验证，测试集只在所有决定做完之后用一次；需要无偏估计时用嵌套交叉验证。诊断题：同一份 20 例测试集被用来比较 50 个模型、挑出最好的一个，报出来的准确率会偏高还是偏低？为什么？
 
 ## 小结
 
-- glmnet：λ 滑块 + CV 选型；LASSO 稀疏、岭稳共线。
-- 随机森林：树投票抓非线性；varImp 可检查；免标准化不免调参。
-- caret 统一指挥：同折同预处理才可比。
-- 比较三原则 + 谦逊语气（差距 vs SD）。
-- 报告五件套（划分/指标/变量/局限/下一步）。
+1. 正则化在拟合目标里加系数惩罚，λ 由交叉验证选：λ.min 让验证偏差最小，λ.1se 在一个标准误的范围内选系数最少的模型。
+2. LASSO 的 L1 惩罚把部分系数压到正好为零，适合做短名单；岭回归的 L2 惩罚把系数均匀压小，30 个系数全留，验证偏差略低但模型更难解释。
+3. 随机森林用自助抽样和节点随机选特征把树去相关，靠投票抓非线性；OOB 误差是内建的近似交叉验证，便于自检，却不能替代测试集；变量重要性要对照真值读。
+4. caret 用同一个 `trainControl` 和同一批折训练两个模型，比较才公平；预处理必须在折内做，测试集只碰一次。
+5. 小样本里的模型差距要先放进噪声带：并列报告交叉验证与测试指标，附标准差或置信区间，再写口径、变量、局限与下一步。
 
 ## 自测
 
-1. λ 的两个极端各对应什么？λ.1se 与 λ.min 怎么选？
-2. 随机森林的 OOB 是什么？能替代测试集吗？
-3. 公平比较的最低三要求？
-4. varImp 与真值对照的意义是什么？
-5. trainControl 两个必须检查的配置？
+1. 本讲数据里 `lambda.min` 与 `lambda.1se` 各留下多少个非零系数？1SE 规则的阈值是多少？
+2. 岭回归（alpha = 0）与 LASSO（alpha = 1）在 30 个特征上的非零系数个数有什么区别？各自的适用场合是什么？
+3. 随机森林的 OOB 误差是什么？为什么 33.33% 的 OOB 误差不能让你省掉测试集？
+4. 20 个测试样本上，一个模型准确率 0.65、另一个 0.50，各自的 95% 置信区间大约是多少？能下「前者更好」的结论吗？
+5. 一个模型的预测概率算出 AUC = 0.54，灵敏度 0.30、特异度 0.70，这说明什么？如果只看准确率 0.50 会漏掉什么？
 
-::: {.details}
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. λ→∞ 全系数归 0（欠拟合）、λ→0 普通回归（过拟合）；λ.1se 更简约（1SE 内选最简模型），性能敏感场景用 λ.min——报告注明。
-2. OOB = 每棵树的袋外样本误差（免费内建 CV）；不能替代测试集——测试集仍是唯一终审。
-3. 同一划分、同一 CV 折、同一预处理口径。
-4. 检查变量重要性排序是否与真值一致（信号基因是否靠前）；排名乱先查泄漏。
-5. 分层抽样（sampling/classProbs）与 CV 折数；方法选择（method=）与 tuneLength 记录。
+1. `lambda.min` 留 12 个，`lambda.1se` 留 1 个（gene1）。阈值是验证偏差最小值加它的标准误：最小偏差 1.245，`cvup` 在最小处约 1.33；`lambda.1se` 模型的验证偏差 1.329，刚好在阈值之下。
+2. 岭回归 30 个系数全部非零（被压小但不归零），LASSO 在 `lambda.min` 下留 12 个、在 `lambda.1se` 下留 1 个。要预测精度、特征高度相关用岭回归稳；要候选变量短名单用 LASSO。
+3. OOB 是每个训练样本只用没见过它的树预测得到的误差（约 37% 的袋外样本）。它用的是同一份训练数据，且可以被用来挑模型；一旦拿 OOB 反复选择，它就不再是无偏估计。测试集才是只碰一次的最终裁判。
+4. 0.65 的区间约 [0.41, 0.85]，0.50 的约 [0.27, 0.73]，大幅重叠。不能下结论：0.15 的差距完全落在 20 例样本的抽样波动里，报告应写「无法区分」。
+5. AUC 0.54 表示排序能力几乎等于随机猜，0.50 的准确率正是「一半对一半错」；灵敏度 0.30 说明 10 个 case 里只抓到 3 个，特异度 0.70 说明 10 个 control 里判对 7 个，模型偏向把样本判成 control。只看准确率会以为它「不比随机差多少」，看不出这种偏向。
+
 </details>
-
-:::
 
 ## 延伸阅读
 
-- **必读** glmnet vignette「Regularized logistic regression」（约 40 分钟）
-- **选读** caret「Train Models」官方页（约 30 分钟）
-- **选读** 本仓库 [S29 讲义](lecture-29-ml-foundations.qmd)—— 纪律底座
-- **中文替代** 《R语言实战》机器学习相关章（版次待核实）对应节（约 30 分钟）
+- **必读** @tibshirani1996lasso 的 LASSO 原文（约 30 分钟）：惩罚项与稀疏解的来源，读摘要与第 1–2 节即可。
+- **选读** @hoerl1970ridge 与 @breiman2001random 的原始论文（各约 25 分钟）：岭回归的偏差换方差、随机森林的 bagging 与 OOB 设计。
+- **必读** `?cv.glmnet`、`?randomForest`、`?train` 三个帮助页（约 20 分钟）：把 `lambda.1se`、`mtry`、`trainControl` 的参数说明读一遍。
+- **选读** @dtu22100r4bds 课程材料中关于分组作业与 AI 使用声明的页面（约 15 分钟）：A2 Track E 的项目组织可作参照。
+- **中文替代** @bookbioinfo2026《在 AI 时代写给每一位的生信入门书》中机器学习与模型评估相关章节（在线浏览，约 30 分钟）。
+- **选读** 本仓库 S29 讲义（lecture-29-ml-foundations.qmd）（约 20 分钟）：训练/验证/测试三分与数据泄漏的纪律，是本讲的地基。
 
 ---
 

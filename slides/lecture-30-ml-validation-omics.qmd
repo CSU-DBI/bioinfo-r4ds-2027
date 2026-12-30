@@ -4,98 +4,331 @@ subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 30
 ---
 
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+## 今天要带走的三件事
+
+- 给定 30 个特征的数据，用 glmnet 拟合岭回归与 LASSO，读懂 λ.min 与 λ.1se
+- 用 randomForest 与 caret 同折训练、调参、评估，读懂 OOB 与变量重要性
+- 把两个模型的差距放进噪声带里比较，写出一份规范报告
+
+::: notes
+开场 1 分钟，念完三条就够。提问：这三条里，哪一条你现在最没把握？记住它，下课前再回头看。今天的数据真值已知，等会儿要对答案。
+:::
+
 # 开场
 
-## 真值已知的数据 + 端到端地图
-
-- `omics_ml.csv`：80 样本 × 30 特征——3 个真信号基因埋在 27 个噪声里
-- 端到端：划分 → 折内预处理 → CV 调参 → 测试评估 → 模型比较
-- caret 统一指挥：同一 trainControl 才可比
-
 ::: notes
-「真值已知」开卷设计第三弹：varImp 对照 gene1–3 检查模型眼睛。先声明比较结论的谦逊语气要求——差距要过噪声带。
+从一份真值已知的数据切入，先不急着讲模型。提问：只有 3 个基因真有差异，模型找得出来吗？
 :::
 
-# 概念一 · glmnet 与 λ
+## 80 个样本，3 个信号基因，27 个噪声
 
-## 情境与直觉
-
-- 3 信号 + 27 噪声：普通回归在噪声上浪费系数（S14 共线的正则化解）
-- λ 滑块：0 → 普通回归；∞ → 全零。LASSO 压成正好 0，岭只压小
-- λ 用 CV 选：λ.min（性能）vs λ.1se（简约）
+- `data/omics_ml.csv`：80 例（40 case / 40 control），30 个基因
+- 真信号：gene1、gene2、gene3；其余 27 个是标准正态噪声
+- 单基因 AUC：0.76、0.69、0.67
+- 今天：划分 → CV 调参 → 测试评估 → 模型比较
 
 ::: notes
-cv.glmnet 的 λ.min/λ.1se 双竖线图一句话判读。coef 查非零个数——LASSO 自带筛选是它对 p≫n 的回应。
+先让全班猜单基因 AUC 有多少，再给 0.76、0.69、0.67。提问：如果只让你选一个基因，你会选哪个？告诉学生这份数据的真值写在 Make 脚本里，随机森林的重要性排序可以对照真值检查。
 :::
 
-# 概念二 · 随机森林与 caret
-
-## 情境与直觉
-
-- 树投票抓非线性与交互；OOB = 免费内建 CV（不能替代测试集）
-- caret 统一接口：同折同预处理 → 公平比较的最低要求
-- varImp 可检查「模型眼睛」（对照真值）
+# 概念 1 · 正则化回归：岭、LASSO 与 λ
 
 ::: notes
-免标准化但免不了调参（mtry/ntree）。讲义 varImp 图：gene1–3 居前 = 眼睛干净。
+10 分钟。先看普通 logistic 在这份数据上的麻烦，再引入惩罚项。提问：30 个基因、60 个训练样本，参数个数是多少？
 :::
 
-# 概念三 · 比较纪律与报告
+## 情境与直觉：30 个特征，只有 3 个真信号
 
-## 比较三原则
-
-- 同一划分、同一 CV 折、同一预处理
-- 测试分差要过噪声带（n=20 → SD≈0.1）
-- 报告五件套：划分/指标/变量/局限/下一步
+- 30 个基因全进 logistic：60 个训练样本估 31 个参数
+- λ 旋钮：0 = 普通回归；很大 = 全部系数归零
+- L1（LASSO）压到正好 0；L2（岭）只压小
+- λ 由交叉验证选：lambda.min 对 lambda.1se
 
 ::: notes
-「分差 0.05 就宣布森林胜出」当堂击破——S29 指标纪律延续。混杂调整（知晓级）：按供体切分比随机切诚实。
+提问：为什么噪声基因的系数换一批样本就变了？几何直觉：L1 菱形有尖角，容易撞到坐标轴上；L2 是圆。让学生用一句话说出 LASSO 与岭的区别——一个做筛选，一个只收缩。
+:::
+
+## 示例：cv.glmnet 选出的两个 λ
+
+```r
+library(glmnet)
+d <- read.csv("data/omics_ml.csv")
+d$label <- factor(d$label, levels = c("control", "case"))
+set.seed(2027)
+idx <- caret::createDataPartition(d$label, p = 0.75, list = FALSE)
+tr <- d[idx, ]
+x_tr <- as.matrix(tr[, 1:30])
+set.seed(2027)
+cvfit <- cv.glmnet(x_tr, tr$label, family = "binomial", alpha = 1)
+c(nz_min = sum(coef(cvfit, s = "lambda.min")[-1, 1] != 0),
+  nz_1se = sum(coef(cvfit, s = "lambda.1se")[-1, 1] != 0))
+```
+
+- 输出：lambda.min 0.0535 → 12 个非零；lambda.1se 0.149 → 1 个（gene1）
+- 12 个非零里有 9 个是 noise 基因
+
+::: notes
+先让学生猜 lambda.1se 会留几个再跑。提问：1SE 规则为什么愿意只留 1 个基因？——简约与性能的权衡。提示下一页的坑：glmnet 把因子的第二个水平当作事件，所以开头先写 factor(levels = c("control", "case"))。
+:::
+
+## 边界与当堂检测：λ.min 还是 λ.1se
+
+**Q1** `lambda.min` 与 `lambda.1se` 各留几个非零系数？
+
+**Q2** `label` 水平按字母排成 case、control，`p > 0.5` 代表什么？
+
+**Q3** λ 从 0.054 再调小，验证偏差会升还是降？
+
+::: notes
+答案：Q1 是 12 个与 1 个；Q2 模型算的是 P(control)，正类反了，准确率会整个颠倒；Q3 升高，本数据升到 5.66（过拟合）。边界三条：因子第二水平为事件、默认 standardize = TRUE、弱信号时 lambda.1se 可能选出空模型。三题答对再进入下一节。提问：因子第二个水平若不是事件，准确率会怎样？
+:::
+
+# 概念 2 · 随机森林：树投票与变量重要性
+
+::: notes
+10 分钟。树模型怎么抓非线性，以及怎么用真值对答案。提问：一棵很深的树有什么毛病？
+:::
+
+## 情境与直觉：多棵树为什么要「去相关」
+
+- 单棵树方差大：换一批样本，树结构面目全非
+- Bootstrap 抽 60 个样本 + 每个节点随机挑 mtry 个特征
+- 树之间犯错不同，500 棵树投票把怪错误平均掉
+- OOB：每棵树约 37% 样本没被用，天然的内建验证
+
+::: notes
+提问：bootstrap 和随机选特征分别解决了什么问题？——样本扰动与特征扰动让树去相关。强调 OOB 是免费的近似交叉验证，不是测试集。让学生猜 OOB 误差会不会低于 20%。
+:::
+
+## 示例：默认随机森林的 OOB 误差
+
+```r
+library(randomForest)
+set.seed(2027)
+rf_raw <- randomForest(x = tr[, 1:30], y = tr$label, ntree = 500)
+rf_raw
+imp <- importance(rf_raw, type = 2)[, 1]
+head(sort(imp, decreasing = TRUE), 5)
+```
+
+- OOB 误差 33.33%（准确率 66.7%）；mtry = 5，ntree = 500
+- 5 折 CV 把 mtry 调到 16 后，CV ROC = 0.739
+- 重要性前 5：gene1 3.34，gene3 1.77，gene2 1.76，noise9 1.50，noise6 1.43
+
+::: notes
+揭晓 OOB 33.33%；提问：mtry 默认值 5 从哪来？——floor(sqrt(30))。OOB 准确率 66.7% 与测试集的 65% 持平，说明信号确实弱。提问：重要性第 4 名是谁？——noise9，下一页的图看得更清楚。
+:::
+
+## 变量重要性要对照真值读
+
+```{r}
+#| echo: false
+#| fig-alt: "随机森林变量重要性前 8 条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后噪声 noise9 1.50、noise6 1.43、noise25 1.31、noise17 1.31、noise5 1.16"
+#| fig-width: 8
+#| fig-height: 2.4
+library(randomForest)
+library(ggplot2)
+d <- read.csv("data/omics_ml.csv")
+d$label <- factor(d$label, levels = c("control", "case"))
+set.seed(2027)
+idx <- caret::createDataPartition(d$label, p = 0.75, list = FALSE)
+tr <- d[idx, ]
+set.seed(2027)
+rf <- randomForest(x = tr[, 1:30], y = tr$label, ntree = 500)
+imp <- importance(rf, type = 2)[, 1]
+tb <- data.frame(gene = names(imp), gini = as.numeric(imp))
+tb <- tb[order(-tb$gini), ][1:8, ]
+tb$type <- ifelse(grepl("^gene", tb$gene), "真信号", "噪声")
+tb$gene <- factor(tb$gene, levels = rev(tb$gene))
+ggplot(tb, aes(gini, gene, fill = type)) +
+  geom_col(width = 0.68) +
+  geom_text(aes(label = sprintf("%.2f", gini)), hjust = -0.2, size = 3) +
+  scale_fill_manual(values = c("真信号" = "#8a1c2b", "噪声" = "#8a9a98")) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.18))) +
+  labs(x = "MeanDecreaseGini", y = NULL, fill = "特征",
+       subtitle = "真信号 gene1–3 居前，gene2 只比 noise9 高 0.26") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
+::: notes
+提问：图上第 4 名是谁？——noise9。弱信号下 gene2 与噪声几乎并排，换一个种子它可能掉队。强调「真信号排在前面」不等于「每个真信号都稳」，排名要对照真值读，不能照单全收，这也是课堂实践里要自己复现的现象。
+:::
+
+## 当堂检测：OOB 与重要性
+
+**Q1** OOB 误差 33.33% 说明准确率多少？能替代测试集吗？
+
+**Q2** mtry 等于 30 时，随机森林还和 bagging 有什么区别？
+
+**Q3** gene2 的重要性 1.76，noise9 是 1.50，能说 gene2 一定比噪声重要吗？
+
+::: notes
+答案：Q1 准确率 66.7%，不能替代测试集，OOB 用来自检和选模型，测试集只碰一次；Q2 没有区别，每个节点都看全部特征；Q3 不能，差 0.26 在弱信号里很小，换种子可能反转。提问：OOB 误差这么高，是不是就不该用随机森林？
+:::
+
+# 概念 3 · caret 统一工作流：同一把尺子
+
+::: notes
+5 分钟。两种模型要在同一把尺子上比。提问：如果不指定折，两次 train() 抽到的折一样吗？
+:::
+
+## 示例：同一批折上训练两个模型
+
+```r
+library(caret)
+set.seed(2027)
+folds <- createFolds(tr$label, k = 5, returnTrain = TRUE)
+ctrl <- trainControl(method = "cv", number = 5, index = folds,
+                     classProbs = TRUE, summaryFunction = twoClassSummary,
+                     savePredictions = "final")
+set.seed(2027)
+fit_glm <- train(label ~ ., data = tr, method = "glmnet",
+                 trControl = ctrl, tuneLength = 5, metric = "ROC")
+set.seed(2027)
+fit_rf <- train(label ~ ., data = tr, method = "rf",
+                trControl = ctrl, tuneLength = 3, metric = "ROC", ntree = 500)
+```
+
+- 输出：glmnet best alpha 0.325、lambda 0.102；rf best mtry 16
+- 5 折 CV ROC：glmnet 0.806（SD 0.136）｜ rf 0.739（SD 0.149）
+
+::: notes
+提问：为什么两个模型要用同一个 index？——同一批折、同一批训练样本才可比。注意 caret 的 glmnet 默认同时调 alpha 与 lambda（25 组网格），这里选中的是弹性网不是纯 LASSO。CV ROC 的 SD 下一节会派上用场。
+:::
+
+## 边界：统一尺子不会自动公平
+
+- trainControl 默认 method = "boot"（25 次）；要 CV 得写 method = "cv", number = 5
+- classProbs = TRUE + twoClassSummary 才能算 ROC 与 AUC
+- 预处理必须放进 preProcess、在折内做，否则泄漏
+- index = folds：同一批折，两个模型才可比
+
+::: notes
+提问：先在全数据上标准化再做交叉验证，分数会高估还是低估？——高估，验证折的信息漏进了训练。这四条都是报告里要交代的口径，不是可有可无的细节。
+:::
+
+# 概念 4 · 模型比较与泛化评估
+
+::: notes
+15 分钟，本讲的重头戏：把差距放进噪声带。先让学生投票：CV 第一名 glmnet 和测试第一名 rf，信谁？
+:::
+
+## 情境与直觉：CV 第一名为什么在测试集翻车
+
+- 5 折 CV ROC：glmnet 0.806 ｜ rf 0.739（差 0.067）
+- 测试集（n = 20）：glmnet 准确率 0.50、AUC 0.54；rf 0.65、0.71
+- n = 20 准确率 0.65 的 SE ≈ 0.11，95% CI [0.41, 0.85]
+- 准确率 0.50 的 CI [0.27, 0.73]；5 折 ROC SD 0.136 / 0.149
+- 差距都在噪声带内，先别选边
+
+::: notes
+提问：CV 说 glmnet 好、测试说 rf 好，你信谁？——先看噪声带。让学生用 0.65 × 0.35 ÷ 20 开方算 SE，约 0.11。再问：如果测试集有 200 例，0.15 的差距还含糊吗？——CI 缩窄，结论会稳得多。
+:::
+
+## 指标：混淆矩阵、灵敏度、特异度、AUC
+
+- 准确率 = (TP + TN) / 全部
+- 灵敏度 = TP / (TP + FN)；特异度 = TN / (TN + FP)
+- AUC = 正例得分高于负例得分的概率（秩公式）
+- AUC 0.5 = 随机猜；1.0 = 完美排序
+- 报告五件套：口径 / 指标 / 变量 / 局限 / 下一步
+
+::: notes
+提问：case 只占 10% 时，全部判 control 的准确率是多少？——0.90，但灵敏度是 0，所以准确率要配灵敏度、特异度一起看。AUC 用秩公式就能手算，不必依赖额外包。
+:::
+
+## 示例：两个模型的性能表
+
+| 指标 | glmnet | rf |
+|---|---|---|
+| 灵敏度 / 特异度 | 0.30 / 0.70 | 0.60 / 0.70 |
+| 准确率 / AUC | 0.50 / 0.54 | 0.65 / 0.71 |
+| 结论 | 无法区分 | 差距在噪声带内 |
+
+::: notes
+让学生自己读混淆矩阵：glmnet 把 10 个 case 只抓了 3 个。提问：glmnet 特异度 0.70 不低，为什么准确率只有 0.50？——灵敏度拖后腿。汇报句要写「无法区分」，不能写「rf 胜出」。
+:::
+
+## 边界：单一划分、测试集复用与分组结构
+
+- 测试集只碰一次；看了再改 = 第二个验证集
+- 更稳：嵌套交叉验证（外层估性能，内层调参）
+- 样本不独立（同供体多份 / 批次）→ 按供体或批次分组切分
+- n = 20 只能分辨很大的差别；报告要附 CI
+
+::: notes
+提问：先把测试集看 5 次再选模型，报出的准确率偏高还是偏低？——偏高，带乐观偏差。组学里供体、批次都是分组切分的线索，随机切分会让同一供体同时出现在训练与测试。
+:::
+
+## 当堂检测：差距过噪声带了吗？
+
+**Q1** glmnet CV ROC 0.806、rf 0.739，差 0.067，超过 5 折 SD 了吗？
+
+**Q2** 测试准确率 0.50 与 0.65 的 95% CI 重叠，报告怎么写结论？
+
+**Q3** 想让 0.15 的差距站得住，最直接的办法是什么？
+
+::: notes
+答案：Q1 没有，5 折 SD 是 0.136 与 0.149；Q2 写「两者在本数据上无法区分，rf 测试集略高，样本量不足以分出高下」；Q3 增加样本量（或重复划分并报告 CI），不是换种子挑好看的结果。提问：如果只报测试 AUC 0.71，读者会误解什么？
 :::
 
 # 课堂实践
 
+::: notes
+进入 40 分钟正式上机，投屏计时器。题干细节看讲义，这里只给任务卡与验收标准。
+:::
+
 ## 任务卡：端到端性能报告（40′）
 
-1. **端到端**（15′）：分层划分 → glmnet/rf（同 trainControl）→ 测试预测
-2. **性能表**（13′）：混淆矩阵 ×2 + 灵敏度/特异度/AUC + varImp 对照真值
-3. **报告段**（12′）：口径声明 + 指标含 SD + 谦逊比较 + 局限
+**数据** `data/omics_ml.csv`（80 例 × 30 基因）　**文件** `results-l30.qmd`
+
+- 种子换 `set.seed(2030)`，训练/测试 70/30（56 / 24 例）
+- 第 1 步（15′）：同一 trainControl 训练 glmnet 与 rf
+- 第 2 步（13′）：混淆矩阵、灵敏度、特异度、准确率、AUC + varImp 图
+- 第 3 步（12′）：解释段 5–6 句（口径、指标、结论、变量、局限）
 
 ::: notes
-计时 15/13/12。验收：两模型准确率（同 seed 行内值 0.65/0.70 ±0.1）、AUC、varImp 与真值对照。Quarto 渲染——A2 Track E 全流程预演完成。
+计时 15/13/12。提问：测试集 24 例里 case 与 control 各多少？——12 与 12，分层划分保证了。巡视重点：两个模型是不是同一批折，有没有用测试集调参。
 :::
 
-## 提交说明
+## 验收标准与提示
 
-- 交付：`results-l30.qmd`（链路 + 性能表 + varImp + 报告段），课内提交
-- 自检清单：同 trainControl 吗？测试只碰一次吗？比较过 SD 吗？
-- 补交规则见考核总览
+- 划分 56 / 24；CV ROC：glmnet 0.75（SD 0.03）｜ rf 0.73（SD 0.16）
+- 测试：glmnet 准确率 0.58、AUC 0.55；rf 准确率 0.67、AUC 0.68
+- varImp 前 5：gene1、gene3、noise19、noise12、gene2；gene2 掉到第 5
+- 必须写：差距是否超出噪声带 + 一条局限 + 一条下一步
 
 ::: notes
-口播预告：S31 综合案例工作坊——A2 中期检查（每组 1 人代码抽查 + 进展图）。
+先自查再对答案。提示：用 `sd(fit_glm$resample$ROC)` 拿交叉验证 SD，不要用测试集估。微实践答案：lambda.min 的 12 个非零系数里 9 个是 noise，弱信号下 LASSO 的名单不能直接当结论。提问：为什么不能用测试集估计 SD？
 :::
 
-# 小结
+## 五句话带走
 
-## 五点小结
-
-- λ 滑块 + CV 选型；LASSO 稀疏、岭稳共线
-- 森林抓非线性；varImp 可检查；免标准化不免调参
-- caret 统一指挥；同折同预处理才可比
-- 比较过噪声带；语气谦逊
-- 报告五件套 = Track E 模板
+1. λ 是惩罚旋钮，CV 选 lambda.min 或 lambda.1se；LASSO 稀疏，岭稳共线
+2. 随机森林靠去相关的树投票；OOB 自检，不能代替测试集
+3. caret 同折同预处理才可比；预处理在折内做
+4. 小样本比较先看噪声带：CV SD 与 CI 并排报
+5. 报告五件套：口径、指标、变量、局限、下一步
 
 ::: notes
-齐读 30 秒。预习卡：R4BDS 项目指南 + 期末时间线，带一个问题——「你的项目数据从哪来」。
+带全班齐读 30 秒。提问：五句话里哪一句你还没把握？请一位同学说，课后到页面底部的讨论区提问。指到讲义的 5 道自测题作为课后任务。
 :::
 
 ## 下一讲预告
 
-**第 31 讲 · 综合案例分析与项目工作坊**
+**第 31 讲 · 综合案例分析与项目工作坊**（45′ 讲授 + 45′ 上机）
 
-- 完整工作流串联（S20–S30 的工具总装）
+- S20–S30 的工具总装：从原始数据到完整报告
 - A2 中期检查：每组 1 人代码抽查 + 1 张进展图
-- 数据/方法/结论一致性的审核清单
+- 数据、方法、结论一致性的审核清单
 
 ::: notes
-预告 30 秒。A2 冲刺开始——中期检查表今日发放，S32 汇报倒计时。
+预告 30 秒。提问：你的 A2 项目现在缺哪一块——数据、方法还是结论？S31 中期检查前补齐，S32 汇报倒计时。
 :::
