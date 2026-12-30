@@ -53,12 +53,12 @@ lang: zh
 ## 90 分钟的一堂课
 
 <div class="time-budget" role="img" aria-label="90 分钟课堂时间条：开场 5 分钟，概念讲授约 25–45 分钟，微实践 5 分钟，当堂实践 30–45 分钟，小结 5 分钟；实践合计 30–45 分钟">
-  <div class="time-budget__lecture" style="flex: 5;">开场 5′</div>
+  <div class="time-budget__lecture" style="flex: 5;" title="开场 5′">5′</div>
   <div class="time-budget__lecture" style="flex: 25;">概念讲授</div>
-  <div class="time-budget__practice" style="flex: 5;">微实践 5′</div>
+  <div class="time-budget__practice" style="flex: 5;" title="微实践 5′">微</div>
   <div class="time-budget__lecture" style="flex: 15;">概念讲授</div>
   <div class="time-budget__practice" style="flex: 35;">当堂实践 30–45′</div>
-  <div class="time-budget__lecture" style="flex: 5;">小结 5′</div>
+  <div class="time-budget__lecture" style="flex: 5;" title="小结 5′">5′</div>
 </div>
 
 文本等价物：**讲授约 45–60 分钟**（开场、概念、小结），**实践 30–45 分钟**（微实践 + 当堂实践，占 30%–50%；S32 为 90 分钟全实践）。每次课的精确预算见[课程地图](schedule.qmd)。

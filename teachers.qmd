@@ -9,7 +9,7 @@ description: "四位主讲教师的职称、研究方向与课程分工；信息
 课程组四位教师同属生物医学信息学系。信息以中南大学教师主页（faculty.csu.edu.cn）为主、学院官网为辅，由 `_data/teachers.yml` 数据文件驱动本页——更新信息只需改该文件并重新渲染（维护手册见[运维页](ops.qmd#教师页维护)）。
 
 ```{r}
-#| label: tbl-teachers
+#| label: teachers-grid
 #| results: asis
 #| echo: false
 suppressPackageStartupMessages(library(yaml))
