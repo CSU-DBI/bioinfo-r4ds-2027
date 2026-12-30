@@ -9,6 +9,7 @@ project:
     - "!docs/**"        # 规划/设计文档仅存于仓库，不发布到课程网站
     - "!data-raw/**"    # 数据预处理脚本不渲染
     - "!book/**"       # 书籍子项目有自己的渲染管线
+    - "!teaching-slides/**"  # 教师授课版课件目录（二进制归档，teaching-slides.qmd 负责展示）
     - "!/templates/**"  # 根目录脚手架模板不渲染（assignments/templates 是作业模板页，照常渲染）
 
 website:
@@ -73,6 +74,8 @@ website:
             file: ai-policy.qmd
           - text: 运维手册（教师）
             file: ops.qmd
+      - text: 授课课件
+        file: teaching-slides.qmd
       - text: 教学团队
         file: teachers.qmd
       - text: 资源

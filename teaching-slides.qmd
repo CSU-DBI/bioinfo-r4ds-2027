@@ -1,0 +1,61 @@
+---
+title: "授课课件"
+subtitle: "教师实际上课使用的课件归档（课堂微调终稿）"
+description: "各讲的教师授课版课件下载：PPTX 或 PDF，按讲次与教师归档"
+---
+
+# 两个版本的关系
+
+| 版本 | 来源 | 适合谁 |
+|---|---|---|
+| **自动生成版** | 讲义 qmd 源自动渲染（每讲页面的「下载本讲 PPTX」按钮） | 复习对照讲义用——与网站文字完全同步 |
+| **授课版**（本页） | 教师上课实际使用的课堂微调终稿，课后归档 | 复习「课堂上实际讲了什么」——含教师现场增补 |
+
+两版内容 95% 重合；授课版可能含教师现场补充的例子或删减。归档由教师课后自行提交，以下列表按讲次自动生成。
+
+# 课件列表
+
+```{r}
+#| label: teaching-slides-list
+#| results: asis
+#| echo: false
+d <- "teaching-slides"
+files <- if (dir.exists(d)) sort(list.files(d, pattern = "\\.(pptx|pdf)$", ignore.case = TRUE)) else character(0)
+
+if (length(files) == 0) {
+  cat('<div class="callout callout-style-simple callout-note"><div class="callout-body"><p>',
+      '开课后逐讲归档——第一讲上课后这里会出现对应条目。',
+      '</p></div></div>')
+} else {
+  # 解析 L{NN}-{教师}.{ext}；不合规文件名仍列出但标注
+  parse_one <- function(f) {
+    m <- regmatches(f, regexec("^L(\\d{2})-([^.]*)\\.(pptx|pdf)$", f, ignore.case = TRUE))[[1]]
+    if (length(m) == 4) c(m[2], m[3], m[4]) else c(NA, f, tolower(tools::file_ext(f)))
+  }
+  parsed <- t(vapply(files, parse_one, character(3)))
+  ord <- order(as.integer(parsed[, 1]), na.last = TRUE)
+  rows <- vapply(ord, function(i) {
+    n <- parsed[i, 1]; teacher <- parsed[i, 2]; ext <- parsed[i, 3]
+    f <- files[i]
+    label <- if (is.na(n)) f else paste0("第 ", as.integer(n), " 讲 · ", teacher)
+    fmt <- ifelse(ext == "pdf", "PDF", "PPTX")
+    size <- format(file.size(file.path(d, f)) / 1024^2, digits = 2, nsmall = 1)
+    sprintf('<tr><td><a href="teaching-slides/%s">%s</a></td><td>%s</td><td class="text-nowrap">%s MB</td><td>%s</td></tr>',
+            f, label, fmt, size, teacher)
+  }, character(1))
+  cat('<table class="table table-striped"><thead><tr><th>讲次 · 教师</th><th>格式</th><th>大小</th><th>教师</th></tr></thead><tbody>',
+      paste(rows, collapse = ""), "</tbody></table>")
+}
+```
+
+# 教师归档流程
+
+1. 课后把最终版课件命名为 `L{讲次两位数}-{姓名}.pptx`（或 `.pdf`），放入仓库 `teaching-slides/` 目录；
+2. 同名覆盖即替换；push 到 main 后本页自动更新（约 1–2 分钟）；
+3. 不必改动讲义源——自动生成版与授课版并存，学生两版都能拿到。
+
+机制细节见[运维手册](ops.qmd#授课课件归档)。
+
+::: {.callout-note appearance="simple"}
+自动生成版始终可用：每讲页面的「下载本讲 PPTX」按钮，或[全部 32 讲课件打包](downloads/r4ds-2027-slides.zip)。
+:::

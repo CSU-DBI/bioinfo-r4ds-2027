@@ -15,6 +15,7 @@ P0 wiring note: exit 0 on empty env var so local single-file renders outside
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -156,6 +157,18 @@ def main() -> int:
         if zip_path:
             n = len(zipfile.ZipFile(zip_path).namelist())
             print(f"postrender: bundled {n} decks -> {zip_path}")
+
+    # 教师授课版课件目录 → _site/teaching-slides/（二进制归档，Quarto 不复制）
+    src_ts = Path(__file__).resolve().parents[1] / "teaching-slides"
+    if src_ts.is_dir():
+        dst_ts = Path("_site") / "teaching-slides"
+        dst_ts.mkdir(parents=True, exist_ok=True)
+        copied = 0
+        for f in src_ts.iterdir():
+            if f.suffix.lower() in {".pptx", ".pdf"}:
+                shutil.copy2(f, dst_ts / f.name)
+                copied += 1
+        print(f"postrender: teaching-slides copied {copied} file(s)")
     return 0
 
 

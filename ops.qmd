@@ -46,6 +46,16 @@ QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps �
 | 加勘误 | 改源文件 → 渲染 → 在 `docs/design/evaluation-report.md` 记录 |
 | 候选文献/作业更新 | 改 `assignments/variants/*.csv`（变体库随作业公布冻结，改动须统一公告并顺延截止） |
 
+# 授课课件归档
+
+教师上课实际使用的课件（课堂微调终稿）归档在 `teaching-slides/` 目录，由
+[授课课件](teaching-slides.qmd) 页面自动列出（解析 `L{讲次}-{姓名}.{pptx|pdf}` 命名，
+按讲次排序展示大小与教师）。
+
+- postrender 脚本把该目录复制进 `_site/teaching-slides/`——push 后自动上线；
+- 同名覆盖即替换；新讲次直接按命名规范放文件即可，无需改页面代码；
+- 自动生成版不受影响（每次 render 从 qmd 重新生成）——两版并存，学生自选。
+
 # 发布与回滚
 
 - push 到 main 即自动部署（GitHub Actions → GitHub Pages），地址 `https://csu-dbi.github.io/bioinfo-r4ds-2027/`。
