@@ -136,3 +136,106 @@ details summary {
   color: var(--r4ds-amber);
 }
 details[open] summary { border-bottom: 1px solid var(--r4ds-grid); padding-bottom: 0.4rem; }
+
+/* ============ 教师页与首页团队瓦片 ============ */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
+  margin: 1.2rem 0;
+}
+.team-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.6rem;
+  border: 1px solid var(--r4ds-grid);
+  border-radius: 0.6rem;
+  background: #fff;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.team-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(30, 30, 28, 0.10);
+  text-decoration: none;
+}
+.team-tile img,
+.tile-avatar {
+  width: 76px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 0.45rem;
+  border: 1px solid var(--r4ds-grid);
+}
+.tile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.9rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(160deg, var(--r4ds-teal), var(--r4ds-crimson));
+}
+.team-tile__name { font-weight: 600; color: var(--r4ds-ink); font-size: 1.02rem; }
+.team-tile__role { color: #6b6b66; font-size: 0.78rem; line-height: 1.35; }
+
+.teacher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.2rem;
+  margin: 1.4rem 0;
+}
+.teacher-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--r4ds-grid);
+  border-radius: 0.7rem;
+  background: #fff;
+}
+.teacher-card .teacher-photo {
+  width: 108px;
+  height: 138px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  border: 1px solid var(--r4ds-grid);
+  flex-shrink: 0;
+}
+.teacher-photo--placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(160deg, var(--r4ds-teal), var(--r4ds-crimson));
+}
+.teacher-body h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.12rem;
+}
+.teacher-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--r4ds-amber) 15%, white);
+  color: var(--r4ds-amber);
+  vertical-align: middle;
+}
+.teacher-title { margin: 0 0 0.4rem; font-size: 0.9rem; color: var(--r4ds-ink); }
+.teacher-dept { color: #6b6b66; font-size: 0.82rem; }
+.teacher-research, .teacher-duties { font-size: 0.88rem; color: #3d3d38; margin: 0.3rem 0; }
+.teacher-links { font-size: 0.85rem; margin-top: 0.5rem; }
+.teacher-link--none { color: #9a9a94; font-size: 0.85rem; }
+
+/* 深色模式适配 */
+.dark-mode .team-tile, .quarto-dark .team-tile,
+.dark-mode .teacher-card, .quarto-dark .teacher-card { background: #23211d; }
+.dark-mode .team-tile__name, .quarto-dark .team-tile__name,
+.dark-mode .teacher-body h3, .quarto-dark .teacher-body h3 { color: #f2efe9; }
+.dark-mode .teacher-research, .quarto-dark .teacher-research,
+.dark-mode .teacher-duties, .quarto-dark .teacher-duties { color: #c9c6bd; }

@@ -1,0 +1,56 @@
+---
+title: "教学团队"
+subtitle: "生物医学信息学系 · 《R语言数据分析》课程组"
+description: "四位主讲教师的职称、研究方向与课程分工；信息以中南大学教师主页为主，数据文件维护"
+---
+
+# 授课教师
+
+课程组四位教师同属生物医学信息学系。信息以中南大学教师主页（faculty.csu.edu.cn）为主、学院官网为辅，由 `_data/teachers.yml` 数据文件驱动本页——更新信息只需改该文件并重新渲染（维护手册见[运维页](ops.qmd#教师页维护)）。
+
+```{r}
+#| label: tbl-teachers
+#| results: asis
+#| echo: false
+suppressPackageStartupMessages(library(yaml))
+teachers <- read_yaml("_data/teachers.yml")$teachers
+
+card <- function(t) {
+  photo <- if (!is.null(t$photo) && file.exists(t$photo)) {
+    paste0('<img src="', t$photo, '" alt="', t$name, ' 证件照" class="teacher-photo">')
+  } else {
+    paste0('<div class="teacher-photo teacher-photo--placeholder"><span>',
+           substr(t$name, 1, 1), '</span></div>')
+  }
+  link <- if (!is.null(t$homepage)) {
+    paste0('<a href="', t$homepage, '" target="_blank" rel="noopener">教师主页 ↗</a>')
+  } else if (!is.null(t$lab)) {
+    paste0('<a href="', t$lab, '" target="_blank" rel="noopener">课题组 ↗</a>')
+  } else {
+    '<span class="teacher-link--none">主页待开通</span>'
+  }
+  research <- if (!is.null(t$research)) t$research else "（待核实）"
+  badge <- if (isTRUE(t$verify)) '<span class="teacher-badge">信息待核实</span>' else ""
+  sprintf(
+    '<div class="teacher-card" id="t-%s">%s<div class="teacher-body"><h3>%s %s</h3><p class="teacher-title">%s<br><span class="teacher-dept">%s</span></p><p class="teacher-research"><strong>研究方向：</strong>%s</p><p class="teacher-duties"><strong>课程分工：</strong>%s</p><p class="teacher-links">%s</p></div></div>',
+    t$id, photo, t$name, badge, t$title, t$dept, research, t$duties, link
+  )
+}
+cat(paste0('<div class="teacher-grid">', paste(vapply(teachers, card, character(1)), collapse = ""), "</div>"))
+```
+
+# 分工与联系
+
+- **课程负责人**：王诗翔（wangshx@csu.edu.cn）——大纲、讲义、考核与网站的全部事务的对接人；学生事务（补交、答辩安排、申诉）请优先邮件联系。
+- 主讲教师共同承担课堂讲授与实践指导；具体讲次分工在开课前公布，本页随任课信息更新。
+- 想了解教师的研究方向与招生信息，点各卡片的主页链接。
+
+::: {.callout-note appearance="simple" title="信息维护"}
+本页所有内容（含照片）来自 `_data/teachers.yml`，教师本人可直接修改该文件并提交——不需要触碰页面代码。照片替换：同名覆盖 `assets/img/teachers/` 下对应文件即可。
+:::
+
+# 图片与信息来源
+
+- 王诗翔、刘雪飞照片：中南大学生命科学学院官网师资页（2026-12-30 获取）；教师肖像仅用于本课程网站展示，版权归原作者。
+- 王诗翔简介：[中南大学教师主页](https://faculty.csu.edu.cn/wangshixiang)；刘雪飞简介：[中南大学教师主页](https://faculty.csu.edu.cn/liuxuefei1)。
+- 张伟、刘可夫的职称取自学院官网生物医学信息学系名册；主页、照片、研究方向待教师本人确认后回填。

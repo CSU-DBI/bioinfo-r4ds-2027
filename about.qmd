@@ -11,6 +11,8 @@ description: "课程与教学团队介绍：中南大学生物医学信息系《
 
 # 教学团队
 
+职称、研究方向与教师主页见[教学团队](teachers.qmd)（由 `_data/teachers.yml` 维护）。
+
 | 姓名 | 角色 |
 |---|---|
 | 王诗翔 | 课程负责人（wangshx@csu.edu.cn） |

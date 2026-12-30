@@ -71,6 +71,10 @@ website:
             file: guides/faq.qmd
           - text: AI 使用与学术诚信
             file: ai-policy.qmd
+          - text: 运维手册（教师）
+            file: ops.qmd
+      - text: 教学团队
+        file: teachers.qmd
       - text: 资源
         file: resources.qmd
     right:

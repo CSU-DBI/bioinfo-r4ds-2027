@@ -1,0 +1,61 @@
+# 教学团队信息（单一事实源）
+#
+# 运维说明：修改本文件后运行 `make render`（或渲染 teachers.qmd）即可更新网站；
+# 照片放 assets/img/teachers/（建议 3:4 竖版证件照，≥600×800px）；
+# photo 为 null 时页面显示姓氏首字占位卡。
+# 信息来源约定：以中南大学教师主页（faculty.csu.edu.cn）为主，生科院官网为辅；
+# 待核实的字段留 null 并加 verify: true，负责人确认后回填。
+#
+# 来源记录（2026-12-30 获取）：
+#   王诗翔 https://faculty.csu.edu.cn/wangshixiang （简介）；照片：生命科学学院官网师资页
+#   刘雪飞 https://faculty.csu.edu.cn/liuxuefei1 （简介+照片均取自生科院官网师资页）
+#   张伟 / 刘可夫：生命科学学院官网「生物医学信息学系」名册（职称），主页/照片待核实
+
+teachers:
+  - id: wang-shixiang
+    name: 王诗翔
+    title: 副教授，理学博士，博士/硕士生导师
+    dept: 生物医学信息学系
+    photo: assets/img/teachers/wang-shixiang.jpg
+    homepage: https://faculty.csu.edu.cn/wangshixiang
+    lab: https://wanglabcsu.github.io/
+    research: 肿瘤（免疫治疗）组学大数据资源整合与数据挖掘；生物信息学算法与工具（基因组不稳定性、肿瘤微环境建模）
+    duties: 课程负责人 · 全程主讲（M1–M5）
+    email: wangshx@csu.edu.cn
+    verify: false
+
+  - id: liu-xuefei
+    name: 刘雪飞
+    title: 特聘副教授，理学博士，硕士生导师
+    dept: 生物医学信息学系
+    photo: assets/img/teachers/liu-xuefei.png
+    homepage: https://faculty.csu.edu.cn/liuxuefei1
+    lab: null
+    research: 肿瘤转移微环境的单细胞与空间转录组解析；循环肿瘤细胞（CTC）分离富集与免疫治疗响应预测
+    duties: 主讲教师
+    email: null
+    verify: false
+
+  - id: zhang-wei
+    name: 张伟
+    title: 讲师
+    dept: 生物医学信息学系
+    photo: null
+    homepage: null
+    lab: null
+    research: null
+    duties: 主讲教师
+    email: null
+    verify: true          # 主页/照片/研究方向待核实（注意：faculty.csu.edu.cn/zhangwei1 为电子信息学院同名教师，勿混用）
+
+  - id: liu-kefu
+    name: 刘可夫
+    title: 讲师
+    dept: 生物医学信息学系
+    photo: null
+    homepage: null
+    lab: null
+    research: null
+    duties: 主讲教师
+    email: null
+    verify: true          # 主页/照片/研究方向待核实

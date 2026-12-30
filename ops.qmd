@@ -1,0 +1,60 @@
+---
+title: "运维手册"
+subtitle: "数据派生、构建管线与内容维护（教师用，不面向学生）"
+description: "课程网站的数据来源、构建命令、QA 门、部署与各数据文件的维护方式"
+format:
+  html:
+    page-layout: full
+---
+
+# 本页的定位
+
+课程网站里有两类信息：**内容**（给学生看的讲义、作业、指南）与**运维**（让站点正确生成的机制说明）。运维说明以前散落在内容页里，本页把它们集中到一个地方——内容页只留学生的语言，机制细节都指向这里。本页不进课程内容范围，学生不需要读。
+
+# 数据从哪来（派生关系）
+
+| 事实源 | 派生什么 | 怎么派生 |
+|---|---|---|
+| `_data/schedule.yml` | 讲义侧栏（`_quarto.yml`）、[课程地图](schedule.qmd) 总表、书的项目章节 | `scripts/gen_nav.py`（侧栏）+ R 渲染（总表）；改讲次信息只改 yml |
+| `_data/teachers.yml` | [教学团队](teachers.qmd) 卡片 | R 渲染 `teachers.qmd`；照片放 `assets/img/teachers/` |
+| `_data/syllabus.yml` | [教学大纲](syllabus.qmd) 映射表 | R 渲染 |
+| `lectures/*.qmd` | 网站 HTML、32 份 PPTX、书籍全部格式 | `quarto render`（网站）→ `book/` 子项目（书）|
+| `data-raw/*.R` | `data/*.csv` 教学数据 | Rscript 逐个执行；新数据登记 `data/README.md` |
+
+**原则**：内容只写一处，其余全自动派生。手工改派生物（如直接编辑侧栏）会在下次构建时被覆盖——这也是 QA 门要拦截的操作。
+
+# 构建与 QA（常用命令）
+
+```bash
+make render      # 全量构建：网站 + 32 份 PPTX + 书籍（HTML/PDF/EPUB）+ 产物归档
+make check       # 全部 QA：导航同步 + 依赖完整性 + 课程一致性 + 内容契约 + 构建产物
+make preview     # 本地预览
+make nav         # 改了 schedule.yml 后重新生成侧栏
+make unfreeze FILE=lectures/lecture-XX-….qmd   # 强制某页重算（一般不需要）
+```
+
+QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps → render → link-check → deploy。第三方 action 以完整 commit SHA 锁定，Dependabot 每周提升级 PR。R 依赖树（Bioconductor 无 Linux 二进制）由 deps job 源码编译一次并缓存，渲染 job 复用。
+
+# 内容维护清单
+
+| 任务 | 步骤 |
+|---|---|
+| 改讲次信息（标题/时间/交付物） | 改 `_data/schedule.yml` → `make nav` → 对应讲义 frontmatter 同步 → `make check` |
+| 改教师信息 | 改 `_data/teachers.yml`（照片同名覆盖 `assets/img/teachers/`）→ 渲染 teachers.qmd |
+| 改某讲内容 | 只改该讲 `.qmd` → 渲染该页 → 确认 fig-alt/数字一致 → `make check` |
+| 换/加教学数据 | 写 `data-raw/make_*.R` → 登记 `data/README.md` → 受影响讲次重渲染 |
+| 加勘误 | 改源文件 → 渲染 → 在 `docs/design/evaluation-report.md` 记录 |
+| 候选文献/作业更新 | 改 `assignments/variants/*.csv`（变体库随作业公布冻结，改动须统一公告并顺延截止） |
+
+# 发布与回滚
+
+- push 到 main 即自动部署（GitHub Actions → GitHub Pages），地址 `https://csu-dbi.github.io/bioinfo-r4ds-2027/`。
+- 部署产物是 CI 的 artifact——本地未提交的内容永远不会上线。
+- 回滚：GitHub Actions 里 re-run 上一个成功 commit 的 deploy，或 git revert 后重跑。
+
+# 已知的边角（踩过的坑）
+
+- 讲义的 `::: {.practice-box}` 与 `::: {.details}` 必须**成对闭合**——少一个 `:::` 会把后面的「常见误区/小结/自测」全部吞进盒子里（pandoc 只在渲染日志给弱警告）。改完讲义看一眼渲染日志有无 `Div … unclosed`。
+- R 代码块内嵌在 ````markdown 围栏里仍会被 Quarto 执行——模板类页面的示例代码块不要带 `{r}` 花括号。
+- `_freeze/` 不入库，CI 每次全量执行：改 `data/` 或 `R/` 后本地缓存自动失效，无需手工 unfreeze。
+- 引用 key 必须在 `references.bib` 存在；`fig-/tbl-/eq-` 前缀与邮箱地址不计入引用检查。

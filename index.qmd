@@ -140,11 +140,25 @@ cat('</div>\n')
 
 ## 教学团队与资源
 
-| | |
-|---|---|
-| 课程负责人 | 王诗翔（wangshx@csu.edu.cn） |
-| 教学团队 | 王诗翔、张伟、刘可夫、刘雪飞及课程组教师 |
-| 课程资料 | [教学大纲](syllabus.qmd) · [课程地图](schedule.qmd) · [术语表](glossary.qmd) · [延伸资源](resources.qmd) · [安装指南](guides/setup.qmd) |
-| 代码仓库 | [GitHub](https://github.com/CSU-DBI/bioinfo-r4ds-2027) |
+```{r}
+#| label: team-tiles
+#| results: asis
+#| echo: false
+suppressPackageStartupMessages(library(yaml))
+teachers <- read_yaml("_data/teachers.yml")$teachers
+tile <- function(t) {
+  photo <- if (!is.null(t$photo) && file.exists(t$photo)) {
+    paste0('<img src="', t$photo, '" alt="', t$name, '">')
+  } else {
+    paste0('<span class="tile-avatar">', substr(t$name, 1, 1), '</span>')
+  }
+  role <- if (grepl("负责人", t$duties)) "课程负责人" else "主讲教师"
+  sprintf('<a class="team-tile" href="teachers.qmd#t-%s">%s<span class="team-tile__name">%s</span><span class="team-tile__role">%s · %s</span></a>',
+          t$id, photo, t$name, role, t$dept)
+}
+cat('<div class="team-grid">', paste(vapply(teachers, tile, character(1)), collapse = ""), '</div>')
+```
+
+[教学团队详情](teachers.qmd)（职称、研究方向、主页）｜ 课程资料：[教学大纲](syllabus.qmd) · [课程地图](schedule.qmd) · [术语表](glossary.qmd) · [延伸资源](resources.qmd) · [安装指南](guides/setup.qmd) ｜ 代码仓库：[GitHub](https://github.com/CSU-DBI/bioinfo-r4ds-2027)
 
 考核方式见 [考核总览](assessment.qmd)（期末上机 40% · 两次大作业 20% · 课堂表现 10% · 平时作业 30%）。
