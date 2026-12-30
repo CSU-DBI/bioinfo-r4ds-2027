@@ -4,181 +4,306 @@ subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 4
 ---
 
+## 今天要带走的三件事
+
+- 给定一张宽表，能用 `pivot_longer()` 转成长表，并说清什么时候该转
+- 会用 data、`aes()` 与 geom 画出至少三种图，解释每条映射负责什么
+- 能为一幅图写出「对象 + 结论」的替代文本，变量进 aes、常量在外
+
+::: notes
+开场 1 分钟：念完三条即可，不必展开。提问：三条里你现在最没把握的是哪一条？记住它，下课前再回头看。今天这一讲是后面每次课堂实践都要画图的起点，画不出图先回来查这三条。
+:::
+
 # 开场
 
-## S03 快照回顾与本讲问题
-
-- `data/pheno_clean.csv` 已就位：24 人 × 8 列，异常已标记、缺失已报告
-- 本讲问题：血压「随访前 vs 后」能画在一张图上吗？——先过 **tidyr**
-- 目标：用图形语法「说」三句话：分布、组间比较、关系
-
 ::: notes
-展示 S03 快照前两行，强调这张表是你们自己洗出来的。提出血压随访问题让宽表卡壳——正好引出 pivot。预告：今天产出的三张图是课程「用图说话」传统的起点。
+停一拍，从 S03 的清洗快照切入，先不给概念。
 :::
 
-# 概念一 · 整洁数据与 pivot
+## 三张图，一个卡住的问题
 
-## 情境与直觉
+**数据** `pheno_clean.csv`（24 人）与 `vitals_wide.csv`（6 人 × 5 列）
 
-- 宽表：`sbp_week0 / sbp_week4 / dbp_week0 / dbp_week4`——「周次」藏进列名
-- 整洁三规则：**每变量一列、每观测一行、每值一格**
-- 宽表给人看，长表给机器用
+- 两组 BMI 分布差在哪？→ 直方图
+- 两组 HbA1c 怎么比？→ 箱线图
+- 随访第 0 周与第 4 周，每人一条线？→ 表里没有 `week` 列
+- `sbp_week0`、`sbp_week4`、`dbp_week0`、`dbp_week4`：变量藏在列名里
 
 ::: notes
-投屏宽表 6 行 5 列，让一个学生指出「哪些列名里藏着变量」。pivot 可逆这句话要说两遍——学生怕转换弄丢数据。
+先让全班看 pheno_clean 的前两行，强调这是 S03 自己洗出来的快照。提问：第三问的 x 轴用哪一列画？学生去找 week 会发现没有，正好引出 pivot。再问：人眼看着清楚的表，为什么程序用不了？让学生说出「周次藏在列名里」这句话。
 :::
 
-## 定义与示例
+# 概念 1 · 整洁数据与 pivot
+
+::: notes
+第一块大约 14 分钟：宽表为什么画不了线，长表怎么来、怎么转回去。
+:::
+
+## 周次藏在列名里
+
+- 宽表 6 行 × 5 列：`patient` 加 4 个「指标_周次」列
+- 整洁数据三条规则：每变量一列、每观测一行、每值一格
+- 6 × 4 = 24 个格子，摊成长表 24 行，指标与周次各占一列
+- 宽表给人看，长表给 ggplot2 用
+
+::: notes
+投屏 vitals_wide 的 6 行，让一名学生指出哪些列名里藏着变量：sbp 与 dbp 是指标，week0 与 week4 是周次。提问：PT1 的收缩压从 128 到 122，这个变化在宽表里怎么算？在长表里又怎么算？强调行数变多不代表信息变多，信息只是换了位置。
+:::
+
+## pivot_longer：6 行变 24 行
 
 ```r
-vitals_long <- vitals |>
-  pivot_longer(-patient,
+vitals_long <- vitals_wide |>
+  pivot_longer(cols = -patient,
                names_to = c("measure", "week"),
                names_pattern = "(\\w+)_week(\\d+)",
                values_to = "value")
+nrow(vitals_long)   # 24
+head(vitals_long, 4)
 ```
 
-- `names_pattern` 拆复合列名：measure + week 两列
-- 24 行变 48 行：行数变多 ≠ 信息变多
+- 两对括号对应 `measure`、`week` 两列；`week` 是字符，画图前 `as.numeric()`
+- 反向：`pivot_wider(names_from = c(measure, week), names_glue = "{measure}_week{week}")`
+- 长表不是更正确：形态按下游工具选，转错了能转回去
 
 ::: notes
-逐参数讲：cols=-patient 是「除病人外全部堆叠」。强调 names_pattern 里两对括号的分组语义——这会在学生自己的数据上反复用到。
+逐参数讲：`cols = -patient` 是除病人外全部堆叠；`names_pattern` 的两对括号各抓一段，R 会按顺序接进 names_to。提问：`head` 的第三、四行为什么是 dbp 的两周？如果只写一个括号会怎样？会让部分片段被丢弃并出现 NA。最后强调 week 变成字符列，这是后面折线图 x 轴要转换的原因。
 :::
 
-## 边界
+## 当堂检测：宽表还是长表？
 
-- 长宽只是**形态**，按下游分析选：ggplot 分组画线要长表
-- 转换无损可逆：错了 pivot_wider 转回去
-- 真正的「不整洁」= 一行混两个观测单位
+**Q1** `vitals_wide` 6 行 5 列，`pivot_longer(-patient, ...)` 后有几行？
+
+**Q2** 转完后 `week` 是什么类型？拿它画 x 轴前要做哪一步？
+
+**Q3** 人工核对 6 名受试者两周的血压，长表还是宽表更顺手？
 
 ::: notes
-用一句话收束：不要背「长表好还是宽表好」，要问「下一个分析工具吃什么形态」。S05 的 EDA 会展示两种形态各自的用处。
+答案：Q1 是 24 行，6 × 4；Q2 是字符（character），需 as.numeric(week)；Q3 宽表更顺手，人眼看一行就是一人的全部数值。让全班举手投票再揭晓。Q1 答 48 的同学多半把指标数数成了 8，回去数被堆的列：只有 4 列。
 :::
 
-# 概念二 · ggplot2 图形语法
-
-## 情境与直觉
-
-- Excel：换个样式 = 从头点一遍「图表类型」
-- ggplot2：图 = **多层透明胶片**叠加——数据映射铺底，几何对象盖上面
+# 概念 2 · ggplot2 图形语法
 
 ::: notes
-现场演示「散点图上加一条平滑线」只是 +geom_smooth() 一层——菜单模式做不到这么轻。让学生记住「加层」这个动作。
+第二块是今天的重头，大约 18 分钟：图是一层层叠出来的。
 :::
 
-## 定义：七层语法的核心五件
+## 一张图是叠出来的
+
+- data：数据框（`pheno_clean.csv`，24 行 × 8 列）
+- mapping `aes()`：变量 → 视觉属性（x、y、colour、fill、group）
+- geom：几何对象（直方图、箱线图、点、线）
+- scale 与 facet：刻度与颜色、按变量拆小面板
+- 最小可绘图 = data + mapping + geom
+
+::: notes
+用透明胶片的比喻带五层：最底下是数据与映射，盖一层几何对象，再盖标度与分面。提问：想给已有的散点图加一条拟合线，菜单软件要做什么？ggplot2 只要加哪一层？再问：ggplot() 只写 data 和 aes，运行会看到什么？空白面板，缺 geom。这里不要展开代码细节，下一张就看。
+:::
+
+## 示例：两组 BMI 分布
 
 ```r
-ggplot(clean, aes(BMI)) +
-  geom_histogram(binwidth = 2, fill = "#1f6f6b") +
+ggplot(pheno, aes(x = BMI)) +
+  geom_histogram(binwidth = 2, fill = "#1f6f6b", colour = "white") +
   facet_wrap(~Group) +
   labs(x = "BMI（kg/m²）", y = "人数")
 ```
 
-- data + mapping(aes) + geom 是最小可绘图
-- scale 调图例/坐标；facet 拆小图
+- 先猜再跑：两个面板各几根柱，最高的柱多高？
+- 实际计数：control 1、1、3、3、3、1；treatment 0、1、4、6、0、0
+- 中位数 25.8 vs 25.5；`Removed 1 row` 是 P24（BMI 缺失）
 
 ::: notes
-逐层指认代码中的每一件。提问：把 facet_wrap 去掉图会怎样？把 aes(BMI) 换成 aes(x = BMI) 有差别吗？
+先不给输出，让学生按 binwidth = 2 猜区间。提问：六根柱子的边界为什么从 19 开始？ggplot2 默认把断点放在整倍的位置。再问：Removed 1 row 是哪一行？学生要能说出 P24 的 BMI 是 NA，它落不进任何区间。提醒：fill、colour 写在 aes() 外面，是常量。
 :::
 
-## 边界：变量进 aes，常量在外
-
-- `aes(fill = Group)`：按数据分组着色 ✓
-- `fill = "#1f6f6b"`：手动常量 ✓
-- `aes(fill = "red")`：画出名为 "red" 的假组 ✗
-
-::: notes
-这是本讲最高频报错，让学生现场各写一行感受差别。三行对比抄进笔记，作业里再错会被点名复述。
-:::
-
-# 概念三 · 映射选择与常用图形
-
-## 先问图的问题
-
-| 图的问题 | 图形 | 映射 |
-|---|---|---|
-| 分布长什么样 | histogram / density | x |
-| 两组比较 | boxplot + 点 | x, y, fill |
-| 两变量关系 | point + smooth | x, y, color |
-| 随访趋势 | line | x, y, group |
-
-::: notes
-带学生读这张表 30 秒：先问问题再选图形。今天任务 1–3 正好各对应一行。
-:::
-
-## 示例：箱线图 + 原始点
+## 变量进 aes()，常量在外
 
 ```r
-ggplot(clean, aes(Group, HbA1c, fill = Group)) +
+ggplot(pheno, aes(Group, HbA1c, fill = Group)) +
+  geom_boxplot()        # mapped: two colours + legend
+```
+
+- `aes(fill = Group)`：按数据分组着色，自动生成图例
+- `geom_boxplot(fill = "#1f6f6b")`：常量，写在 `aes()` 外面
+- `aes(fill = "red")`：被当成一个叫 `red` 的变量，图例里出现假组
+- `ggplot(pheno, aes(x = BMI))` 不加 geom：空白面板
+
+::: notes
+这是本讲最高频错误，让全班把三行对比抄进笔记。提问：为什么 aes(fill = "red") 不会把所有箱子涂红？因为 aes 里的字符串被当成列名或常量变量，而不是颜色值。再问：ggplot(pheno, aes(x = BMI)) 单独运行为什么不报错却没图？ggplot() 只铺底层，要加几何对象才画。
+:::
+
+## 当堂检测：变量还是常量？
+
+**Q1** `aes(fill = Group)` 加 `geom_boxplot()` 与 `geom_boxplot(fill = "#1f6f6b")` 差在哪？
+
+**Q2** `aes(colour = "red")` 画出的图例里会出现什么？
+
+**Q3** 只运行 `ggplot(pheno, aes(x = BMI))`，屏幕上是什么？
+
+::: notes
+答案：Q1 前者按 Group 分色并出图例，后者全部同色无图例；Q2 图例里出现一个名为 red 的组，图只有一个颜色；Q3 空白面板，因为没有 geom 层。追问 Q2 的修法：把常量移到 aes 外，写 geom_point(colour = "red")。三题全对再进入下一节。
+:::
+
+# 概念 3 · 映射选择与常用图形
+
+::: notes
+第三块大约 11 分钟：先问图要回答什么，再选几何对象和映射。
+:::
+
+## 先问图的问题，再选图形
+
+| 图要回答的问题 | 几何对象 | 关键映射 |
+|---|---|---|
+| 一个变量分布 | histogram / density | x（连续） |
+| 两组怎么比 | boxplot + jitter | x、y、fill |
+| 关系与趋势 | point + smooth；line + group | x、y、group |
+
+::: notes
+带学生读表 30 秒：先问问题，再选图形，别反过来。先写下一句话问题，再选 geom 与映射。提问：比较两组 HbA1c 这一行，三个映射各演什么角色？再问：折线图的 group 为什么不能省？留到下一节和讲义画血压图时回答。提醒同一变量可以在 x 与 fill 同时出场，横轴已经标了组名，图例可以去掉。
+:::
+
+## 示例：箱线图叠加原始点
+
+```r
+ggplot(pheno, aes(Group, HbA1c, fill = Group)) +
   geom_boxplot(alpha = 0.6, outlier.shape = NA) +
   geom_jitter(width = 0.15, size = 1.2) +
+  scale_fill_manual(values = c(control = "#1f6f6b",
+                               treatment = "#8a1c2b")) +
+  labs(x = "组别", y = "HbA1c（%）") +
   theme(legend.position = "none")
 ```
 
-- 样本量小（n=12/组）时原始点比箱线更诚实
-- 颜色之外：文字/形状保证黑白可读
+- `outlier.shape = NA`：原始点由 jitter 画，避免画两遍
+- 中位数 5.1 vs 5.6，箱子重叠明显；`Removed 3 rows` 是 P03、P09、P17
 
 ::: notes
-强调 jitter 防重叠、outlier.shape=NA 防重复绘制（箱线已标离群）。两组 HbA1c 中位数接近——结论留给 S09 的检验，今天只说「重叠明显」。
+先问 outlier.shape = NA 为什么必要：不关的话离群点会在 jitter 之外再画一次。提问：width = 0.15 会不会改变 y 值？不会，抖动只是横向错开。再问：图上还能说出「两组有差异」吗？只能说重叠明显，检验留到 S09。强调 jitter 是给十几人的小样本用的，让读者看见每个点。
 :::
 
-## 图形保存（知晓级）
+## 示例：年龄与 BMI，线几乎是平的
 
-- `ggsave("fig.png", width = 6, height = 4, dpi = 200)`
-- Quarto：块选项 `#| fig-width / fig-dpi` 接管
-- **alt text 不归 ggsave 管**：`#| fig-alt` 必须手写「对象 + 结论」
+```r
+ggplot(pheno, aes(Age, BMI)) +
+  geom_point(aes(colour = Group), size = 2.2) +
+  geom_smooth(method = "lm", se = TRUE, colour = "#22272b") +
+  labs(x = "年龄（岁）", y = "BMI（kg/m²）")
+```
+
+- 22 个完整观测：r = -0.05，斜率 -0.014，看不出线性关系
+- 阴影带很宽，比线本身更值得读；先看散点形态再选 `method`
+- P21 的年龄、P24 的 BMI 缺失，各少 1 个点
 
 ::: notes
-30 秒带过保存，重点敲黑板 alt text 是作者责任——展示本讲义图的真实 alt 写法作为范本。
+先问：直接加一条 lm 线，是不是就说明年龄与 BMI 有关系？让学生看 r 只有 -0.05，线几乎水平，阴影带很宽。这张图的价值在于告诉你没有关系。提问：如果散点是 U 形，method = "lm" 会怎样？会画一条平的或误导的直线。再问：se = TRUE 的阴影带代表什么？拟合线的不确定性。
+:::
+
+## 当堂检测：用什么图？
+
+**Q1** 一个基因在两组样本里的表达分布，用什么几何对象？
+
+**Q2** 同一批病人用药前后的评分，x、y、group 分别放什么？
+
+**Q3** 每组 12 人，箱线图为什么要叠原始点？
+
+::: notes
+答案：Q1 直方图或密度图，x 放表达量，fill 放组别；Q2 x 放时点，y 放评分，group 放 patient_id，geom 用 line + point；Q3 十几人的四分位数由少数点撑起，叠点让读者看见真实分布，也防止离群点被箱子藏起来。Q2 答 x 放组别的同学，回去看讲义的血压折线图。
+:::
+
+# 概念 4 · 保存、图注与替代文本
+
+::: notes
+第四块 7 分钟：图保存下来交给别人时，替代文本和图一起走。
+:::
+
+## 保存用 ggsave，alt 靠作者
+
+```r
+p <- ggplot(pheno, aes(Group, SBP, fill = Group)) +
+  geom_boxplot(alpha = 0.6)
+ggsave("figures/l04-sbp-box.png", plot = p,
+       width = 6, height = 4, dpi = 200)
+```
+
+- 后缀定格式：png、pdf、svg；宽高以英寸计，dpi 200 够用
+- Quarto 讲义：`#| fig-width`、`#| fig-height`、`#| fig-alt` 接管
+- `ggsave()` 没有 alt 参数，图注与替代文本由作者写
+
+::: notes
+30 秒带过保存：先赋值给 p 再交给 ggsave，宽高单位是英寸。提问：ggsave 会把 fig-alt 一起存进 PNG 吗？不会，它没有这个参数。再问：替代文本该写在哪里？Quarto 块选项 fig-alt，或静态图轴！[] 的方括号图注。强调可访问性不是渲染器的责任，是作者的。
+:::
+
+## 当堂检测：这条 alt 合格吗？
+
+**Q1** 「图 1：BMI 直方图」缺了什么？
+
+**Q2** 「两组 BMI 直方图：treatment 组 11 人有 6 人落在 25–27 区间」合格吗？为什么？
+
+**Q3** `ggsave("fig.png")` 会自动生成 fig-alt 吗？
+
+::: notes
+答案：Q1 缺对象细节和结论，听的人什么也得不到；Q2 合格，写清了对象（两组 BMI 直方图）和结论（treatment 11 人里 6 人在 25–27）；Q3 不会，alt 要手写。让每人念讲义里 BMI 直方图那条真实 alt，体会「对象 + 结论」。最后提醒：alt 不是图注的复读。
 :::
 
 # 课堂实践
 
-## 任务卡：用 pheno_clean 说三句话
-
-1. **分布**（8′）：SBP 直方图/密度图
-2. **组间比较**（9′）：两组 SBP 箱线图 + 原始点
-3. **关系**（8′）：Age vs BMI 散点 + smooth（se 别关）
-
-每图：独立 label + fig-alt + 一句结论
-
 ::: notes
-计时 8/9/8。验收三条：fig-alt 是结论不是「图片1」、黑白打印可区分、数字不手抄。任务数据是 S03 你们自己洗的快照——前后呼应。
+进入 30 分钟实践，投屏计时器，微实践 5 分钟、当堂任务 25 分钟。
 :::
 
-## 提交说明
+## 任务卡：三张图，一份映射说明
 
-- 交付：`figures-l04.qmd`（3 图 + 映射说明），课内按指引提交
-- 自检清单：每图一个问题？变量在 aes 内常量在外？alt 是「对象 + 结论」？
-- 补交规则见考核总览
+**数据** `pain_paired.csv`、`drug_trial.csv`、`expression_age.csv`
+**时间** 25 分钟　**文件** `figures-l04.qmd`
+
+1. 长短表 + 折线（8′）：`pain_paired` 转长表，每人一条 before → after 折线
+2. 两组比较（8′）：`drug_trial` 两组 `sbp_drop` 箱线图 + 原始点，按组着色
+3. 关系（9′）：`expression_age` 散点 + `geom_smooth(method = "lm")`
+4. 每图一行映射说明（geom、x、y、colour/fill）+ 一句结论 + `fig-alt`
 
 ::: notes
-口播预告：S05 回到这份数据做系统 EDA——今天画的图都会重新出场，但你会加上稳健统计的眼睛。
+计时 8、8、9。题干细节看讲义「课堂实践」。提问：第 1 题折线图里 group 放哪一列？point_id 是 patient_id。巡视重点：有没有人把 group 忘了、有没有人把 se 关掉、三张图是不是各有 label 和 fig-alt。三份数据都是讲义示例里没出现过的，做法与示例同构。
+:::
+
+## 验收标准与提示
+
+**验收**：长表 24 行 ｜ 疼痛 7.0 → 5.5，平均降 1.5 分，12 人全降 ｜ placebo 中位 -0.45，drug 7.15 ｜ 相关系数 0.78
+
+- 折线别忘 `group = patient_id`；散点 `se = TRUE` 不要关
+- 微实践 5′：`aes(colour = Group)` 与 `colour = "#8a1c2b"` 差在哪？`aes(colour = "red")` 多出什么？
+- 细节与提示看讲义，提交规则见考核总览
+
+::: notes
+先让学生自查再对答案。微实践答案：aes(colour = Group) 按数据分组并生成图例，colour = "#8a1c2b" 是常量全部同色，aes(colour = "red") 会被当成一个叫 red 的变量，图例出现假组。追问：第 1 题平均下降该在宽表算还是长表算？两种都可以，宽表直接相减，长表按 time 分组求均值再相减。提醒：没有 fig-alt 或写成「图片 1」是本题主要失分点。
 :::
 
 # 小结
 
-## 五点小结
+::: notes
+收束全讲，回到开头的三件事逐条对照。
+:::
 
-- 整洁三规则；pivot 可逆，长表喂图
-- 图 = 胶片叠加：data + aes + geom 起步
-- 先问问题再选图形；颜色之外给形状/文字
-- 变量进 aes、常量在外；警告当错误查
-- alt text = 对象 + 结论
+## 五句话带走
+
+1. 整洁数据：每变量一列、每观测一行、每值一格
+2. `pivot_longer()` 释放列名里的变量，`pivot_wider()` 能转回去
+3. 图形语法：data + aes + geom 起步，scale 与 facet 逐层加
+4. 变量进 `aes()`，常量在外；先问问题再选图形
+5. alt 与图注写「对象 + 结论」，作者负责
 
 ::: notes
-齐读 30 秒。预习卡：R4DS「Exploratory data analysis」全章 + 「Missing values」，带一个预测——「中位数什么时候比均值可靠」。
+带全班齐读 30 秒。提问：五句话里哪一句你还没把握？请一位同学说，课后到页面底部讨论区提问。指到讲义 5 道自测题作为课后任务，下一讲会回到 pheno_clean 做 EDA，今天画的图都会重新上场。
 :::
 
 ## 下一讲预告
 
-**第 05 讲 · 探索性数据分析（EDA）与稳健统计**
+**第 05 讲 · 探索性数据分析（EDA）与稳健统计**（45′ 讲授 + 45′ 上机）
 
-- 均值 vs 中位数：异常值的两张面孔
-- MAD / IQR：稳健的离散度量
-- S03 的 BMI 异常（96.7）为什么必须标记而非删除
+- 均值与中位数：异常值的两张面孔
+- MAD 与 IQR：稳健的离散度量
+- 用今天这几张图做系统 EDA
 
 ::: notes
-预告 30 秒。点一句：上一讲你亲手标记的 bmi_flag 就是 S05 的主角——课程叙事是连贯的。
+预告 30 秒。强调第 5 讲是正式上机，45′ 讲授 + 45′ 实践，带上自己的电脑并重新渲染一次今天的 figures-l04.qmd。提问：今天 BMI 直方图里 treatment 组 6 人挤在 25–27，这算异常还是正常？带着这个问题进下一讲。
 :::

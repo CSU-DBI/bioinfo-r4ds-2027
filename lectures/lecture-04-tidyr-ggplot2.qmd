@@ -1,7 +1,7 @@
 ---
 title: "第 04 讲 · tidyr 长宽转换与 ggplot2 图形语法"
 subtitle: "整洁数据是所有图形的地基"
-description: "pivot_longer/wider、ggplot2 七层语法、常用图形与映射选择、图形保存（60′ 讲授 + 30′ 实践）"
+description: "pivot_longer/wider 长宽转换、ggplot2 图形语法与映射选择、替代文本与图形保存（60′ 讲授 + 30′ 实践）"
 session: 4
 module: 1
 syllabus_item: 2
@@ -22,217 +22,325 @@ keywords: [tidyr, ggplot2, tidy-data, grammar-of-graphics]
 source("R/fonts.R")
 ```
 
-
 ::: {.session-meta}
 <span class="session-badge">第 04 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 2（掌握）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-04-tidyr-ggplot2.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
 
-S03 你洗出了 `pheno_clean.csv`；现在导师要把清洗结果变成**图**：两组的 BMI 怎么比？HbA1c 的分布长什么样？血压的「随访前 vs 随访后」能不能画在一张图上？要回答第三问，先要过 **tidyr**：宽表变长表——因为 ggplot2 只吃整洁数据。
+S03 你洗出了 `data/pheno_clean.csv`，24 个样本、8 列，缺失和异常都有了交代。课上导师接着提了三个问题：两组的 BMI 分布差在哪里？两组的 HbA1c 怎么比？6 名受试者随访第 0 周和第 4 周的血压，能不能画在一张图上，每人一条线？
 
-ggplot2 的核心是**语法**：图由「数据 → 映射 → 几何 → 标度 → 分面」组装而成，不依赖预设样式。学会这套语法，散点图和箱线图只是同一套语法下的两个例子。本讲也是整门课「用图说话」传统的起点：以后每讲课堂实践都会产出至少一张图。
+前两个问题，给表格加一张直方图或箱线图就能回答。第三个问题会撞上一份宽表 `data/vitals_wide.csv`：每名受试者一行，`sbp_week0`、`sbp_week4`、`dbp_week0`、`dbp_week4` 各占一列。人眼读起来很顺，可「周次」和「指标」两个变量藏在列名里，x 轴上没有一列叫 `week` 的数据可以直接用。要把 6 名受试者的变化各画成一条线，得先把宽表变成长表，这是 **tidyr** 的工作。
+
+`pivot_longer()` 把藏在列名里的变量释放成真正的列，`pivot_wider()` 走反方向。这一步看起来只是换形状，它决定了后面的图能不能画出来：ggplot2 的分组映射、分面和连线，都要求被用来分组的变量在某一列里。
+
+ggplot2 的另一半是图形语法（grammar of graphics）。一张图由数据、映射、几何对象叠起来，再按需加标度与分面；换个样式只是多写一行，不用从头再点一遍菜单。学会这套语法，直方图、箱线图、散点图、折线图都是同一套语法下的例子。本讲处在官方大纲条目 2 的「掌握」层级，也是整门课「用图说话」传统的起点：从第 5 讲起，每次课堂实践都要产出一张图，今天先把地基铺平。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO4-1** 给定宽/长表，能用 tidyr 转换并说明何时用长表；
-2. **LO4-2** 能用 ggplot2 图形语法画 ≥3 种图形并解释映射、几何对象与坐标/分面选择；
-3. **LO4-3** 能为一幅图写出「对象 + 结论」的替代文本与图注。
+1. **LO4-1** 给定宽表或长表，能写出 `pivot_longer()` 或 `pivot_wider()` 的转换代码，并说明什么时候该用长表、什么时候保留宽表；
+2. **LO4-2** 能用 ggplot2 图形语法画出至少三种图形（直方图、箱线图、散点图、折线图等），并解释每条映射与几何对象各自负责什么；
+3. **LO4-3** 能为一幅图写出「对象 + 结论」的替代文本与图注，并说明变量与常量在 `aes()` 内外的区别。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | S03 快照回顾、绘图任务预告 |
-| 概念讲授 | 25′ | 整洁数据与 pivot_* → ggplot2 图形语法 |
-| 微实践 | 5′ | 一行 ggplot 小练（计入实践） |
-| 概念讲授 | 25′ | 映射选择与常用图形 → 图形保存（知晓级） |
-| 当堂实践 | 25′ | 用 `pheno_clean.csv` 画 3 张图并写映射说明 |
-| 小结 | 5′ | 要点回顾 + 预习卡 |
+| 开场 | 5′ | 从 S03 的 `pheno_clean.csv` 出发：三个问题，一个卡在宽表上 |
+| 概念讲授 | 50′ | 整洁数据与 pivot 长宽转换（14′）；ggplot2 图形语法（18′）；映射选择与常用图形（11′）；图形保存与替代文本（7′） |
+| 微实践 | 5′ | 口头辨析 `aes(colour = Group)` 与 `colour = "#8a1c2b"`（计入实践） |
+| 当堂实践 | 25′ | 三张图与映射说明（见下方「课堂实践」，计入实践） |
+| 小结与预习 | 5′ | 要点回顾，布置预习 |
 
-**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
+**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时。
 
 ## 核心概念
 
 ### 概念一 · 整洁数据与 pivot 长宽转换
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：周次藏在列名里，折线图画不出来
 
-**情境**。S04 的血压随访表是这样的：每个病人一行，`sbp_week0`、`sbp_week4`、`dbp_week0`、`dbp_week4` 各一列。「周次」明明是一个变量，却被拆进了 4 个列名——这种「列名里藏变量」的宽表人看着舒服，机器没法直接分析。
+打开 `data/vitals_wide.csv`。表只有 6 行，每行一名受试者，5 列：`patient`、`sbp_week0`、`sbp_week4`、`dbp_week0`、`dbp_week4`。人眼一看就明白，PT1 的收缩压从 128 降到 122，舒张压从 82 降到 78。要让 ggplot2 画出「每人一条线，从第 0 周连到第 4 周」，你得告诉它 x 轴用哪一列。表里没有叫 `week` 的列：周次这个变量被拆进了列名，和指标名 `sbp`、`dbp` 挤在一起。宽表把变量藏在列名里，给人看很清楚，给程序用就少了一列。
 
-**直觉**。整洁数据三条规则（Wickham）：**每个变量一列、每个观测一行、每个值一格**。`pivot_longer()` 把「藏在列名里的变量」释放成真正的列——宽表是「给人看的报表」，长表是「给机器用的数据」。
+#### 直觉：把列名拆开，把格子摊平
 
-**定义**。`pivot_longer(cols, names_to, values_to)` 把指定列堆叠成两列（名字列 + 值列）；`pivot_wider()` 反向。配合 `names_sep`/`names_pattern` 拆解复合列名（如 `sbp_week0` → `measure=sbp`、`week=0`）。
+先数一数格子。宽表里每个格子记录一个「病人 × 指标 × 周次」的值：6 名受试者，4 个指标与周次的组合，一共 24 个格子。长表把每个格子摊成一行，再增加两列说明这个值来自哪个指标、哪一周，于是 6 行 5 列变成 24 行 4 列。行数变多了，信息不多不少：原来藏在列名里的指标与周次，现在各占一列。这正是整洁数据（tidy data）的三条规则：每个变量一列，每个观测一行，每个值一格。宽表像一张给人看的报表，长表像一本逐条记录的流水账。
 
-**示例**。
+#### 定义：pivot_longer 与 pivot_wider
+
+`pivot_longer(data, cols, names_to, values_to)` 把 `cols` 指定的列堆叠成两列：原来的列名进 `names_to`，原来的格值进 `values_to`。`cols = -patient` 是负选择，意思是「除 `patient` 以外的所有列」；想逐列点名可以写 `cols = c(sbp_week0, sbp_week4, dbp_week0, dbp_week4)`。
+
+列名里如果藏着两个变量，用 `names_to = c("measure", "week")` 配合 `names_pattern` 给出拆解规则。`names_pattern` 是一个正则表达式，几对圆括号就抓几段，`names_to` 按顺序接住这几段。对 `sbp_week0` 写 `"(\\w+)_week(\\d+)"`：第一对括号 `\\w+` 抓下划线之前的字母，得到 `sbp`；第二对括号 `\\d+` 抓 `week` 之后的数字，得到 `0`。也可以写 `names_sep = "_"` 按固定分隔符拆分，规则简单，但对 `sbp_week0` 这种带前缀加数字的列名不够用。
+
+反方向是 `pivot_wider(data, names_from, values_from)`：把某一列的不同取值展开成新列。配合 `names_glue` 可以控制新列名的拼法，例如 `names_glue = "{measure}_week{week}"` 能还原出 `sbp_week0` 这样的列名。两个方向来回转是无损的，前提是 `pivot_wider()` 手里有能唯一确定一行的标识列（这里是 `patient` 和 `measure`）。标识列留得不够，同一个格子会出现两个值，R 会给出列表列并警告。
+
+#### 示例：把 vitals_wide 摊成长表，再转回去
 
 ```{r}
-#| label: pivot-demo
+#| label: l04-pivot-long
 library(tidyr)
-vitals <- read.csv("data/vitals_wide.csv", check.names = FALSE)
-vitals_long <- vitals |>
-  pivot_longer(-patient, names_to = c("measure", "week"),
-               names_pattern = "(\\w+)_week(\\d+)",
-               values_to = "value")
+vitals_wide <- read.csv("data/vitals_wide.csv", check.names = FALSE)
+
+vitals_long <- vitals_wide |>
+  pivot_longer(
+    cols = -patient,
+    names_to = c("measure", "week"),
+    names_pattern = "(\\w+)_week(\\d+)",
+    values_to = "value"
+  )
+
+nrow(vitals_long)
 head(vitals_long, 4)
+
+back <- vitals_long |>
+  pivot_wider(
+    names_from = c(measure, week),
+    values_from = value,
+    names_glue = "{measure}_week{week}"
+  )
+names(back)
 ```
 
-**边界**。不是所有长表都「更整洁」：一根表里混合两个观测单位（如同一行既放病人又放指标）才是病；长宽只是**形态**，选哪个取决于下游分析——ggplot 分组画线要长表，人工核对要宽表。转换是**无损**的（可逆），先转再画、错了转回去。
+`nrow(vitals_long)` 是 24，正好是 6 × 4。`head()` 的四行把 PT1 的四个格子一一摊开：第一行 `sbp`、第 `0` 周、128，第二行 `sbp`、第 `4` 周、122，接着是 `dbp` 两周的值。读长表时盯住三列：`measure` 说这是什么指标，`week` 说是哪一周，`value` 才是数本身。留意 `week` 的类型是字符，`names_pattern` 拆出来的是文本；后面画图作 x 轴时要写 `as.numeric(week)` 转成数字。`names(back)` 一行回到 `patient`、`sbp_week0`、`sbp_week4`、`dbp_week0`、`dbp_week4`，与原表逐格相等，转换没有丢信息。
 
-### 概念二 · ggplot2 图形语法
+#### 边界：长表只是形态，按下游工具选
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+长表和宽表没有谁更「正确」。ggplot2 的分组映射（`colour`、`group`）、分面（`facet_wrap()`）和折线（`geom_line()`）都要求「用来分组的变量在某一列里」，这是长表的强项。人工核对、录入、把一张患者表交给同事填写，宽表又更顺手。形态跟着下游工具走，转错了 `pivot_wider()` 能转回来。
 
-**情境**。Excel 做图靠「图表类型菜单」：换个样式 = 从头点一遍。你想给散点图加一条拟合线、再按组分面——菜单模式下这叫「另一种图表类型」；语法模式下它只是**加一层**。
+有两条容易踩的线。`names_pattern` 的括号数要和 `names_to` 的列数对上，对不上时 R 会提示有些片段被丢弃，转换后的列里出现 `NA`，看到这类提示就回去数括号。`pivot_longer()` 之后要核对行数：原行数 × 被堆叠的列数，本讲是 6 × 4 = 24；行数对不上，后面的图一定错。还有一类表属于真正的不整洁：一行里混了两个观测单位，一个格子同时装着病人的信息与检测结果。这属于设计问题，pivot 救不了。
 
-**直觉**。ggplot2 的图是一张**多层透明胶片**的叠加：底层铺数据与映射（x 轴是 BMI、颜色是组别），上面盖几何对象（点、线、箱），再盖标度（坐标怎么映射）、分面（拆成小图）。改图 = 加/换一层，不动其他层。
+### 概念二 · ggplot2 图形语法：一张图是怎样叠出来的
 
-**定义**。七层语法的核心五件：**data**（数据框）、**mapping**（aes()：变量 → 视觉属性）、**geom**（几何对象 `geom_point()` 等）、**scale**（标度 `scale_*`：图例名、颜色、坐标变换）、**facet**（分面 `facet_wrap(~Group)`）。最小可绘图 = data + mapping + geom。
+#### 情境：菜单式做图，改一件事要重来一遍
 
-**示例**。
+在 Excel 里画好一张散点图，导师说「加一条趋势线，再按组别分成两个小图」。菜单式软件把这句话当成另一种图表类型：重新选一遍、重新点一遍。想改成箱线图，又从头再来。每一次点击停留在鼠标里，没有留下可以重放的记录；换一份数据，同样的点击要再做一遍，也说不清自己到底改了哪一步。ggplot2 给出的答案是图形语法：把一张图拆成几个职责分明的部分，每个部分用一句代码描述，改图就是换掉或加上一层。
+
+#### 直觉：一层层透明胶片的叠加
+
+把一张图想成几张透明胶片叠在一起。最底下那张写清楚用哪张表、哪个变量放到 x 轴、哪个变量决定颜色；上面盖一张几何对象，决定画成直方图的柱子、箱线图的箱子还是散点图的点；再盖一张标度，决定坐标刻度和颜色取值；最上面一张分面，决定要不要拆成几块小面板。每一层只做一件事，加一层或换一层，下面的层不用动。
+
+#### 定义：data、mapping、geom，再加 scale 与 facet
+
+ggplot2 的图从 `ggplot(data, mapping)` 开始。`data` 是一个数据框；`mapping` 用 `aes()` 写出变量到视觉属性（aesthetic）的对应关系，常用的属性有 `x`、`y`、`colour`、`fill`、`size`、`shape` 和 `group`。接着用 `+` 加上几何对象（geom），比如 `geom_histogram()`、`geom_point()`、`geom_boxplot()`、`geom_line()`；几何对象决定图上的每个元素长什么样。数据、映射、几何对象这三件齐了，图就能画出来，缺一件都会得到报错或空白面板。
+
+在最小组合之上，`scale_*()` 控制坐标轴的刻度、范围与颜色取值，`facet_wrap()` 或 `facet_grid()` 按某个变量把图拆成若干面板，`labs()` 写轴标题与图标题，`theme()` 调字体大小、图例位置这类外观。代码里的 `+` 读作「加上一层」，逐层叠上去，得到完整的图；`+` 最好写在上一行的末尾，R 才知道这一行还没写完。
+
+@fig-l04-grammar-of-graphics 把五层和它们各自负责的部分排在一起。左栏五张卡片从上到下是 data、mapping、geom、scale、facet，右栏是用 `data/pheno_clean.csv` 画出的分组 BMI 直方图，每一根柱子的高度、刻度、面板划分都能找到对应的那一层。
+
+![图形语法示意：以 pheno_clean 的 BMI 分组直方图为例，data、mapping、geom 三层给出最小可绘图，scale 与 facet 再加两层；右侧按真实计数画出两个面板（control 组 BMI 在 23–29 的三个 2 宽区间各 3 人，treatment 组 25–27 区间 6 人，P24 的 BMI 缺失未计入）](../assets/figures/l04-grammar-of-graphics.svg){#fig-l04-grammar-of-graphics width=92%}
+
+#### 示例：四行代码画出两组 BMI 分布
 
 ```{r}
-#| label: fig-l04-bmi-group
-#| fig-alt: "按处理组分面的 BMI 直方图：两组均以 23–27 为主，control 组中位 25.8 略高于 treatment 25.5，control 有 6 例落在 23–27 之外（异常 BMI 已在清洗时置缺失）"
+#| label: fig-l04-bmi-hist
+#| fig-alt: "两组 BMI 的直方图，按处理组分面：control 组 12 人分布在 20.2 到 29.8，23–29 的三个 2 宽区间各 3 人；treatment 组 11 人有 6 人落在 25–27 区间；P24 的 BMI 缺失，没有画进图里"
+#| fig-width: 8
+#| fig-height: 4.6
 library(ggplot2)
-clean <- read.csv("data/pheno_clean.csv")
-ggplot(clean, aes(BMI)) +
-  geom_histogram(binwidth = 2, fill = "#1f6f6b", color = "white") +
+pheno <- read.csv("data/pheno_clean.csv")
+
+ggplot(pheno, aes(x = BMI)) +
+  geom_histogram(binwidth = 2, fill = "#1f6f6b", colour = "white") +
   facet_wrap(~Group) +
-  labs(x = "BMI（kg/m²）", y = "人数", title = "两组 BMI 分布")
+  labs(x = "BMI（kg/m²）", y = "人数")
 ```
 
-**边界**。aes() 里写**列名**（不带引号），映射的是「变量」；写常量要在 aes() 外（`fill = "#1f6f6b"`）。图分「映射给数据」与「手动指定常量」两类，混用是新手最常见的报错来源（见误区 2）。
+把代码拆成四层看。`data` 是 `pheno`，24 行，12 人 control、12 人 treatment。`aes(x = BMI)` 把 BMI 放到横轴，直方图只用一个连续变量。`geom_histogram(binwidth = 2)` 把 BMI 切成宽 2 的区间并数每段人数，`fill` 和 `colour` 写在 `aes()` 外面，是固定的柱子颜色。`facet_wrap(~Group)` 按组别拆成两个面板。输出里 control 面板从左到右六根柱子的计数是 1、1、3、3、3、1，最高点在 23 到 29 之间；treatment 面板是 0、1、4、6、0、0，6 人挤在 25 到 27 这一格。两组 BMI 的中位数只差 0.3（control 25.8，treatment 25.5）。运行时会看到一条 `Removed 1 row` 的提示，被移走的是 P24：它的 BMI 是 `NA`，缺失值落不进任何区间。S03 里被标为 `bmi_flag` 的那一行，在这里第一次以「缺席」的形式出现。
 
-### 概念三 · 映射选择与常用图形
+#### 边界：变量写进 aes()，常量写在 aes() 外
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+`aes()` 的参数表达的是「一个变量对应一个视觉属性」，里面写的是列名，不带引号：`aes(fill = Group)` 让 ggplot2 去数据里找 `Group` 列，按取值给颜色，并自动生成图例。固定值写在 `aes()` 外面，传给几何对象：`geom_histogram(fill = "#1f6f6b")` 让所有柱子一个颜色。把固定值写进 `aes()` 会怎样？`aes(fill = "#1f6f6b")` 被当成「一个所有行都等于该字符串的变量」，图上只有一个组，图例里出现一个写着十六进制色的条目，`fill` 也不再受 `scale_fill_*()` 的正常控制。区分方法只有一句：这个视觉属性跟着数据的行变化，写进 `aes()`；所有行都一样，写在外面。
 
-**情境**。同样是「两组比较」，你可以画箱线图、堆叠直方图、均值点+误差棒——选哪种？映射给谁（x、y、color、fill）决定了图的「句子成分」。
+另外两条边界。`ggplot()` 只负责铺底层，不写几何对象什么也不画；在控制台运行 `ggplot(pheno, aes(x = BMI))` 得到的是空白面板，加上 `+ geom_histogram()` 才出现图。`aes()` 写在 `ggplot()` 里会被后面的所有几何对象继承，写在某个 `geom_*()` 里只对这一层生效；同一个映射写了两处，后写的覆盖先写的。
 
-**直觉**。先问图的**问题**：比较分布 → 箱线/小提琴；看两变量关系 → 散点 + 平滑线；看组成 → 堆叠条形（谨慎）；看趋势 → 折线。图的问题决定了图形类型，而不是反过来。
+### 概念三 · 映射选择与三类常用图形
 
-**定义**。常用组合：`geom_boxplot()`（分组分布）、`geom_point() + geom_smooth()`（关系与趋势）、`geom_histogram()`/`geom_density()`（单变量分布）、`geom_bar(stat = "count")`（计数）、`geom_line()`（随访趋势——用长表！）。
+#### 定义：先确定图要回答的问题，再选几何对象与映射
 
-**示例**。
+画图前先写下这张图要回答的一句话，问题决定了几何对象和映射的角色分配：
+
+| 图要回答的问题 | 常用几何对象 | 关键映射 | 本讲数据里的例子 |
+|---|---|---|---|
+| 一个变量分布长什么样 | `geom_histogram()` / `geom_density()` | `x`（连续变量） | 两组 BMI 的直方图 |
+| 两组的值怎么比 | `geom_boxplot()` + `geom_jitter()` | `x` 组别，`y` 数值，`fill` 组别 | 两组 HbA1c |
+| 两个连续变量有没有关系 | `geom_point()` + `geom_smooth()` | `x`、`y`，`colour` 分组 | 年龄与 BMI |
+| 同一个体随时间怎么变 | `geom_line()` + `geom_point()` | `x` 时间，`y` 数值，`group` 个体 | 6 名受试者的血压 |
+
+映射（mapping）回答的是「哪个变量在这张图里演什么角色」：x 轴、y 轴、颜色、填充、分组，每个角色挂一个变量或一个表达式。同一个变量可以同时演两个角色，比如箱线图里 `x` 和 `fill` 都放 `Group`，此时横轴的组名已经说明了组别，图例可以去掉。
+
+#### 示例：箱线图叠原始点，散点图看关系
 
 ```{r}
 #| label: fig-l04-hba1c-box
-#| fig-alt: "两组 HbA1c 箱线图叠加原始数据点：control 组中位数 5.1，treatment 组 5.6，两组重叠明显，各组分别有 2 与 1 个缺失未绘出"
-ggplot(clean, aes(x = Group, y = HbA1c, fill = Group)) +
+#| fig-alt: "两组 HbA1c 的箱线图叠加抖动后的原始数据点：control 组 10 个非缺失值中位数 5.1，treatment 组 11 个中位数 5.6，两组箱子大面积重叠，各有一个高值接近 7.0 与 6.5；P03、P09、P17 三人的 HbA1c 缺失未绘出"
+#| fig-width: 7.5
+#| fig-height: 4.4
+ggplot(pheno, aes(x = Group, y = HbA1c, fill = Group)) +
   geom_boxplot(alpha = 0.6, outlier.shape = NA) +
   geom_jitter(width = 0.15, size = 1.2) +
-  scale_fill_manual(values = c("#1f6f6b", "#8a1c2b")) +
-  labs(x = "处理组", y = "HbA1c（%）", fill = "处理组") +
-  theme(legend.position = "none")   # fill 与 x 轴已一一对应，图例冗余时可去
+  scale_fill_manual(values = c(control = "#1f6f6b", treatment = "#8a1c2b")) +
+  labs(x = "组别", y = "HbA1c（%）") +
+  theme(legend.position = "none")
 ```
 
-**边界**。箱线图叠原始点时用 `geom_jitter` 防止重叠；样本量 < 10 时箱线图易误导——直接展示原始点更诚实（S05 的 EDA 会再回到这份数据）。双变量图别急着加趋势线：先看散点形态再决定 `method`。
+`x = Group` 把两组并排，`y = HbA1c` 给出比较的数值，`fill = Group` 让箱子按组着色。`geom_boxplot()` 画出中位数、四分位距与须；`outlier.shape = NA` 关掉箱线图自带的离群点，因为下一层 `geom_jitter()` 会抖开画出每个原始点，不关就会画两遍。`width = 0.15` 控制横向抖动的幅度，抖动只是错开重叠的点，不改变 y 值。`scale_fill_manual()` 指定色盲友好的绯红色与青绿色，`theme(legend.position = "none")` 去掉图例，横轴已经写着组名。图上 control 的中位数是 5.1，treatment 是 5.6，两个箱子的中部大范围重叠，各有一个点落在 7.0 与 6.5 附近。运行提示 `Removed 3 rows`，对应 P03、P09、P17 三人的 HbA1c 缺失。两组有没有差异，这张图只能说「重叠明显」，检验留到 S09。
 
-### 概念四 · 图形保存（知晓级）
+```{r}
+#| label: fig-l04-age-bmi
+#| fig-alt: "年龄与 BMI 的散点图按组着色，叠加一条线性拟合线与 95% 置信带：22 个完整观测的相关系数为 -0.05，拟合线几乎水平，置信带较宽；P21 的年龄与 P24 的 BMI 缺失，未绘出"
+#| fig-width: 7.5
+#| fig-height: 4.4
+ggplot(pheno, aes(x = Age, y = BMI)) +
+  geom_point(aes(colour = Group), size = 2.2) +
+  geom_smooth(method = "lm", se = TRUE, colour = "#22272b") +
+  labs(x = "年龄（岁）", y = "BMI（kg/m²）", colour = "组别")
+```
 
-**定义**。交互看图用 RStudio Plots 面板；**发布用 `ggsave()`**：指定文件名（后缀定格式：png/pdf/svg）、宽高（英寸）、`dpi`。Quarto 渲染时由块选项接管尺寸（`#| fig-width`、`#| fig-dpi`），本课程讲义统一在网站级设置。
+这次 `x = Age`、`y = BMI`，颜色放进 `geom_point()` 里面的 `aes(colour = Group)`，只给点着色，拟合线保持墨色。`geom_smooth(method = "lm")` 加一条线性拟合线，`se = TRUE` 是默认值，阴影带表示拟合线的不确定性。这张图要读出的结论有点出乎意料：22 个完整观测里年龄与 BMI 的相关系数只有 `r round(cor(pheno$Age, pheno$BMI, use = "complete.obs"), 2)`，拟合线斜率 `r round(coef(lm(BMI ~ Age, data = pheno))[2], 3)`，几乎水平，阴影带很宽。在这 24 人里没看到年龄与 BMI 的线性关系，样本量也不足以排除弱关系。两组年龄中位数差得不小（control 39.5 岁，treatment 47 岁），BMI 分布却几乎重合，画出来比报两个均值更能说明这句话。
 
-**示例**。`ggsave("fig-bmi.png", width = 6, height = 4, dpi = 200)`——文件名即格式。
+#### 边界：小样本、平滑线与颜色
 
-**边界**。保存的图**没有替代文本**——alt text 必须在 Quarto 块选项 `#| fig-alt` 里写（本讲图都是这么做的）；ggsave 不会替你写图注与替代文本，可访问性是你的责任，不是渲染器的。
+箱线图在每组十几个人时容易误导：中位数和四分位数只由少数几个点撑起来，去掉一个点箱子就变形。补一层 `geom_jitter()` 把原始点画出来，读者能自己数出每组有几个人。抖动宽度要小，0.1 到 0.2 之间，太大会把类别之间的分区打散。
+
+平滑线有前提。`method = "lm"` 假定关系是直线；点根本看不出趋势时加上去，只会得到一条平坦的线和很宽的阴影带，这张图的价值恰恰在于告诉你「没有关系」。样本少于二三十个时，阴影带的宽度比线本身更值得读。改用 `method = "loess"` 之前，先看散点有没有弯曲的形状。
+
+颜色不要单独承担编码。两组用青绿与绯红，色觉异常的读者也能靠横轴上的组名和点的位置区分两组；分组超过两组时，再叠一个 `shape` 或者直接给点加文字标注。红绿对比是最常见的坑，打印成黑白就分不开。
+
+### 概念四 · 图形保存、图注与替代文本
+
+#### 定义：ggsave、fig-alt 与图注
+
+在 RStudio 的 Plots 面板里看到图，那是临时预览，关掉就没了。要把图存成文件交给别人，用 `ggsave(filename, plot, width, height, dpi)`：文件名后缀决定格式（`.png`、`.pdf`、`.svg`），`width` 与 `height` 以英寸计，`dpi` 是分辨率，200 够用于投影和打印。课程讲义里的图由 Quarto 负责保存，代码块选项 `#| fig-width`、`#| fig-height` 控制尺寸，`#| label: fig-l04-…` 给图编号，正文用 `@fig-l04-…` 引用。
+
+替代文本（alternative text，alt text）写给看不见图的人听：屏幕阅读器会读出来，图加载失败时浏览器会显示它。Quarto 里用代码块选项 `#| fig-alt:` 写。图注（caption）是印在图上方的说明文字，所有人都看得见；静态图片用 `![图注文字](路径){#fig-l04-…}` 的方括号内容充当图注。两者的写法要求一致：写清「对象 + 结论」，即这是一幅什么图，它说明了什么。
+
+#### 示例：把图存成 PNG
+
+```{r}
+#| eval: false # 原因: 演示 ggsave 会写出图片文件，讲义构建时不执行
+p <- ggplot(pheno, aes(x = Group, y = SBP, fill = Group)) +
+  geom_boxplot(alpha = 0.6) +
+  labs(x = "组别", y = "收缩压（mmHg）")
+ggsave("figures/l04-sbp-box.png", plot = p, width = 6, height = 4, dpi = 200)
+```
+
+保存以前先把图赋给一个对象 `p`，再把 `p` 交给 `ggsave()`，同一张图还能在别处复用。文件名写 `l04-sbp-box.png`，后缀自动选定 PNG；宽 6 英寸、高 4 英寸、200 dpi，存出来是 1200 × 800 像素。课程仓库里代码块写文件会污染工作目录，所以这一段只演示写法，不实际执行；交图时把自己的图存到作业文件夹，文件名带上学号与日期。
+
+#### 边界：alt text 是作者的责任
+
+`ggsave()` 没有替代文本参数，图注和 alt 也不会跟着 PNG 一起走。替代文本必须在写图的地方写：Quarto 代码块写 `#| fig-alt:`，静态 SVG 写进 `![]()` 的方括号图注。漏写最常见，写了却写成「图片 1」「BMI 直方图」也很常见。前者什么都没说，后者只说出了图的名字，没说图里的结论。合格的写法是「对象 + 结论」：本讲 BMI 直方图的 alt 开头是「两组 BMI 的直方图，按处理组分面」，接着写「treatment 组 11 人有 6 人落在 25–27 区间」。屏幕阅读器的用户听完这一段，得到的正是你希望读者从图里读出的信息。
+
+图注与 alt 不必互相复读。图注可以更短，写在正文里与论证衔接；alt 可以把结论写得更完整。检查方法很简单：把 alt 念给没看图的同学听，他能不能复述出核心结论。
 
 ### 一幅图看数据
 
+`vitals_long` 转好之后，开头第三问的答案就是一张图。
+
 ```{r}
 #| label: fig-l04-vitals-lines
-#| fig-alt: "6 名受试者收缩压随访折线图（第 0 周到第 4 周）：5 人下降、1 人微升，第 5 号受试者下降幅度最大（137 到 127 mmHg，降 10）"
+#| fig-alt: "6 名受试者随访第 0 周与第 4 周的血压折线图，按收缩压与舒张压分面：收缩压 5 人下降，PT3 从 118 升到 120，PT5 降幅最大（137 到 127）；舒张压 6 人全部下降，降幅 1 到 6 mmHg"
+#| fig-width: 8
+#| fig-height: 4.2
 ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
-  geom_line(color = "#4a5899") +
-  geom_point(color = "#4a5899", size = 1.5) +
+  geom_line(colour = "#4a5899", linewidth = 0.7) +
+  geom_point(colour = "#4a5899", size = 1.8) +
   facet_wrap(~measure, labeller = labeller(measure = c(sbp = "收缩压", dbp = "舒张压"))) +
-  labs(x = "随访周次", y = "血压（mmHg）", title = "随访前后血压变化（每人一条线）")
+  scale_x_continuous(breaks = c(0, 4)) +
+  labs(x = "随访周次（周）", y = "血压（mmHg）")
 ```
 
-上图 用**长表**画折线：`group = patient` 只有在长表里才成立——这就是概念一与概念二的握手。6 人中 5 人收缩压下降、1 人微升；样本太少，任何结论都到 S09 的检验再说。
+读这张图要抓三个位置。x 轴用 `as.numeric(week)`，把 `pivot_longer()` 生成的字符列转成数字，刻度放在第 0 周与第 4 周；`group = patient` 把同一个人的两个点连成一条线，不写 `group`，ggplot2 会把所有点按 x 排序连成一条折线，6 个人串在一起。`facet_wrap(~measure)` 按指标拆成两块面板，收缩压和舒张压各有各的量纲，分开画更容易比较；`labeller` 把 `sbp`、`dbp` 换成中文面板标题，图不必让读者猜缩写。
+
+结论分两半。收缩压这一块，6 条线里 5 条向下，PT3 从 118 升到 120，升了 2 mmHg，PT5 从 137 降到 127，降幅最大；6 人平均下降 `r round(mean(read.csv("data/vitals_wide.csv")$sbp_week0 - read.csv("data/vitals_wide.csv")$sbp_week4), 1)` mmHg。舒张压这一块，6 条线全部向下，平均下降 `r round(mean(read.csv("data/vitals_wide.csv")$dbp_week0 - read.csv("data/vitals_wide.csv")$dbp_week4), 1)` mmHg。6 个人太少，这张图说明的是「每个人的变化都看得见」，有没有统计学意义要等 S09 的配对检验。图能画出来，靠的是概念一的长表：`group = patient` 这一列在宽表里并不存在，画折线的可能性是 `pivot_longer()` 给出来的。
 
 ## 课堂实践
 
 ::: {.practice-box}
 
-**微实践（5′）**：口头回答——`aes(color = Group)` 与 `color = "red"` 的差别是什么？
+**微实践（5′）**：口头回答。`aes(colour = Group)` 与 `geom_point(colour = "#8a1c2b")` 的差别是什么？如果写成 `aes(colour = "red")`，图上会多出什么？
 
-**当堂任务（25′）——用 `pheno_clean.csv` 说三句话**
+**当堂任务（25′）· 三张图，一份映射说明**
 
-使用与讲义示例**同构但不同数据**的 `data/pheno_clean.csv`（S03 清洗快照，24 人 × 8 列）。完成：
+新建 Quarto 文档 `figures-l04.qmd`，用三份讲义示例里没有出现过的数据各画一张图，再为每张图写一行映射说明。三份数据都在 `data/` 下：`pain_paired.csv`（12 位病人治疗前后的疼痛评分）、`drug_trial.csv`（24 人，placebo 与 drug 两组，`sbp_drop` 是血压下降值）、`expression_age.csv`（40 个样本的年龄与某基因表达量）。
 
-1. **分布**（8′）：画 SBP 的直方图（或密度图），写一句你观察到什么。
-2. **组间比较**（9′）：画两组 SBP 的箱线图 + 原始点，按组着色。
-3. **关系**（8′）：画 Age vs BMI 散点图，加 `geom_smooth()`，说明趋势与不确定性。**变体要求**：三张图里至少一张改用 `vitals_wide.csv` 的舒张压（dbp）长表化后绘制——与讲义示例（收缩压）同构不同数据。
+**第 1 张 · 宽表转长表，画配对折线（8′）** 读入 `data/pain_paired.csv`，用 `pivot_longer()` 把 `pain_before`、`pain_after` 两列转成 `time` 与 `pain` 两列的长表（12 行变 `r nrow(pivot_longer(read.csv("data/pain_paired.csv"), cols = c(pain_before, pain_after), names_to = "time", values_to = "pain"))` 行），画每位病人 before → after 的折线加数据点，`x = time`、`y = pain`、`group = patient_id`。算一算 12 人治疗前后的平均疼痛评分各是多少，平均下降多少分。
+
+**第 2 张 · 两组比较（8′）** 用 `data/drug_trial.csv` 画 placebo 与 drug 两组 `sbp_drop` 的箱线图，叠加抖动后的原始点，按组着色，去掉图例（横轴已经写了组名）。写出两组的中位数。
+
+**第 3 张 · 两个连续变量的关系（9′）** 用 `data/expression_age.csv` 画 `age` 与 `gene_expr` 的散点图，加 `geom_smooth(method = "lm", se = TRUE)`，写出相关系数。
+
+**映射说明** 在每张图下面写一行：`geom = …；x = …；y = …；colour/fill = …`，再加一句结论。结论要给出数字或事实，比如「12 人全部下降」；「图很好看」不算结论。三张图都要带 `#| label: fig-l04-my-…` 与 `#| fig-alt: "对象 + 结论"`。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 骨架：`ggplot(clean, aes(...)) + geom_xxx() + labs(...)`——先想好每张图回答什么问题。
-- 箱线图叠点：`geom_jitter(width = 0.15)`；图例去重：`theme(legend.position = "none")`。
-- 平滑：`geom_smooth(method = "lm", se = TRUE)`——se 阴影就是不确定性，别关掉。
-- 每张图块选项必须带 `#| label: fig-l04-my-first-plot` 与 `#| fig-alt: "对象 + 结论"`。
+- 第 1 张的转换：`pain_long <- pain |> pivot_longer(cols = c(pain_before, pain_after), names_to = "time", values_to = "pain")`。转完 `time` 的取值是 `pain_before` 与 `pain_after`；x 轴顺序用 `factor(time, levels = c("pain_before", "pain_after"))` 固定。
+- 折线：`ggplot(pain_long, aes(time, pain, group = patient_id)) + geom_line(colour = "#4a5899") + geom_point(colour = "#4a5899")`。不写 `group` 会连成一条折线。
+- 平均变化：`mean(pain$pain_before - pain$pain_after)`；也可以在长表上按 `time` 分组 `summarise(mean(pain))` 再相减。
+- 箱线图：`ggplot(trial, aes(arm, sbp_drop, fill = arm)) + geom_boxplot(alpha = 0.5, outlier.shape = NA) + geom_jitter(width = 0.12, size = 1.5) + scale_fill_manual(values = c(placebo = "#4a5899", drug = "#8a1c2b")) + theme(legend.position = "none")`。
+- 散点：`ggplot(ex, aes(age, gene_expr)) + geom_point(colour = "#1f6f6b") + geom_smooth(method = "lm", se = TRUE)`，`se` 不要关；相关系数用 `cor(ex$age, ex$gene_expr)`。
+- 每张图的块选项：`#| label: fig-l04-my-lines`、`#| fig-alt: "对象 + 结论"`，名字自己起，三张不要重复。
+
 </details>
 
 **验收标准**
 
-- [ ] 3 张图全部渲染成功，各有独立 label 与 fig-alt；
-- [ ] 第 2 张图两组用不同颜色且**图例/文字说明同时存在**（不只靠颜色）；
-- [ ] 每张图配一句结论（写在图下方正文，不是心里想）；
-- [ ] 图形页保存为 `figures-l04.qmd`（可渲染）。
+- [ ] `figures-l04.qmd` 从头渲染不报错，三张图各带独立的 `label` 与 `fig-alt`；
+- [ ] 第 1 张长表共 `r nrow(pivot_longer(read.csv("data/pain_paired.csv"), cols = c(pain_before, pain_after), names_to = "time", values_to = "pain"))` 行，12 人的疼痛评分治疗前平均 `r mean(read.csv("data/pain_paired.csv")$pain_before)` 分、治疗后 `r mean(read.csv("data/pain_paired.csv")$pain_after)` 分，平均下降 `r round(mean(read.csv("data/pain_paired.csv")$pain_before - read.csv("data/pain_paired.csv")$pain_after), 1)` 分，`r sum(read.csv("data/pain_paired.csv")$pain_after < read.csv("data/pain_paired.csv")$pain_before)` 人评分下降；
+- [ ] 第 2 张 placebo 组 `sbp_drop` 中位数 `r median(read.csv("data/drug_trial.csv")$sbp_drop[read.csv("data/drug_trial.csv")$arm == "placebo"])`，drug 组中位数 `r median(read.csv("data/drug_trial.csv")$sbp_drop[read.csv("data/drug_trial.csv")$arm == "drug"])`，箱线图上有原始点，两组除颜色外还能靠横轴组名区分；
+- [ ] 第 3 张 `age` 与 `gene_expr` 的相关系数 `r round(cor(read.csv("data/expression_age.csv")$age, read.csv("data/expression_age.csv")$gene_expr), 2)`，拟合线带置信带（`se = TRUE`）；
+- [ ] 三张图下方各有一行含 `geom`、`x`、`y`、`colour/fill` 的映射说明和一句结论；
+- [ ] 每条 `fig-alt` 都写了「对象 + 结论」，念给同学听他就能复述。
 
-**自检清单**：每张图回答一个明确问题？映射写进 aes()、常量写在外面？alt text 是「对象 + 结论」而非「图片1」？
+**自检清单**：每张图要回答的问题是否用一句话写下来了？变量是否都在 `aes()` 里、常量是否都在外面？第 1 张图的 `group` 是否写了？三张图的 `fig-alt` 里有没有出现「图片 1」？
 
-**当堂交付物**：`figures-l04.qmd`（3 张图 + 映射说明）。
+**当堂交付物**：`figures-l04.qmd`（3 张图 + 3 行映射说明）。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
+**提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「宽表更好，一律用宽表」**。为什么错：ggplot2 的分组映射（color、group、facet）都假设「变量在列里」；「sbp_week0/sbp_week4 藏在列名」的宽表没法直接按周次画线（来源：教材 @wickham2023r4ds Data tidying 章）。**正确理解**：长表喂图、宽表核对，pivot 可逆，按下游选择形态。诊断题：`geom_line(group = patient)` 在宽表上会画出什么？
-2. **「颜色写进 aes 里」**。为什么错：`aes(color = "red")` 把字符串 "red" 当成**一个新变量**（所有点同值），图例出现一个叫 "red" 的组（来源：往年课堂最高频报错）。**正确理解**：常量放 aes() 外：`geom_point(color = "red")`。诊断题：`aes(color = Group)` 和 `color = "Group"` 谁按数据分组着色？
-3. **「图越花越好」**。为什么错：双 y 轴、3D 饼图、彩虹配色扭曲比例或无法编码信息；色盲读者约 8%，只靠红绿区分 = 对他们不可见（来源：可视化规范与可访问性要求）。**正确理解**：一图一个问题；颜色之外必给形状/线型/文字；配色用色盲安全调色板。诊断题：你的第 2 张图打印成黑白后还能区分两组吗？
-4. **「alt text 写『图片1』或复述坐标轴」**。为什么错：屏幕阅读器用户需要的是**图的结论**，不是元素清单（来源：WCAG 与课程可访问性规范）。**正确理解**：alt = 「对象 + 结论」，如「两组 HbA1c 箱线图：treatment 中位 5.6 略高于 control 5.1，重叠明显」。诊断题：把你第 1 张图的 alt 念给同学听，他没看图能复述结论吗？
+1. **误区：长表总比宽表好，拿到宽表先 pivot。** 为什么错：长宽只是形态，没有优劣。ggplot2 分组画线要求分组变量在列里，长表适合喂图；人工核对、录入、把一张患者表交出去，宽表更顺手，硬转成长表再手工对照反而多绕一圈（依据：@wickham2023r4ds Data tidying 章，以及本讲 `vitals_wide.csv` 6 行转 24 行再转回逐格相等的实测）。正确理解：先问下游要什么，再决定形态；转换可逆，选错就转回来。诊断题：`vitals_wide` 要在 x 轴上画「周次」，缺的是哪一列？该用 `pivot_longer()` 还是 `pivot_wider()`？
+2. **误区：颜色写进 `aes()` 才对，`aes(colour = "red")` 就是标红。** 为什么错：`aes()` 的参数被当成数据里的变量名，字符串 `"red"` 会被理解成一个每行都相同的变量，图上只有一个组，图例里出现名为 `red` 的条目（依据：ggplot2 的映射规则，本讲概念二边界与示例）。正确理解：常量给几何对象传参，写在 `aes()` 外，如 `geom_point(colour = "#8a1c2b")`；要按数据分组才写 `aes(colour = Group)`。诊断题：`ggplot(pheno, aes(Group, HbA1c, fill = Group)) + geom_boxplot()` 与把 `fill = Group` 换成 `geom_boxplot(fill = "pink")`，两张图差在哪里？
+3. **误区：`fig-alt` 写「图 1」或「BMI 直方图」就够。** 为什么错：替代文本是屏幕阅读器用户获取图内结论的唯一渠道，「图 1」什么也没说，「BMI 直方图」只是图名，没写图上能看到什么（依据：WCAG 对非文本内容的要求与课程可访问性规范）。正确理解：按「对象 + 结论」写，例如「两组 BMI 直方图，treatment 组 11 人有 6 人落在 25–27 区间」。诊断题：把你自己第 1 张图的 alt 念给同学听，没看图的他能说出图里的主要数字吗？
+4. **误区：拟合线画出来了，关系就成立了。** 为什么错：`geom_smooth(method = "lm")` 不管数据有没有线性趋势都会画一条直线。本讲年龄与 BMI 的 22 个完整观测相关系数 `r round(cor(pheno$Age, pheno$BMI, use = "complete.obs"), 2)`，拟合线几乎水平、阴影带很宽，这张图恰恰说明「没看到关系」（依据：本讲 `pheno_clean.csv` 的实测拟合）。正确理解：先看散点形态，再决定要不要加平滑线、用哪种 `method`；图上的线是描述，不是显著性证明，检验见 S09 与 S13。诊断题：数据呈明显的 U 形，`method = "lm"` 的拟合线会给出什么结论？
 
 ## 小结
 
-- 整洁数据三规则；`pivot_longer/wider` 可逆，长表喂图、宽表核对。
-- ggplot2 = 胶片叠加：data + aes + geom 起步，scale/facet 按需加层。
-- 先问图的问题，再选图形类型；颜色之外必给形状/文字。
-- 常量在 aes() 外、变量在 aes() 内；警告当错误查。
-- alt text = 对象 + 结论；可访问性是作者的责任。
+1. 整洁数据要求每个变量一列、每个观测一行、每个值一格；`pivot_longer()` 把藏在列名里的变量拆成列，`pivot_wider()` 能把长表转回宽表。
+2. 长表与宽表只是形态，按下游工具选择：要分组、分面或画折线时用长表，人工核对与录入用宽表。
+3. ggplot2 的图由 data、aes 映射与 geom 几何对象起步，再用 scale、facet、labs 逐层加上去，改图只需动对应的一层。
+4. 变量写进 `aes()`，常量写在 `aes()` 外；先想清楚图要回答的问题，再选几何对象与映射。
+5. 替代文本与图注都要写清「对象 + 结论」，它们和代码一起由作者负责，`ggsave()` 不会替你补上。
 
 ## 自测
 
-1. 整洁数据的三条规则是什么？`vitals_wide.csv` 违反了哪条？
-2. `pivot_longer(-patient)` 的 `-patient` 是什么意思？
-3. 写出「两组 SBP 箱线图 + 按组着色 + 去图例」的完整代码。
-4. `aes(color = "red")` 会画出什么？为什么？
-5. 什么时候用 `geom_line()`？它对数据形态有什么要求？
+1. `vitals_wide` 是 6 行 5 列，`pivot_longer(-patient, ...)` 之后为什么是 24 行？如果宽表有 100 行、6 个数值列，长表有多少行？
+2. `aes(fill = Group)`、`geom_col(fill = "#1f6f6b")` 与 `aes(fill = "red")` 三者的效果各是什么？
+3. 把 `vitals_long`（列为 `patient`、`measure`、`week`、`value`）转回原来宽表的代码怎么写？
+4. 折线图代码里的 `group = patient` 去掉会怎样？为什么这个映射在宽表上写不出来？
+5. 给「两组 HbA1c 箱线图」写一条「对象 + 结论」的替代文本，包含对象、样本与一个数字结论。
 
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. 每变量一列、每观测一行、每值一格；宽表把「周次」藏进列名，违反第一条。
-2. 除 `patient` 列以外**全部**堆叠进长表（负选择）。
-3. `ggplot(clean, aes(x = Group, y = SBP, fill = Group)) + geom_boxplot() + theme(legend.position = "none")`。
-4. 画出一个名为 "red" 的单一「组」（常量被当作变量），图例出现 "red"——应写在 aes() 外。
-5. x 轴为有序变量（时间/剂量）、需要连接趋势时；数据必须是长表且 `group =` 指明连线单位。
+1. 每名受试者的 4 个数值列各摊成一行，6 × 4 = 24；100 行、6 个数值列的长表有 600 行。
+2. `aes(fill = Group)` 按 `Group` 的取值着色并生成图例；`geom_col(fill = "#1f6f6b")` 把所有柱涂成同一个青绿色；`aes(fill = "red")` 把 `"red"` 当成取值恒定的变量，图上只有一组，图例写 `red`。
+3. `vitals_long |> pivot_wider(names_from = c(measure, week), values_from = value, names_glue = "{measure}_week{week}")`，得到 6 行 5 列。
+4. 不写 `group`，ggplot2 会把所有点按 x 排序连成一条线，6 个人的数据串在一起；宽表里没有「周次」这一列，x 轴画不出来，`patient` 也只是标识列，没法表达「每人一条线」。
+5. 例如「两组 HbA1c 箱线图叠加原始点：control 组中位数 5.1，treatment 组中位数 5.6，两组箱子大面积重叠，treatment 有 1 个值达到 6.5」。对象是两组 HbA1c 箱线图，结论是中位数与重叠程度。
+
 </details>
 
 ## 延伸阅读
 
-- **必读** *R for Data Science* (2e)「Data tidying」+「Layers」（约 60 分钟）@wickham2023r4ds
-- **必读** *R for Data Science* (2e)「Visualisation」（约 45 分钟）—— 映射选择的系统训练
-- **选读** ggplot2 官方扩展手册（[ggplot2-book](https://ggplot2-book.org/)）标度章（约 30 分钟）
-- **中文替代** 《R语言实战》第 6 章（约 40 分钟）—— base R 与 ggplot 对照
+- **必读** @wickham2023r4ds 的「Data tidying」一章（约 30 分钟）：整洁数据三条规则与 `pivot_longer()`、`pivot_wider()` 的官方讲解。
+- **必读** @wickham2023r4ds 的「Layers」与「Visualization」两章（约 50 分钟）：图形语法、映射选择与几何对象的系统训练。
+- **选读** @wickham2023r4ds 的「Exploratory data analysis」一章（约 35 分钟）：为下一讲的 EDA 提前热身，看看图形怎么用来发现问题。
+- **中文替代** @bookbioinfo2026《在 AI 时代写给每一位的生信入门书》中数据整理与作图相关章节（在线浏览，约 30 分钟）：中文叙述，适合学完本讲后再过一遍。
+- **选读** ggplot2 官方在线书 <https://ggplot2-book.org/> 的「Mastering the grammar」一节（约 25 分钟）：把本讲的五层放进完整体系。
+- **选读** tidyr 与 ggplot2 的帮助页 `?tidyr::pivot_longer`、`?ggplot2::aes`（约 10 分钟）：对照参数表与 Examples 一节的示例。
 
 ---
 

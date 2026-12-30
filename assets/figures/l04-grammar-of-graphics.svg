@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l04g-title l04g-desc">
+  <title id="l04g-title">图形语法：五层叠出一幅图</title>
+  <desc id="l04g-desc">左栏五张卡片是 ggplot2 图形语法的五层：data 取 pheno_clean.csv（24 行 × 8 列），mapping 把 x 映射为 BMI、fill 映射为 Group，geom_histogram 以 binwidth = 2 计数，scale 控制坐标刻度与颜色，facet_wrap(~Group) 拆成两块面板。右栏是按真实计数画出的分组 BMI 直方图：control 组 12 人的六个区间人数为 1、1、3、3、3、1，treatment 组 11 人为 0、1、4、6、0、0，P24 的 BMI 缺失未计入。前三层是最小可绘图，scale 与 facet 是后加的两层。</desc>
+  <rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+  <rect x="40" y="28" width="6" height="30" fill="#8a1c2b"/>
+  <text x="58" y="52" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#22272b">图形语法：五层叠出一幅图</text>
+  <text x="58" y="80" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#5b6168">以 pheno_clean.csv 的 BMI 分组直方图为例，每加一层只改一件事</text>
+  <rect x="40" y="104" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
+  <rect x="40" y="104" width="6" height="62" fill="#4a5899" rx="3"/>
+  <text x="62" y="130" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">data · 数据</text>
+  <text x="62" y="153" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">pheno_clean.csv：24 行 × 8 列</text>
+  <rect x="40" y="180" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
+  <rect x="40" y="180" width="6" height="62" fill="#1f6f6b" rx="3"/>
+  <text x="62" y="206" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">mapping · 映射 aes()</text>
+  <text x="62" y="229" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">x = BMI，fill = Group</text>
+  <rect x="40" y="256" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
+  <rect x="40" y="256" width="6" height="62" fill="#8a1c2b" rx="3"/>
+  <text x="62" y="282" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">geom · 几何对象</text>
+  <text x="62" y="305" text-anchor="start" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" font-weight="400" fill="#22272b">geom_histogram(binwidth = 2)</text>
+  <rect x="40" y="332" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
+  <rect x="40" y="332" width="6" height="62" fill="#b7791f" rx="3"/>
+  <text x="62" y="358" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">scale · 标度</text>
+  <text x="62" y="381" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">坐标刻度、轴标签与颜色取值</text>
+  <rect x="40" y="408" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
+  <rect x="40" y="408" width="6" height="62" fill="#4a5899" rx="3"/>
+  <text x="62" y="434" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">facet · 分面</text>
+  <text x="62" y="457" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">facet_wrap(~Group) 拆成两块面板</text>
+  <text x="40" y="496" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">最小可绘图 = data + mapping + geom；scale 与 facet 是可加层。</text>
+  <text x="520" y="104" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#22272b">结果：按 Group 分面的 BMI 直方图</text>
+  <text x="639" y="132" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#22272b">control（12 人）</text>
+  <text x="829" y="132" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#22272b">treatment（11 人）</text>
+  <text x="544" y="158" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">人数</text>
+  <text x="544" y="179" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">6</text>
+  <line x1="547" y1="174" x2="552" y2="174" stroke="#22272b" stroke-width="1"/>
+  <text x="544" y="257" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">3</text>
+  <line x1="547" y1="252" x2="552" y2="252" stroke="#22272b" stroke-width="1"/>
+  <text x="544" y="335" text-anchor="end" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">0</text>
+  <line x1="547" y1="330" x2="552" y2="330" stroke="#22272b" stroke-width="1"/>
+  <line x1="552" y1="330" x2="726" y2="330" stroke="#22272b" stroke-width="1.2"/>
+  <text x="552" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">19</text>
+  <text x="581" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">23</text>
+  <text x="610" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">27</text>
+  <text x="639" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">31</text>
+  <rect x="555" y="304" width="23" height="26" fill="#1f6f6b" rx="3"/>
+  <text x="566.5" y="298" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">1</text>
+  <rect x="584" y="304" width="23" height="26" fill="#1f6f6b" rx="3"/>
+  <text x="595.5" y="298" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">1</text>
+  <rect x="613" y="252" width="23" height="78" fill="#1f6f6b" rx="3"/>
+  <text x="624.5" y="246" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">3</text>
+  <rect x="642" y="252" width="23" height="78" fill="#1f6f6b" rx="3"/>
+  <text x="653.5" y="246" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">3</text>
+  <rect x="671" y="252" width="23" height="78" fill="#1f6f6b" rx="3"/>
+  <text x="682.5" y="246" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">3</text>
+  <rect x="700" y="304" width="23" height="26" fill="#1f6f6b" rx="3"/>
+  <text x="711.5" y="298" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">1</text>
+  <line x1="742" y1="330" x2="916" y2="330" stroke="#22272b" stroke-width="1.2"/>
+  <text x="742" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">19</text>
+  <text x="771" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">23</text>
+  <text x="800" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">27</text>
+  <text x="829" y="350" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#5b6168">31</text>
+  <rect x="774" y="304" width="23" height="26" fill="#8a1c2b" rx="3"/>
+  <text x="785.5" y="298" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">1</text>
+  <rect x="803" y="226" width="23" height="104" fill="#8a1c2b" rx="3"/>
+  <text x="814.5" y="220" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">4</text>
+  <rect x="832" y="174" width="23" height="156" fill="#8a1c2b" rx="3"/>
+  <text x="843.5" y="168" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="13" font-weight="400" fill="#22272b">6</text>
+  <text x="734" y="372" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#5b6168">BMI（kg/m²），区间宽 2</text>
+  <rect x="520" y="404" width="10" height="10" fill="#8a1c2b" rx="2"/>
+  <text x="538" y="415" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">geom：柱高 = 落进该 2 宽区间的人数</text>
+  <rect x="520" y="430" width="10" height="10" fill="#b7791f" rx="2"/>
+  <text x="538" y="441" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">scale：刻度 19–31、颜色取值由 scale_*() 控制</text>
+  <rect x="520" y="456" width="10" height="10" fill="#4a5899" rx="2"/>
+  <text x="538" y="467" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b">facet：两块面板各数各的，P24 缺失未计入</text>
+</svg>
