@@ -1,0 +1,34 @@
+/* 书籍版 HTML 专属样式（复用网站 course.scss + components.css 的设计系统） */
+
+/*-- scss:defaults --*/
+
+/*-- scss:rules --*/
+
+/* 章首页标题区：隐藏作者/日期元信息，只留章标题、副标题与描述 */
+#quarto-document-content .quarto-title-meta,
+#quarto-document-content .quarto-title-meta-heading,
+#quarto-document-content .quarto-title-meta-contents {
+  display: none;
+}
+
+/* 章首（每讲一页）的阅读节奏：标题区与正文之间留出呼吸 */
+#title-block-header.quarto-title-block {
+  padding-bottom: 1rem;
+  margin-bottom: 1.9rem;
+}
+
+/* 书页目录（右侧 TOC）与章节导航：沿用站点细线与等宽小字语言 */
+#TOC .toc-title { letter-spacing: 0.02em; }
+.sidebar-navigation .sidebar-item a { font-size: 0.88rem; }
+.sidebar-title { font-family: var(--r4ds-font-serif); }
+
+/* 书籍页脚：轻量 */
+.nav-footer {
+  font-family: var(--r4ds-font-mono);
+  font-size: 0.74rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 55%, transparent);
+  border-top: 1px solid var(--r4ds-rule);
+}
+
+/* 章首页元信息：隐藏关键词块（讲义正文已覆盖关键词，避免与副标题重复） */
+.quarto-title-block .keywords { display: none; }

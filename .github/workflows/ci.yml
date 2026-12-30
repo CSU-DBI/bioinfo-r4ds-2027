@@ -83,7 +83,7 @@ jobs:
   render:
     needs: [qa-static, deps]
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120   # 网站 + PPTX + 书籍三格式（HTML/Typst/EPUB 各执行一遍 R 代码）
     steps:
       - name: Checkout
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7

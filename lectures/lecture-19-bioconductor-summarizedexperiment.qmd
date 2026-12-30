@@ -14,7 +14,7 @@ lo: [LO19-1, LO19-2, LO19-3]
 keywords: [bioconductor, summarized-experiment, s4, biocmanager]
 ---
 
-# 本讲导读
+## 本讲导读
 
 ```{r}
 #| label: setup-fonts
@@ -30,7 +30,7 @@ source("R/fonts.R")
 
 Bioconductor 是基因组学的 CRAN，版本半年一更、包与 R 版本严格配套。`BiocManager::install()` 装包的纪律在第 0 讲已备好（预装脚本 `guides/setup.qmd`）；课堂上若安装受阻，用兜底 SE 对象（`data-raw` 已生成）继续练习。
 
-# 学习目标
+## 学习目标
 
 完成本讲后，你应该能够：
 
@@ -38,7 +38,7 @@ Bioconductor 是基因组学的 CRAN，版本半年一更、包与 R 版本严�
 2. **LO19-2** 能说出 SummarizedExperiment 各槽（assays/rowData/colData/metadata）的用途；
 3. **LO19-3** 给定 SE 对象能提取、子集并保持行列同步。
 
-# 时间安排
+## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
@@ -48,7 +48,7 @@ Bioconductor 是基因组学的 CRAN，版本半年一更、包与 R 版本严�
 
 **文本等价物**：讲授 45′（含问答 15′ 与概念 30′），实践 45′（贯穿上机，占 50%）。本讲为第 9 次正式上机（45′）。
 
-# 核心概念
+## 核心概念
 
 ### 概念一 · Bioconductor 生态与版本配套
 
@@ -129,7 +129,7 @@ identical(nrow(colData(se_a)), ncol(assay(se_a)))
 
 **边界**。行列名**必须**匹配（SE 校验）；`colData` 的行名 = 样本 ID 是同步的钥匙——从 CSV 重建 SE 时先核对 ID 唯一性。S21 的批次分析、S24 的 limma 输入都吃 SE 或其矩阵——今天把容器玩熟，后面三讲全部受益。
 
-## 一幅图看数据
+### 一幅图看数据
 
 ```{r}
 #| label: fig-l19-se-schema
@@ -147,9 +147,9 @@ text(5.5, 1.8, "metadata（实验级说明）", cex = 0.9)
 arrows(2.8, 5, 3, 5, lwd = 2); arrows(5.5, 8, 5.5, 7, lwd = 2)
 ```
 
-图 `@fig-l19-se-schema` 是 SE 的思维图：一次子集，箭头所指的三处同时收缩——「行列对不上」这类事故在容器里从机制上消失。
+上图 是 SE 的思维图：一次子集，箭头所指的三处同时收缩——「行列对不上」这类事故在容器里从机制上消失。
 
-# 课堂实践
+## 课堂实践
 
 ::: {.practice-box}
 
@@ -189,14 +189,14 @@ arrows(2.8, 5, 3, 5, lwd = 2); arrows(5.5, 8, 5.5, 7, lwd = 2)
 
 :::
 
-# 常见误区
+## 常见误区
 
 1. **「SE 就是一个 fancy 的 data.frame」**。为什么错：SE 的价值在**同步约束**——三槽联动是机制不是便利贴；绕开容器用散表会把 S21/S24 的输入搞散（来源：Bioconductor 设计哲学）。**正确理解**：把行列同步交给容器，过滤永远在 SE 上做。诊断题：散表世界过滤样本要动几处？SE 里几处？
 2. **「assay 的行是样本」**。为什么错：R 的 data frame 习惯是「行=观测」；SE 的 assay 要求**行=特征（基因）、列=样本**，原始 CSV 常是转置的（来源：本讲实测的 t() 坑）。**正确理解**：构建前先 `dim()` + `rownames/colnames` 核对方向。诊断题：直接把 20×6 的 CSV 竖着塞进 SE 会得到什么？
 3. **「用 @ 直接掏槽」**。为什么错：S4 槽是内部实现，包升级可能改结构；访问函数有校验与默认行为（来源：S4 面向对象惯例）。**正确理解**：`assay()`/`colData()`/`rowData()` 是公共接口，@ 只在调试时用。诊断题：`se@assays` 与 `assay(se)` 哪个在包升级后仍可靠？
 4. **「Bioc 包直接 install.packages()」**。为什么错：CRAN 里多数 Bioc 包不存在或版本错配；版本配套被破坏后报错难以追溯（来源：BiocManager 设计）。**正确理解**：BiocManager::install + version() 先行；跨版本报错先查配套。诊断题：R 升级后 DESeq2 报「命名空间找不到」——第一查什么？
 
-# 小结
+## 小结
 
 - Bioconductor = 半年时刻表：BiocManager 安装、version() 核对、R-Bioc 严格配套。
 - SE 四槽：assays（矩阵）/ rowData / colData / metadata；访问函数优先于 @。
@@ -204,7 +204,7 @@ arrows(2.8, 5, 3, 5, lwd = 2); arrows(5.5, 8, 5.5, 7, lwd = 2)
 - 子集即同步：一次 se[i, j]，三槽联动；断言 ncol(assay)==nrow(colData)。
 - 容器纪律延续到 S21/S24：过滤在 SE 上做，散表不再出现。
 
-# 自测
+## 自测
 
 1. `BiocManager::version()` 回答什么问题？
 2. SE 四槽各放什么？哪两槽随子集联动？
@@ -225,7 +225,7 @@ arrows(2.8, 5, 3, 5, lwd = 2); arrows(5.5, 8, 5.5, 7, lwd = 2)
 
 :::
 
-# 延伸阅读
+## 延伸阅读
 
 - **必读** *The RBioc Book*「SummarizedExperiment」章（约 45 分钟）@davis2025rbioc
 - **必读** Bioconductor 官方「SummarizedExperiment」vignette 前半（约 30 分钟）

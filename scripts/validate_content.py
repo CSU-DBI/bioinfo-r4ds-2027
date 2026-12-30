@@ -40,7 +40,7 @@ REQUIRED_H2 = [
     "延伸阅读",
 ]
 PLACEHOLDER_RE = re.compile(r"TODO|TBD|占位|FIXME|XXX")
-H2_RE = re.compile(r"^#{1,2}\s+(.+?)\s*$", re.MULTILINE)
+H2_RE = re.compile(r"^##\s+(.+?)\s*$", re.MULTILINE)
 H3_RE = re.compile(r"^###\s+(.+?)\s*$", re.MULTILINE)
 FIG_LABEL_RE = re.compile(r"#\|\s*label:\s*(fig|tbl|eq)-l\d{2}-")
 EVAL_FALSE_RE = re.compile(r"#\|\s*eval:\s*false\s*(#.*)?$")
@@ -115,10 +115,11 @@ def check_lecture(path: Path, sess: dict) -> None:
         if h2.count("核心概念") != 1:
             fail(f"{where}: expected exactly one '## 核心概念', found {h2.count('核心概念')}")
         concepts = H3_RE.findall(prose)
-        concept_zone = re.search(r"#{1,2} 核心概念(.*?)(?=^#{1,2} |\Z)", prose, re.MULTILINE | re.DOTALL)
-        concept_bodies = re.findall(
+        concept_zone = re.search(r"^## 核心概念(.*?)(?=^## |\Z)", prose, re.MULTILINE | re.DOTALL)
+        # 「一幅图看数据」是核心概念节下的小节（图示），不是概念条目
+        concept_bodies = [c for c in re.findall(
             r"^### (.+?)\s*\n(.*?)(?=^### |\Z)", concept_zone.group(1), re.MULTILINE | re.DOTALL
-        ) if concept_zone else []
+        ) if not c[0].startswith("一幅图看数据")] if concept_zone else []
         n_concepts = len(concept_bodies)
         if not 1 <= n_concepts <= 5:
             fail(f"{where}: core concepts {n_concepts} outside 1-5")
@@ -169,7 +170,7 @@ def check_lecture(path: Path, sess: dict) -> None:
 
 
 def section(prose: str, title: str) -> str:
-    m = re.search(rf"#{{1,2}} {title}\s*\n(.*?)(?=^#{{1,2}} |\Z)", prose, re.MULTILINE | re.DOTALL)
+    m = re.search(rf"^## {title}\s*\n(.*?)(?=^## |\Z)", prose, re.MULTILINE | re.DOTALL)
     return m.group(1) if m else ""
 
 

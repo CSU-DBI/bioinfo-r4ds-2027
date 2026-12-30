@@ -4,7 +4,7 @@ subtitle: "教材、参考书、官方文档与工具"
 description: "课程使用的开放教材与参考材料清单，标注许可与使用方式"
 ---
 
-# 开放教材与参考书
+## 开放教材与参考书
 
 | 资源 | 用途 | 许可与使用方式 |
 |---|---|---|
@@ -14,7 +14,7 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | [*The RBioc Book*, Davis, Shepherd & Morgan](https://seandavi.github.io/RBiocBook) | Bioconductor 对象（SE、GRanges）与工程实践 | CC BY 4.0；复用图/段署名 |
 | [*R for Bio Data Science*, DTU 22100/22160](https://r4bds.github.io/) | 课程元素（Lab/Primer/Guide、AI 声明） | CC BY-NC-ND 4.0；仅借鉴结构 |
 
-# 官方文档（遇到问题先查这里）
+## 官方文档（遇到问题先查这里）
 
 | 工具 | 文档 |
 |---|---|
@@ -25,7 +25,7 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | clusterProfiler | <https://yulab-smu.top/biomedical-knowledge-mining-book/> |
 | survival / survminer | survival 为 R 自带数据与帮助（`?survival`、`?coxph`）；survminer 见其 CRAN 文档 |
 
-# 官方教材（大纲指定）
+## 官方教材（大纲指定）
 
 | 教材 | ISBN |
 |---|---|

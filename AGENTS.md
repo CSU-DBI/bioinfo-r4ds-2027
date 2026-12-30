@@ -277,7 +277,7 @@ make clean              # 清理 _site 与临时产物
 | `validate_build.py` | 渲染后检查 `_site`：32 个讲义 HTML、32 个 PPTX 存在；PPTX 为合法 zip 且页数 15–28；**内容页备注覆盖率 100%**（除 Title Slide/Section Header）；无残留 `.qmd` href；每页 PPTX 下载链接可达；`TODO/TBD` 扫描覆盖 notes；内部链接交给 lychee，脚本只查本地下载文件 |
 | `gen_nav.py` / `check_deps.py` | 侧栏由 `schedule.yml` 生成（`--check` 进 QA）；讲义 `library()` 调用与 `DESCRIPTION` 对账 |
 | `postrender.py` | post-render：PPTX 页脚注入、校徽图片关系补全、课件 zip 打包、`teaching-slides/` 复制、`_site/llms.txt` 生成 |
-| `collect_book.py` / `merge_book.py` | 书籍：合并分章 HTML → Chrome 无头打印 PDF → pandoc EPUB → 归档 `_site/downloads/r4ds-2027-book.*` |
+| `collect_book.py` / `make_cover.py` | 书籍：Quarto book 原生三格式（HTML 主题 / Typst PDF 自定义模板 / EPUB）归档——HTML 全书 → `_site/book/`，PDF/EPUB → `_site/downloads/r4ds-2027-book.*`；`make_cover.py` 生成 EPUB 封面 `book/cover.png` |
 | `build_reference_pptx.py` / `patch_reference_pptx.py` | 课件母版：校徽 + 色带注入母版 XML；Arial/YaHei 正文、Consolas 代码字体 |
 
 ### 4.3 CI/CD（`.github/workflows/ci.yml`）

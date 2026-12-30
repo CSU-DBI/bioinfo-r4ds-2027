@@ -7,18 +7,18 @@ format:
     page-layout: full
 ---
 
-# 本页的定位
+## 本页的定位
 
 课程网站里有两类信息：**内容**（给学生看的讲义、作业、指南）与**运维**（让站点正确生成的机制说明）。运维说明以前散落在内容页里，本页把它们集中到一个地方——内容页只留学生的语言，机制细节都指向这里。本页不进课程内容范围，学生不需要读。
 
-# 数据从哪来（派生关系）
+## 数据从哪来（派生关系）
 
 | 事实源 | 派生什么 | 怎么派生 |
 |---|---|---|
 | `_data/schedule.yml` | 讲义侧栏（`_quarto.yml`）、[课程地图](schedule.qmd) 总表、书的项目章节 | `scripts/gen_nav.py`（侧栏）+ R 渲染（总表）；改讲次信息只改 yml |
 | `_data/teachers.yml` | [教学团队](teachers.qmd) 卡片 | R 渲染 `teachers.qmd`；照片放 `assets/img/teachers/` |
 | `_data/syllabus.yml` | [教学大纲](syllabus.qmd) 映射表 | R 渲染 |
-| `lectures/*.qmd` | 网站讲义 HTML、书籍全部格式 | `quarto render`（网站）→ `book/` 子项目（书）|
+| `lectures/*.qmd` | 网站讲义 HTML、书籍三格式（HTML 书 / PDF / EPUB） | `quarto render`（网站）→ `book/` 子项目（书）→ `collect_book.py` 归档 |
 | `slides/*.qmd` | 32 份 PPTX（`_site/slides/`） | `quarto render` + postrender（页脚/校徽/打包）|
 | `data-raw/*.R` | `data/*.csv` 教学数据 | Rscript 逐个执行；新数据登记 `data/README.md` |
 
@@ -26,7 +26,7 @@ format:
 
 课程地图总表的生成代码（schedule.qmd 内嵌、对学生隐藏）就是这套派生的实例——读 `_data/schedule.yml` + `_data/syllabus.yml`，逐讲拼装「讲次/标题/模块/大纲/时间/交付物/链接」后 `knitr::kable` 输出；讲授/实践分钟与占比列直接来自 yml 的 `time` 字段，与讲义 frontmatter 由同一份数据驱动。
 
-# 构建与 QA（常用命令）
+## 构建与 QA（常用命令）
 
 ```bash
 make render      # 全量构建：网站 + 32 份 PPTX + 书籍（HTML/PDF/EPUB）+ 产物归档
@@ -38,7 +38,22 @@ make unfreeze FILE=lectures/lecture-XX-….qmd   # 强制某页重算（本地�
 
 QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps → render → link-check → deploy。第三方 action 以完整 commit SHA 锁定，Dependabot 每周提升级 PR。R 依赖树（Bioconductor 无 Linux 二进制）由 deps job 源码编译一次并缓存，渲染 job 复用。
 
-# 内容维护清单
+## 书籍怎么构建
+
+书是同一份 `lectures/` 源的另一种形态，由 `book/` 子项目（Quarto book）一次产出三种格式，由 `scripts/collect_book.py` 归档：
+
+| 格式 | 上线位置 | 机制 |
+|---|---|---|
+| HTML 在线书 | `_site/book/` | Quarto book + 与网站同一套主题（`styles/course.scss`、`styles/components.css`、`styles/book.scss`，浅/深色）|
+| PDF | `_site/downloads/r4ds-2027-book.pdf` | Typst，自定义版式 `book/typst/r4ds-book.typ`（封面、目录、模块页、章首、书眉页码、三线表、提示框、代码块）|
+| EPUB | `_site/downloads/r4ds-2027-book.epub` | Quarto epub + 封面 `book/cover.png` + `book/epub.css` |
+
+- 章节文件是 `book/chapters/lecture-XX-*.qmd` → `../../lectures/` 的符号链接；`data`、`R`、`references.bib`、`styles`、`assets` 同理，保证单一事实源。
+- `book/strip-web-furniture.lua`：移除讲义里的网页导航条；书内章链接按格式改写（HTML → 对应章 `.html`；Typst → `#link(<ch-…>)` 内部锚点，由滤镜注入的 `#metadata(none) <ch-…>` 承接）；书外页面链接改为课程网站绝对 URL；PPTX 等附件链接降级为纯文本。
+- 讲义正文用 `##` 作主章节、`###` 作小节/概念——网页里 h1 留给页面标题，书里对应「章 → 节」，两边共用同一套标题语义（`scripts/validate_content.py` 按此校验）。
+- `scripts/make_cover.py` 重新生成 EPUB 封面（Pillow，按平台回退查找宋体/黑体）。
+
+## 内容维护清单
 
 | 任务 | 步骤 |
 |---|---|
@@ -49,7 +64,7 @@ QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps �
 | 加勘误 | 改源文件 → 渲染 → 在 `docs/design/evaluation-report.md` 记录 |
 | 候选文献/作业更新 | 改 `assignments/variants/*.csv`（变体库随作业公布冻结，改动须统一公告并顺延截止） |
 
-# 授课课件归档
+## 授课课件归档
 
 教师上课实际使用的课件（课堂微调终稿）归档在 `teaching-slides/` 目录，由
 [授课课件](teaching-slides.qmd) 页面自动列出（命名约定速查见[命名规范](guides/naming.qmd)；解析 `L{讲次}-{姓名}.{pptx|pdf}`，
@@ -59,13 +74,13 @@ QA 门与 CI（`.github/workflows/ci.yml`）跑同一套：qa-static → deps �
 - 同名覆盖即替换；新讲次直接按命名规范放文件即可，无需改页面代码；
 - 自动生成版不受影响（每次 render 从 qmd 重新生成）——两版并存，学生自选。
 
-# 发布与回滚
+## 发布与回滚
 
 - push 到 main 即自动部署（GitHub Actions → GitHub Pages），地址 `https://csu-dbi.github.io/bioinfo-r4ds-2027/`。
 - 部署产物是 CI 的 artifact——本地未提交的内容永远不会上线。
 - 回滚：GitHub Actions 里 re-run 上一个成功 commit 的 deploy，或 git revert 后重跑。
 
-# 已知的边角（踩过的坑）
+## 已知的边角（踩过的坑）
 
 - 讲义的 `::: {.practice-box}` 与 `::: {.details}` 必须**成对闭合**——少一个 `:::` 会把后面的「常见误区/小结/自测」全部吞进盒子里（pandoc 只在渲染日志给弱警告）。改完讲义看一眼渲染日志有无 `Div … unclosed`。
 - R 代码块内嵌在 ````markdown 围栏里仍会被 Quarto 执行——模板类页面的示例代码块不要带 `{r}` 花括号。

@@ -5,7 +5,7 @@ description: "从打开 RStudio 到交付第一份可重复报告：R 语言基�
 sidebar: lectures-nav
 ---
 
-# 模块目标
+## 模块目标
 
 从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。 本模块覆盖大纲条目 大纲 1–2（共 150′ 课堂实践，其中正式上机 90′）。
 
@@ -13,7 +13,7 @@ sidebar: lectures-nav
 
 安装并配置 R/RStudio/Quarto 环境；用向量化与数据框思维读写数据；用 dplyr/tidyr/ggplot2 完成清洗与图形语法作图。
 
-# 本模块讲次
+## 本模块讲次
 
 ```{r}
 #| label: tbl-module-01-sessions
@@ -39,6 +39,6 @@ for (s in ss) {
 }
 ```
 
-# 与前后模块的衔接
+## 与前后模块的衔接
 
 本模块从零起步：装好环境（第 0 讲）、写出第一份可重复脚本、建立 tidyverse 的基本动作。产出（第一个 results 文档与 README 习惯）是后面所有模块的容器——从 M2 起每次课都在这个工作流里做分析（大纲 1–2）。

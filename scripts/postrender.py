@@ -182,7 +182,9 @@ def write_llms_txt() -> None:
     for name, href in pages:
         lines.append(f"- [{name}]({base}{href})")
     lines += ["", "## 书籍", "",
-              f"- [书籍版 PDF（32 讲全文）]({base}/downloads/r4ds-2027-book.pdf)",
+              f"- [在线书籍（HTML 全文，带目录与检索）]({base}/book/index.html)",
+              f"- [书籍版 PDF（32 讲全文，214 页）]({base}/downloads/r4ds-2027-book.pdf)",
+              f"- [书籍版 EPUB]({base}/downloads/r4ds-2027-book.epub)",
               f"- [全部课件打包]({base}/downloads/r4ds-2027-slides.zip)"]
     (Path("_site") / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("postrender: llms.txt written")

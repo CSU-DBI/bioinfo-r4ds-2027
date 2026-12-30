@@ -1,29 +1,219 @@
 -- book/strip-web-furniture.lua — 讲义在书中是连续章节：剥离网页导航家具，
--- 并把指向书外文件（PPTX、网站页面）的链接降级为纯文本，避免死链。
+-- 把链接改写成书内可用的形态（HTML 指向 .html 章页，Typst 指向 #ch-<stem> 内部锚点，
+-- 书外站点页指向课程网站绝对 URL），指向书外附件（PPTX、数据、Markdown）的链接降级为纯文本。
+--
+-- 注意：Quarto book 的 Typst 管线把全书合成一个文档后只调用一次用户滤镜
+-- （quarto.doc.input_file 恒为 book/index.qmd），因此章节锚点按「章标题 → 排课表
+-- 文件名」的映射在合并文档里的每个一级标题前注入。
 
-local function should_demote(target)
-  if target == nil then return false end
-  if target:match("^https?://") or target:match("^mailto:") then return false end
+local SITE = "https://csu-dbi.github.io/bioinfo-r4ds-2027/"
+
+local function is_typst()
+  return quarto.doc.is_format("typst")
+end
+
+local function is_epub()
+  return quarto.doc.is_format("epub")
+end
+
+-- 读 _data/schedule.yml 得到 讲次 → 讲义文件名 stem 的映射（渲染时 cwd 为 book/）
+local function load_session_stems()
+  local stems = {}
+  local fh = io.open("../_data/schedule.yml", "r")
+  if not fh then return stems end
+  local text = fh:read("*a")
+  fh:close()
+  local pos = 1
+  while true do
+    local _, e = text:find("  %- session: ", pos)
+    if not e then break end
+    local nxt = text:find("\n  %- session: ", e + 1) or (#text + 1)
+    local seg = text:sub(e + 1, nxt - 1)
+    local n = seg:match("^(%d+)")
+    local slug = seg:match("slug:%s*([%w%-]+)")
+    if n and slug then
+      n = tonumber(n)
+      stems[n] = string.format("lecture-%02d-%s", n, slug)
+    end
+    pos = nxt
+  end
+  return stems
+end
+
+-- 统一成仓库根目录下的相对路径（讲义写在 lectures/ 下：同目录写 lecture-XX-*.qmd）
+local function repo_path(target)
+  local t = target:gsub("^%./", "")
+  local up = 0
+  while t:match("^%.%./") do
+    t = t:sub(4)
+    up = up + 1
+  end
+  if up == 0 and not t:match("/") then
+    return "lectures/" .. t
+  end
+  return t
+end
+
+-- 返回书内章节的 stem（与 chapters/ 或书籍根目录的文件名一致）；不在书内返回 nil
+local function book_stem(path)
+  local stem = path:match("^lectures/(lecture%-%d%d%-[%w%-]+)%.qmd$")
+  if stem then return stem end
+  if path == "assessment.qmd" then return "assessment" end
+  if path == "glossary.qmd" then return "glossary" end
+  return nil
+end
+
+local function rewrite_link(el)
+  local target = el.target
+  if target:match("^https?://") or target:match("^mailto:") or target:match("^#") then
+    return el
+  end
+  -- 拆出锚点
+  local base, anchor = target:match("^(.-)(#.+)$")
+  if not base then
+    base, anchor = target, ""
+  end
+  if base:match("%.qmd$") then
+    local path = repo_path(base)
+    local stem = book_stem(path)
+    if stem then
+      if is_typst() then
+        el.target = "#ch-" .. stem
+        return el
+      elseif is_epub() then
+        el.target = "@@CH@@" .. stem
+        return el
+      else
+        local prefix = path:match("^lectures/") and "" or "../"
+        el.target = prefix .. stem .. ".html" .. anchor
+        return el
+      end
+    end
+    el.target = SITE .. path:gsub("%.qmd$", ".html") .. anchor
+    return el
+  end
+  -- 书外附件：PPTX、数据表、Markdown、脚本等 → 纯文本
   if target:match("%.pptx$") or target:match("%.csv$") or target:match("%.zip$")
-     or target:match("%.Rmd$") then return true end
-  return false
+     or target:match("%.md$") or target:match("%.R$") or target:match("%.rds$") then
+    return pandoc.Span(el.content)
+  end
+  return el
+end
+
+local function typst_escape(s)
+  return (s:gsub("([\\%[%]%$#%*_@<>])", "\\%1"))
 end
 
 function Div(el)
-  -- session-meta（上一讲/下一讲/PPTX 下载条）是网页导航，书中移除
   for _, c in ipairs(el.classes) do
+    -- session-meta（上一讲/下一讲/PPTX 下载条）是网页导航，书中移除
     if c == "session-meta" then return {} end
+    -- 概念五步锚标：书中用琥珀细线标出
+    if c == "concept-anchor" and is_typst() then
+      local txt = typst_escape(pandoc.utils.stringify(el.content))
+      return pandoc.RawBlock("typst",
+        '#block(stroke: (left: 1.5pt + rgb("#b7791f")), inset: (left: 8pt, y: 1pt), above: 2pt, below: 10pt, text(size: 8.5pt, fill: luma(110))['
+        .. txt .. "])")
+    end
   end
   return el
 end
 
 function Link(el)
-  local target = el.target
-  if target:match("^https?://") or target:match("^mailto:") then return el end
-  if target:match("%.qmd") then return el end   -- 书内章节链接，Quarto 会解析
-  if target:match("^#") then return el end      -- 书内锚点
-  if should_demote(target) then
-    return pandoc.Span(el.content)
+  return rewrite_link(el)
+end
+
+-- 统计单元格的显示宽度（CJK 字符按 2 计）
+local function display_width(s)
+  if s == nil then return 0 end
+  local ok, w = pcall(function()
+    local n = 0
+    for _, cp in utf8.codes(s) do
+      n = n + ((cp >= 0x2E80) and 2 or 1)
+    end
+    return n
+  end)
+  return ok and w or #s
+end
+
+-- Pandoc 对短 pipe 表（整行 < 72 字符）会丢掉列宽，typst 里退化为拥挤的自动列宽。
+-- 只对 Typst 输出：按各列最大内容宽度按比例补列宽（下限约 4 个汉字，上限 56）。
+local function fix_typst_table_widths(tbl)
+  local ncol = #tbl.colspecs
+  for _, cs in ipairs(tbl.colspecs) do
+    if cs[2] ~= nil and cs[2] ~= 0 then return tbl end -- 已有列宽，保持
   end
-  return el
+  local weights = {}
+  for i = 1, ncol do weights[i] = 8 end
+  local function scan_rows(rows)
+    if not rows then return end
+    for _, row in ipairs(rows) do
+      for i, cell in ipairs(row.cells) do
+        if i <= ncol then
+          local w = display_width(pandoc.utils.stringify(cell.contents))
+          if w > weights[i] then weights[i] = math.min(w, 56) end
+        end
+      end
+    end
+  end
+  scan_rows(tbl.head and tbl.head.rows)
+  for _, body in ipairs(tbl.bodies or {}) do
+    scan_rows(body.head)
+    scan_rows(body.body)
+  end
+  scan_rows(tbl.foot and tbl.foot.rows)
+  local total = 0
+  for i = 1, ncol do total = total + weights[i] end
+  for i = 1, ncol do
+    local w = weights[i] / total
+    tbl.colspecs[i] = { tbl.colspecs[i][1], w }
+  end
+  return tbl
+end
+
+local BOOK_LABELS = {
+  ["术语表"] = "glossary",
+  ["考核总览"] = "assessment",
+  ["前言"] = "index",
+}
+
+function Pandoc(doc)
+  if not (is_typst() or is_epub()) then return doc end
+  local stems = load_session_stems()
+  local out = {}
+  local id_by_stem = {}
+  for _, block in ipairs(doc.blocks) do
+    if block.t == "Header" and block.level == 1 then
+      local txt = pandoc.utils.stringify(block.content)
+      local n = txt:match("^第 (%d%d) 讲")
+      local lab = n and stems[tonumber(n)] or BOOK_LABELS[txt]
+      if lab then
+        if is_typst() then
+          table.insert(out, pandoc.RawBlock("typst", "#metadata(none) <ch-" .. lab .. ">"))
+        else
+          id_by_stem[lab] = block.identifier
+        end
+      end
+    end
+    table.insert(out, block)
+  end
+  doc.blocks = out
+  if is_typst() then
+    doc = doc:walk({ Table = fix_typst_table_widths })
+  end
+  if is_epub() then
+    doc = doc:walk({
+      Link = function(el)
+        local stem = el.target:match("^@@CH@@(.+)$")
+        if not stem then return nil end
+        local id = id_by_stem[stem]
+        if id and id ~= "" then
+          el.target = "#" .. id
+          return el
+        end
+        return pandoc.Span(el.content)
+      end,
+    })
+  end
+  return doc
 end

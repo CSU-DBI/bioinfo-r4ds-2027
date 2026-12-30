@@ -14,7 +14,7 @@ lo: [LO4-1, LO4-2, LO4-3]
 keywords: [tidyr, ggplot2, tidy-data, grammar-of-graphics]
 ---
 
-# 本讲导读
+## 本讲导读
 
 ```{r}
 #| label: setup-fonts
@@ -31,7 +31,7 @@ S03 你洗出了 `pheno_clean.csv`；现在导师要把清洗结果变成**图**
 
 ggplot2 的核心是**语法**：图由「数据 → 映射 → 几何 → 标度 → 分面」组装而成，不依赖预设样式。学会这套语法，散点图和箱线图只是同一套语法下的两个例子。本讲也是整门课「用图说话」传统的起点：以后每讲课堂实践都会产出至少一张图。
 
-# 学习目标
+## 学习目标
 
 完成本讲后，你应该能够：
 
@@ -39,7 +39,7 @@ ggplot2 的核心是**语法**：图由「数据 → 映射 → 几何 → 标�
 2. **LO4-2** 能用 ggplot2 图形语法画 ≥3 种图形并解释映射、几何对象与坐标/分面选择；
 3. **LO4-3** 能为一幅图写出「对象 + 结论」的替代文本与图注。
 
-# 时间安排
+## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
@@ -52,7 +52,7 @@ ggplot2 的核心是**语法**：图由「数据 → 映射 → 几何 → 标�
 
 **文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
 
-# 核心概念
+## 核心概念
 
 ### 概念一 · 整洁数据与 pivot 长宽转换
 
@@ -143,7 +143,7 @@ ggplot(clean, aes(x = Group, y = HbA1c, fill = Group)) +
 
 **边界**。保存的图**没有替代文本**——alt text 必须在 Quarto 块选项 `#| fig-alt` 里写（本讲图都是这么做的）；ggsave 不会替你写图注与替代文本，可访问性是你的责任，不是渲染器的。
 
-## 一幅图看数据
+### 一幅图看数据
 
 ```{r}
 #| label: fig-l04-vitals-lines
@@ -155,9 +155,9 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
   labs(x = "随访周次", y = "血压（mmHg）", title = "随访前后血压变化（每人一条线）")
 ```
 
-图 `@fig-l04-vitals-lines` 用**长表**画折线：`group = patient` 只有在长表里才成立——这就是概念一与概念二的握手。6 人中 5 人收缩压下降、1 人微升；样本太少，任何结论都到 S09 的检验再说。
+上图 用**长表**画折线：`group = patient` 只有在长表里才成立——这就是概念一与概念二的握手。6 人中 5 人收缩压下降、1 人微升；样本太少，任何结论都到 S09 的检验再说。
 
-# 课堂实践
+## 课堂实践
 
 ::: {.practice-box}
 
@@ -194,14 +194,14 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 **提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
 :::
 
-# 常见误区
+## 常见误区
 
 1. **「宽表更好，一律用宽表」**。为什么错：ggplot2 的分组映射（color、group、facet）都假设「变量在列里」；「sbp_week0/sbp_week4 藏在列名」的宽表没法直接按周次画线（来源：教材 @wickham2023r4ds Data tidying 章）。**正确理解**：长表喂图、宽表核对，pivot 可逆，按下游选择形态。诊断题：`geom_line(group = patient)` 在宽表上会画出什么？
 2. **「颜色写进 aes 里」**。为什么错：`aes(color = "red")` 把字符串 "red" 当成**一个新变量**（所有点同值），图例出现一个叫 "red" 的组（来源：往年课堂最高频报错）。**正确理解**：常量放 aes() 外：`geom_point(color = "red")`。诊断题：`aes(color = Group)` 和 `color = "Group"` 谁按数据分组着色？
 3. **「图越花越好」**。为什么错：双 y 轴、3D 饼图、彩虹配色扭曲比例或无法编码信息；色盲读者约 8%，只靠红绿区分 = 对他们不可见（来源：可视化规范与可访问性要求）。**正确理解**：一图一个问题；颜色之外必给形状/线型/文字；配色用色盲安全调色板。诊断题：你的第 2 张图打印成黑白后还能区分两组吗？
 4. **「alt text 写『图片1』或复述坐标轴」**。为什么错：屏幕阅读器用户需要的是**图的结论**，不是元素清单（来源：WCAG 与课程可访问性规范）。**正确理解**：alt = 「对象 + 结论」，如「两组 HbA1c 箱线图：treatment 中位 5.6 略高于 control 5.1，重叠明显」。诊断题：把你第 1 张图的 alt 念给同学听，他没看图能复述结论吗？
 
-# 小结
+## 小结
 
 - 整洁数据三规则；`pivot_longer/wider` 可逆，长表喂图、宽表核对。
 - ggplot2 = 胶片叠加：data + aes + geom 起步，scale/facet 按需加层。
@@ -209,7 +209,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 - 常量在 aes() 外、变量在 aes() 内；警告当错误查。
 - alt text = 对象 + 结论；可访问性是作者的责任。
 
-# 自测
+## 自测
 
 1. 整洁数据的三条规则是什么？`vitals_wide.csv` 违反了哪条？
 2. `pivot_longer(-patient)` 的 `-patient` 是什么意思？
@@ -227,7 +227,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 5. x 轴为有序变量（时间/剂量）、需要连接趋势时；数据必须是长表且 `group =` 指明连线单位。
 </details>
 
-# 延伸阅读
+## 延伸阅读
 
 - **必读** *R for Data Science* (2e)「Data tidying」+「Layers」（约 60 分钟）@wickham2023r4ds
 - **必读** *R for Data Science* (2e)「Visualisation」（约 45 分钟）—— 映射选择的系统训练

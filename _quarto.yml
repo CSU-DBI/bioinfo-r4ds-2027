@@ -1,3 +1,7 @@
+lang: zh
+language:
+  toc-title-website: "本页目录"
+
 project:
   type: website
   output-dir: _site

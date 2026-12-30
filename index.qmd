@@ -73,7 +73,7 @@ lang: zh
 
 | 内容 | 入口 |
 |---|---|
-| **书籍版** · 32 讲讲义合集（约 355 页） | [网页版](downloads/r4ds-2027-book.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub) |
+| **书籍版** · 32 讲讲义合集（PDF 214 页 · 含封面与目录） | [网页版](book/index.html) ｜ [PDF](downloads/r4ds-2027-book.pdf) ｜ [EPUB](downloads/r4ds-2027-book.epub) |
 | 全部 32 讲课件（PPTX 打包，约 2 MB） | [课件打包](downloads/r4ds-2027-slides.zip) ｜ 单讲按钮在每讲页面顶部 |
 | 授课版课件（教师课堂版，逐讲归档） | [授课课件](teaching-slides.qmd) |
 

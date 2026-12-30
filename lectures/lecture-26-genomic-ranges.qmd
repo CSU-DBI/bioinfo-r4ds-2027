@@ -14,7 +14,7 @@ lo: [LO26-1, LO26-2, LO26-3]
 keywords: [granges, iranges, seqinfo, annotation]
 ---
 
-# 本讲导读
+## 本讲导读
 
 ```{r}
 #| label: setup-fonts
@@ -30,7 +30,7 @@ source("R/fonts.R")
 
 本讲自带一个轻量教学案例（`chip_peaks.csv` + `gene_model.csv`，合成坐标）：10 个 peak、12 个基因模型，包括 `chrM`、星号链、远端 peak（距最近基因 >3 kb）等真实世界会遇到的边角。生产场景把基因模型换成 TxDb 注释包（S27 的 org.Hs.eg.db 同族），**用法不变，注释范围更大**。
 
-# 学习目标
+## 学习目标
 
 完成本讲后，你应该能够：
 
@@ -38,7 +38,7 @@ source("R/fonts.R")
 2. **LO26-2** 能构建/子集 GRanges 并核对 seqinfo、链方向与基因组版本；
 3. **LO26-3** 能用区间运算与注释包为 peak 添加基因注释并检查版本一致性。
 
-# 时间安排
+## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
@@ -51,7 +51,7 @@ source("R/fonts.R")
 
 **文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
 
-# 核心概念
+## 核心概念
 
 ### 概念一 · 坐标约定：1-based vs 0-based
 
@@ -137,7 +137,7 @@ ans[1:5, ]
 
 **边界**。`promoters()` 的 upstream/downstream 沿**基因自身链方向**（− 链基因的 promoter 在坐标右侧）——链方向搞反，调控区就找错了；「最近基因」用 `distanceToNearest` 而非硬性 promoter 判定（远端调控是真实生物学）。
 
-## 一幅图看数据
+### 一幅图看数据
 
 ```{r}
 #| label: fig-l26-peaks
@@ -155,9 +155,9 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
        legend = c("基因模型", "ChIP peak"))
 ```
 
-图 `@fig-l26-peaks` 把位置关系画在一条染色体上：peak01 在 GENE1 基因体内、距其启动子窗口右端差 1 bp；peak02 同时落在 GENE2 的启动子窗口与基因体内（promoters 的 200bp 下游与基因体重叠——窗口定义要写进注释）；peak03 远离基因。全库 10 个 peak 里 8 个有启动子命中、1 个远端（3.8 kb）——区间运算就是把这些判断**自动化**。
+上图 把位置关系画在一条染色体上：peak01 在 GENE1 基因体内、距其启动子窗口右端差 1 bp；peak02 同时落在 GENE2 的启动子窗口与基因体内（promoters 的 200bp 下游与基因体重叠——窗口定义要写进注释）；peak03 远离基因。全库 10 个 peak 里 8 个有启动子命中、1 个远端（3.8 kb）——区间运算就是把这些判断**自动化**。
 
-# 课堂实践
+## 课堂实践
 
 ::: {.practice-box}
 
@@ -198,14 +198,14 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 
 :::
 
-# 常见误区
+## 常见误区
 
 1. **「BED 和 GFF 坐标就差个习惯」**。为什么错：0-based half-open 与 1-based closed 混用会整体偏移 1bp——启动子、剪接位点全错位且不报错（来源：Bioconductor 官方 FAQ 头号条目）。**正确理解**：转换口诀（BED start+1）+ 构造后打印核对；读外部文件先确认其约定。诊断题：BED 记录 `999 1250` 转成 GRanges 的 start/end 是多少？
 2. **「promoter 就是在基因左边取一段」**。为什么错：− 链基因的 promoter 在坐标**右侧**（转录方向相反）；不沿链取段 = 一半基因的调控区找错（来源：promoters() 的链语义）。**正确理解**：promoters() 沿链取段；打印正负链各一个核对方向。诊断题：− 链基因 start=5000 end=8000，promoter(2kb/200) 的区间是？
 3. **「chrM 和星号链按 + 处理就行」**。为什么错：* 表示方向未知/不适用；ignore.strand 决定它能否匹配——把 * 强当 + 会漏掉真实重叠（来源：GRanges 语义）。**正确理解**：明确 ignore.strand 的取值并在报告说明；chrM 特征如实保留 *。诊断题：peak09（* 链）能匹配 MT-GENE（*）吗？能匹配 GENE1（+）吗？
 4. **「注释包随便拿一个 hg19 的也能用于 hg38 数据」**。为什么错：跨版本坐标系统不同，重叠结果全是错位假象且无报错（来源：S19 版本配套纪律的组学版）。**正确理解**：注释包版本与数据版本**配对**（包名里带 hg38）；跨版本必须 liftOver 并接受转换误差。诊断题：hg38 peak 对 hg19 TxDb 求 overlaps——报错吗？（不报，更危险。）
 
-# 小结
+## 小结
 
 - 坐标两法：GRanges 1-based closed / BED 0-based half-open；转换口诀 +1。
 - seqinfo/seqlevels/genome 是「户口本」；版本配对不可妥协。
@@ -213,7 +213,7 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 - promoters 沿基因链；* 链用 ignore.strand 显式决定。
 - 教学用轻量基因模型，生产换 TxDb/org.Hs（用法不变，注释范围更大）。
 
-# 自测
+## 自测
 
 1. BED `999 1250` 的 GRanges start/width 是多少？
 2. promoters(upstream=2000, downstream=200) 的默认窗口多长？− 链怎么走？
@@ -234,7 +234,7 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 
 :::
 
-# 延伸阅读
+## 延伸阅读
 
 - **必读** *The RBioc Book*「GenomicRanges」章（约 45 分钟）@davis2025rbioc
 - **必读** GenomicRanges 官方 vignette「GRanges / GRangesList」（约 30 分钟）

@@ -1,0 +1,255 @@
+// r4ds-book.typ — 《R语言数据分析》Typst 书籍版式
+// 设计语言沿用课程网站的「学术期刊」体系：墨色 / 纸色 / 中南红 / 琥珀 / 青绿，
+// 细线、衬线标题、等宽元信息。A4，单栏，中文首行缩进两字，章首页留白。
+
+#let ink = rgb("#1e1e1c")
+#let paper = rgb("#faf8f4")
+#let crimson = rgb("#8a1c2b")
+#let amber = rgb("#b7791f")
+#let teal = rgb("#1f6f6b")
+#let muted = luma(105)
+#let hair = luma(185)
+
+// 字体候选按平台：Linux CI 用 Noto CJK，macOS 用苹方 / 宋体 / Menlo
+#let font-sans = ("Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB")
+#let font-serif = ("Noto Serif CJK SC", "Songti SC")
+#let font-mono = ("JetBrains Mono", "Menlo", "DejaVu Sans Mono")
+
+// —— 文档级状态：目录、书眉、页码偏移 ——
+#let r4ds-part-recs = state("r4ds-part-recs", ())
+#let r4ds-chapter-recs = state("r4ds-chapter-recs", ())
+#let r4ds-current-chapter = state("r4ds-current-chapter", "")
+#let r4ds-body-offset = state("r4ds-body-offset", none)
+#let r4ds-front = state("r4ds-front", false)
+
+// —— 模块分隔页 ——
+#let part(title) = {
+  page(header: none, footer: none, numbering: none)[
+    #set par(justify: false, first-line-indent: 0em)
+    #context {
+      let pg = here().page()
+      r4ds-part-recs.update(r => r + (((title: title, page: pg)),))
+    }
+    #v(62mm)
+    #line(length: 30mm, stroke: 2.5pt + crimson)
+    #v(6mm)
+    #text(size: 24pt, weight: "bold", font: font-serif, fill: ink, title)
+  ]
+}
+
+// —— 占位：orange-book 的 Lua 滤镜可能发出的接口 ——
+#let appendices(title, doc, hide-parent: false) = {
+  heading(level: 1, title)
+  doc
+}
+#let chapter(title, image: none, l: none) = heading(level: 1, title)
+
+// —— 封面 ——
+#let r4ds-cover(title, subtitle, author) = page(
+  margin: 0pt, header: none, footer: none, numbering: none,
+)[
+  #set text(font: font-sans, fill: ink, size: 11pt)
+  #set par(justify: false, first-line-indent: 0em)
+  #place(top + left, rect(width: 100%, height: 100%, fill: paper))
+  #place(top + left, rect(width: 7mm, height: 100%, fill: ink))
+  #place(top + right, rect(width: 2.2mm, height: 100%, fill: crimson))
+  #place(top + center, dy: 27mm, image("../assets/img/csu_logo.png", width: 46mm))
+  #place(top + center, dy: 50mm,
+    text(size: 10pt, fill: muted, tracking: 0.08em)[中南大学 · 生物医学信息系])
+  #place(top + center, dy: 96mm, align(center, {
+    line(length: 30mm, stroke: 2pt + crimson)
+    v(7mm)
+    text(size: 34pt, weight: "bold", font: font-serif, fill: ink, title)
+    v(6mm)
+    text(size: 14pt, fill: luma(70), font: font-sans, subtitle)
+  }))
+  #place(bottom + center, dy: -42mm, align(center, {
+    line(length: 58mm, stroke: 0.5pt + hair)
+    v(6mm)
+    text(size: 13pt, weight: "medium", font: font-serif, author)
+    v(3.5mm)
+    text(size: 9pt, font: font-mono, fill: muted)[课程编号 280520Z10 · 2027 年春季学期 · 电子版]
+  }))
+]
+
+// —— 目录（模块 + 各讲；页码为正文页码）——
+#let r4ds-toc() = context {
+  let off = r4ds-body-offset.final()
+  let parts = r4ds-part-recs.final()
+  let chapters = r4ds-chapter-recs.final()
+  let items = ()
+  for p in parts { items.push((kind: "part", title: p.title, page: p.page)) }
+  for c in chapters { items.push((kind: "chapter", title: c.title, page: c.page)) }
+  let items = items.sorted(key: x => x.page)
+  set par(justify: false, first-line-indent: 0em, leading: 0.6em)
+  align(center, text(size: 21pt, weight: "bold", font: font-serif, fill: ink, tracking: 0.3em)[目录])
+  v(3mm)
+  line(length: 100%, stroke: 0.5pt + hair)
+  v(4mm)
+  for it in items {
+    if it.kind == "part" {
+      v(7mm)
+      text(size: 12pt, weight: "bold", font: font-serif, fill: crimson, it.title)
+      v(2.5mm)
+    } else {
+      grid(
+        columns: (auto, 1fr, auto),
+        column-gutter: 0.5em,
+        align: (left + bottom, left + bottom, right + bottom),
+        text(size: 10pt, fill: ink, it.title),
+        box(width: 100%, repeat(gap: 0.32em, text(fill: luma(170), "."))),
+        text(size: 9pt, font: font-mono, fill: muted, str(it.page - off)),
+      )
+      v(1.8mm)
+    }
+  }
+}
+
+// —— 正文主函数 ——
+#let r4ds-book(title: "", subtitle: "", author: "", doc) = {
+  set document(title: title, author: author)
+  set text(font: font-sans, size: 10.5pt, lang: "zh", region: "cn", fill: ink)
+  set par(
+    justify: true,
+    leading: 0.72em,
+    spacing: 1.02em,
+    first-line-indent: (amount: 2em, all: true),
+  )
+
+  set list(marker: ([•], [–], [◦]), indent: 1.2em, body-indent: 0.45em)
+  set enum(indent: 1.2em, body-indent: 0.45em)
+  show list: set par(first-line-indent: 0em)
+  show enum: set par(first-line-indent: 0em)
+  show figure.caption: set par(first-line-indent: 0em)
+  show table.cell: set par(first-line-indent: 0em)
+  show footnote.entry: set par(first-line-indent: 0em)
+
+  // —— 标题层级 ——
+  set heading(numbering: none)
+
+  show heading.where(level: 1): it => {
+    pagebreak(weak: true)
+    context {
+      let pg = here().page()
+      if r4ds-body-offset.get() == none {
+        r4ds-body-offset.update(pg - 1)
+        counter(page).update(1)
+      }
+      r4ds-chapter-recs.update(r => r + (((title: it.body, page: pg)),))
+    }
+    r4ds-current-chapter.update(it.body)
+    v(6mm, weak: true)
+    block(width: 100%, below: 7mm, {
+      place(top + left, rect(width: 26mm, height: 2.6pt, fill: crimson))
+      v(6mm)
+      text(size: 21pt, weight: "bold", font: font-serif, fill: ink, it.body)
+      v(5mm)
+      line(length: 100%, stroke: 0.5pt + hair)
+    })
+  }
+
+  show heading.where(level: 2): it => block(
+    above: 17pt,
+    below: 9pt,
+    sticky: true,
+    stroke: (left: 2.5pt + crimson),
+    inset: (left: 9pt, y: 2pt),
+    text(size: 15pt, weight: "bold", font: font-serif, fill: ink, it.body),
+  )
+  show heading.where(level: 3): it => block(
+    above: 13pt,
+    below: 6pt,
+    sticky: true,
+    text(size: 11.5pt, weight: "bold", font: font-sans, fill: ink, it.body),
+  )
+  show heading.where(level: 4): it => block(
+    above: 11pt,
+    below: 5pt,
+    text(size: 10.5pt, weight: "bold", font: font-sans, fill: ink, it.body),
+  )
+  show heading.where(level: 5): it => block(
+    above: 9pt,
+    below: 4pt,
+    text(size: 10pt, weight: "bold", font: font-sans, fill: luma(70), it.body),
+  )
+
+  // —— 行内代码与代码块 ——
+  show raw: set text(font: font-mono, size: 9pt)
+  show raw.where(block: true): it => block(
+    width: 100%,
+    fill: rgb("#f6f5f1"),
+    stroke: (left: 2pt + teal),
+    inset: (x: 10pt, y: 8pt),
+    radius: 0pt,
+    {
+      set par(justify: false, leading: 0.56em, spacing: 0.5em, first-line-indent: 0em)
+      it
+    },
+  )
+
+  // —— 表格：三线表 ——
+  set table(inset: (x: 5pt, y: 5pt), stroke: none)
+  show table.hline: set line(stroke: 0.5pt + luma(140))
+  show table.header: set text(weight: "bold")
+  show table: it => block(
+    width: 100%,
+    breakable: false,   // 讲义里的表都是小表，整表不跨页
+    stroke: (top: 0.9pt + ink, bottom: 0.9pt + ink),
+    inset: (y: 2pt),
+    it,
+  )
+
+  // —— 图：无图注时不显示空图注 ——
+  show figure: set block(above: 12pt, below: 12pt)
+
+  // —— 页面：A4，页眉细线 + 书眉，页脚居中页码 ——
+  set page(
+    paper: "a4",
+    margin: (left: 25mm, right: 21mm, top: 24mm, bottom: 22mm),
+     header: context {
+      let abs = here().page()
+      if r4ds-front.at(here()) {
+        none
+      } else {
+        let starts = query(heading.where(level: 1)).any(h => h.location().page() == abs)
+        let is-part = r4ds-part-recs.final().any(p => p.page == abs)
+        if starts or is-part {
+          none
+        } else {
+          set text(size: 8pt, font: font-sans, fill: muted)
+          set par(first-line-indent: 0em, justify: false)
+          let ch = r4ds-current-chapter.at(here())
+          let pn = counter(page).get().first()   // 按正文页码（而非物理页）判奇偶
+          grid(
+            columns: (1fr, 1fr),
+            if calc.even(pn) { [#title] } else { [] },
+            if calc.odd(pn) { align(right, ch) } else { [] },
+          )
+          v(-3pt)
+          line(length: 100%, stroke: 0.4pt + luma(195))
+        }
+      }
+    },
+    footer: context {
+      let abs = here().page()
+      if not r4ds-front.at(here()) {
+        let is-part = r4ds-part-recs.final().any(p => p.page == abs)
+        if not is-part {
+          set text(size: 8.5pt, font: font-mono, fill: muted)
+          counter(page).display()
+        }
+      }
+    },
+  )
+
+  // —— 封面与目录（前置部分：罗马页码）——
+  r4ds-cover(title, subtitle, author)
+  r4ds-front.update(true)
+  set page(numbering: "i")
+  r4ds-toc()
+  pagebreak(weak: true)
+  r4ds-front.update(false)
+  set page(numbering: "1")
+
+  doc
+}

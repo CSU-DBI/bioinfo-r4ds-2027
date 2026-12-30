@@ -1,0 +1,45 @@
+/* 书籍 EPUB 样式 —— 与网站/PDF 同一套「学术期刊」视觉 */
+body {
+  font-family: "Noto Serif CJK SC", "Songti SC", "Source Han Serif SC", serif;
+  line-height: 1.75;
+  margin: 0 4%;
+}
+h1, h2, h3, h4 {
+  font-family: "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  color: #1e1e1c;
+  line-height: 1.35;
+  page-break-after: avoid;
+}
+h1 { font-size: 1.6em; border-bottom: 1px solid #cfcdc7; padding-bottom: 0.3em; margin: 1.4em 0 0.8em; }
+h2 { font-size: 1.25em; border-left: 3px solid #8a1c2b; padding-left: 0.5em; margin: 1.3em 0 0.6em; }
+h3 { font-size: 1.08em; margin: 1.1em 0 0.5em; }
+a { color: #8a1c2b; text-decoration: none; }
+code, pre {
+  font-family: "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 0.86em;
+}
+pre {
+  background: #f6f5f1;
+  border-left: 2px solid #1f6f6b;
+  padding: 0.6em 0.8em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+blockquote {
+  margin: 1em 1.2em;
+  padding: 0.4em 0.8em;
+  border-left: 2px solid #b7791f;
+  color: #4c4b47;
+}
+table { border-collapse: collapse; margin: 1em 0; font-size: 0.92em; }
+th, td { padding: 0.3em 0.5em; text-align: left; }
+th { border-bottom: 1px solid #8d8b86; font-weight: bold; }
+tr { border-bottom: 0.4px solid #d6d4cf; }
+figure { margin: 1.2em 0; text-align: center; }
+figcaption { font-size: 0.85em; color: #6b6a66; margin-top: 0.4em; }
+.callout-note, .callout-tip, .callout-warning, .callout-important, .callout-caution {
+  margin: 1em 0;
+  padding: 0.5em 0.8em;
+  border-left: 3px solid #1f6f6b;
+  background: #f3f6f6;
+}

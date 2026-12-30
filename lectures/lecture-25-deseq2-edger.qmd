@@ -14,7 +14,7 @@ lo: [LO25-1, LO25-2, LO25-3]
 keywords: [deseq2, edger, lfc-shrink, volcano-plot]
 ---
 
-# 本讲导读
+## 本讲导读
 
 ```{r}
 #| label: setup-fonts
@@ -30,7 +30,7 @@ source("R/fonts.R")
 
 edgeR 以对照表形式选学（知晓级）；火山图/热图与模型假设合理性检查收尾。这一讲跑完，差异表达的工具箱就齐了。
 
-# 学习目标
+## 学习目标
 
 完成本讲后，你应该能够：
 
@@ -38,7 +38,7 @@ edgeR 以对照表形式选学（知晓级）；火山图/热图与模型假设�
 2. **LO25-2** 给定多因素设计能设置设计公式与对比并解读结果；
 3. **LO25-3** 能比较 DESeq2 与 limma-voom 结果并如实报告差异与局限。
 
-# 时间安排
+## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
@@ -51,7 +51,7 @@ edgeR 以对照表形式选学（知晓级）；火山图/热图与模型假设�
 
 **文本等价物**：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲为第 12 次正式上机（45′）。
 
-# 核心概念
+## 核心概念
 
 ### 概念一 · DESeq2 流程：三步 + shrink
 
@@ -138,7 +138,7 @@ c(intersect = length(intersect(sig_deseq, sig_voom)),
 
 **边界**。假设检查承接 S15：离散度图（`plotDispEsts`）看 EB 收缩是否合理；火山图用 shrink 后 logFC 更干净。**本数据两清单 Jaccard ≈ 0.7 量级**——「大体重叠」的量化表述就是这样的数字，不是形容词。
 
-## 一幅图看数据
+### 一幅图看数据
 
 ```{r}
 #| label: fig-l25-volcano
@@ -151,9 +151,9 @@ plot(res_shr$log2FoldChange, -log10(res_df$pvalue), pch = 16, cex = 0.5,
 abline(v = c(-1, 1), lty = 3)
 ```
 
-图 `@fig-l25-volcano` 与 S24 火山图并排看：形态一致、细节不同——**「一致的部分来自生物学，不同的部分来自建模」**，这句话是差异表达的工具观总结。
+上图 与 S24 火山图并排看：形态一致、细节不同——**「一致的部分来自生物学，不同的部分来自建模」**，这句话是差异表达的工具观总结。
 
-# 课堂实践
+## 课堂实践
 
 ::: {.practice-box}
 
@@ -193,14 +193,14 @@ abline(v = c(-1, 1), lty = 3)
 
 :::
 
-# 常见误区
+## 常见误区
 
 1. **「DESeq2 也要先 logCPM」**。为什么错：DESeq2 的方差建模建立在**原始计数**上（NB-GLM 内部处理均值–方差）；喂 logCPM 破坏其离散度估计（来源：DESeq2 vignette）。**正确理解**：工具吃自己的输入格式——voom 过滤后计数、DESeq2 原始计数（S23 选型表执行层）。诊断题：把 S24 的 logCPM 矩阵喂给 DESeqDataSet 会怎样？
 2. **「shrink 后的 p 值更准」**。为什么错：lfcShrink 只收缩 logFC，不产生新 p 值；「shrink 后更显著」是错觉（来源：lfcShrink 文档）。**正确理解**：shrink logFC 用于展示排序；p 值用 Wald 原始结果。诊断题：报告里 logFC 用 shrink 版、p 值用原版——自洽吗？
 3. **「两工具清单不同 = 有 bug」**。为什么错：建模路径（权重 vs NB）、过滤策略（独立过滤）、收缩策略不同，差异**可解释且正常**；掩饰差异才是问题（来源：本讲对照协议）。**正确理解**：Jaccard + 方向相关 + top 基因对照三件齐报。诊断题：Jaccard = 0.3 意味着什么？先查什么？
 4. **「edgeR 必须学全」**。为什么错：课程定位 edgeR 为选学对照（QL 检验更保守）；三工具哲学一致，精通一个 + 认识另两个即可迁移（来源：大纲了解层级 + 选型纪律）。**正确理解**：对照表记忆 + 会读 QL 输出即可。诊断题：edgeR 的 glmQLFTest 与 DESeq2 的 Wald 检验有什么取舍？
 
-# 小结
+## 小结
 
 - DESeq2 三步：size factors → 离散度（EB）→ Wald；吃原始计数。
 - contrast 显式写；lfcShrink 管 logFC 不管 p。
@@ -208,7 +208,7 @@ abline(v = c(-1, 1), lty = 3)
 - Jaccard ≈ 0.7 量级属健康；差异来源 = 建模路径。
 - edgeR 选学：QL 更保守；哲学一致可迁移。
 
-# 自测
+## 自测
 
 1. DESeq2 三步各做什么？与 voom 的哪一步对应？
 2. contrast 参数为什么比 coef 名安全？
@@ -229,7 +229,7 @@ abline(v = c(-1, 1), lty = 3)
 
 :::
 
-# 延伸阅读
+## 延伸阅读
 
 - **必读** DESeq2 vignette「Quick start / Count matrix input」（约 45 分钟）
 - **选读** love2014deseq2 图 1 与「shrinkage」节（约 25 分钟）
