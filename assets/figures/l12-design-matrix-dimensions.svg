@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l12-title l12-desc">
+<title id="l12-title">设计矩阵的维度账本：10×5 的 X 乘 5×1 的 β 得 10×1 的 y</title>
+<desc id="l12-desc">左侧是 sample_info.csv 的 model.matrix(~ treatment + cell_line) 设计矩阵示意：10 行 5 列，第一列截距全为 1，treatmentdexamethasone 列有 5 个 1，三个 cell_line 哑变量列分别有 2、4、2 个 1，HGCN 为参考水平全 0；中间是 5 行 1 列的系数向量 β，右侧是 10 行 1 列的结果向量 y。下方写出维度关系 (10×5)·(5×1)=(10×1)：内维 5 相等，列数 1+(2−1)+(4−1)=5，rank(X)=5 为满列秩。</desc>
+<rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+<text x="40" y="46" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="26" fill="#22272b" font-weight="bold" text-anchor="start">从公式到矩阵：y = Xβ + ε 的维度账本</text>
+<text x="40" y="76" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">data/sample_info.csv 的 10 个样本；model.matrix(~ treatment + cell_line)</text>
+<text x="44" y="122" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" fill="#8a1c2b" font-weight="bold" text-anchor="start">设计矩阵 X（10 × 5）</text>
+<text x="93.0" y="146" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="bold" text-anchor="middle">截距</text>
+<text x="147.0" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="bold" text-anchor="middle">dexa</text>
+<text x="201.0" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="bold" text-anchor="middle">N052611</text>
+<text x="255.0" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="bold" text-anchor="middle">N061011</text>
+<text x="309.0" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="bold" text-anchor="middle">N080611</text>
+<text x="58" y="170" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y1</text>
+<rect x="66" y="154" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="165" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="154" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="165" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="174" y="154" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="165" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="154" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="165" r="5.2" fill="#1f6f6b"/>
+<rect x="282" y="154" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="165" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="192" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y2</text>
+<rect x="66" y="176" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="187" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="176" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="187" r="5.2" fill="#1f6f6b"/>
+<rect x="174" y="176" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="187" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="176" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="187" r="5.2" fill="#1f6f6b"/>
+<rect x="282" y="176" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="187" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="214" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y3</text>
+<rect x="66" y="198" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="209" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="198" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="209" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="174" y="198" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="209" r="5.2" fill="#1f6f6b"/>
+<rect x="228" y="198" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="209" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="282" y="198" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="209" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="236" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y4</text>
+<rect x="66" y="220" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="231" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="220" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="231" r="5.2" fill="#1f6f6b"/>
+<rect x="174" y="220" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="231" r="5.2" fill="#1f6f6b"/>
+<rect x="228" y="220" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="231" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="282" y="220" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="231" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="258" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y5</text>
+<rect x="66" y="242" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="253" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="242" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="253" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="174" y="242" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="253" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="242" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="253" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="282" y="242" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="253" r="5.2" fill="#1f6f6b"/>
+<text x="58" y="280" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y6</text>
+<rect x="66" y="264" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="275" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="264" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="275" r="5.2" fill="#1f6f6b"/>
+<rect x="174" y="264" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="275" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="264" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="275" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="282" y="264" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="275" r="5.2" fill="#1f6f6b"/>
+<text x="58" y="302" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y7</text>
+<rect x="66" y="286" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="297" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="286" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="297" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="174" y="286" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="297" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="286" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="297" r="5.2" fill="#1f6f6b"/>
+<rect x="282" y="286" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="297" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="324" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y8</text>
+<rect x="66" y="308" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="319" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="308" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="319" r="5.2" fill="#1f6f6b"/>
+<rect x="174" y="308" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="319" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="308" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="319" r="5.2" fill="#1f6f6b"/>
+<rect x="282" y="308" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="319" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="346" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y9</text>
+<rect x="66" y="330" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="341" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="330" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="341" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="174" y="330" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="341" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="330" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="341" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="282" y="330" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="341" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="58" y="368" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="end">y10</text>
+<rect x="66" y="352" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="93.0" cy="363" r="5.2" fill="#1f6f6b"/>
+<rect x="120" y="352" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="147.0" cy="363" r="5.2" fill="#1f6f6b"/>
+<rect x="174" y="352" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="201.0" cy="363" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="228" y="352" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="255.0" cy="363" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="282" y="352" width="54" height="22" fill="#ffffff" stroke="#cfccc2" stroke-width="1"/>
+<circle cx="309.0" cy="363" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<rect x="66" y="154" width="270" height="220" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<circle cx="74" cy="393" r="5.2" fill="#1f6f6b"/>
+<text x="86" y="398" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">= 1（属于该列）</text>
+<circle cx="224" cy="393" r="4.4" fill="none" stroke="#22272b" stroke-width="1.6"/>
+<text x="236" y="398" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">= 0（不属于该列）</text>
+<text x="356" y="276" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="36" fill="#22272b" font-weight="bold" text-anchor="middle">×</text>
+<text x="386" y="200" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#4a5899" font-weight="bold" text-anchor="start">β（5 × 1）</text>
+<rect x="386" y="209" width="78" height="22" fill="#ffffff" stroke="#4a5899" stroke-width="1.4"/>
+<text x="425.0" y="225" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899" font-weight="bold" text-anchor="middle">β0</text>
+<rect x="386" y="231" width="78" height="22" fill="#ffffff" stroke="#4a5899" stroke-width="1.4"/>
+<text x="425.0" y="247" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899" font-weight="bold" text-anchor="middle">β1</text>
+<rect x="386" y="253" width="78" height="22" fill="#ffffff" stroke="#4a5899" stroke-width="1.4"/>
+<text x="425.0" y="269" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899" font-weight="bold" text-anchor="middle">β2</text>
+<rect x="386" y="275" width="78" height="22" fill="#ffffff" stroke="#4a5899" stroke-width="1.4"/>
+<text x="425.0" y="291" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899" font-weight="bold" text-anchor="middle">β3</text>
+<rect x="386" y="297" width="78" height="22" fill="#ffffff" stroke="#4a5899" stroke-width="1.4"/>
+<text x="425.0" y="313" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899" font-weight="bold" text-anchor="middle">β4</text>
+<text x="484" y="276" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="36" fill="#22272b" font-weight="bold" text-anchor="middle">=</text>
+<text x="510" y="146" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#b7791f" font-weight="bold" text-anchor="start">y（10 × 1）</text>
+<rect x="510" y="154" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="170" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y1</text>
+<rect x="510" y="176" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="192" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y2</text>
+<rect x="510" y="198" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="214" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y3</text>
+<rect x="510" y="220" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="236" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y4</text>
+<rect x="510" y="242" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="258" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y5</text>
+<rect x="510" y="264" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="280" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y6</text>
+<rect x="510" y="286" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="302" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y7</text>
+<rect x="510" y="308" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="324" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y8</text>
+<rect x="510" y="330" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="346" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y9</text>
+<rect x="510" y="352" width="78" height="22" fill="#ffffff" stroke="#b7791f" stroke-width="1.4"/>
+<text x="549.0" y="368" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="middle">y10</text>
+<rect x="616" y="104" width="312" height="298" rx="10" fill="#ffffff" stroke="#cfccc2" stroke-width="1.4"/>
+<text x="634" y="134" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" fill="#22272b" font-weight="bold" text-anchor="start">维度账本</text>
+<text x="634" y="170" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="18" fill="#22272b" font-weight="bold" text-anchor="start">(10 × 5) · (5 × 1)</text>
+<text x="634" y="202" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="22" fill="#1f6f6b" font-weight="bold" text-anchor="start">= (10 × 1)</text>
+<text x="634" y="232" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">内维 5 = 5，可以相乘</text>
+<text x="634" y="258" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">结果取外维：10 行 × 1 列</text>
+<text x="634" y="284" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">每一行 = 一个样本的预测值</text>
+<line x1="634" y1="300" x2="910" y2="300" stroke="#cfccc2" stroke-width="1.2"/>
+<text x="634" y="326" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" fill="#22272b" font-weight="bold" text-anchor="start">列数 = 1 + (2 − 1) + (4 − 1) = 5</text>
+<text x="634" y="352" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">截距：1 列，全为 1</text>
+<text x="634" y="374" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">treatment：参考 control，1 列</text>
+<text x="634" y="396" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">cell_line：参考 HGCN，3 列</text>
+<rect x="40" y="420" width="888" height="112" rx="10" fill="#ffffff" stroke="#cfccc2" stroke-width="1.4"/>
+<text x="60" y="448" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b" font-weight="bold" text-anchor="start">这一页要记住的三件事</text>
+<text x="60" y="476" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">① 一列 = 一个待估参数：截距、哑变量、交互列各司其职</text>
+<text x="60" y="502" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">② 哑变量列只编码「相对参考水平的差」：dexa 列 5 个 1 对应 5 个处理样本</text>
+<text x="60" y="528" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b" font-weight="normal" text-anchor="start">③ 列线性无关（rank(X) = 5 = 列数）时 X'X 可逆，β 才能唯一估计</text>
+</svg>

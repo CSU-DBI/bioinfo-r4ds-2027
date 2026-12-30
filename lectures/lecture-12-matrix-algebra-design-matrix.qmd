@@ -26,215 +26,338 @@ source("R/fonts.R")
 <span class="session-badge">第 12 讲</span> 模块 M3 · 建模与探索 ｜ 大纲条目 8（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-12-matrix-algebra-design-matrix.pptx) ｜ [模块导览](../modules/module-03-modeling.qmd)
 :::
 
-S09 的 t 检验解决了「两组比较」；S13 起的线性模型要回答「多个变量共同决定结果」——从两组到多变量，工具从标量升级为**矩阵**。好消息是：这节课不练手算，练**维度核对**与 `model.matrix()` 的解读——目标是让你能看懂 `lm()` 背后的机器结构，而不是变成计算器。
+上一讲用蒙特卡洛模拟把统计功效和两类错误放在同一张图上，输入是向量，一次模拟跑一轮。到了多变量问题，写法得换一种。第 9 讲的 t 检验只能比较两组；如果想知道处理效应在调整细胞系之后还剩多少，或者让模型同时放进几个变量，公式 `y ~ treatment + cell_line` 背后是一张 10 行 5 列的数字表。只有把这张表当作矩阵，才能理解 `lm()` 在算什么、什么时候算不出来。
 
-三讲之后你会回头看：S14 的交互项、S24 的 voom、S25 的 DESeq2 设计公式，全都是「往同一个矩阵骨架里加列」。今天把这副骨架搭好。
+本讲从 `data/sample_info.csv` 出发。这份表有 10 个样本，5 个对照、5 个地塞米松处理，来自 4 个细胞系。我们关心的是 `treatment` 与 `cell_line` 同时进入模型时，`model.matrix()` 会吐出怎样的数字矩阵，每一列又对应哪个系数。沿着这个例子，本讲先复习矩阵乘法与维度核对，再讨论解线性方程组时秩为什么决定参数能否估计，接着拆开设计矩阵的列，再落到最小二乘的正规方程，看 `solve()` 与 `lm()` 为什么给出同一组系数。
+
+这一讲是大纲条目 8「矩阵代数」的落点，也是模块 M3 的第一课。第 13 讲把它换成一元回归，第 14 讲加入交互项，第 24 讲的 voom 设计和第 25 讲的 DESeq2 公式，都在同一个矩阵骨架上添列。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO12-1** 能完成矩阵运算（乘法、转置）并核对维度，解释维度不匹配的报错；
-2. **LO12-2** 能用 `solve()` 解线性方程组，并解释秩与参数可估计性的关系（不要求手算逆）；
-3. **LO12-3** 给定含分类/交互项的模型公式，能用 `model.matrix()` 写出设计矩阵并解释每一列的含义。
+1. **LO12-1** 给定两个矩阵和一个向量，能完成乘法与转置运算、写出结果维度，并在 `dim()` 报出维度不匹配时指出哪两个维度对不上；
+2. **LO12-2** 给定一个线性方程组或设计矩阵，能用 `solve()` 求解、用 `qr()$rank` 判断是否满列秩，并解释秩亏时哪些参数不能唯一估计；
+3. **LO12-3** 给定含分类变量与交互项的模型公式，能用 `model.matrix()` 写出设计矩阵，逐列说明列对应的参数含义，并说出参考水平与参数化方式的影响。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 从 t 检验到多变量：为什么需要矩阵 |
-| 概念讲授 | 25′ | 矩阵运算与维度 → 逆、方程组与秩 |
-| 微实践 | 5′ | 一行维度核对小练（计入实践） |
-| 概念讲授 | 25′ | 设计矩阵与 model.matrix() → 最小二乘矩阵直觉 |
-| 当堂实践 | 25′ | 维度核对 + 设计矩阵解读练习单 |
-| 小结 | 5′ | 要点回顾 + 预习卡 |
+| 开场 | 5′ | 从 10 个样本的 `sample_info.csv` 提出多变量建模问题 |
+| 概念一 | 10′ | 矩阵运算与维度规则 |
+| 概念二 | 12′ | 逆、线性方程组与秩 |
+| 微实践 | 5′ | 一行维度小练（计入实践） |
+| 概念三 | 13′ | 设计矩阵与 `model.matrix()` |
+| 概念四 | 15′ | 最小二乘的矩阵形式 |
+| 当堂任务 | 25′ | 维度核对练习单（计入实践） |
+| 小结与预习 | 5′ | 要点回顾，布置预习 |
 
-**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲无正式上机学时。
+| 类别 | 时长 | 占比 | 构成 |
+|---|:---:|:---:|---|
+| 讲授（含开场与小结） | 60′ | 67% | 开场 5′ + 概念 50′ + 小结 5′ |
+| 实践 | 30′ | 33% | 微实践 5′ + 当堂任务 25′ |
+| 合计 | 90′ | 100% | `formal_lab` = 0，无正式上机学时 |
+
+**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂任务 25′，占 33%）。本讲不占官方 16 学时实践。
 
 ## 核心概念
 
-### 概念一 · 矩阵运算与维度规则
+### 概念一 · 矩阵运算与维度：内维必须对齐
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：10 个样本乘上 5 个系数
 
-**情境**。24 个样本、每个样本 5 个变量——一张 24×5 的表；线性模型把它读成「24 行 y 值 ≈ 24×p 的协变量结构」。矩阵就是「表的算术化」。
+`data/sample_info.csv` 有 10 个样本、5 列。假设要拿 5 个数值给每个样本算出一个预测值，每行做 5 次乘法再相加，10 行就要写 10 遍同样的式子。把 5 个系数排成一列 β（5×1），把 10 行的取值排成 X（10×5），10 个预测值恰好是 X 乘 β，结果是一列 10 个数。矩阵乘法把「对每个样本做同样运算」压缩成一次写法；扩展到两万个基因、两百个样本时，形状变了，规则不变。
 
-**直觉**。矩阵乘法 $A_{m\times k} B_{k\times n} = C_{m\times n}$：内维必须相等（像齿轮咬合）；结果维度取外维。转置 $A^\top$ 把行列互换。R 里 `%*%` 是矩阵乘法、`*` 是逐元素乘——两个星号的差别是维度报错排行榜第一名。
+#### 直觉：内维像齿轮咬合
 
-**定义**。`matrix(v, nrow, ncol)` 按列填充（byrow 默认 FALSE）；`dim()`、`t()`、`solve()`、`crossprod()`。乘法不满足交换律（$AB \neq BA$）但满足结合律。
+两个矩阵能否相乘，只看挨在一起的两个维度。A 是 m 行 k 列，B 是 k 行 n 列，中间的 k 必须相等，像两排齿轮的齿数对上；乘法结果取两头的维度，m 行 n 列。结果第 i 行第 j 列的那个数，是 A 的第 i 行与 B 的第 j 列对应相乘再求和，一共 k 个乘积。
 
-**示例**。
+拿 2×3 的 A 和 3×2 的 B 试一下：内维都是 3，可以乘，结果 2×2。把 B 换成另一个 2×3 的矩阵，内维变成 3 对 2，乘不了，R 报错。判断能不能乘本不用算数，写下两个维度就够了。乘法有顺序：AB 能乘不代表 BA 也能乘；即使都能乘，AB 与 BA 一般也不相等。
 
-```{r}
-#| label: matrix-basics
-A <- matrix(1:6, nrow = 2)      # 2x3, column-major
-B <- matrix(1:6, nrow = 3)      # 3x2
-dim(A); dim(B)
-dim(A %*% B)                    # 2x2: inner dims match
-dim(t(A) %*% A)                 # 3x3: cross-product
-```
+#### 定义：维度规则、转置与 R 里的写法
 
-**边界**。逐元素 `*` 要求维度完全相同（或可回收）；`A %*% B` 与 `B %*% A` 通常维度都不同。R 矩阵按**列优先**存储——`matrix(1:6, 2)` 填出来的形状要用 `dim()` 现场核对，别靠脑补（S02 的回收陷阱的矩阵版）。
+设 A 为 m×k 矩阵，B 为 k×n 矩阵，乘积 C = AB 是 m×n 矩阵，第 i 行第 j 列为
 
-### 概念二 · 逆、方程组与秩
+$$c_{ij} = \sum_{l=1}^{k} a_{il} b_{lj}$$ {#eq-l12-matmul}
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+转置 $A^\top$ 把第 i 行第 j 列换成第 j 行第 i 列，m×k 变成 k×m。R 里 `%*%` 是矩阵乘法，`*` 是逐元素相乘，两者的形状规则不同。`matrix(data, nrow, ncol)` 造矩阵，默认按列填充：`matrix(1:6, nrow = 2)` 先把 1、2 放进第一列，再放 3、4，接着放 5、6。`dim()` 返回维度，`t()` 转置，`crossprod(A)` 等于 `t(A) %*% A`。矩阵乘法满足结合律 (AB)C = A(BC)，不满足交换律。X'X 这种「转置乘自身」的结果总是方阵，行数等于列数，概念二与概念四会反复用到它。
 
-**情境**。回归的解可以写成「解一个方程组」：$X\beta \approx y$。什么时候这个方程有唯一解？答案是秩。
-
-**直觉**。逆矩阵 $A^{-1}$ 是「把 $A$ 做的变换原路退回」的机器：$A A^{-1} = I$。但有些变换不可逆——两列成比例（重复信息）时，机器把两条路压成一条，退不回来：**秩亏**。
-
-**定义**。秩 = 线性无关列数。满列秩（$\text{rank}(X) = p$）⇒ 参数可估计、$X'X$ 可逆、解唯一；秩亏 ⇒ 参数不可估计（需约束或删列）。R 用 `qr(X)$rank` 求秩，`solve(A, b)` 解 $A\beta = b$。
-
-**示例**。
+#### 示例：先报维度，再算乘积
 
 ```{r}
-#| label: rank-demo
-X <- cbind(1, c(1, 2, 3, 4), 2 * c(1, 2, 3, 4))   # 第 3 列 = 2 倍第 2 列
-qr(X)$rank          # 2 < 3：秩亏！
-X2 <- X[, 1:2]
-qr(X2)$rank
+#| label: l12-matrix-basics
+A <- matrix(1:6, nrow = 2)     # 2x3, filled by column
+B <- matrix(1:6, nrow = 3)     # 3x2
+dim(A)                          # 2 3
+dim(A %*% B)                    # 2 2: inner 3 == 3
+A %*% B                         # 22 49 / 28 64
+dim(t(A) %*% A)                 # 3 3
+identical(crossprod(A), t(A) %*% A)
+A * A                           # element-wise, still 2x3
 ```
 
-**边界**。本课程**不手算逆**——数值上用 `solve()`，统计上 `lm()` 内部用 QR 分解（更稳，知晓级）。秩亏的统计学翻译：**完全共线**（两列完全相同、哑变量陷阱；混杂是另一回事——遗漏变量偏倚，参数可估但解释有偏）——S14 的 VIF 是它的温和版本。
+```{r}
+#| eval: false # 原因: 教学演示：内维 3 与 2 不匹配，展示非整合参数报错
+A %*% A
+# Error in A %*% A : non-conformable arguments
+```
+
+`dim(A)` 是 2 3：虽然按 1 到 6 的顺序写，填进去却是先排满第一列 1、2，再排第二列 3、4，第三列 5、6。`A %*% B` 的内维是 3 与 3，结果 2×2，第一行是 22、49：A 的第一行 (1, 3, 5) 与 B 的第一列 (1, 2, 3) 相乘求和得 22，与第二列 (4, 5, 6) 得 49。`t(A) %*% A` 是 3×3，和 `crossprod(A)` 逐元素相同，`identical()` 返回 TRUE。`A * A` 把每格平方，仍是 2×3，和矩阵乘法不是一回事。A 与自己相乘会报 non-conformable arguments（中文界面显示「非整合参数」）：A 的列数 3 与 A 的行数 2 对不上，报错前用两个 `dim()` 就能预测到。
+
+#### 边界：列优先、逐元素乘与「看起来能乘」
+
+列优先填充是最常见的意外来源。`matrix(1:12, nrow = 3)` 的形状是 3×4，第一列是 1、2、3，不是 1、2、3、4；想按行填要显式写 `byrow = TRUE`。构造完矩阵马上打印或 `dim()` 核对，别凭数字顺序脑补。
+
+`*` 逐元素运算，维度相同就对应格相乘，维度不同时按回收补齐。`matrix(1:2, 2, 2) * matrix(1:2, 1, 2)` 悄悄把 1、2 重复使用，结果像一个正常的 2×2，语义却未必是你想要的。矩阵乘法 `%*%` 只认内维，写代码时把两者分清，可以避开本讲一半的错误。
+
+向量还有一条规则。R 的向量没有行列之分，`X %*% beta` 会把长度为 p 的 beta 当成 p×1 的列向量，结果长度为 10；写成 `beta %*% X` 时 beta 被当作 1×p 的行向量，内维 p 与 X 的行数 10 对不上，直接报错。把系数明确写成 `matrix(beta, ncol = 1)`，或者用 `crossprod` 表示 X'X，读代码的人一眼就知道形状。
+
+### 概念二 · 逆、线性方程组与秩
+
+#### 情境：方程组什么时候解不出来
+
+最简单的线性方程组有两个未知数：2x + y = 5，x + 3y = 10。解出来 x = 1、y = 3，代回去两式都成立。写成矩阵就是 A x = b，A 是 2×2 的系数矩阵。回归问题长得像同一个式子，只是方程比未知数多：10 个样本给你 10 行观测，设计矩阵 X 只有 5 列，y = Xβ 通常没有精确解。我们退一步找让误差最小的 β（概念四），先要回答一个更基本的问题：这个 β 是否唯一？把方程组改成 2x + y = 5、4x + 2y = 10，第二个方程只是第一个的两倍，满足第一式的 (x, y) 都满足第二式，解从一点变成一条直线。回归里的共线列就是这种情况。
+
+#### 直觉：逆是原路退回，秩数真正独立的方向
+
+2×2 矩阵 A 可以看成把平面上的点做一次变换。如果变换之后还能唯一地倒回去，就存在逆矩阵 A⁻¹，满足 A A⁻¹ = A⁻¹ A = I，I 是单位矩阵，对角为 1、其余为 0，相当于「什么都不做」。解 Ax = b 的过程就是两边左乘 A⁻¹，得 x = A⁻¹ b。
+
+有些变换退不回去。若第二个方程只是第一个的倍数，矩阵的两列成比例，平面被压成一条直线，直线上每个点都有无穷多个原像。这时矩阵没有逆，秩从 2 掉到 1。秩（rank）数的是矩阵里真正独立的方向个数：列向量里有几列不能由其余列组合出来。对回归的 X，列对应变量，一列是另一列的倍数，说明两个变量携带同一份信息，数据分不清各自的贡献。
+
+#### 定义：可逆、秩与参数可估计性
+
+n×n 方阵 A 可逆，当且仅当 rank(A) = n，等价于 det(A) ≠ 0。对 n×p 的设计矩阵 X，列数 p 小于行数 n 时没有通常意义的逆，但 X'X 是 p×p 方阵。若 rank(X) = p，即满列秩，X 的各列线性无关，X'X 可逆，方程组
+
+$$X^\top X \hat\beta = X^\top y$$
+
+有唯一解 $\hat\beta = (X^\top X)^{-1} X^\top y$。若 rank(X) < p，称秩亏，X'X 奇异，β 不能唯一确定，至少有一个参数或参数组合不可估计。
+
+R 里 `qr(X)$rank` 给出数值秩，`solve(A, b)` 解方程组 A x = b，`solve(A)` 求逆。本课程不要求手算逆矩阵，要求会看秩：`qr(X)$rank` 等于 `ncol(X)` 才能放心用 `solve()`；不够时先想清楚是哪一列多余。数值实现上 `lm()` 用 QR 分解而不是显式求逆，原因放在边界里说。
+
+#### 示例：用 qr() 查秩，用 solve() 解方程
+
+```{r}
+#| label: l12-rank-solve
+A2 <- matrix(c(2, 1, 1, 3), nrow = 2)
+b <- c(5, 10)
+solve(A2, b)                 # 1 3
+A2 %*% solve(A2, b)          # verify: 5 10
+X <- cbind(1, c(1, 2, 3, 4), 2 * c(1, 2, 3, 4))   # col 3 = 2 * col 2
+qr(X)$rank                   # 2, but X has 3 columns
+qr(X[, 1:2])$rank            # 2 = 2 columns: full column rank
+round(det(crossprod(X)), 6)  # 0
+```
+
+`solve(A2, b)` 返回 1 和 3，代回 `A2 %*% c(1, 3)` 得 5、10，和 b 一致。X 有三列，第 3 列是第 2 列的两倍，`qr(X)$rank` 只有 2，比列数少一；去掉第 3 列后秩等于列数 2，满列秩。`det(crossprod(X))` 打印 0，X'X 奇异；此时若调用 `solve(crossprod(X))`，R 会报「系统正好是奇异的」（英文界面 system is computationally singular），意思是矩阵不可逆。这三行把秩亏从术语变成可以检查的条件：先看 `qr(X)$rank` 是否等于 `ncol(X)`。
+
+#### 边界：秩亏的三种来源与「可估计」不等于「因果」
+
+秩亏有三种常见来源。一种是重复列，像上面 X 的第 2、3 列；重复测量放进模型、两次记同一个变量都会这样。另一种是哑变量陷阱：有截距时又给分类变量放上全部水平的 0/1 列，各列之和正好等于截距列，多出一列线性组合。全常数列或全零列也会让列之间失去独立性。还有一类是接近共线：两列几乎成比例但不完全相等，X'X 仍可逆，秩看起来正常，系数却随样本小幅变动剧烈摇摆；第 14 讲的方差膨胀因子（VIF）专门量它。
+
+另一个容易混的概念是混杂。漏掉一个同时影响处理和结果的变量，不会让设计矩阵秩亏，所有系数照样能唯一估计，但解释有偏。秩管的是模型内部列与列之间有没有重复信息，混杂管的是模型外有没有遗漏信息。判断秩亏看 `qr(X)$rank`，判断混杂要靠研究设计和敏感性分析，两件事不能互相替代。
+
+另外，近共线时显式算 $(X^\top X)^{-1}$ 会比直接分解 X 更容易丢精度，因为构造 X'X 会把列之间的相关性平方级放大。`lm()` 内部用 QR 分解绕开这一步；教材里的 $(X^\top X)^{-1} X^\top y$ 用来理解系数怎么来，不用来手算。
 
 ### 概念三 · 设计矩阵与 model.matrix()
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：公式里一个数字都没有
 
-**情境**。公式 `y ~ group + age` 写起来自然，但 `lm()` 实际拟合的是 $y = X\beta + \varepsilon$。$X$ 怎么从公式变出来？——`model.matrix()` 把「公式语言」翻译成「数字矩阵」，这一步是所有 R 建模（lm、voom、DESeq2 design）的公共入口。
+模型公式写起来像一句话：`y ~ treatment + cell_line`，意思是结果由处理与细胞系共同解释。`lm()` 收下这句话后并不会直接搜系数，它先把公式翻译成一张数字矩阵。`data/sample_info.csv` 里 `treatment` 有两个水平（control、dexamethasone），`cell_line` 有四个（HGCN、N052611、N061011、N080611），`model.matrix(~ treatment + cell_line, data = info)` 给出的是 10 行 5 列。为什么恰好是 5 列？搞清楚每一列的来历，就搞清楚了 `summary()` 系数表里每一项在估计什么。`lm()`、`limma` 的 `voom()`、`DESeq2` 的 `design` 都从这里进门，学一次，后面几讲都在用。
 
-**直觉**。截距列全为 1；**分类变量被展开成哑变量列**（参考水平之外的每个水平一列）；交互项 `a:b` 生成乘积列。每列对应一个待估 β——读懂列 = 读懂系数。
+#### 直觉：一列一个待估参数，0/1 编码组别
 
-**定义**。`model.matrix(~ group, data)`；因子水平按字母序，**第一个水平是参考**（系数解释是「相对参考组的变化」）——参考水平的选择决定系数含义（S14 展开）。列数 = 截距 1 + 非参考水平数 + 连续变量数 + 交互列数。
+把设计矩阵的一列想成一个待估参数（一个 β）的开关表。截距列对每个样本都是 1，表示所有人都从同一个起点开始。分类变量被拆成哑变量（dummy variable）列：先选一个水平当参考，其余每个水平各占一列；某样本属于该水平，那一格写 1，不属于写 0。处理组样本的 `treatmentdexamethasone` 格是 1，对照组是 0，于是这一列的系数表示处理组相对对照组的差。连续变量不用拆，直接把测量值抄成一列，系数表示该变量每增加 1 单位、结果的平均变化。
 
-**示例**。
+看列名就能读出系数的含义。一行 0 和 1 的组合还原出这个样本属于哪一组，每一列就是一个在 0 与 1（或连续数值）之间变化的解释量。模型拟合做的事，就是给这几列各配一个权重，让加权求和尽量接近 y。
+
+#### 定义：model.matrix() 的列规则
+
+`model.matrix(~ treatment, data = info)` 按公式生成设计矩阵。分类变量按因子（factor）水平展开，默认按字母序排列，第一个水平作参考；也可以像 `factor(info$treatment, levels = c("control", "dexamethasone"))` 那样手动指定，让 control 排在第一位。有截距时，一个 L 水平的分类变量产生 L − 1 列；公式写成 `~ x + 0`（或 `~ x - 1`）去掉截距后，第一个分类变量改为每个水平一列，直接估计各组均值。交互项 `a:b` 生成两列相乘的列，`a*b` 等于主效应加交互。
+
+列数可以提前心算：截距 1 列（有截距时）+ 每个分类变量的（水平数 − 1）+ 连续变量个数 + 交互列数。对 `~ treatment + cell_line`，列数 = 1 + (2 − 1) + (4 − 1) = 5。列名结构固定：截距写作 `(Intercept)`，哑变量写成「变量名 + 水平名」。默认编码方式叫 treatment 对比（contr.treatment），系数表示相对参考水平的差；第 14 讲会讲换参考水平与换对比方式的影响。
+
+@fig-l12-design-matrix-dimensions 把 10 个样本的设计矩阵、5 个系数和 10 个预测值排在同一张账本上：X 的每一行是一个样本，每一列是一个待估参数，只有内维 5 对齐，X（10×5）才能乘上 β（5×1）。
+
+![设计矩阵的维度账本：sample_info.csv 的 model.matrix(~ treatment + cell_line) 为 10×5，第一列截距全为 1，treatmentdexamethasone 列 5 个 1，三个细胞系哑变量列分别有 2、4、2 个 1，HGCN 为参考；X 乘 5×1 的 β 得 10×1 的预测向量，列数 1 + (2 − 1) + (4 − 1) = 5，rank(X) = 5](../assets/figures/l12-design-matrix-dimensions.svg){#fig-l12-design-matrix-dimensions width=92%}
+
+#### 示例：三种写法，数一数列数
 
 ```{r}
-#| label: model-matrix-demo
+#| label: l12-model-matrix
 info <- read.csv("data/sample_info.csv")
 info$treatment <- factor(info$treatment, levels = c("control", "dexamethasone"))
-X <- model.matrix(~ treatment + 0, data = info)      # 无截距版：每组一列
-head(X, 3)
-X2 <- model.matrix(~ treatment, data = info)          # 带截距版
-colnames(X2)
+X1 <- model.matrix(~ treatment, data = info)
+dim(X1); colnames(X1)
+X0 <- model.matrix(~ treatment + 0, data = info)
+colnames(X0)
+X2 <- model.matrix(~ treatment + cell_line, data = info)
+dim(X2); colnames(X2)
+X3 <- model.matrix(~ treatment * rna_quality, data = info)
+dim(X3); colnames(X3)
 ```
 
-**边界**。`~ 0 + treatment`（无截距）与 `~ treatment`（有截距）参数化不同但拟合同一模型——**系数含义不同**（组均值 vs 相对参考的变化），对比与解读必须与参数化配套（S24 voom 的 design 与 contrasts.fit 正是这一步）。哑变量陷阱：同时放「各组均值 + 截距」必秩亏。
+四组输出按顺序读。`X1` 是 10×2，列名 `(Intercept)` 与 `treatmentdexamethasone`；第二列在 5 个处理样本上是 1，其余 5 个对照样本是 0。`X0` 去掉截距后仍有两列 `treatmentcontrol`、`treatmentdexamethasone`，分别是两组的 0/1 指示，每列有 5 个 1，直接给出组均值。`X2` 是 10×5，多出 `cell_lineN052611`、`cell_lineN061011`、`cell_lineN080611` 三列，参考水平是字母序最前的 `HGCN`：HGCN 的两个样本在这三列全是 0。`X3` 只返回 8 行而不是 10 行，列数 4（截距、`treatmentdexamethasone`、`rna_quality`、`treatmentdexamethasone:rna_quality`）：`rna_quality` 有两个缺失，`model.matrix()` 默认按 `na.omit` 丢掉这 2 行。`X2` 每列的 0/1 排布，下一幅图把它画成了热图。
 
-### 一幅图看数据
+#### 边界：参考水平、哑变量陷阱与悄悄丢掉的行
+
+参考水平的选择决定每个系数的说法。把 `treatment` 的参考换成 dexamethasone，`treatmentcontrol` 的系数就变成对照相对处理的差，数值变号，模型拟合结果不变。同一组数据可以用 `~ treatment`，也可以用 `~ treatment + 0`，两者给出的拟合值完全相同，系数却一套是相对参考的差、一套是组均值。读出系数前先确认两件事：因子水平的顺序（`levels()`）、公式有没有截距。
+
+哑变量陷阱是概念二的秩亏在设计矩阵里的样子：有截距时又把某分类变量的全部水平都放进来，比如手工 `cbind` 一个全 1 列和 `model.matrix(~ treatment + 0, data = info)`，3 列里 `treatmentcontrol + treatmentdexamethasone` 恰好等于截距列，秩只有 2。`model.matrix()` 自己不会犯这个错，因为它自动少放一列；手工拼矩阵时要留意。
+
+缺失值值得单独提醒。`model.matrix(~ treatment * rna_quality)` 返回 8 行，而 `info` 有 10 行；两行含缺失的样本被直接移除，函数没有发出警告。拿设计矩阵的行数与原表行数对一下，或者用 `nrow(X)` 与 `nrow(info)` 比较，能避免样本数对不上的困惑。`lm()` 拟合时同样按完整样本处理。
+
+### 概念四 · 最小二乘的矩阵形式：X'X β = X'y
+
+#### 定义：正规方程从哪来
+
+有了设计矩阵，最小二乘可以写成一行矩阵代数。n 个样本、p 个参数，X 是 n×p，y 是 n×1，模型写为
+
+$$y = X\beta + \varepsilon$$
+
+残差向量 $r = y - X\beta$，最小二乘要找让残差平方和 $S(\beta) = r^\top r = (y - X\beta)^\top(y - X\beta)$ 最小的 β。把括号乘开，$S(\beta) = y^\top y - 2\beta^\top X^\top y + \beta^\top X^\top X \beta$。对 β 求导并令导数为零，得到正规方程（normal equations）
+
+$$X^\top X \beta = X^\top y$$ {#eq-l12-normal}
+
+X'X 是 p×p 方阵，第 (i, j) 格是第 i 列与第 j 列的对应乘积和；X'y 是 p×1，第 i 格是第 i 列与 y 的对应乘积和。若 X 满列秩，两端左乘 $(X^\top X)^{-1}$，得
+
+$$\hat\beta = (X^\top X)^{-1} X^\top y$$ {#eq-l12-ols}
+
+这就是概念二里那个方程组的来源。它也是第 13 讲一元回归斜率公式的矩阵版本：只有截距和 x 两列时，解出来的第二项正是 $\sum(x_i - \bar x)(y_i - \bar y) / \sum(x_i - \bar x)^2$。
+
+#### 示例：solve() 与 lm() 给出同一组系数
 
 ```{r}
-#| label: fig-l12-solve-lm
-#| fig-alt: "散点图上叠加两条几乎重合的拟合线：solve() 解正规方程所得直线与 lm() 结果一致，斜率约 0.9、截距约 1.2——展示矩阵解法与 lm 的等价性"
+#| label: l12-solve-lm
 set.seed(2027)
 n <- 24
 x <- seq(0, 10, length.out = n)
 y <- 1.2 + 0.9 * x + rnorm(n, 0, 1.5)
 X <- cbind(1, x)
-beta_hat <- solve(t(X) %*% X, t(X) %*% y)     # 正规方程的矩阵解
-lm_fit <- lm(y ~ x)$coef
-plot(x, y, pch = 16, col = "#1f6f6b",
-     main = "矩阵解 vs lm()", xlab = "x", ylab = "y")
-abline(beta_hat, col = "#8a1c2b", lwd = 3)
-abline(lm_fit, col = "#b7791f", lwd = 2, lty = 2)
-legend("topleft", bty = "n", lwd = c(3, 2), lty = c(1, 2),
-       col = c("#8a1c2b", "#b7791f"),
-       legend = c("solve() 矩阵解", "lm()"))
-round(rbind(solve = beta_hat, lm = lm_fit), 3)
+beta_solve <- solve(crossprod(X), crossprod(X, y))
+beta_lm <- unname(coef(lm(y ~ x)))
+round(rbind(solve = beta_solve, lm = beta_lm), 3)
+max(abs(beta_solve - beta_lm))
 ```
 
-上图 用 8 行代码证明：`lm()` 的黑盒里就是这条正规方程 $\hat\beta = (X'X)^{-1}X'y$——矩阵学好了，S13 的系数表就不再是咒语。
+数据按 y = 1.2 + 0.9x + 误差 生成，误差标准差 1.5，n = 24。`solve(crossprod(X), crossprod(X, y))` 直接解正规方程，得到截距 0.611、斜率 1.011；`lm(y ~ x)` 的系数在小数点后三位完全相同，最大绝对差在 10⁻¹⁵ 量级，只是浮点舍入，两条路算的是同一个 β̂。斜率估计 1.011 与生成时的 0.9 接近，截距 0.611 离 1.2 较远；一次抽样里估计值会围绕真值波动，波动有多大、怎么用置信区间表达，是第 8 讲与第 13 讲的内容。X'X 是 2×2：第一行 24、120，第二行 120、817.4；24 来自截距列全为 1 的平方和，非对角 120 是截距列与 x 列的乘积和。
+
+#### 边界：什么时候正规方程解不稳或解不出
+
+正规方程成立需要 X 满列秩。秩亏时 X'X 奇异，`solve()` 报错，`lm()` 会把多余列的系数标成 NA 并提示有系数未定义；这时要回到公式检查是哪两列重复，或者是不是漏掉了参考水平。列数 p 超过样本数 n 时必然秩亏，因为 rank(X) ≤ n < p，基因数远大于样本数的表达数据经常碰到这种形状，第 14 讲与第 29 讲的正则化方法专门处理它。
+
+真实数据里两列高度相关但不等比例时，X'X 的行列式很小，求逆会把误差放大，系数对个别样本很敏感；检查条件数或 VIF 比看秩更灵敏，这部分留到第 14 讲。另外，最小二乘估计本身不要求误差服从正态分布，它只要求模型均值是 Xβ；标准误、t 检验和置信区间才需要分布假设，这些是第 13 讲的主题。还有，`lm()` 并不先算 (X'X)⁻¹ 再乘 X'y，它用 QR 分解解同样的方程，数值上更稳；公式写出来是为了理解系数从哪来，计算交给软件。
+
+### 一幅图看数据
+
+```{r}
+#| label: fig-l12-design-matrix
+#| fig-alt: "sample_info.csv 的 model.matrix(~ treatment + cell_line) 热图：10 个样本为行、5 列为列；截距列全为 1，treatmentdexamethasone 列 5 个 1，cell_lineN061011、cell_lineN052611、cell_lineN080611 三列分别有 4、2、2 个 1，HGCN 的两个样本在细胞系列全为 0（参考水平）"
+#| fig-width: 8
+#| fig-height: 5.2
+library(ggplot2)
+info <- read.csv("data/sample_info.csv")
+info$treatment <- factor(info$treatment, levels = c("control", "dexamethasone"))
+X <- as.data.frame(model.matrix(~ treatment + cell_line, data = info))
+X$sample_id <- info$sample_id
+long <- tidyr::pivot_longer(X, -sample_id, names_to = "column", values_to = "value")
+long$sample_id <- factor(long$sample_id, levels = rev(info$sample_id))
+long$column <- factor(long$column, levels = colnames(X)[1:5])
+ggplot(long, aes(column, sample_id, fill = factor(value))) +
+  geom_tile(colour = "white", linewidth = 0.8) +
+  geom_text(aes(label = value, colour = factor(value)), size = 3.4) +
+  scale_fill_manual(values = c("0" = "#f6f5f1", "1" = "#1f6f6b")) +
+  scale_colour_manual(values = c("0" = "#22272b", "1" = "#ffffff")) +
+  labs(x = NULL, y = NULL, fill = "取值") +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), legend.position = "none")
+```
+
+图里 10 行对应 10 个样本，5 列对应 5 个待估系数。第一列 `(Intercept)` 全为 1；第二列 `treatmentdexamethasone` 在第 2、4、6、8、10 行是 1，正好 5 个处理样本，系数表示处理组相对 control 的差。后三列是 `cell_line` 的三个哑变量：N061011 在第 1、2、7、8 行是 1，共 4 个样本；N052611 在第 3、4 行是 1；N080611 在第 5、6 行是 1；HGCN 的第 9、10 行在这三列全是 0，它就是参考水平。每一行只有一个细胞系列是 1，或者三列全为 0 表示 HGCN，五个 0/1 数足以还原样本属于哪一组。把一行里取 1 的那些列对应的系数加起来，再加上截距，就是该样本的拟合值；列数 5 来自 1 + (2 − 1) + (4 − 1)，和概念三的公式一致。
 
 ## 课堂实践
 
 ::: {.practice-box}
 
-**微实践（5′）**：一行代码——`matrix(1:12, 3)` 的 `dim()` 是什么？按行还是按列填的？
+**微实践（5′）**：不打开电脑。`matrix(1:12, nrow = 3)` 的维度是多少？第一列是哪三个数？按列填满以后，第二列从几开始？
 
-**当堂任务（25′）——维度核对 + 设计矩阵解读练习单**
+**当堂任务（25′）· 维度核对练习单**
 
-使用 `data/sample_info.csv`（10 样本 × 5 列，含两个分类变量）。完成：
+用 `data/sample_info.csv`（10 样本 × 5 列：`treatment` 2 个水平、`cell_line` 4 个水平、`rna_quality` 2 个缺失）。讲义示例里的矩阵是 A（2×3）与 B（3×2），公式是 `~ treatment * rna_quality`；这次的矩阵与公式都换掉，结构照旧。新建 `exercise-l12.qmd`，完成三题。
 
-1. **维度核对**（8′）：构造 $A$（4×2）、$B$（2×3）、$v$（长度 3 的向量，**别用 c 作变量名**——它遮蔽 base::c()）；逐一验证 `A %*% B`、`B %*% A`、`A %*% v` 的维度并解释哪些「乘不了」；构造两列成比例的矩阵并报告 `qr()$rank`。
-2. **设计矩阵解读**（10′）：对 `sample_info.csv` 分别输出 `model.matrix(~ treatment)` 与 `model.matrix(~ treatment + 0)`；逐列写出系数含义（相对参考 vs 组均值）；再加 `cell_line` 试试 `model.matrix(~ treatment + cell_line)`，数列数。
-3. **交互初见**（7′）：`model.matrix(~ treatment * rna_quality)` 的交互列是什么？把每列含义写成一行注释（S14 正式讲，今天只认脸）。
+**题 1 · 维度核对（8′）** 构造 `A <- matrix(seq(2, 16, by = 2), nrow = 4)`（4×2）、`B <- matrix(c(1, 0, 2, 1, 3, 1), nrow = 2)`（2×3）与 `v <- c(1, 2, 3)`。逐一写出 `A %*% B`、`B %*% A`、`A %*% v`、`A %*% A` 的结果维度或「不可乘 + 报错原文」；`A %*% B` 算出数值并验证第 1 行第 3 列。再构造 `P <- cbind(1, 2 * (1:4), 1:4)`，报告 `qr(P)$rank`，删掉一列使秩等于列数。不要用 `c` 作变量名，它会遮住内置函数 `c()`。
 
-::: {.details}
+**题 2 · 设计矩阵解读（10′）** 对 `sample_info.csv` 输出 `model.matrix(~ cell_line)` 与 `model.matrix(~ cell_line + 0)`，逐列写出系数含义（相对参考还是组均值），并说出参考水平是哪个细胞系。再加 `treatment`：`model.matrix(~ cell_line + treatment)` 有几列，两个因子的参考水平分别是谁？
+
+**题 3 · 交互列认脸（7′）** 输出 `model.matrix(~ cell_line * treatment)`，数一数列数，写出三列交互列的列名，并用一句话说清其中一列的含义。交互项第 14 讲正式展开，今天只要求认出名与数的来历。
+
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 维度报错自己造：`A %*% A` 会怎样？读报错里的 "non-conformable arguments"。
-- 秩亏实验：`cbind(1, 1:4, 2*(1:4))` 秩为 2；删掉任一列恢复满秩。
-- 参考水平：`levels(factor(info$treatment))` 第一个是 "control"——系数全部相对它。
-- 交互列名形如 `treatmentdexamethasone:rna_quality`——「处理效应随质量每升 1 的额外变化」。
+- 乘之前先写 `dim(A)` 与 `dim(B)`；对不上的那一对维度会在 `non-conformable arguments`（中文界面「非整合参数」）里体现。`%*%` 右侧可以放向量，长度等于左侧列数。
+- `A %*% B` 第 1 行第 3 列 = A 第 1 行 (2, 10) 与 B 第 3 列 (3, 1) 的对应乘积和。
+- 秩亏矩阵 `P` 的第 2 列是第 3 列的 2 倍；删第 2 列或第 3 列都会让 `qr()` 的秩等于列数。
+- `levels(factor(info$cell_line))` 的第一个是 `"HGCN"`，带截距时它是参考；`~ cell_line + 0` 给每个细胞系一列，共 4 列。
+- 交互列名形如 `cell_lineN052611:treatmentdexamethasone`，读作「N052611 相对 HGCN 的处理差值」。
 </details>
 
 **验收标准**
 
-- [ ] 维度核对表：每个乘积给出维度或「不可乘 + 报错原文」；
-- [ ] 秩亏实验结论：`qr()$rank` = `r qr(cbind(1, 1:4, 2*(1:4)))$rank`（删列后 = `r qr(cbind(1, 1:4))$rank`）；
-- [ ] 两个设计矩阵逐列含义注释齐全；`~ treatment` 列数 = `r ncol(model.matrix(~ factor(read.csv("data/sample_info.csv")$treatment)))`；
-- [ ] 交互列含义注释正确（方向：额外斜率）；
-- [ ] 练习单以 `.qmd` 保存并渲染。
+- [ ] 维度核对表：`A %*% B` 为 `r paste(dim(matrix(seq(2, 16, by = 2), nrow = 4) %*% matrix(c(1, 0, 2, 1, 3, 1), nrow = 2)), collapse = "×")`，数值第 1 行第 3 列 = `r (matrix(seq(2, 16, by = 2), nrow = 4) %*% matrix(c(1, 0, 2, 1, 3, 1), nrow = 2))[1, 3]`；其余三个乘积均不可乘，并写出报错原文；
+- [ ] 秩亏实验：`qr(P)$rank` = `r qr(cbind(1, 2 * (1:4), 1:4))$rank`（3 列），删列后秩 = `r qr(cbind(1, 1:4))$rank`；
+- [ ] `~ cell_line` 列数 = `r ncol(model.matrix(~ cell_line, data = read.csv("data/sample_info.csv")))`，参考水平 HGCN；`~ cell_line + 0` 也是 `r ncol(model.matrix(~ cell_line + 0, data = read.csv("data/sample_info.csv")))` 列；
+- [ ] `~ cell_line + treatment` 列数 = `r ncol(model.matrix(~ cell_line + treatment, data = read.csv("data/sample_info.csv")))`，参考水平为 HGCN 与 control；
+- [ ] `~ cell_line * treatment` 列数 = `r ncol(model.matrix(~ cell_line * treatment, data = read.csv("data/sample_info.csv")))`，三列交互列列名与含义注释齐全；
+- [ ] `exercise-l12.qmd` 能从空环境渲染，代码与文字都在文件里。
 
-**自检清单**：`%*%` 与 `*` 我分清了吗？参考水平是谁、系数相对谁？哪一步最容易秩亏？
+**自检清单**：`%*%` 与 `*` 分清了吗？每个矩阵乘之前报维度了吗？因子参考水平是谁、系数相对谁？交互列的列名能逐段读出来吗？
 
-**当堂交付物**：`exercise-l12.qmd`（维度核对表 + 设计矩阵解读）。
+**当堂交付物**：`exercise-l12.qmd`（维度核对练习单：维度核对表 + 秩亏实验 + 设计矩阵逐列解读）。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-:::
-
+**提交说明**：课内按教师指引提交电子版（收集方式以课堂通知为准）；因病、事假或设备故障未当堂提交可补交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「`*` 和 `%*%` 随便用」**。为什么错：逐元素乘（含回收）与矩阵乘法语义完全不同；`A * B` 在维度不等时报错或悄悄回收，`A %*% B` 看内维（来源：往年作业维度错误统计第一名）。**正确理解**：写乘法先报维度（口头 or `dim()`），再选运算符。诊断题：`matrix(1:4,2) * matrix(1:4,2)` 与 `matrix(1:4,2) %*% matrix(1:4,2)` 各是什么？
-2. **「列优先记不住，靠猜」**。为什么错：`matrix(1:6, 2)` 是 2×3 且按列填——脑补出错则后续全部错位（来源：R 内存模型文档）。**正确理解**：任何构造后立刻 `dim()` + `print()` 核对；教学代码不留「看起来对」的矩阵。诊断题：`matrix(1:6, 2)` 第 3 列是哪两个数？
-3. **「逆矩阵什么都能解」**。为什么错：秩亏时 $X'X$ 不可逆（哑变量陷阱/完全共线）；数值上 `solve()` 报错或给出不稳定解（来源：本讲概念二）。**正确理解**：先查 `qr(X)$rank == ncol(X)`；统计软件用 QR/伪逆处理，但**参数不可估计**的语义不变。诊断题：往 `X` 里加一列「控制组哑变量 + 截距」，秩会怎样？
-4. **「系数含义与参数化无关」**。为什么错：`~ treatment` 与 `~ treatment + 0` 拟合同一模型但系数完全不同（相对参考 vs 组均值）——拿 A 版系数解读 B 版模型是常见翻车（来源：S24 voom 设计与 contrasts 的前置知识）。**正确理解**：列名、参数化、对比三件套一起看。诊断题：`~ treatment + 0` 的两列系数分别估计什么？
+1. **误区：`*` 和 `%*%` 差不多，哪个不报错用哪个。** 为什么错：`*` 是逐元素乘，维度相同就对位相乘，维度成倍数时还按回收补齐；`%*%` 才按行乘列求和。拿 `matrix(1:4, 2)` 试，`M * M` 得逐格平方 1、9、4、16，`M %*% M` 得 7、15、10、22，两个结果毫无关系（依据：本讲概念一示例实测）。正确理解：写乘法前先报两个 `dim()`，按语义选运算符。诊断题：`matrix(1:4, 2) %*% matrix(1:4, 2)` 的第 1 行第 2 列是多少？用 `*` 呢？
+2. **误区：`solve()` 报错是 R 的毛病，换个写法就能硬算。** 为什么错：秩亏时 X'X 奇异，不存在唯一逆；对本讲的秩亏矩阵 X，`det(crossprod(X))` 为 0，`solve(crossprod(X))` 报系统正好是奇异的，硬求出来的数没有统计意义（依据：本讲概念二示例实测）。正确理解：先查 `qr(X)$rank == ncol(X)`，秩亏就删列、改参数化或加约束。诊断题：`cbind(1, model.matrix(~ treatment + 0, data = info))` 有几列、秩是多少？
+3. **误区：`~ treatment` 与 `~ treatment + 0` 只差一个截距，系数含义不变。** 为什么错：两个设计矩阵都是 10×2，拟合值相同，但列的含义不同。`~ treatment` 的系数是 control 组均值 8.4 与处理组相对 control 的差 −0.1；`~ treatment + 0` 的两列是两组各自的均值 8.4 与 8.3（`rna_quality` 有 2 个缺失，按 8 个完整样本计算；依据：本讲用 `lm()` 对 `sample_info.csv` 实测）。把一套系数当成另一套解读，结论会从「差 0.1」变成「8.3」。正确理解：列名、参数化（有无截距）、参考水平三件套一起看。诊断题：`~ cell_line + 0` 的第一列系数估计什么？与 `~ cell_line` 的截距是什么关系？
+4. **误区：`model.matrix()` 返回的矩阵一定和原数据行数相同。** 为什么错：默认 `na.action` 是 `na.omit`，含缺失的行会被整行删掉且不报错。`sample_info.csv` 的 `rna_quality` 有 2 个缺失，`model.matrix(~ treatment * rna_quality)` 返回 8 行 4 列而不是 10 行（依据：本讲概念三示例实测）。行数对不上，拟合结果就少了两个样本；按样本对齐时若不做相同处理，还会出现错位。正确理解：拿 `nrow(X)` 与 `nrow(info)` 对一下，必要时先用 `complete.cases()` 明确筛出完整样本。诊断题：`model.matrix(~ treatment * rna_quality, data = info)` 的维度是多少？丢了哪两个样本？
 
 ## 小结
 
-- 矩阵乘法看内维；`%*%` ≠ `*`；构造后立刻 `dim()` 核对。
-- 秩 = 线性无关列数；满列秩 ⇒ 可估计；秩亏 = 完全共线（哑变量陷阱）。
-- `model.matrix()` 把公式翻译成矩阵：截距、哑变量（参考水平）、交互。
-- 参数化决定系数含义：`~x` 相对参考，`~0+x` 组均值——三件套一起看。
-- `lm()` 黑盒 = 正规方程 $(X'X)^{-1}X'y$；QR 数值实现（知晓级）。
+1. 矩阵乘法 A(m×k) 乘 B(k×n) 看内维 k 是否相等，结果取外维 m×n；R 里 `%*%` 是矩阵乘法，`*` 是逐元素乘法。
+2. `matrix()` 默认按列填充，构造后先用 `dim()` 核对；`t()` 转置，`crossprod(A)` 等于 `t(A) %*% A`。
+3. 设计矩阵满列秩（`qr(X)$rank == ncol(X)`）时 X'X 可逆、参数可唯一估计；秩亏的常见来源是重复列、哑变量陷阱和常数列。
+4. `model.matrix()` 把公式翻译成设计矩阵：截距列全为 1，L 水平分类变量展开为 L − 1 列哑变量（首水平为参考），交互项为乘积列；参考水平与有无截距决定系数的含义。
+5. 最小二乘的系数满足正规方程 X'Xβ = X'y，解为 (X'X)⁻¹X'y；`solve()` 与 `lm()` 给出同一组系数，但 `lm()` 用 QR 分解计算，且会丢掉含缺失的样本。
 
 ## 自测
 
-1. `A(2×3) %*% B(3×4)` 的维度？`B %*% A` 行不行？
-2. 什么时候 $X'X$ 不可逆？举一个公式层面的例子。
-3. `model.matrix(~ group)` 的第一列是什么？哑变量列数由什么决定？
-4. 参考水平如何影响系数解读？
-5. 用 8 行代码怎么验证 `lm()` 就是正规方程？
+1. A 是 2×3 矩阵，B 是 3×4 矩阵。`A %*% B` 的维度是多少？`B %*% A` 呢？`A %*% t(B)` 呢？
+2. 设 X 是 10×3 的设计矩阵，三列为 `1`、`x`、`2 * x`。`qr(X)$rank` 是多少？`solve(crossprod(X))` 会出现什么后果？统计上怎么补救？
+3. `data/sample_info.csv` 中 `cell_line` 有 4 个水平。公式 `~ cell_line` 生成几列？哪一列是参考？换成 `~ cell_line + 0` 呢？
+4. `model.matrix(~ treatment * rna_quality, data = info)` 的行数与列数各是多少？行数不是 10 的原因是什么？
+5. 写出三行代码，用 `solve()` 和 `crossprod()` 计算一元回归的系数，并与 `lm()` 的结果比较。
 
-::: {.details}
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. 2×4；`B %*% A` 内维 4≠2 不可乘（报 non-conformable）。
-2. 秩亏（列线性相关）时；如 `~ group` 同时保留截距与全部组哑变量。
-3. 全 1 的截距列；哑变量列数 = 水平数 − 1（有截距时）。
-4. 系数全部「相对参考水平的变化」；换参考水平则系数（与解释）整体换基。
-5. 构造 X、用 solve(t(X)%*%X, t(X)%*%y) 得 β̂，与 lm()$coef 对比（讲义图代码）。
+1. `A %*% B` 是 2×4；`B %*% A` 内维 4 与 2 不等，报 non-conformable arguments；`t(B)` 是 4×3，`A %*% t(B)` 内维 3 与 4 不等，同样不能乘。
+2. 秩为 2，小于列数 3（第 3 列是第 2 列的 2 倍）。X'X 奇异，`solve(crossprod(X))` 报系统正好是奇异的。补救：删掉 `x` 或 `2*x` 之一、改写参数化，或者重新定义变量，关键是让列线性无关。
+3. `~ cell_line` 生成 4 列：截距加 3 个哑变量，参考水平是字母序第一的 HGCN；`~ cell_line + 0` 也是 4 列，每个细胞系一列，直接估计 4 个组的均值。
+4. 8 行 4 列。`rna_quality` 有 2 个缺失，`model.matrix()` 默认按 `na.omit` 丢掉含缺失的整行（SRR1039513、SRR1039534），所以只剩 8 个样本；4 列是截距、`treatmentdexamethasone`、`rna_quality` 与它们的交互列。
+5. `X <- cbind(1, x); beta <- solve(crossprod(X), crossprod(X, y)); unname(coef(lm(y ~ x))) - beta`，差值在 10⁻¹⁵ 量级，说明两条路等价。
+
 </details>
-
-:::
 
 ## 延伸阅读
 
-- **必读** *Data Analysis for the Life Sciences*「Linear Algebra / Linear Models」矩阵前两节（约 50 分钟）
-- **选读** *R for Data Science* (2e)「A field guide to base R」矩阵部分（约 20 分钟）@wickham2023r4ds
-- **选读** `?model.matrix` 帮助页与 `?qr`（约 20 分钟）
-- **中文替代** 《R语言实战》第 8 章矩阵运算节（约 25 分钟）
+- **必读** @irizarry2024life 关于线性代数与线性模型的章节（约 45 分钟）：从矩阵运算讲到最小二乘，与本讲内容同源，可配合维度规则阅读。
+- **选读** @wickham2023r4ds 中 base R 取子集的相关章节（约 20 分钟）：把向量索引的规则迁移到矩阵的 `[row, col]` 写法。
+- **选读** @holmes2018modern 中关于高维数据、距离与矩阵运算的章节（约 30 分钟）：从高维数据的角度理解矩阵乘法与转置。
+- **选读** @davis2025rbioc 中介绍 `SummarizedExperiment` 的章节（约 25 分钟）：第 19 讲的容器会把表达矩阵与列注释放在同一对象里，可提前浏览。
+- **中文替代** 本仓库 `glossary.qmd` 的设计矩阵、矩阵与秩词条，配合 R 帮助页 `?model.matrix`、`?qr`、`?solve`（约 15 分钟）：先看例子，再读 Arguments。
 
 ---
 
