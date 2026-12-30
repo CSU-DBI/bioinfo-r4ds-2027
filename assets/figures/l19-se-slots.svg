@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l19-title l19-desc">
+<title id="l19-title">SummarizedExperiment 四槽与同步子集示意</title>
+<desc id="l19-desc">左侧为完整对象：assays 矩阵 6 个基因 × 20 个样本，rowData 6 行，colData 20 行，metadata 为实验级说明；按 is_high 与 subtype 等于 B 子集后，右侧矩阵、rowData、colData 同步缩为 3 个基因与 10 个样本。</desc>
+<rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+<text x="480" y="40" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="25" font-weight="700" fill="#22272b">SummarizedExperiment：四个槽与同步子集</text>
+<text x="480" y="68" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">一次 se[i, j]，表达矩阵与两张注释表一起收缩</text>
+<text x="40" y="104" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#22272b">子集前：6 个基因 × 20 个样本</text>
+<rect x="150" y="116" width="270" height="50" rx="6" fill="#4a5899" fill-opacity="0.14" stroke="#4a5899" stroke-width="2"/>
+<text x="285" y="137" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">colData  20 × 1</text>
+<text x="285" y="157" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">subtype：A 10 个，B 10 个</text>
+<rect x="30" y="176" width="118" height="240" rx="6" fill="#b7791f" fill-opacity="0.08" stroke="#b7791f" stroke-width="2"/>
+<rect x="30" y="176" width="118" height="120" rx="6" fill="#b7791f" fill-opacity="0.28"/>
+<text x="89" y="228" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#22272b">rowData</text>
+<text x="89" y="254" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">6 行 × 2 列</text>
+<text x="89" y="280" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">is_high</text>
+<text x="89" y="306" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">前 3 行 TRUE</text>
+<rect x="155" y="176" width="265" height="240" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="2"/>
+<rect x="155" y="176" width="132.5" height="240" fill="#4a5899" fill-opacity="0.12"/>
+<rect x="287.5" y="176" width="132.5" height="240" fill="#8a1c2b" fill-opacity="0.12"/>
+<line x1="155" y1="216" x2="420" y2="216" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="155" y1="256" x2="420" y2="256" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="155" y1="296" x2="420" y2="296" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="155" y1="336" x2="420" y2="336" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="155" y1="376" x2="420" y2="376" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="168.25" y1="176" x2="168.25" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="181.50" y1="176" x2="181.50" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="194.75" y1="176" x2="194.75" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="208.00" y1="176" x2="208.00" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="221.25" y1="176" x2="221.25" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="234.50" y1="176" x2="234.50" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="247.75" y1="176" x2="247.75" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="261.00" y1="176" x2="261.00" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="274.25" y1="176" x2="274.25" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="287.50" y1="176" x2="287.50" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="300.75" y1="176" x2="300.75" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="314.00" y1="176" x2="314.00" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="327.25" y1="176" x2="327.25" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="340.50" y1="176" x2="340.50" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="353.75" y1="176" x2="353.75" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="367.00" y1="176" x2="367.00" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="380.25" y1="176" x2="380.25" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="393.50" y1="176" x2="393.50" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="406.75" y1="176" x2="406.75" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<rect x="192" y="262" width="191" height="68" fill="#f6f5f1" fill-opacity="0.93"/>
+<text x="287.5" y="291" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#1f6f6b">assays$counts</text>
+<text x="287.5" y="315" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">6 基因 × 20 样本</text>
+<rect x="155" y="428" width="265" height="48" rx="6" fill="#22272b" fill-opacity="0.05" stroke="#22272b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="287.5" y="448" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">metadata（实验级说明）</text>
+<text x="287.5" y="467" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">source = expr_distance.csv</text>
+<line x1="430" y1="300" x2="496" y2="300" stroke="#22272b" stroke-width="2.5"/>
+<polygon points="488,291 502,300 488,309" fill="#22272b"/>
+<text x="466" y="280" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#22272b">子集</text>
+<text x="466" y="333" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">se[i, j]</text>
+<text x="510" y="104" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#22272b">子集后：3 个基因 × 10 个样本</text>
+<rect x="630" y="116" width="200" height="50" rx="6" fill="#4a5899" fill-opacity="0.14" stroke="#4a5899" stroke-width="2"/>
+<text x="730" y="137" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">colData  10 × 1</text>
+<text x="730" y="157" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">subtype：全为 B</text>
+<rect x="510" y="176" width="110" height="240" rx="6" fill="#b7791f" fill-opacity="0.28" stroke="#b7791f" stroke-width="2"/>
+<text x="565" y="270" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#22272b">rowData</text>
+<text x="565" y="296" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">3 行 × 2 列</text>
+<text x="565" y="322" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">is_high</text>
+<text x="565" y="348" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">全为 TRUE</text>
+<rect x="630" y="176" width="200" height="240" fill="#8a1c2b" fill-opacity="0.12" stroke="#1f6f6b" stroke-width="2"/>
+<line x1="630" y1="256" x2="830" y2="256" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="630" y1="336" x2="830" y2="336" stroke="#1f6f6b" stroke-width="0.8" stroke-opacity="0.35"/>
+<line x1="650" y1="176" x2="650" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="670" y1="176" x2="670" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="690" y1="176" x2="690" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="710" y1="176" x2="710" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="730" y1="176" x2="730" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="750" y1="176" x2="750" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="770" y1="176" x2="770" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="790" y1="176" x2="790" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<line x1="810" y1="176" x2="810" y2="416" stroke="#1f6f6b" stroke-width="0.6" stroke-opacity="0.25"/>
+<rect x="668" y="262" width="124" height="68" fill="#f6f5f1" fill-opacity="0.93"/>
+<text x="730" y="291" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#1f6f6b">assays</text>
+<text x="730" y="315" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">3 基因 × 10 样本</text>
+<rect x="630" y="428" width="200" height="48" rx="6" fill="#22272b" fill-opacity="0.05" stroke="#22272b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="730" y="448" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">metadata</text>
+<text x="730" y="467" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">保留 1 项</text>
+<text x="480" y="523" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">子集后三处一致：assay 3 × 10 ｜ rowData 3 行 ｜ colData 10 行</text>
+</svg>

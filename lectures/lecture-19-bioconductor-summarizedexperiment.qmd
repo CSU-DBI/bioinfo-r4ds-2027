@@ -20,217 +20,353 @@ keywords: [bioconductor, summarized-experiment, s4, biocmanager]
 #| label: setup-fonts
 #| include: false
 source("R/fonts.R")
+suppressPackageStartupMessages(library(SummarizedExperiment))
 ```
 
 ::: {.session-meta}
 <span class="session-badge">第 19 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 12（理解·熟悉工具）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-19-bioconductor-summarizedexperiment.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd) ｜ [A1 附件通道](../assignments/index.qmd)
 :::
 
-开场先办正事：**A1 抽签问答**（5 人 × 3′，依据 rubric「代码解释与答辩」维度记录）。之后进入本课程的主菜：从今天起的三讲，所有数据都装进同一个容器——**SummarizedExperiment（SE）**。表达矩阵、样本信息、基因注释不再是三张散表，而是一个「行列同步」的对象：你切它时，矩阵、行注释、列注释一起动。
+::: {.callout-note #readprereq title="读前须知：开场 15 分钟与上机准备"}
+本讲是第 9 次正式上机。开场先进行 A1 抽签问答（5 人 × 3′，每人 2 个追问，依据 rubric「代码解释与答辩」维度记录）。上机需要 RStudio 里已经装好 SummarizedExperiment；如果自己的电脑装包受阻，先查 `guides/setup.qmd` 的镜像与预装说明，课上可先用教师提供的兜底脚本继续练习。
+:::
 
-Bioconductor 是基因组学的 CRAN，版本半年一更、包与 R 版本严格配套。`BiocManager::install()` 装包的纪律在第 0 讲已备好（预装脚本 `guides/setup.qmd`）；课堂上若安装受阻，用兜底 SE 对象（`data-raw` 已生成）继续练习。
+上一讲里，我们把 20 个样本、6 个基因的表达值排成矩阵，算了样本之间的距离，又做了聚类和热图。那时 `subtype` 只是 CSV 里单独的一列，样本标签与矩阵的列靠你自己的记性对齐。分析停在这一步问题不大，一旦要反复筛选样本、按组求均值、再按基因注释挑行，散着放的表就开始出错了。
+
+真实的 RNA-seq 分析至少涉及三份信息：一张表达矩阵（行是基因、列是样本）、一张样本表（测序批次、处理条件、亚型）、一张基因注释表（基因长度、功能分类）。它们描述同一批实验，行列必须一一对应。把矩阵的第 11 到 20 列留下，却忘了同步样本表，后面按亚型求均值时，B 亚型的列就会被当成 A 亚型来解读。`data/expr_distance.csv` 里 gene4 在 B 亚型的均值是 14.3，在 A 亚型是 7.9，标签错位足以把结论写反。
+
+从这一讲起，我们进入模块 M4「基因组学数据科学」。模块里的数据都装进同一个容器，它的名字叫 SummarizedExperiment（SE，汇总实验对象）。容器把表达矩阵、行注释、列注释和实验说明放在一个对象里，子集时一起收缩，行列对不上的事故从机制上消失。工具来自 Bioconductor，一个面向基因组学的 R 包仓库，版本半年一更，包与 R 版本严格配套，装包的规范也有自己的纪律。
+
+今天的路线很直接：先学会核对版本、按规范安装 Bioconductor 包，再拆开容器看四个槽分别装什么，接着练习按行按列取子集并检查三处是否同步。第 20 讲的实验设计与标准化、第 24 讲的差异表达，都会继续用这个容器。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO19-1** 能规范安装/加载 Bioconductor 包并解释版本配套逻辑；
-2. **LO19-2** 能说出 SummarizedExperiment 各槽（assays/rowData/colData/metadata）的用途；
-3. **LO19-3** 给定 SE 对象能提取、子集并保持行列同步。
+1. **LO19-1** 给定一台装有 R 的电脑，能说明 Bioconductor 与 R 的版本配套规则，并用 `BiocManager::install()` 与 `BiocManager::version()` 规范安装、核对包版本；
+2. **LO19-2** 给定一个 SummarizedExperiment 对象，能说出 assays、rowData、colData、metadata 四个槽各存什么，并用访问函数取出对应内容；
+3. **LO19-3** 给定一个 SE 对象和筛选条件，能按特征与样本完成子集，并用 `dim()` 与断言检查矩阵、行注释、列注释保持同步。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 15′ | **A1 抽签问答（5 人 × 3′）** + M4 路线图 |
-| 概念讲授 | 30′ | Bioconductor 生态与版本 → S4 直觉 → SE 四槽与同步子集 |
-| 当堂实践 | 45′ | 正式上机：构建 SE、核对行列、同步子集（本讲讲授与实践交替进行） |
+| 开场 | 15′ | A1 抽签问答（5 人 × 3′，含追问与 rubric 记录）；模块 M4 路线 |
+| 概念讲授 | 25′ | Bioconductor 与版本配套（8′）；SE 四槽与构建（9′）；同步子集与访问（8′） |
+| 小结与预习 | 5′ | 五条要点回顾，布置 S20 预习 |
+| 微实践 | 5′ | 预测 `se[1:3, ]` 的维度并运行核对（计入实践） |
+| 当堂任务 | 40′ | 从 `data/rnaseq_pca_qc.csv` 构建 SE、完成同步子集与断言（见「课堂实践」，计入实践） |
 
-**文本等价物**：讲授 45′（含问答 15′ 与概念 30′），实践 45′（贯穿上机，占 50%）。本讲为第 9 次正式上机（45′）。
+**文本等价物**：讲授 45′（开场 15′ + 概念 25′ + 小结 5′），实践 45′（微实践 5′ + 当堂任务 40′，占 50%）。本讲是第 9 次正式上机（45′），上机数据为 `data/rnaseq_pca_qc.csv`。
 
 ## 核心概念
 
-### 概念一 · Bioconductor 生态与版本配套
+### 概念一 · Bioconductor 的版本配套：装包之前先对表
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 情境：同一句安装命令，换台电脑就失败
 
-**情境**。基因组学工具包数量庞大、更新频繁：今天的 DESeq2 版本与 R 版本不配套，明天脚本就跑不动。Bioconductor 的解法是**半年一个版本号**，所有包与特定 R 版本严格绑定。
+想象一个常见场景。你在笔记本上照着教程敲 `install.packages("DESeq2")`，R 回一句 package not available；换用 `BiocManager::install("DESeq2")` 装上了，代码仍然报错，说找不到某个函数。两位同学讨论同一份作业，代码一字不差，在各自的电脑上一人报错、一人正常，差别常常就在 R 与 Bioconductor 的版本上。
 
-**直觉**。把 Bioconductor 想成「带时刻表的火车站」：R 版本是站台，Bioc 版本是时刻表——站台换了，时刻表整体换，所有车同时换。这正是可重复性的制度保障。
+这类现象和 Bioconductor 有意设计的发布方式有关。本课程锁定的环境是 R 4.5.2、Bioconductor 3.22、SummarizedExperiment 1.40.0。只要有人装到了另一个 Bioconductor 版本的包，函数参数、类的定义都可能和课堂示例对不上。
 
-**定义**。安装一律经 `BiocManager::install()`；`BiocManager::version()` 报告配套版本；升级 R = 升级整个 Bioc 版本（包需重装）。CRAN 包装在 CRAN 站台，两站台各有时刻表。
+#### 直觉：全系统一印次的教材
 
-**示例**。
+把 Bioconductor 的一次发布想成一套统一印次的教材。开学时全系换到同一版，页码、例题、习题都对得上；下学期换了新印次，旧页码就可能对不上新书。R 的次版本像学期，Bioconductor 的 release 像印次：R 从 4.4 升到 4.5，Bioconductor 的新印次从 3.20 换到 3.21；同一个 R 4.5 用一年，4 月和 10 月各印一次（3.21、3.22）。仓库里的包在这样一套组合下一起编译、一起测试，彼此依赖的版本也一并固定。
+
+混用两个印次的后果，和拿旧版书的页码去翻新版书差不多：翻到的不是你要的那一节。Bioconductor 的包之间依赖很密，SummarizedExperiment 依赖 BiocGenerics、S4Vectors、IRanges、DelayedArray 等一串基础设施包，任何一个版本错配，都可能在加载或调用方法时报错。整套一起换，才能保证组合是测过的。
+
+#### 定义：仓库、发布节奏与配套关系
+
+Bioconductor 是面向基因组学与高通量数据分析的开源软件仓库，每年 4 月与 10 月各发布一个版本。每个 release 指定一个 R 次版本，同一个 R 次版本通常跨两个 release，例如 Bioconductor 3.21 与 3.22 都对应 R 4.5；SummarizedExperiment 1.40.0 就是 3.22 这一版里的包版本。CRAN 与 Bioconductor 是两个独立仓库，绝大多数 Bioconductor 包只存在于后者。
+
+管理工具叫 BiocManager，它本身在 CRAN 上，用 `install.packages("BiocManager")` 装一次即可。之后安装任何 Bioconductor 包都走 `BiocManager::install("包名")`，它会按当前 R 版本选择匹配的 Bioconductor release，并把依赖一起装好。核对版本有三个入口：`BiocManager::version()` 报告当前配套的 Bioconductor 版本，`packageVersion("SummarizedExperiment")` 报告某个包的实际版本号，`R.version.string` 报告 R 自身的版本。
+
+#### 示例：把本机的三个版本号打出来
 
 ```{r}
-#| label: bioc-version
-if (requireNamespace("BiocManager", quietly = TRUE)) {
-  BiocManager::version()
-}
+#| label: l19-bioc-version
+BiocManager::version()
+packageVersion("SummarizedExperiment")
+R.version.string
 ```
 
-**边界**。混装 CRAN/Bioc 版本、跨版本直接 `library()` 是常见故障源；本课程统一 R 4.5.x + 对应 Bioc 版本（第 0 讲脚本锁定）。镜像：清华/中科大 Bioc 镜像在 `guides/setup.qmd`。
-
-### 概念二 · S4 直觉与 SE 四槽
-
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
-
-**情境**。表达矩阵 + 样本表 + 基因注释分开放，任何过滤都要三处同步——漏一处就「行列对不上」。SE 把三者装进**一个对象**，同步由容器负责。
-
-**直觉**。S4 对象像带格子的工具箱：`assays` 放表达矩阵、`colData` 放样本注释（行=样本）、`rowData` 放基因注释（行=基因）、`metadata` 放实验级说明。取格子用 `@`（S4 槽），但日常用**访问函数**（`assay()`、`colData()`），它们更稳。
-
-**定义**。`SummarizedExperiment(assays = , rowData = , colData = )`；`assay(se)` 取第一个矩阵；`colData(se)$treatment` 取样本注释列；行列数自动一致（容器保证）。
-
-**示例**。
+输出依次是 `3.22`、`1.40.0` 和 `R version 4.5.2 (2025-10-31)`。三行代码对应三层版本：R 是底座，Bioconductor 是与它配套的一整套包，SummarizedExperiment 是其中的一个具体包。做作业或写报告时，把这三个版本号记在脚本开头，环境就可以复述；别人拿到脚本，先对一遍表，再谈结果。安装命令写在下面，课程网站构建时不会联网执行它：
 
 ```{r}
-#| label: se-build
-suppressPackageStartupMessages({
-  library(SummarizedExperiment)
-})
-d <- read.csv("data/expr_distance.csv")   # 复用 S16 数据（20×6 + 亚型）
-mat <- t(as.matrix(d[, 3:8]))             # 基因×样本（SE 要求 assay 行=特征）
+#| eval: false # 原因: 构建期禁止联网，安装命令仅作示例
+BiocManager::install("SummarizedExperiment")
+library(SummarizedExperiment)
+```
+
+课堂环境由第 0 讲的预装脚本统一准备好。你在家里重装时，运行 `BiocManager::install()` 后若看到提示询问是否更新已有包，按需要在控制台回答；装完再用 `packageVersion()` 核对版本号。
+
+#### 边界：版本错配的表现与三条安装纪律
+
+版本错配的报错常常不直白。它可能表现为「找不到某个函数」，也可能表现为「S4 方法找不到」「namespace 载入失败」，甚至安装时的编译错误。遇到这类问题，先打印 `BiocManager::version()` 与 `packageVersion()`，确认配套关系，再去搜索函数的用法；很多看起来像代码 bug 的问题，源头是环境里混进了另一个 release 的包。
+
+三条纪律值得从第一天养成。安装 Bioconductor 包只用 `BiocManager::install()`，不要用 `install.packages()`。换 R 版本后，比如从 4.5 升到 4.6，R 会去新的库目录找包，原先那套 Bioconductor 包不会自动跟过去，需要按新 release 重新安装。国内访问 Bioconductor 仓库慢时，按 `guides/setup.qmd` 的说明配置镜像，不要从不明来源的压缩包手工安装。本课程统一按 R 4.5.2 + Bioconductor 3.22 验收，作业里写清楚这三个版本号。
+
+### 概念二 · SummarizedExperiment：四个槽装下矩阵与注释
+
+#### 情境：三张表，漏同步一处就错位
+
+`data/expr_distance.csv` 长得很朴素：20 行样本，`sample_id` 与 `subtype` 两列身份信息，后面 6 列是 `gene1` 到 `gene6` 的表达值。亚型 A 和 B 各 10 个样本。要完成一次分组分析，手边至少要有三样东西：一张 6 行 20 列的表达矩阵；一张 20 行的样本表，记下每个样本的亚型；一张 6 行的基因表，记下每个基因的注释，例如表达中位数是否高于所有基因的中位数。
+
+三样东西分开放在三个 data.frame 里，每次过滤都在做三份互相牵连的修改。筛掉 A 亚型，要把矩阵的 10 列删掉，把样本表对应的 10 行删掉；筛基因，要动矩阵的行和基因表的行。20 个样本时还能手工核对，换成两万个基因、两百个样本就没人核对得清。只要漏掉一处，程序照样给出结果。就像把矩阵的列换成 B 亚型、样本表却还停在原顺序，gene4 在 B 亚型的均值 14.3 就会被标到 A 的头上，而 A 的均值只有 7.9。
+
+SummarizedExperiment 对这类问题的回答是：把矩阵和两张注释表装进同一个对象，行列对齐由容器负责。你切对象时，矩阵、行注释、列注释一起动。
+
+#### 直觉：带插槽的工具箱
+
+把 SE 想成一个四格工具箱，每个格子有名字，格子之间按行、列对齐。`assays` 是主格，放表达矩阵，行是基因、列是样本；`rowData` 是左侧抽屉，放每一行的注释，矩阵有 6 行基因，它就有 6 行；`colData` 是上方抽屉，放每一列的注释，矩阵有 20 列样本，它就有 20 行；`metadata` 是箱盖内侧的标签，放整项实验的说明，比如数据来自哪个文件、测序平台是什么。
+
+取东西有配套的把手：`assay()` 拿矩阵，`rowData()` 拿行注释，`colData()` 拿列注释，`metadata()` 拿说明。SE 是一个 S4 对象，S4 是 R 里带正式类定义与类型检查的面向对象系统，槽（slot）就是类的命名字段。`@` 能直接伸进槽里取东西，`se@assays`、`se@colData` 都合法，但日常操作应当用访问函数，它们更稳，也会做校验。@fig-l19-se-slots 把四个槽与子集后的联动画在一张图里。
+
+![SummarizedExperiment 四个槽与同步子集示意：左侧完整对象里 assays 为 6 个基因 × 20 个样本，rowData 6 行、colData 20 行随行列对齐；一次 se[is_high, B 亚型] 子集后，矩阵、rowData、colData 一起缩为 3 个基因与 10 个样本](../assets/figures/l19-se-slots.svg){#fig-l19-se-slots width=92%}
+
+#### 定义：构造函数、四个槽与对齐规则
+
+构造函数写作 `SummarizedExperiment(assays = ..., rowData = ..., colData = ..., metadata = ...)`。`assays` 是一个命名列表，每个元素是一张矩阵，行是特征（基因），列是样本；只有一张矩阵时用 `list(counts = mat)` 这样的写法给出名字即可（数据是 log 刻度或已经标准化时，习惯叫 `expr`）。`rowData` 与 `colData` 用 `DataFrame()` 构造，它是 S4Vectors 提供的表结构，上手与 data.frame 接近；两者的行数分别等于矩阵的行数与列数。`metadata` 是任意 R 列表，可以放数据来源、建库信息等整项说明。
+
+三条对齐规则由容器校验。矩阵的行数必须等于 `rowData` 的行数，矩阵的列数必须等于 `colData` 的行数；矩阵的行名与 `rowData` 的行名、矩阵的列名与 `colData` 的行名应当同名，取子集时靠名字维系对齐。`dim(se)` 返回「特征数 × 样本数」两个数，顺序与 data.frame 的「行 × 列」一致，但这里的行是基因，不是观测单位。打印 SE 对象时，摘要会列出类名、维度、metadata 项数、assays 名称、行名、rowData 与 colData 的列名，这正是一次「对象检查」要看的内容。
+
+#### 示例：从 CSV 建第一个 SE
+
+```{r}
+#| label: l19-se-build
+d <- read.csv("data/expr_distance.csv")
+genes <- paste0("gene", 1:6)
+mat <- t(as.matrix(d[, genes]))            # 行=基因, 列=样本
 colnames(mat) <- d$sample_id
-rownames(mat) <- paste0("gene", 1:6)
+rownames(mat) <- genes
+row_med <- apply(mat, 1, median)
 se <- SummarizedExperiment(
   assays = list(counts = mat),
   colData = DataFrame(subtype = d$subtype, row.names = d$sample_id),
-  rowData = DataFrame(gene = paste0("gene", 1:6), row.names = paste0("gene", 1:6))
+  rowData = DataFrame(gene = genes,
+                      is_high = row_med > median(row_med),
+                      row.names = genes),
+  metadata = list(source = "data/expr_distance.csv")
 )
-dim(se); assay(se)[1:2, 1:3]
+se
+dim(se)
+assay(se)[1:2, 1:3]
 ```
 
-**边界**。S4 的 `@` 直取 discouraged（内部结构可能变）；`assay(se, "counts")` 按名取多 assay。SE 要求 **assay 行=特征、列=样本**——很多原始 CSV 是转置的，`t()` 是本讲第一个坑。
+打印 `se` 得到一段摘要：类名 `SummarizedExperiment`，维数 `6 20`，`metadata(1): source`，`assays(1): counts`，行名 6 个基因、列名 20 个样本，`rowData names(2): gene is_high`，`colData names(1): subtype`。`dim(se)` 是 `6 20`，`assay(se)[1:2, 1:3]` 显示 gene1 在 S01、S02、S03 三个样本上的值为 176.0、177.0、177.6，gene2 为 136.4、132.8、133.0；行确实对应基因，列确实对应样本。
 
-### 概念三 · 提取、子集与行列同步
+`rowData` 里的 `is_high` 来自 6 个基因的行中位数：gene1 到 gene6 依次是 173.8、127.4、87.2、11.2、7.1、4.2，六个数的中位数是 49.2，高于它的 gene1、gene2、gene3 标为 `TRUE`，其余三个为 `FALSE`。这一步把「按基因注释筛行」的材料准备好了，下面两个概念会反复用到。
 
-::: {.concept-anchor}
-情境 → 直觉 → 定义 → 示例 → 边界
-:::
+#### 边界：方向、样本 ID 与 DataFrame 行名
 
-**情境**。「只保留亚型 A 的样本、只看前 3 个基因」——在散表世界是三次过滤；在 SE 里一次子集，矩阵与注释**同时**收缩。
+SE 对方向的要求是硬性的：assay 的行是特征，列是样本。把 20 行 6 列的 CSV 整块塞进 `assays`，再配 20 行的 `colData`，构造时 R 就会报错，原因是矩阵只有 6 列，与 20 行样本表对不上，错误信息包含 `nb of cols in 'assay' (6) must equal nb of rows in 'colData' (20)`。这个错误反而好，它逼你转置。真正危险的是 6 个样本、6 个基因的方阵：行列数恰好相等，校验通过，样本却被当成了特征，后面按样本取注释全是乱的。构建前用 `dim()` 和 `colnames()` 核对方向，比事后找错省力得多。
 
-**直觉**。SE 的子集像带锁的联动装置：`se[i, j]` 中 i 管特征（行）、j 管样本（列），三槽联动。判断「同步」是否成功的标志：`dim(se)` 三处（assay/rowData/colData）一致。
+样本 ID 要唯一，并且 `colnames(mat)` 与 `colData` 的行名用同一组字符串。构造时写 `row.names = d$sample_id`，矩阵的列名也设成 `d$sample_id`；`rowData` 的行名同理设成基因名。名字一致时，取子集按名字对齐；不设名字时，容器只能按位置对齐，行序一乱就查不出原因。
 
-**定义**。`se[, se$subtype == "A"]` 按样本注释过滤；`se[1:3, ]` 按特征；`subset()` 亦可。提取后 `dim(assay(se))`、`nrow(colData(se))` 应相等。
+`DataFrame` 不是 `data.frame`，`colData(se)` 返回的是 DataFrame，打印时带有列类型提示。把它交给只认 data.frame 的代码前，可以用 `as.data.frame(colData(se))` 转换；访问其中一列用 `colData(se)$subtype` 或 `se$subtype`。`metadata` 可以省掉，这时打印摘要显示 `metadata(0):`，用 `metadata(se)$source` 取值会得到 `NULL`。
 
-**示例**。
+### 概念三 · 子集与行列同步：一次切片，三处一起动
+
+#### 情境：只看亚型 B 的高表达基因
+
+拿到建好的 `se`，下一个问题很自然：只看亚型 B 的 10 个样本，以及 3 个高表达基因。散表做法要改三处：矩阵取第 11 到 20 列，再取前 3 行；`colData` 取第 11 到 20 行；`rowData` 取前 3 行。三步各自没错才对齐；漏一步，比如矩阵切到了 B 亚型、`colData` 没切，或者 `rowData` 没切而矩阵切了，对象不会报错，注释却已经错位。
+
+SE 把这三步合成一句：`se[rowData(se)$is_high, se$subtype == "B"]`。行方向用 `is_high` 选 3 个基因，列方向用 `subtype == "B"` 选 10 个样本，得到的还是一个 SE 对象，矩阵、行注释、列注释同时缩到 3 行与 10 列。
+
+#### 直觉：两把尺子，一把切行，一把切列
+
+SE 的下标 `se[i, j]` 用两把尺子。方括号里逗号前是 i，沿特征方向走，位置、逻辑向量、基因名都可以；逗号后是 j，沿样本方向走，位置、逻辑向量、样本 ID 都可以。换一个画面来理解：矩阵、`rowData` 的行方向叠在一起，矩阵、`colData` 的列方向叠在一起，i 那把刀切下去，两个行方向一起断；j 那把刀切下去，两个列方向一起断。
+
+切完手里仍是 SE，所以还能继续按基因组取均值、按样本求汇总。判断有没有切歪，看两个数：`dim(x)` 的第一个数应当等于 `nrow(rowData(x))`，第二个数应当等于 `nrow(colData(x))`；再稳一点，检查 `colnames(assay(x))` 与 `rownames(colData(x))` 完全一致。容器构造时保证这三处对齐，子集时也保持，断言的价值在于把这条不变量写进脚本，让它在被人为转成散表后立刻暴露。
+
+#### 定义：下标规则与同步判据
+
+`se[i, j]` 中 i 作用于特征，j 作用于样本，省略一侧表示全取：`se[, j]` 只筛样本，`se[i, ]` 只筛特征，`se[i, j]` 两边同时筛。按列注释筛样本，写 `se[, se$subtype == "B"]`，其中 `se$subtype` 取的是 `colData` 的列；按行注释筛特征，写 `se[rowData(se)$is_high, ]`，这里必须通过 `rowData(se)$` 取，原因在下一个概念会变成一个容易踩的坑。结果仍是 `SummarizedExperiment`，`dim()` 给出筛选后的特征数与样本数。同步判据可以写成一串断言：
+
+```text
+nrow(assay(x)) == nrow(rowData(x))
+ncol(assay(x)) == nrow(colData(x))
+identical(colnames(assay(x)), rownames(colData(x)))
+```
+
+把这三行放进 `stopifnot()`，条件不成立时脚本立刻停下并报错；没有报错，就说明三处仍然同步。
+
+#### 示例：两次子集与断言
 
 ```{r}
-#| label: se-subset
-se_a <- se[, se$subtype == "A"]
-dim(se_a)
-identical(nrow(colData(se_a)), ncol(assay(se_a)))
+#| label: l19-se-subset
+se_b <- se[, se$subtype == "B"]
+dim(se_b)
+se_high <- se[rowData(se)$is_high, ]
+dim(se_high)
+se_bh <- se[rowData(se)$is_high, se$subtype == "B"]
+dim(se_bh)
+rowData(se_bh)$gene
+round(rowMeans(assay(se_bh)), 1)
+stopifnot(identical(colnames(assay(se_bh)), rownames(colData(se_bh))))
 ```
 
-**边界**。行列名**必须**匹配（SE 校验）；`colData` 的行名 = 样本 ID 是同步的钥匙——从 CSV 重建 SE 时先核对 ID 唯一性。S21 的批次分析、S24 的 limma 输入都吃 SE 或其矩阵——今天把容器玩熟，后面三讲全部受益。
+三行 `dim()` 依次是 `6 10`、`3 20`、`3 10`：按 B 亚型筛样本后剩 6 个基因乘 10 个样本；按高表达筛基因后剩 3 个基因乘 20 个样本；两个条件一起上，得到 3 个基因乘 10 个样本。`rowData(se_bh)$gene` 返回 gene1、gene2、gene3，三个基因在 B 亚型的均值分别是 165.8、122.8、80.5，比 A 亚型的 178.8、133.1、91.8 都低一些。末一行 `stopifnot` 没有输出，表示矩阵列名与 `colData` 行名完全相同，列确实对齐。如果哪一步把对象转成了散表、拼错了行名，`stopifnot` 会在这里报错，省得等写报告时才发现。
+
+#### 边界：`$` 只查列注释，名字与逻辑下标都有约束
+
+SE 上直接写 `se$xxx` 时，`$` 只在 `colData` 里找这一列。`se$subtype` 有结果，是因为 `subtype` 就在 `colData`；`se$is_high` 返回 `NULL`，因为 `is_high` 在 `rowData` 里。更隐蔽的是后面这句：`se[se$is_high, ]` 不报错，`dim()` 却给出 `0 20`，筛选后的对象一个特征也不剩。行注释的筛选一律写 `rowData(se)$is_high`，写完先打印 `dim()` 确认行数不是 0。
+
+按名字取样本时，名字必须真实存在；`se[, "S99"]` 会报错，提示下标越界。按逻辑向量取时，长度应当等于该方向的维度，短向量会被循环使用，R 不提醒你，结果却按循环后的位置挑选。重复的样本 ID 在构造时不会被拦下（两个 `S02` 照样能建出 SE），但按名字取子集只命中第一条匹配，`se[, "S02"]` 只返回一列，另一条被悄悄跳过；构建前用 `anyDuplicated(d$sample_id)` 核对一遍唯一性，比事后对列数省事。子集后的对象仍是 SE，取单列得到的也是 SE（6 个基因乘 1 个样本），想拿到数值向量要写 `assay(se[1:3, 1])` 或 `assay(se)[, 1]`。
+
+### 概念四 · 访问函数与提取：从容器里拿东西
+
+#### 定义：四个访问函数与 `$`
+
+四个槽各有访问函数。`assay(se)` 取第一个矩阵，`assay(se, "counts")` 按名字取矩阵，`assayNames(se)` 列出对象里所有矩阵的名字；`colData(se)` 返回样本注释表，`rowData(se)` 返回基因注释表，`metadata(se)` 返回实验说明列表。`se$subtype` 是 `colData(se)$subtype` 的简写，`$` 只在 `colData` 里查名字，行注释要写 `rowData(se)$is_high`。取单个值或整行整列用矩阵式下标：`assay(se)["gene4", "S04"]` 取一格，`assay(se)["gene4", ]` 取一个基因在 20 个样本上的向量，`assay(se)[, se$subtype == "B"]` 取 B 亚型的所有基因。S4 的 `@` 也能直接取槽，例如 `se@assays`、`se@colData`，但槽名和内部结构属于实现细节，访问函数才是公共接口，还带有校验与默认行为：`assay(se)` 不写名字时自动取第一个矩阵，`assayNames(se)` 列出可用的名字。
+
+#### 示例：按名字取、按列取注释、按条件求均值
+
+```{r}
+#| label: l19-se-access
+assayNames(se)
+identical(assay(se), assay(se, "counts"))
+head(se$subtype, 3)
+head(rowData(se)$is_high, 6)
+metadata(se)$source
+round(mean(assay(se)["gene4", se$subtype == "B"]), 1)
+```
+
+输出从上到下分别是：`"counts"`，说明对象里只有一个矩阵；`TRUE`，默认取法与按名取法拿到同一张矩阵；`"A" "A" "A"`，`se$subtype` 给出前 3 个样本的亚型；`TRUE TRUE TRUE FALSE FALSE FALSE`，`rowData(se)$is_high` 给出 6 个基因的注释；`"data/expr_distance.csv"`，`metadata(se)$source` 给出数据来源；`14.3`，`assay(se)["gene4", se$subtype == "B"]` 取 gene4 这一行在 B 亚型 10 个样本上的 10 个值，`mean()` 求平均并保留一位小数。
+
+示例的末一行把容器里的三样东西连起来用：行名取基因，`se$subtype` 取样本条件，`assay()` 取数值。如果这三样仍在三个散表里，这一句要拆成三次下标加一次手工对齐；在 SE 里，样本条件与矩阵列天然对齐，筛选表达式写出来就能跑。
+
+#### 边界：单个下标、`@` 与交给外部函数
+
+`assay(se)` 是矩阵，对矩阵只写一个下标时按列展开：`assay(se)[1:3]` 返回 S01 样本上 gene1、gene2、gene3 三个值 176.0、136.4、92.0，不是前三行的全部数据。读矩阵的值要写两个下标，`[行, 列]`，省略一侧才表示整行或整列，这是 R 矩阵的通用规则，和 data.frame 的 `[1:3]` 取列也不同。
+
+`se@assays` 返回的是 `SimpleAssays` 容器，里面再套一层列表才到矩阵，和 `assay(se)` 的返回值不是一回事。包升级时槽名与内部结构可能改变，而 `assay()`、`colData()` 这类访问函数属于稳定接口；作业里写 `@` 会失去这一层保障，所以只在控制台调试时偶尔使用。把 SE 交给只吃矩阵的函数，例如 `prcomp()` 或 `hclust()`，先用 `assay(se)` 取出矩阵并在外面带好样本条件；反过来，部分 Bioconductor 函数直接接受 SE，例如 @love2014deseq2 的 `DESeqDataSet` 本身继承 SummarizedExperiment，第 24 讲会从 SE 构建差异表达分析对象。`metadata` 可以为空，`metadata(se)$source` 在没设 metadata 时返回 `NULL`，用之前先看一眼摘要里的 `metadata` 项数。
 
 ### 一幅图看数据
 
 ```{r}
-#| label: fig-l19-se-schema
-#| fig-alt: "SE 四槽示意：中央 assay 矩阵（基因×样本），左侧 rowData 行注释随行同步，顶部 colData 列注释随列同步，metadata 挂在整体——一次子集三槽联动"
-par(mar = c(1, 1, 2, 1))
-plot(0, 0, type = "n", xlim = c(0, 10), ylim = c(0, 10),
-     main = "SummarizedExperiment：行列同步容器", axes = FALSE, xlab = "", ylab = "")
-rect(3, 3, 8, 7, col = "#1f6f6b33", border = "#1f6f6b", lwd = 2)
-text(5.5, 5, "assays\n基因×样本", cex = 1.1)
-rect(0.5, 3, 2.8, 7, col = "#b7791f22", border = "#b7791f", lwd = 2)
-text(1.65, 5, "rowData\n基因注释", cex = 0.9)
-rect(3, 8, 8, 9.5, col = "#4a589922", border = "#4a5899", lwd = 2)
-text(5.5, 8.75, "colData（样本注释）", cex = 0.9)
-text(5.5, 1.8, "metadata（实验级说明）", cex = 0.9)
-arrows(2.8, 5, 3, 5, lwd = 2); arrows(5.5, 8, 5.5, 7, lwd = 2)
+#| label: fig-l19-subtype-gene
+#| fig-alt: "6 个基因在 20 个样本中的表达分布（对数纵轴，按 subtype 分组着色并区分点形）：gene1、gene2、gene3 在 A 亚型更高（均值 178.8、133.1、91.8 对 165.8、122.8、80.5），gene4、gene5、gene6 在 B 亚型更高（均值 14.3、8.7、5.5 对 7.9、5.0、3.1）"
+#| fig-width: 8.4
+#| fig-height: 4.4
+library(ggplot2)
+set.seed(19)
+plot_d <- data.frame(
+  sample = rep(d$sample_id, times = 6),
+  gene = rep(genes, each = 20),
+  subtype = rep(d$subtype, times = 6),
+  expr = as.vector(mat)
+)
+plot_d$gene <- factor(plot_d$gene, levels = genes)
+ggplot(plot_d, aes(gene, expr, colour = subtype, fill = subtype)) +
+  geom_boxplot(width = 0.55, outlier.shape = NA, alpha = 0.15) +
+  geom_point(aes(shape = subtype), size = 1.8, alpha = 0.75,
+             position = position_jitter(width = 0.12, height = 0)) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(A = "#1f6f6b", B = "#8a1c2b")) +
+  scale_fill_manual(values = c(A = "#1f6f6b", B = "#8a1c2b")) +
+  scale_shape_manual(values = c(A = 16, B = 17)) +
+  labs(x = "基因", y = "表达量（对数刻度）",
+       colour = "亚型", fill = "亚型", shape = "亚型") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(), legend.position = "top")
 ```
 
-上图 是 SE 的思维图：一次子集，箭头所指的三处同时收缩——「行列对不上」这类事故在容器里从机制上消失。
+图里每个点是一个样本，纵轴取了对数刻度，箱线图画出两组各自的分布。gene1、gene2、gene3 在 A 亚型的均值更高（178.8、133.1、91.8 对 165.8、122.8、80.5），gene4、gene5、gene6 在 B 亚型更高（14.3、8.7、5.5 对 7.9、5.0、3.1）。这张图要说明的是样本注释为什么必须和矩阵列同步：横轴的每个点来自矩阵的一列，颜色和形状来自 `subtype` 这一列注释；如果列与注释错位，图上两组的高低就会凭空翻转。这里只展示描述性差异，差异是否可信、要不要标准化与检验，留到第 20 讲和第 24 讲。`se[, se$subtype == "B"]` 这样的子集之所以有意义，前提就是每次筛选都把列和注释一起带走。
 
 ## 课堂实践
 
 ::: {.practice-box}
 
-**微实践（5′）**：一行代码——`se` 的 colData 有几列？
+**微实践（5′）**：先不打开电脑，用讲义里那个 6 个基因、20 个样本的 `se` 预测：运行 `x <- se[1:3, ]` 之后，`dim(x)`、`nrow(rowData(x))`、`nrow(colData(x))` 各是多少？把答案记在纸上，再到 R 里跑一遍核对。
 
-**当堂任务（40′，正式上机）——SE 构建与同步子集练习单**
+**当堂任务（40′）· 从 QC 表构建 SE 并完成同步子集**
 
-使用 `data/expr_distance.csv`（20 样本 × 6 基因 + 亚型）。完成：
+打开 RStudio 项目，新建脚本 `practice-l19.R`。使用 `data/rnaseq_pca_qc.csv`：24 个样本、8 个基因（`gene1`–`gene8`，数值为 log 刻度表达量），另有 `batch` 与 `condition` 两列样本信息。讲义示例用的是 20 样本 × 6 基因的 `expr_distance.csv`，练习换成这份 24 × 8 的数据，槽结构与操作方式相同。
 
-1. **构建**（12′）：转置为「基因×样本」矩阵；`SummarizedExperiment()` 四槽齐建（rowData 给每个基因一个 `is_high` 注释：中位数以上 TRUE）；`dim()` 三处核对。
-2. **同步子集**（14′）：按 `subtype == "B"` 过滤样本；按 `is_high` 过滤特征；每次子集后断言 `ncol(assay(se)) == nrow(colData(se))`。
-3. **练习单**（14′）：`exercise-l19.qmd` 渲染——含「转置坑」说明（为什么 t()）、四槽用途一句话表、断言代码与结果。
+**任务一 · 构建 SE（18′）**
 
-::: {.details}
+1. 读入 CSV，把 `gene1`–`gene8` 这 8 列转置成「基因 × 样本」矩阵，列名设为 `sample_id`，行名设为基因名；
+2. 构建 `se`：`assays` 放 `list(expr = mat)`；`colData` 放 `batch` 与 `condition`，行名用 `sample_id`；`rowData` 放 `gene` 与 `mean_expr`（该基因在 24 个样本上的均值）；`metadata` 记数据来源；
+3. 打印 `dim(se)` 与整个 `se`，再打印 `assay(se)[1:2, 1:2]`。
+
+**任务二 · 同步子集与断言（22′）**
+
+1. 取 `condition == "treated"` 的样本，存为 `se_t`，打印 `dim(se_t)`；
+2. 取 `rowData(se)$mean_expr > median(rowData(se)$mean_expr)` 的基因，存为 `se_high`，打印选中的基因名与 `dim(se_high)`；
+3. 两个条件同时应用，存为 `se_th`，打印 `dim(se_th)`；
+4. 针对 `se_th` 写三行断言，检查样本名一致、基因名一致、行列数一致，用 `stopifnot(identical(...))` 或 `stopifnot(... == ...)` 均可。
+
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- SE 行=特征：原始 CSV 是样本×基因，必须 `t()` 后再设行列名。
-- colData 行名 = 样本 ID：`DataFrame(x, row.names = d$sample_id)`。
-- `is_high`：`rowMedians` 用 `apply(mat, 1, median)` 即可（无需 S4 高级 API）。
-- 断言：`stopifnot(identical(...))` 让脚本「自我检查」——可重复报告的好习惯。
+- 读入与转置：`d <- read.csv("data/rnaseq_pca_qc.csv")`；基因列是 `colnames(d)[4:11]`，`mat <- t(as.matrix(d[, 4:11]))`。
+- 命名：`colnames(mat) <- d$sample_id`；`rownames(mat) <- colnames(d)[4:11]`。
+- colData：`DataFrame(batch = d$batch, condition = d$condition, row.names = d$sample_id)`。
+- rowData：先算 `mean_expr <- rowMeans(mat)`，再写 `DataFrame(gene = rownames(mat), mean_expr = mean_expr, row.names = rownames(mat))`。
+- 选样本：`se[, se$condition == "treated"]`；选基因要写 `rowData(se)$mean_expr`。写成 `se$mean_expr` 会得到 `NULL`，子集变成 0 行而不报错。
+- 断言示例：`stopifnot(identical(colnames(assay(se_th)), rownames(colData(se_th))))`、`stopifnot(identical(rownames(assay(se_th)), rownames(rowData(se_th))))`、`stopifnot(nrow(assay(se_th)) == nrow(rowData(se_th)))`。
+
 </details>
 
 **验收标准**
 
-- [ ] SE 构建成功：`dim(se)` = `r c(6, 20)`（特征 × 样本）；
-- [ ] 亚型 B 子集后样本数 = `r 10`，断言通过；
-- [ ] 四槽用途一句话表齐全；「转置坑」有文字说明；
-- [ ] `exercise-l19.qmd` 渲染提交。
+- [ ] `practice-l19.R` 从头运行不报错，代码与注释都写在脚本里，路径都是相对路径；
+- [ ] `dim(se)` = `r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); paste0(ncol(pd) - 3L, " × ", nrow(pd))})`（特征 × 样本），`assay(se)[1:2, 1:2]` 四格为 `r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); paste(sprintf("%.2f", c(pd[1, "gene1"], pd[2, "gene1"], pd[1, "gene2"], pd[2, "gene2"])), collapse = "、")})`；
+- [ ] `se_t` 的样本数 = `r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); sum(pd$condition == "treated")})`，维度 = `r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); paste0(ncol(pd) - 3L, " × ", sum(pd$condition == "treated"))})`；
+- [ ] `se_high` 选中 `r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); pm <- t(as.matrix(pd[, 4:11])); sum(rowMeans(pm) > median(rowMeans(pm)))})` 个基因：`r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); pm <- t(as.matrix(pd[, 4:11])); paste(rownames(pm)[rowMeans(pm) > median(rowMeans(pm))], collapse = "、")})`；
+- [ ] `se_th` 的维度 = `r local({pd <- read.csv("data/rnaseq_pca_qc.csv"); pm <- t(as.matrix(pd[, 4:11])); paste0(sum(rowMeans(pm) > median(rowMeans(pm))), " × ", sum(pd$condition == "treated"))})`，三行断言运行后无报错；
+- [ ] 脚本末尾以注释保留对象检查输出：`dim(se)`、`se` 摘要、`assay(se)[1:2, 1:2]`、三个子集的 `dim()`。
 
-**自检清单**：assay 的行是基因还是样本？colData 行名设了吗？断言写了吗？
+**自检清单**：assay 的行是基因还是样本？`colnames(mat)` 与 `colData` 行名是同一组 ID 吗？筛基因用的是 `rowData(se)$mean_expr` 吗？`se_th` 的 `dim()` 与两张注释表的行数对得上吗？执行 `Session → Restart R` 后脚本能一次跑通吗？
 
-**当堂交付物**：`exercise-l19.qmd`（构建 + 子集 + 断言输出）。
+**当堂交付物**：`practice-l19.R`（构建、子集与三行断言的可运行脚本）+ 对象检查输出（`dim(se)`、`se` 摘要、`assay(se)[1:2, 1:2]`、`se_t`、`se_high`、`se_th` 的维度；运行后贴在提交框，或以注释写在脚本末尾）。
 
-**提交说明**：课内按教师指引提交（电子收集）；补交规则见 [考核总览](../assessment.qmd)。
-:::
-
+**提交说明**：课内按教师指引提交（电子收集）；因病、事假或设备故障未能当堂提交者可补交，另设每学期 2 次自助延后提交，规则见[考核总览](../assessment.qmd)。
 :::
 
 ## 常见误区
 
-1. **「SE 就是一个 fancy 的 data.frame」**。为什么错：SE 的价值在**同步约束**——三槽联动是机制不是便利贴；绕开容器用散表会把 S21/S24 的输入搞散（来源：Bioconductor 设计哲学）。**正确理解**：把行列同步交给容器，过滤永远在 SE 上做。诊断题：散表世界过滤样本要动几处？SE 里几处？
-2. **「assay 的行是样本」**。为什么错：R 的 data frame 习惯是「行=观测」；SE 的 assay 要求**行=特征（基因）、列=样本**，原始 CSV 常是转置的（来源：本讲实测的 t() 坑）。**正确理解**：构建前先 `dim()` + `rownames/colnames` 核对方向。诊断题：直接把 20×6 的 CSV 竖着塞进 SE 会得到什么？
-3. **「用 @ 直接掏槽」**。为什么错：S4 槽是内部实现，包升级可能改结构；访问函数有校验与默认行为（来源：S4 面向对象惯例）。**正确理解**：`assay()`/`colData()`/`rowData()` 是公共接口，@ 只在调试时用。诊断题：`se@assays` 与 `assay(se)` 哪个在包升级后仍可靠？
-4. **「Bioc 包直接 install.packages()」**。为什么错：CRAN 里多数 Bioc 包不存在或版本错配；版本配套被破坏后报错难以追溯（来源：BiocManager 设计）。**正确理解**：BiocManager::install + version() 先行；跨版本报错先查配套。诊断题：R 升级后 DESeq2 报「命名空间找不到」——第一查什么？
+1. **误区：Bioconductor 包用 `install.packages()` 装也一样。** 为什么错：Bioconductor 包放在自己的仓库，不在 CRAN；`install.packages()` 找不到它，或者只能从非官方来源装到与当前 R 不配套的版本。版本混装的报错常常延迟几步才出现，追溯起来更费时间（依据：Bioconductor 的发布方式，以及本讲实测环境 R 4.5.2 对应 Bioconductor 3.22、SummarizedExperiment 1.40.0）。正确理解：先 `BiocManager::version()` 核对配套，再用 `BiocManager::install()` 安装。诊断题：同学报错 package not available 时，你会让他先敲哪两行命令？
+2. **误区：原始 CSV 直接放进 `assays`，SE 会自动判断行列方向。** 为什么错：SE 要求 assay 的行是特征、列是样本。把 `data/expr_distance.csv` 里 20 行 6 列的数值直接配 20 行 `colData`，构造时报错 `nb of cols in 'assay' (6) must equal nb of rows in 'colData' (20)`；如果换成一个 6 个样本 6 个基因的方阵，校验通过，基因与样本却被悄悄对调（依据：本讲构建 SE 的实测输出）。正确理解：先 `t()` 转置，设好 `rownames` 与 `colnames`，用 `dim()` 核对成「基因数 × 样本数」。
+3. **误区：`se$is_high` 和 `se$subtype` 用法相同，都能取注释。** 为什么错：`$` 在 SE 上只查 `colData`，`se$is_high` 返回 `NULL`，`dim(se[se$is_high, ])` 是 `0 20`，不报错也不警告（依据：本讲实测输出）。正确理解：行注释写 `rowData(se)$is_high`，列注释写 `se$subtype` 或 `colData(se)$subtype`。诊断题：`se[NULL, ]` 保留了几个基因、几个样本？
+4. **误区：`se@assays` 能直接取到矩阵，和 `assay(se)` 等价。** 为什么错：`@` 取出的 `se@assays` 是 `SimpleAssays` 容器，里面再套列表才到矩阵；槽名与内部结构属于实现细节，包升级时可能变化，而访问函数带校验和默认行为（依据：S4 面向对象惯例与 SummarizedExperiment 的访问函数设计，见 @davis2025rbioc）。正确理解：脚本里只用 `assay()`、`colData()`、`rowData()`、`metadata()`，需要看内部结构时在控制台临时用 `slotNames()` 或 `@` 调试。诊断题：想确认一个 SE 里只有一张矩阵，写哪一行最直接？
 
 ## 小结
 
-- Bioconductor = 半年时刻表：BiocManager 安装、version() 核对、R-Bioc 严格配套。
-- SE 四槽：assays（矩阵）/ rowData / colData / metadata；访问函数优先于 @。
-- assay 行=特征列=样本；原始 CSV 常需 t()——本讲第一个坑。
-- 子集即同步：一次 se[i, j]，三槽联动；断言 ncol(assay)==nrow(colData)。
-- 容器纪律延续到 S21/S24：过滤在 SE 上做，散表不再出现。
+1. Bioconductor 每年发布两次，每个 release 对应一个 R 次版本；安装用 `BiocManager::install()`，动手前先用 `BiocManager::version()` 核对。
+2. SummarizedExperiment 用 assays、rowData、colData、metadata 四个槽把表达矩阵、基因注释、样本注释与实验说明装进同一个对象。
+3. assay 的行是特征、列是样本，原始 CSV 往往按样本 × 基因排列，进容器前要转置并给行列命名，再用 `dim()` 核对方向。
+4. 用 `se[i, j]` 按特征与样本子集时，矩阵、rowData、colData 一起收缩，`dim()` 与 `stopifnot(identical(...))` 可以确认三处同步。
+5. 取内容用 `assay()`、`rowData()`、`colData()`、`metadata()` 这些访问函数，行注释不能写 `se$`，槽的内部结构也不该用 `@` 直接依赖。
 
 ## 自测
 
-1. `BiocManager::version()` 回答什么问题？
-2. SE 四槽各放什么？哪两槽随子集联动？
-3. 为什么原始表达 CSV 进 SE 前要 t()？
-4. 「同步」成功的机器判据是什么（一行代码）？
-5. 为什么推荐访问函数而不是 @？
+1. `BiocManager::version()` 输出 `3.22`，它说明了什么？与 R 4.5.2 是什么关系？
+2. 对讲义里 6 个基因、20 个样本的 `se`，`se[1:3, c(1, 2)]` 的 `assay`、`rowData`、`colData` 各是几行几列？
+3. 为什么 `data/expr_distance.csv` 进 SE 之前要 `t()`？不转置时，20 行的表和 6 行 6 列的表会分别发生什么？
+4. `se$is_high` 返回什么？怎样正确取出 `is_high` 并用它筛选基因？
+5. `assay(se)`、`assay(se, "counts")` 与 `se@assays` 有什么区别？写脚本时该用哪些？
 
-::: {.details}
 <details>
-<summary>自测答案（先独立作答，再展开核对）</summary>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. 当前 R 与 Bioconductor 的配套版本关系（可重复性的制度基础）。
-2. assays 表达矩阵、rowData 基因注释、colData 样本注释、metadata 实验说明；rowData 与 colData 随子集联动。
-3. SE 要求 assay 行=特征、列=样本；CSV 常是样本×基因的转置。
-4. `identical(ncol(assay(se)), nrow(colData(se)))` 为 TRUE（并加 rownames 一致检查更稳）。
-5. @ 绑定内部实现，包升级可能失效；访问函数是带校验的公共接口。
+1. `3.22` 是当前 R 配套的 Bioconductor release 编号；本课程的 R 4.5.2 对应 Bioconductor 3.22，这一版里 SummarizedExperiment 的版本号是 1.40.0，三个版本号一起说明环境配套。
+2. `assay` 是 3 行 2 列（3 个基因 × 2 个样本），`rowData` 是 3 行 2 列（`gene` 与 `is_high`），`colData` 是 2 行 1 列（`subtype`）；行方向随 i 缩到 3，列方向随 j 缩到 2。
+3. SE 要求 assay 行是特征、列是样本。20 行 6 列的表直接配上 20 行 `colData`，构造时报错 `nb of cols in 'assay' (6) must equal nb of rows in 'colData' (20)`；若是 6 个样本 6 个基因的方阵，校验通过但样本被当成特征，后续按样本取注释与求均值全部错位。
+4. `se$is_high` 返回 `NULL`，因为 `$` 只查 `colData`；正确写法是 `rowData(se)$is_high`，筛选写 `se[rowData(se)$is_high, ]`，在本讲数据上得到 3 个基因 × 20 个样本，基因是 gene1、gene2、gene3。
+5. `assay(se)` 取第一个矩阵，`assay(se, "counts")` 按名字取同一张矩阵，`assayNames(se)` 只有一个 `"counts"` 时两者 `identical()` 为 `TRUE`；`se@assays` 是内部的 `SimpleAssays` 容器，不属于公共接口。脚本里用 `assay()` 的两种写法，需要看内部结构时才在控制台用 `@` 或 `slotNames()`。
+
 </details>
-
-:::
 
 ## 延伸阅读
 
-- **必读** *The RBioc Book*「SummarizedExperiment」章（约 45 分钟）@davis2025rbioc
-- **必读** Bioconductor 官方「SummarizedExperiment」vignette 前半（约 30 分钟）
-- **选读** 本仓库 [S16 讲义](lecture-16-distances-standardization.qmd)—— 本讲数据的出处
-- **中文替代** 《R语言实战》不覆盖 Bioc——以 RBiocBook 中文笔记检索为准
+- **必读** @davis2025rbioc 的「SummarizedExperiment」章节（约 45 分钟）：四个槽、构造与子集的完整写法，配合本讲练习继续读。
+- **必读** Bioconductor 官方网站的安装与版本说明（<https://bioconductor.org/install/>，约 15 分钟）：`BiocManager::install()` 与 release 对应关系的第一手来源。
+- **选读** 在 R 里运行 `vignette("SummarizedExperiment", package = "SummarizedExperiment")`（约 30 分钟）：多 assay、行列名处理与更多取子集的例子。
+- **选读** @love2014deseq2 及其教程（约 30 分钟）：`DESeqDataSet` 继承 SummarizedExperiment，第 24 讲的差异表达会直接用到。
+- **中文替代** @bookbioinfo2026 中 R 与组学数据操作的章节（在线浏览，约 30 分钟）：中文讲解，适合学完本讲后对照查阅。
+- **选读** 本仓库 [S16 距离与标准化](lecture-16-distances-standardization.qmd)（约 15 分钟）：复习 `data/expr_distance.csv` 的来源与本讲数据的用途。
 
 ---
 

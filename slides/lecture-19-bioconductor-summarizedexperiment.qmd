@@ -4,124 +4,283 @@ subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 19
 ---
 
+## 今天要带走的三件事
+
+- 用 `BiocManager::install()` 装包，用 `BiocManager::version()` 核对 R 与 Bioconductor 的版本配套
+- 说出 SummarizedExperiment 四个槽（assays、rowData、colData、metadata）各存什么
+- 给定 SE 完成按行按列的子集，用 `dim()` 与断言确认三处同步
+
+::: notes
+开场 1 分钟念完三条即可。提问：这三条里，哪一条你现在最没把握？记住它，下课前再回头看。提醒开场还有 A1 抽签问答 15 分钟，随后再进入概念。
+:::
+
 # 开场
 
-## A1 抽签问答 + M4 开幕
-
-- **抽签 5 人 × 3′**：代码讲解与追问（rubric「代码解释与答辩」维度记录）
-- M4 十讲路线：容器 → 设计/批次 → 贝叶斯 → 差异表达 → 区间 → 富集 → 生存
-- SE：表达矩阵 + 样本表 + 注释装进**行列同步**的容器
-
 ::: notes
-抽签用学号池随机，追问 2 个固定格式（「为什么选这个方法」「这个数怎么来的」）。记录进课堂表现与 A1 答辩维度。M4 路线图 1 分钟。
+停一拍，先办正事 A1 抽签问答，再进入模块 M4。
 :::
 
-# 概念一 · BiocManager 与版本配套
+## 开场：A1 抽签问答，然后进入 M4
 
-## 情境与直觉
-
-- Bioc = 基因组学的 CRAN；半年一个版本，包与 R 严格配套
-- 「带时刻表的火车站」：R 站台换，时刻表整体换
-- 纪律：`BiocManager::install()`；`BiocManager::version()` 先行
-
-::: notes
-第 0 讲预装脚本已锁定版本；未装好的同学今天用兜底对象。跨版本报错的第一查：配套关系。
-:::
-
-## 定义与边界
-
-- 升级 R = 整个 Bioc 版本重装（制度性可重复）
-- 混装 CRAN/Bioc 是故障源；镜像见 guides/setup
+- A1 抽签问答 15′：5 人 × 3′，每人 2 个追问，记入 rubric「代码解释与答辩」
+- M4 十讲：容器 → 设计/标准化 → 批次 → 差异表达 → 区间 → 富集 → 生存
+- 今天三站：版本配套 → SE 四槽 → 同步子集
+- 上机 45′：24 样本 × 8 基因的 `rnaseq_pca_qc.csv`
 
 ::: notes
-30 秒带过边界。任务卡里 BiocManager::version() 是必跑行——版本写进报告是 A2 的纪律预演。
+抽签用学号池随机，追问固定两句「为什么选这个方法」「这个数怎么来的」，记录进课堂表现与 A1 答辩维度。抽完用 1 分钟指一下 M4 路线图。提问：除了表达矩阵，做一次分组分析还需要哪两张表？——样本表和基因注释表。
 :::
 
-# 概念二 · S4 直觉与 SE 四槽
-
-## 情境与直觉
-
-- 散表世界：过滤样本要动三处，漏一处「行列对不上」
-- SE 四槽：assays（矩阵）/ colData（样本）/ rowData（基因）/ metadata
-- 容器保证行列同步——「对不上」从机制上消失
+# 概念 1 · Bioconductor 与版本配套
 
 ::: notes
-「工具箱格子」比喻 + 讲义 schema 图。访问函数（assay()/colData()）优先于 @ 直取——S4 槽是内部实现。
+第一块讲装包纪律；BiocManager 本身在 CRAN 上，是进入 Bioconductor 的入口。
 :::
 
-## 定义与示例
+## 情境：换台电脑就装不上
+
+- `install.packages("DESeq2")` → package not available
+- 教程一样、代码一样，两台电脑一台报错一台正常
+- 本课程环境：R 4.5.2 · Bioconductor 3.22 · SummarizedExperiment 1.40.0
+
+::: notes
+先让学生猜同一段代码为何在两台电脑上结果不同。提问：如果同学装的是另一个 Bioconductor 版本，函数参数与类定义会和课堂示例一致吗？强调版本号要写进作业脚本开头。
+:::
+
+## 直觉与定义：半年一张时刻表
+
+- Bioconductor 是基因组学包仓库，每年 4 月与 10 月各发布一次
+- 每个 release 配一个 R 次版本：Bioconductor 3.22 对应 R 4.5
+- 装包只走 `BiocManager::install()`；BiocManager 本身在 CRAN
+- 核对入口：`BiocManager::version()`、`packageVersion()`、`R.version.string`
+- 边界：升 R 大版本要按新 release 重装整套 Bioc 包
+
+::: notes
+用「全系统一印次的教材」打比方，不要展开成版本史。提问：R 从 4.5 升到 4.6 后，原来的 SummarizedExperiment 还能直接 library() 吗？——库目录换了，要按新 release 重装。提问：CRAN 与 Bioconductor 是什么关系？
+:::
+
+## 示例：三个版本号
 
 ```r
-se <- SummarizedExperiment(
-  assays = list(counts = mat),          # 行=基因, 列=样本
-  colData = DataFrame(subtype, row.names = id),
-  rowData = DataFrame(...))
-dim(se)        # 6 features x 20 samples
+BiocManager::version()                  # expect '3.22'
+packageVersion("SummarizedExperiment")  # expect '1.40.0'
+R.version.string                        # "R version 4.5.2 (2025-10-31)"
+
+# install from Bioconductor, not CRAN
+BiocManager::install("SummarizedExperiment")
+library(SummarizedExperiment)
 ```
 
-- **assay 行=特征、列=样本**：原始 CSV 常需 t()——本讲第一个坑
-- colData 行名 = 样本 ID（同步的钥匙）
-
 ::: notes
-20×6 的 CSV 直接竖着塞进 SE 会得到什么？让错误发生一次再纠正，印象最深。
+先让学生猜三条输出，再逐行揭晓。提问：三行分别对应哪一层——R、Bioconductor、包？课堂环境已由预装脚本装好，家里装包受阻查 guides/setup.qmd 的镜像说明。
 :::
 
-# 概念三 · 提取与同步子集
+## 当堂检测：版本配套
 
-## 情境与直觉
+**Q1** R 4.5 配哪个 Bioconductor release？用哪一句查？
 
-- `se[, se$subtype == "B"]`：一次子集，三槽联动
-- 断言：`identical(ncol(assay(se)), nrow(colData(se)))`
-- S21/S24 的输入都是 SE——容器纪律今天养成
+**Q2** `install.packages("SummarizedExperiment")` 会怎样？
+
+**Q3** R 升级后旧 Bioc 包还能直接用吗？
 
 ::: notes
-过滤永远在 SE 上做，散表不再出现。断言写进脚本是「自我检查」好习惯（A2 可重复性维度的预演）。
+先让全班举手投票三题：R 4.5 配哪个 release？Bioc 包用 install.packages 装行不行？答案：Q1 是 3.22，用 BiocManager::version() 查；Q2 报 package not available，应改用 BiocManager::install()；Q3 不能，要按新 release 重装。Q2 答错的同学把 Bioc 包当成了 CRAN 包。
+:::
+
+# 概念 2 · SummarizedExperiment 四槽
+
+::: notes
+第二块进入容器本身：四个槽与构造规则。
+:::
+
+## 情境：三张表，漏一处就错位
+
+- 表达矩阵 6 × 20：`data/expr_distance.csv`（A、B 各 10 个样本）
+- 另需 20 行样本注释（subtype）与 6 行基因注释（is_high）
+- 散表过滤要改三处，漏一处不报错
+- 错位后果：gene4 在 B 的均值 14.3 被标成 A 的 7.9
+
+::: notes
+先让学生说出把 B 亚型解码时哪几张表要一起改。提问：20 个样本还能手工核对，两万个基因、两百个样本还核对得过来吗？由此引出容器负责同步。
+:::
+
+## 直觉与定义：带插槽的工具箱
+
+| 槽 | 放什么 | 对齐 |
+|---|---|---|
+| assays | 表达矩阵（命名列表） | 行=基因，列=样本 |
+| rowData | 基因注释（6 行） | 与矩阵行对齐 |
+| colData | 样本注释（20 行） | 与矩阵列对齐 |
+| metadata | 实验级说明（列表） | 不随行列变 |
+
+::: notes
+把 SE 比成带插槽的工具箱，四格按行列对齐。访问函数是 assay()、rowData()、colData()、metadata()。提问：`se@assays` 也合法，为什么课件总写 `assay(se)`？——访问函数是公共接口，`@` 依赖内部实现。细节与图在讲义概念二。
+:::
+
+## 示例：从 CSV 建 SE
+
+```r
+d <- read.csv("data/expr_distance.csv")
+mat <- t(as.matrix(d[, paste0("gene", 1:6)]))   # genes x samples
+colnames(mat) <- d$sample_id
+rownames(mat) <- paste0("gene", 1:6)
+row_med <- apply(mat, 1, median)
+se <- SummarizedExperiment(
+  assays = list(counts = mat),
+  colData = DataFrame(subtype = d$subtype, row.names = d$sample_id),
+  rowData = DataFrame(gene = rownames(mat),
+                      is_high = row_med > median(row_med),
+                      row.names = rownames(mat)),
+  metadata = list(source = "data/expr_distance.csv")
+)
+```
+
+::: notes
+运行后 dim(se) 是 6 20，rowData 里 is_high 前三个为 TRUE（gene1–gene3 的行中位数 173.8、127.4、87.2 高于六个中位数的中位数 49.2）。提问：为什么先 t()？——assay 要求行是特征、列是样本。让学生先猜 dim 再跑。
+:::
+
+## 当堂检测：方向与槽
+
+**Q1** `dim(se)` = `6 20` 的两个数分别对应什么？assay 的行是基因还是样本？
+
+**Q2** 20×6 的 CSV 不转置直接放进 `assays` 并配 20 行 `colData`，会怎样？
+
+**Q3** `colData` 的行名该设成什么？
+
+::: notes
+答案：Q1 是 6 个基因、20 个样本，行是基因；Q2 构造时报错 nb of cols in 'assay' (6) must equal nb of rows in 'colData' (20)；Q3 设为 sample_id，与 colnames(mat) 一致。追问：若是 6 样本 6 基因的方阵会怎样？——不报错，但样本被当成了特征。
+:::
+
+# 概念 3 · 子集与行列同步
+
+::: notes
+第三块练习取子集：一次切片，三处一起动。
+:::
+
+## 定义与直觉：se[i, j] 一次切三处
+
+- `se[i, j]`：i 管特征（行），j 管样本（列）；省略一侧表示全取
+- 按样本筛选：`se[, se$subtype == "B"]`
+- 按基因注释筛选：`se[rowData(se)$is_high, ]`
+- 子集结果仍是 SE，矩阵、rowData、colData 一起缩
+- 同步判据：`nrow(assay) == nrow(rowData)`、`ncol(assay) == nrow(colData)`
+
+::: notes
+两把尺子，一把切行、一把切列。提问：想同时筛 B 亚型和高表达基因，一句怎么写？——`se[rowData(se)$is_high, se$subtype == "B"]`。提醒 i 是特征、j 是样本，顺序不能反。
+:::
+
+## 示例：B 亚型 + 高表达基因
+
+```r
+se_b <- se[, se$subtype == "B"]                     # 6 x 10
+se_high <- se[rowData(se)$is_high, ]                # 3 x 20
+se_bh <- se[rowData(se)$is_high, se$subtype == "B"] # 3 x 10
+dim(se_b); dim(se_high); dim(se_bh)
+rowData(se_bh)$gene                                 # gene1 gene2 gene3
+round(rowMeans(assay(se_bh)), 1)                    # 165.8 122.8 80.5
+stopifnot(identical(colnames(assay(se_bh)), rownames(colData(se_bh))))
+```
+
+::: notes
+先让学生预测三次 dim 再揭晓：6 10、3 20、3 10。提问：三个基因在 B 的均值 165.8、122.8、80.5 比 A 的 178.8、133.1、91.8 低，能直接下结论吗？——只是描述性差异，检验留到 S24。末行无输出表示断言通过。
+:::
+
+## 当堂检测：子集后的维度
+
+**Q1** `se[1:3, ]` 的 assay、rowData、colData 各几行？
+
+**Q2** `se$is_high` 返回什么？`dim(se[se$is_high, ])` 是多少？
+
+**Q3** 子集后确认同步，写哪两行检查？
+
+::: notes
+先让学生投票：se[1:3, ] 之后 rowData 会跟着缩吗？答案：Q1 assay 是 3×20，rowData 3×2，colData 20×1；Q2 返回 NULL，dim 是 0×20，而且不报错；Q3 检查 nrow(assay)==nrow(rowData) 与 ncol(assay)==nrow(colData)，再加 identical 核对行列名。Q2 是今天最容易丢分的地方。
+:::
+
+# 概念 4 · 访问函数与提取
+
+::: notes
+第四块：从容器里取出需要的矩阵、注释和说明。
+:::
+
+## 定义与示例：从容器里取东西
+
+- `assay(se)` 取第一个矩阵，`assay(se, "counts")` 按名取，`assayNames(se)` 列名字
+- `colData(se)`、`rowData(se)`、`metadata(se)` 分别取样本注释、基因注释、实验说明
+- `se$subtype` 只查 colData；行注释写 `rowData(se)$is_high`
+
+```r
+assayNames(se)                                  # "counts"
+assay(se)["gene4", se$subtype == "B"] |> mean() |> round(1)   # 14.3
+head(rowData(se)$is_high, 6)                    # TRUE TRUE TRUE FALSE FALSE FALSE
+```
+
+::: notes
+让学生读中间一行：取 gene4 这一行、B 亚型的 10 个值再求均值，输出 14.3。提问：`se$is_high` 为什么取不到？——`$` 只查 colData。提问：脚本里为什么不用 `@`？——内部结构会变。
+:::
+
+## 当堂检测：访问函数与内部槽
+
+**Q1** `assay(se)` 与 `assay(se, "counts")` 一样吗？`assayNames(se)` 输出什么？
+
+**Q2** `assay(se)[1:3]` 返回什么？是前三行吗？
+
+**Q3** 为什么脚本里不写 `se@assays`？
+
+::: notes
+先问：assay(se) 和 se@assays 是同一个东西吗？答案：Q1 一样，identical 为 TRUE，assayNames 只有 "counts"；Q2 返回 S01 样本上 gene1–gene3 三个值 176.0、136.4、92.0，矩阵单下标按列展开；Q3 `se@assays` 是 SimpleAssays 内部容器，依赖实现细节。Q2 让全班现场跑一次。
 :::
 
 # 课堂实践
 
-## 任务卡：SE 构建与同步子集（40′）
-
-1. **构建**（12′）：t() 转置 + 四槽齐建（rowData 加 is_high）+ 三处 dim 核对
-2. **同步子集**（14′）：亚型 B 过滤 + is_high 特征过滤 + 断言
-3. **练习单**（14′）：qmd 渲染（转置坑说明 + 四槽表 + 断言输出）
-
 ::: notes
-计时 12/14/14。验收：dim=6×20、子集 10 样本、断言通过。安装受阻用兜底对象——记录在案，课后来答疑。
+进入 45 分钟实践：微实践 5 分钟，当堂任务 40 分钟，投屏计时。
 :::
 
-## 提交说明
+## 任务卡：24 样本 × 8 基因的 SE
 
-- 交付：`exercise-l19.qmd`（构建 + 子集 + 断言），课内提交
-- 自检清单：assay 方向对吗？colData 行名设了吗？断言写了吗？
-- 补交规则见考核总览
+**数据** `data/rnaseq_pca_qc.csv`（24 样本 × 8 基因，含 batch、condition）｜**时间** 40′｜**文件** `practice-l19.R`
+
+- 任务一（18′）：转置为基因 × 样本矩阵，四槽齐建，打印 `dim(se)` 与 `se`
+- 任务二（22′）：取 treated 样本，再取 `rowData(se)$mean_expr` 高于中位数的基因，写三行断言
+- 交付：可运行脚本 + 对象检查输出（`se` 摘要、`assay(se)[1:2, 1:2]`、三个子集维度）
+- 微实践 5′：`x <- se[1:3, ]` 的 `dim(x)`、`nrow(rowData(x))`、`nrow(colData(x))` 各是多少？
 
 ::: notes
-口播预告：S20 实验设计与混杂——「生物学重复 vs 技术重复」的正式判决，以及 S03 数据清洗在计数世界的重演。
+计时 18 与 22 分钟。提问：第 2 步筛基因为什么不能写 `se$mean_expr`？巡视重点：t() 方向、colData 行名、断言是否写全。安装受阻的同学用兜底脚本继续。
 :::
 
-# 小结
+## 验收标准与提示
 
-## 五点小结
-
-- BiocManager + version()：配套是制度不是习惯
-- SE 四槽：行列同步由容器负责
-- assay 行=特征列=样本；CSV 常需 t()
-- 子集一次，三槽联动；断言自我检查
-- 过滤在 SE 上做——容器纪律延续 M4 全程
+- `dim(se)` = 8 × 24；`se_t` = 8 × 12；`se_high` 选中 4 个基因：gene1、gene2、gene3、gene7
+- `se_th` = 4 × 12，三行断言运行后无报错
+- 提示：`rowData(se)$mean_expr > median(rowData(se)$mean_expr)`；行注释不写 `se$`
+- 微实践答案：`x <- se[1:3, ]` → `dim(x)` 3 × 20，rowData 3 行，colData 20 行
 
 ::: notes
-齐读 30 秒。预习卡：RBiocBook SE 章后半 + airway 数据集介绍，带一个预测——「SE 的子集会不会把注释丢掉」。
+先让学生自查再对答案。提问：`se_high` 的维度是 4×24 还是 4×12？——4×24，它还没筛样本；`se_th` 才是 4×12。提醒交付时脚本末尾以注释保留对象检查输出。
+:::
+
+## 五句话带走
+
+1. Bioconductor 半年一版，与 R 配套；装包用 `BiocManager::install()`，先看 `version()`
+2. SE 四槽：assays、rowData、colData、metadata，行列同步由容器负责
+3. assay 行=特征、列=样本；原始 CSV 常需 `t()` 再设行列名
+4. `se[i, j]` 一次切三处；用 `dim()` 与 `stopifnot(identical(...))` 查同步
+5. 取内容走访问函数；行注释写 `rowData(se)$`，`$` 只查 colData
+
+::: notes
+齐读 30 秒。提问：五句话里哪一句你现在还没把握？请一位同学说。课后任务：讲义 5 道自测题，下一讲前做完。
 :::
 
 ## 下一讲预告
 
-**第 20 讲 · 实验设计、混杂因素与数据标准化**
+**第 20 讲 · 实验设计、混杂因素与数据标准化**（60′ 讲授 + 30′ 实践）
 
-- 生物学重复 vs 技术重复的正式判决（S11 伏笔）
-- 混杂的识别与调整（S14 的组学版）
-- 计数矩阵的低表达过滤与基本质控
+- 生物学重复与技术重复的区分
+- 混杂因素的识别与调整
+- 计数矩阵的低表达过滤与质控
 
 ::: notes
-预告 30 秒。点一句：S20 起进入「组学工作流」——SE 容器里的每一步都为 S24 的差异表达铺路。
+预告 30 秒。提问：今天建好的 SE，到 S20 会遇到什么新问题？——组间差异里可能混着批次与测序深度；S20 处理设计、混杂与标准化，S24 再做差异表达。预习：读 S20 讲义的计算部分，带一个混杂例子来。
 :::
