@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 24 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 15（理解·熟悉工具）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-24-limma-voom.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：本讲把旧零件装成一台机器"}
+::: {.callout-note title="读前须知：本讲把旧零件装成一台机器"}
 这五个概念在前面各讲出现过，读之前先确认自己还记得它们：过滤与 CPM 标准化（S20）、设计矩阵与协变量（S12、S21）、经验贝叶斯方差收缩（S22）、计数模型的选择（S23）。本讲不再引入新的统计理论，只把它们按顺序接起来，跑出一份可以交给富集分析的基因清单。
 :::
 

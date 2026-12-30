@@ -27,7 +27,7 @@ suppressPackageStartupMessages(library(SummarizedExperiment))
 <span class="session-badge">第 19 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 12（理解·熟悉工具）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-19-bioconductor-summarizedexperiment.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd) ｜ [A1 附件通道](../assignments/index.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：开场 15 分钟与上机准备"}
+::: {.callout-note title="读前须知：开场 15 分钟与上机准备"}
 本讲是第 9 次正式上机。开场先进行 A1 抽签问答（5 人 × 3′，每人 2 个追问，依据 rubric「代码解释与答辩」维度记录）。上机需要 RStudio 里已经装好 SummarizedExperiment；如果自己的电脑装包受阻，先查 `guides/setup.qmd` 的镜像与预装说明，课上可先用教师提供的兜底脚本继续练习。
 :::
 

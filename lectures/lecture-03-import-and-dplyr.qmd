@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 03 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 2（掌握）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-03-import-and-dplyr.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：表里的五个词"}
+::: {.callout-note title="读前须知：表里的五个词"}
 本讲的表型表来自一项小样本临床观察，先把五个词认识一下：
 
 - **表型（phenotype）**：一个人身上可以测量的性状或指标，比如年龄、体重指数、血压。

@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 01 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 1（掌握）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-01-r-and-rstudio.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：没做过测序实验也能学"}
+::: {.callout-note title="读前须知：没做过测序实验也能学"}
 本课程的示例数据大多来自 RNA 测序（RNA-seq）。先认识四个词，后面会反复用到：
 
 - **基因表达（gene expression）**：一个基因被转录成 RNA 的量。用测序来量它时，得到的数字叫表达计数。

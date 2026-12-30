@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 29 讲</span> 模块 M5 · 机器学习与综合实践 ｜ 大纲条目 19（了解）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-29-ml-foundations.pptx) ｜ [模块导览](../modules/module-05-capstone.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：本讲的数据是模拟的"}
+::: {.callout-note title="读前须知：本讲的数据是模拟的"}
 本讲不读取 `data/` 下的 CSV，所有例子都用 `set.seed()` 固定的模拟数据。先认两个词：**特征（feature）**是每个样本上测到的变量，如基因表达量或临床指标；**标签（label）**是我们要预测的结局，例如病例还是对照；一张表里行是样本、列是特征，另有一列标签。
 :::
 

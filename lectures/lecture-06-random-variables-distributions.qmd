@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 06 讲</span> 模块 M2 · 从不确定性到证据 ｜ 大纲条目 4（理解）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-06-random-variables-distributions.pptx) ｜ [模块导览](../modules/module-02-inference.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：没有真实数据也能学"}
+::: {.callout-note title="读前须知：没有真实数据也能学"}
 本讲的例子来自可以复算的模拟与典型数字：24 人班级里的吸烟者人数、一段基因组窗口里落进的 reads 数、一群同龄人的身高。它们用来说明分布的形状与参数，并不代表任何真实调查的结果。所有代码都不依赖外部数据文件，每处随机抽样都写明了 `set.seed()`，你可以在自己的 RStudio 里逐行复现。
 :::
 

@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 18 讲</span> 模块 M3 · 建模与探索 ｜ 大纲条目 11（了解）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-18-clustering.pptx) ｜ [模块导览](../modules/module-03-modeling.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：本讲把聚类当作主角"}
+::: {.callout-note title="读前须知：本讲把聚类当作主角"}
 第 16 讲用 `data/expr_distance.csv` 算过标准化距离，并借 `hclust()` 的排序画过一张距离热图，沿对角线看到两个 10 样本的方块。当时聚类只出场了几行代码，用来给热图排序和事后核对 `subtype`。今天把它放到台前：一棵树是怎么长出来的，k-means 是怎么分堆的，分出来的簇能不能叫「亚型」。数据仍是 20 个样本、6 个基因、无缺失；`subtype` 列只在算完之后拿来核对，不进入任何计算。
 :::
 

@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 26 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 16（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-26-genomic-ranges.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：四个会用到的词"}
+::: {.callout-note title="读前须知：四个会用到的词"}
 本讲的案例来自染色质免疫共沉淀测序（ChIP-seq）与基因注释，先认识四个词：
 
 - **peak**：测序读段在基因组上富集的一段区域，用染色体、起点、宽度和链来表示。

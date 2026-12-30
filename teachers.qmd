@@ -52,4 +52,4 @@ cat(paste0('<div class="teacher-grid">', paste(vapply(teachers, card, character(
 - 王诗翔、刘雪飞照片：中南大学生命科学学院官网师资页（2026-12-30 获取）；教师肖像仅用于本课程网站展示，版权归原作者。
 - 王诗翔简介：[中南大学教师主页](https://faculty.csu.edu.cn/wangshixiang)；刘雪飞简介：[中南大学教师主页](https://faculty.csu.edu.cn/liuxuefei1)。
 - 张伟的职称取自学院官网生物医学信息学系名册；简介与照片取自其[教师主页](https://faculty.csu.edu.cn/zhangwei1234)。
-- 刘可夫无教师主页：职称取自学院官网名册，头像与研究方向取自 GitHub [@liukf10](https://github.com/liukf10)。
+- 刘可夫无教师主页：职称取自学院官网名册，头像与研究方向取自其 GitHub 账号 [liukf10](https://github.com/liukf10)。

@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 05 讲</span> 模块 M2 · 从不确定性到证据 ｜ 大纲条目 3（掌握）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-05-eda-robust-stats.pptx) ｜ [模块导览](../modules/module-02-inference.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：三个反复出现的词"}
+::: {.callout-note title="读前须知：三个反复出现的词"}
 - **偏态（skewness）**：分布左右不对称，一侧的尾巴比另一侧长。右偏指大数值一侧拖着长尾，少数大值把均值往右拉。
 - **离群值（outlier）**：远离其余观测的数值。它是一个统计描述，说明这个值与大家不太一样，并不等于错误。
 - **稳健统计（robust statistics）**：受少数极端值影响小的统计量，比如中位数、MAD 与 IQR。

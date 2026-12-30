@@ -27,7 +27,7 @@ source("R/fonts.R")
 <span class="session-badge">第 32 讲</span> 模块 M5 · 机器学习与综合实践 ｜ 大纲条目 20（综合）｜ **全实践课**（90′） ｜ [下载本讲 PPTX](../slides/lecture-32-presentations-review.pptx) ｜ [模块导览](../modules/module-05-capstone.qmd) ｜ [A2 终稿：期末周](../assignments/index.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：这一讲由你主讲"}
+::: {.callout-note title="读前须知：这一讲由你主讲"}
 - 90 分钟全部是实践，没有教师讲授；八个小组各 5′ 汇报加 2′ 问答，余下时间做互评、反思与收束。
 - 每个人都要上场汇报，也要听别人的汇报：手里拿同一张七维度评分标准（rubric），给抽签分到的他组写评语。
 - 三件当堂交付物：汇报材料、互评评分表、个人反思（1 页）。细节见下方「课堂实践」。

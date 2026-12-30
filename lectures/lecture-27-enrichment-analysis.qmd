@@ -26,7 +26,7 @@ source("R/fonts.R")
 <span class="session-badge">第 27 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 17（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-27-enrichment-analysis.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-::: {.callout-note #readprereq title="读前须知：三个词撑起本讲"}
+::: {.callout-note title="读前须知：三个词撑起本讲"}
 - **基因本体（Gene Ontology，GO）**：一个给基因功能贴标签的字典，分成生物学过程（biological process，BP）、分子功能（molecular function，MF）与细胞组分（cellular component，CC）三个分支。本讲用 BP，例如「循环系统过程」。
 - **通路（pathway）**：把一组协同完成某项功能的基因画成一条线或一张网络。KEGG 是常用的通路数据库，需要联网查询，本讲在边界里说明。
 - **基因编号**：S24 的表格用 Ensembl ID（如 `ENSG00000165995`），GO 注释常用 Entrez ID（一串数字）。两者之间要用注释包做转换。
