@@ -9,6 +9,7 @@
 | 文件 | 用于 | 说明 |
 |---|---|---|
 | `l01-vector-indexing.svg` | S01 概念二 | 6 元素向量的位置、负、逻辑索引与 NA 传播示意（原创） |
+| `l02-df-indexing.svg` | S02 概念一 | 数据框三种取法及其返回类型：`df["lib_size"]` 仍是数据框，`df[["lib_size"]]` 与 `df$lib_size` 是 integer 向量，逻辑行筛选返回数据框（原创） |
 
 ## 外部素材
 
