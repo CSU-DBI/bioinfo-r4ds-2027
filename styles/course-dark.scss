@@ -1,18 +1,38 @@
-/* 深色模式配套令牌（结构与 course.scss 对齐） */
+/* 深色模式配套令牌（结构与 course.scss 对齐）
+   深色主题以 [darkly, course.scss, course-dark.scss] 挂载：
+   course.scss 提供全部组件规则，本文件只覆盖令牌与深色对比度修正 */
 
 /*-- scss:defaults --*/
+
+/*-- scss:rules --*/
 
 .quarto-dark {
   --r4ds-ink: #ececea;
   --r4ds-paper: #1b1b19;
   --r4ds-grid: rgba(236, 236, 234, 0.08);
+  --r4ds-surface: #23211d;
+  --r4ds-shadow-rgb: 0, 0, 0;
   --bs-body-bg: #1b1b19;
 }
 
-/*-- scss:rules --*/
+.quarto-dark body { background-color: var(--r4ds-paper); }
 
 .quarto-dark h1,
 .quarto-dark h2,
 .quarto-dark h3 {
   color: var(--r4ds-ink);
 }
+
+/* 品牌红在深底上对比度不足：与白色调和提亮明度，色相仍来自 --r4ds-crimson 令牌
+   限定在正文与侧栏链接，避免误伤按钮/瓦片等自带颜色的组件 */
+.quarto-dark #quarto-document-content a:not(.btn):not(.tile):not(.team-tile):not(.nav-link),
+.quarto-dark #quarto-sidebar a {
+  color: color-mix(in srgb, var(--r4ds-crimson) 48%, #ffffff);
+}
+.quarto-dark #quarto-document-content a:not(.btn):not(.tile):not(.team-tile):not(.nav-link):hover,
+.quarto-dark #quarto-sidebar a:hover {
+  color: color-mix(in srgb, var(--r4ds-crimson) 32%, #ffffff);
+}
+
+/* body 获得 .quarto-dark 后，html 的底色同步（避免回弹滚动时露出纸白） */
+html:has(body.quarto-dark) { background-color: #1b1b19; }

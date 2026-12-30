@@ -1,31 +1,26 @@
 ---
 title: "R语言数据分析"
-subtitle: "R for Data Science · 280520Z10 · 中南大学生物医学信息系"
 description: "面向生物信息学专业的 R 数据分析课程：解构概念与原理，示例驱动，每堂课 30%–50% 动手实践（S32 除外），当堂完成并提交。"
+title-block-style: none
+toc: false
 lang: zh
 ---
 
-::: {.hero .lab-grid}
-
-**中南大学 · 生物医学信息系 · 课程编号 280520Z10 · 4.0 学分**
-
-# R语言数据分析
-
-**R for Data Science** — 用 32 次课、64 学时，带你从 RStudio 走到基因组学数据科学：解构概念与原理、真实生物医学示例驱动、每堂课 30%–50% 动手实践（S32 除外）、作业当堂完成。
-
-::: {.hero-chips}
-64 学时 · 32 讲 · 16 学时上机 · 2 次大作业
-:::
-
+<div class="hero lab-grid">
+<div class="hero-inner">
+<p class="hero-eyebrow">中南大学 · 生物医学信息系 · 课程编号 280520Z10 · 4.0 学分</p>
+<h1 class="hero-title">R语言数据分析</h1>
+<p class="hero-en">R for Data Science</p>
+<p class="hero-deck">32 次课、64 学时，从 RStudio 到基因组学数据科学：解构概念与原理、真实生物医学示例驱动、每堂课 30%–50% 动手实践（S32 除外）、作业当堂完成。</p>
+<p class="hero-chips"><span>64 学时</span><span>32 讲</span><span>16 学时上机</span><span>2 次大作业</span></p>
 <div class="hero-cta">
 <a class="btn btn-primary btn-lg" href="guides/setup.qmd">① 三步开始：先装环境（第 0 讲）</a>
 <a class="btn btn-outline-secondary btn-lg" href="schedule.qmd">② 看课程地图与本讲预习要点</a>
 <a class="btn btn-outline-secondary btn-lg" href="syllabus.qmd">③ 带问题来课堂</a>
 </div>
-
-还没装 R？先看[安装指南](guides/setup.qmd)；想先了解全貌，跳到[教学大纲](syllabus.qmd)。
-
-:::
+<p class="hero-footnote">还没装 R？先看<a href="guides/setup.qmd">安装指南</a>；想先了解全貌，跳到<a href="syllabus.qmd">教学大纲</a>。</p>
+</div>
+</div>
 
 ## 这门课怎么学
 
@@ -33,7 +28,7 @@ lang: zh
 
 ::: {}
 **解构概念与原理**
-每个核心概念都走「情境 → 直觉 → 定义 → 示例 → 边界」五步——讲清楚为什么，而不是讲完怎么点鼠标。
+每个核心概念都走「情境 → 直觉 → 定义 → 示例 → 边界」五步，先讲清楚为什么，再落到操作。
 :::
 
 ::: {}
@@ -43,12 +38,12 @@ lang: zh
 
 ::: {}
 **每堂课 30%–50% 动手**
-每讲 90 分钟里有 30–45 分钟是你自己在写代码、跑分析、出图——当堂完成并提交，不拖到课后（S32 汇报课除外，全堂是你们的主场）。
+每讲 90 分钟里有 30–45 分钟是你自己在写代码、跑分析、出图。当堂完成并提交，不拖到课后（S32 汇报课除外，全堂用于汇报、互评与答辩）。
 :::
 
 ::: {}
 **可重复报告贯穿全程**
-从第 2 讲起你就用 Quarto 写报告；期末你带走两份可写进简历的完整分析项目。
+从第 2 讲起你就用 Quarto 写报告；期末你会完成两份可放进作品集的完整分析项目。
 :::
 
 :::
@@ -68,14 +63,14 @@ lang: zh
 
 文本等价物：**讲授约 45–60 分钟**（开场、概念、小结），**实践 30–45 分钟**（微实践 + 当堂实践，占 30%–50%；S32 为 90 分钟全实践）。每次课的精确预算见[课程地图](schedule.qmd)。
 
-## 五段学习旅程
+## 五个学习模块
 
 <div class="tile-grid">
-<a class="tile m1" href="modules/module-01-foundations.qmd"><span class="tile__no">M1</span><div class="tile__title">数据科学工作流</div><div class="tile__meta">S01–S04｜大纲 1–2<br>R 与 RStudio、数据结构、Quarto、dplyr/tidyr/ggplot2</div></a>
-<a class="tile m2" href="modules/module-02-inference.qmd"><span class="tile__no">M2</span><div class="tile__title">从不确定性到证据</div><div class="tile__meta">S05–S11｜大纲 3–7<br>EDA、概率分布、推断与 t 检验、多重检验、功效与模拟</div></a>
-<a class="tile m3" href="modules/module-03-modeling.qmd"><span class="tile__no">M3</span><div class="tile__title">建模与探索</div><div class="tile__meta">S12–S18｜大纲 8–11<br>矩阵代数、线性模型与诊断、距离、PCA、聚类</div></a>
-<a class="tile m4" href="modules/module-04-genomics.qmd"><span class="tile__no">M4</span><div class="tile__title">基因组学数据科学</div><div class="tile__meta">S19–S28｜大纲 12–18<br>Bioconductor、批次、差异表达、GRanges、富集、生存分析</div></a>
-<a class="tile m5" href="modules/module-05-capstone.qmd"><span class="tile__no">M5</span><div class="tile__title">机器学习与综合实践</div><div class="tile__meta">S29–S32｜大纲 19–20<br>交叉验证、glmnet/随机森林、项目工作坊与汇报</div></a>
+<a class="tile m1" href="modules/module-01-foundations.qmd"><span class="tile__no">M1</span><span class="tile__title">数据科学工作流</span><span class="tile__meta">S01–S04｜大纲 1–2<br>R 与 RStudio、数据结构、Quarto、dplyr/tidyr/ggplot2</span></a>
+<a class="tile m2" href="modules/module-02-inference.qmd"><span class="tile__no">M2</span><span class="tile__title">从不确定性到证据</span><span class="tile__meta">S05–S11｜大纲 3–7<br>EDA、概率分布、推断与 t 检验、多重检验、功效与模拟</span></a>
+<a class="tile m3" href="modules/module-03-modeling.qmd"><span class="tile__no">M3</span><span class="tile__title">建模与探索</span><span class="tile__meta">S12–S18｜大纲 8–11<br>矩阵代数、线性模型与诊断、距离、PCA、聚类</span></a>
+<a class="tile m4" href="modules/module-04-genomics.qmd"><span class="tile__no">M4</span><span class="tile__title">基因组学数据科学</span><span class="tile__meta">S19–S28｜大纲 12–18<br>Bioconductor、批次、差异表达、GRanges、富集、生存分析</span></a>
+<a class="tile m5" href="modules/module-05-capstone.qmd"><span class="tile__no">M5</span><span class="tile__title">机器学习与综合实践</span><span class="tile__meta">S29–S32｜大纲 19–20<br>交叉验证、glmnet/随机森林、项目工作坊与汇报</span></a>
 </div>
 
 ## 32 讲一览
@@ -107,7 +102,7 @@ for (s in sched) {
     meta2 <- ''
   }
   cat(sprintf(
-    '<a class="tile %s" href="%s"><span class="tile__no">S%s</span><div class="tile__title">%s</div><div class="tile__meta">%s%s · 实践 %d′</div></a>\n',
+    '<a class="tile %s" href="%s"><span class="tile__no">S%s</span><span class="tile__title">%s</span><span class="tile__meta">%s%s · 实践 %d′</span></a>\n',
     unname(mods[as.character(s$module)]), href, n, s$title,
     meta2, unname(mod_name[as.character(s$module)]), s$time$practice
   ))
@@ -124,8 +119,8 @@ cat('</div>\n')
 ## 两次大作业
 
 <div class="tile-grid">
-<a class="tile m1" href="assignments/index.qmd"><span class="tile__no">期中</span><div class="tile__title">综合数据分析报告</div><div class="tile__meta">个人完成｜权重 10%<br>S13 公布 → S15 计划 → S18 截止（纸质报告 + 邮件附件），S19 课堂抽签问答<br>覆盖：数据清洗、EDA、推断、线性模型与诊断</div></a>
-<a class="tile m4" href="assignments/index.qmd"><span class="tile__no">期末</span><div class="tile__title">高通量项目或文献批判</div><div class="tile__meta">2–3 人小组｜权重 10%<br>S25 公布 → S29 计划 → S31 中期检查 → S32 汇报互评 → 期末周终稿<br>覆盖：Bioconductor、差异表达、富集、生存分析（机器学习为延伸）</div></a>
+<a class="tile m1" href="assignments/index.qmd"><span class="tile__no">期中</span><span class="tile__title">综合数据分析报告</span><span class="tile__meta">个人完成｜权重 10%<br>S13 公布 → S15 计划 → S18 截止（纸质报告 + 邮件附件），S19 课堂抽签问答<br>覆盖：数据清洗、EDA、推断、线性模型与诊断</span></a>
+<a class="tile m4" href="assignments/index.qmd"><span class="tile__no">期末</span><span class="tile__title">高通量项目或文献批判</span><span class="tile__meta">2–3 人小组｜权重 10%<br>S25 公布 → S29 计划 → S31 中期检查 → S32 汇报互评 → 期末周终稿<br>覆盖：Bioconductor、差异表达、富集、生存分析（机器学习为延伸）</span></a>
 </div>
 
 ::: {.callout-note appearance="simple"}

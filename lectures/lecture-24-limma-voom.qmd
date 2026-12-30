@@ -84,7 +84,7 @@ tt <- topTable(fit, coef = "dextrt", number = Inf)
 c(kept = sum(keep), significant = sum(tt$adj.P.Val < 0.05))
 ```
 
-**边界**。voom 吃**过滤后**计数（内部转 logCPM）；DESeq2 吃原始计数——输入错位是两工具混用的头号事故（S23 选型表的执行层）。
+**边界**。voom 吃**过滤后**计数（内部转 logCPM）；DESeq2 吃原始计数。输入错位是两工具混用时最常见的错误（S23 选型表的执行层）。
 
 ### 概念二 · 结果列逐列解读
 

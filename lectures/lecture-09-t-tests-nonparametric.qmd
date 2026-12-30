@@ -151,7 +151,7 @@ stripchart(sbp_drop ~ arm, data = trial, add = TRUE,
            method = "jitter", vertical = TRUE, pch = 16, cex = 0.7)
 ```
 
-图 `@fig-l09-trial-box` 里药物组那条被 16.4 拉长的尾部，就是概念二的活教材——画图（S04）、稳健判断（S05）、检验（本讲）在同一份数据上接力。
+图 `@fig-l09-trial-box` 里药物组那条被 16.4 拉长的尾部，正好对应概念二：画图（S04）、稳健判断（S05）、检验（本讲）在同一份数据上依次使用。
 
 # 课堂实践
 

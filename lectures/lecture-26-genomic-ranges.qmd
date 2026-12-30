@@ -26,9 +26,9 @@ source("R/fonts.R")
 <span class="session-badge">第 26 讲</span> 模块 M4 · 基因组学数据科学 ｜ 大纲条目 16（理解·熟悉工具）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-26-genomic-ranges.pptx) ｜ [模块导览](../modules/module-04-genomics.qmd)
 :::
 
-差异表达回答「哪些基因变了」；ChIP/ATAC/变异分析要回答「**信号落在基因组的哪里**」——坐标与区间是另一套语言。`GRanges` 是它的标准词汇：染色体 + 起止 + 链 + 注释，向量化地做「重叠、取 promoter、按注释打标签」。
+差异表达回答「哪些基因变了」；ChIP/ATAC/变异分析要回答「**信号落在基因组的哪里**」。这需要用坐标与区间来表示，`GRanges` 是处理它们的标准数据结构：染色体 + 起止 + 链 + 注释，向量化地做「重叠、取 promoter、按注释打标签」。
 
-本讲自带一个轻量教学案例（`chip_peaks.csv` + `gene_model.csv`，合成坐标）：10 个 peak、12 个基因模型，包括 `chrM`、星号链、远端 peak（距最近基因 >3 kb）等真实世界会遇到的边角。生产场景把基因模型换成 TxDb 注释包（S27 的 org.Hs.eg.db 同族），**语言不变、字典换大**。
+本讲自带一个轻量教学案例（`chip_peaks.csv` + `gene_model.csv`，合成坐标）：10 个 peak、12 个基因模型，包括 `chrM`、星号链、远端 peak（距最近基因 >3 kb）等真实世界会遇到的边角。生产场景把基因模型换成 TxDb 注释包（S27 的 org.Hs.eg.db 同族），**用法不变，注释范围更大**。
 
 # 学习目标
 
@@ -211,7 +211,7 @@ legend("topright", bty = "n", fill = c("#1f6f6b", "#b7791f"),
 - seqinfo/seqlevels/genome 是「户口本」；版本配对不可妥协。
 - 五件套：promoters/findOverlaps/countOverlaps/subsetByOverlaps/distanceToNearest。
 - promoters 沿基因链；* 链用 ignore.strand 显式决定。
-- 教学用轻量基因模型，生产换 TxDb/org.Hs（语言不变、字典换大）。
+- 教学用轻量基因模型，生产换 TxDb/org.Hs（用法不变，注释范围更大）。
 
 # 自测
 

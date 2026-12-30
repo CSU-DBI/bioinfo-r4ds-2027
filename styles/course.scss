@@ -1,5 +1,6 @@
 /* 课程设计系统 —— 「实验记录本 × 数据图谱」
-   设计令牌与 Bootstrap 变量覆盖；细节样式见 components.css */
+   设计令牌与 Bootstrap 变量覆盖；细节样式见 components.css
+   深色主题以 [darkly, course.scss, course-dark.scss] 挂载，本文件的规则在明暗两套主题中共享 */
 
 /*-- scss:defaults --*/
 
@@ -11,10 +12,17 @@
   --r4ds-teal: #1f6f6b;       /* 青绿（实践/行动） */
   --r4ds-grid: rgba(30, 30, 28, 0.06); /* 记录本格线 */
 
+  /* 中性材质令牌（非品牌色）：卡片表面与阴影基色，深色模式只替换这两项 */
+  --r4ds-surface: #ffffff;
+  --r4ds-shadow-rgb: 30, 30, 28;
+
   --bs-body-bg: var(--r4ds-paper);
 }
 
 /*-- scss:rules --*/
+
+/* 页面底色：Bootstrap 的 :root 会覆盖 --bs-body-bg，这里显式声明确保纸色生效 */
+html, body { background-color: var(--r4ds-paper); }
 
 /* -- 排版 -- */
 h1, h2, h3, .navbar-brand {
@@ -26,32 +34,56 @@ a { color: var(--r4ds-crimson); }
 a:hover { color: color-mix(in srgb, var(--r4ds-crimson) 80%, black); }
 
 /* -- 组件基元 -- */
+
+/* 讲次信息条：从一根细线升级为可扫读的浅色条，左侧琥珀色条标记「元信息」 */
 .session-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  border-bottom: 1px solid var(--r4ds-grid);
-  padding-bottom: 0.5rem;
-  margin-bottom: 1rem;
+  border: 1px solid var(--r4ds-grid);
+  border-left: 3px solid var(--r4ds-amber);
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--r4ds-amber) 5%, var(--r4ds-paper));
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 1.5rem;
   font-size: 0.875rem;
+  line-height: 1.6;
+}
+.session-meta > p {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.55rem;
+  align-items: center;
 }
 
 .session-badge {
   display: inline-block;
   background: var(--r4ds-crimson);
   color: #fff;
-  border-radius: 0.25rem;
-  padding: 0.1rem 0.5rem;
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.55rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
+/* 90 分钟时间条：统一内边距与字号，让每段标签在条内垂直居中 */
 .time-budget {
   display: flex;
   border: 1px solid var(--r4ds-grid);
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   overflow: hidden;
-  margin: 0.75rem 0;
+  margin: 0.9rem 0;
+  font-size: 0.85rem;
+  box-shadow: 0 1px 2px rgba(var(--r4ds-shadow-rgb), 0.04);
+}
+.time-budget > div {
+  padding: 0.55rem 0.5rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .time-budget__lecture {
   background: color-mix(in srgb, var(--r4ds-ink) 8%, var(--r4ds-paper));
@@ -60,13 +92,15 @@ a:hover { color: color-mix(in srgb, var(--r4ds-crimson) 80%, black); }
   background: color-mix(in srgb, var(--r4ds-teal) 16%, var(--r4ds-paper));
 }
 
+/* 课堂实践框：与卡片体系同圆角、同阴影语言，左侧色条强调「要做的事」 */
 .practice-box {
-  border: 1px solid color-mix(in srgb, var(--r4ds-teal) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--r4ds-teal) 35%, transparent);
   border-left: 4px solid var(--r4ds-teal);
-  border-radius: 0.375rem;
-  padding: 1rem 1.25rem;
-  margin: 1.25rem 0;
+  border-radius: 0.65rem;
+  padding: 1.1rem 1.3rem;
+  margin: 1.5rem 0;
   background: color-mix(in srgb, var(--r4ds-teal) 4%, var(--r4ds-paper));
+  box-shadow: 0 1px 3px rgba(var(--r4ds-shadow-rgb), 0.05);
 }
 
 .concept-anchor {
@@ -74,4 +108,5 @@ a:hover { color: color-mix(in srgb, var(--r4ds-crimson) 80%, black); }
   letter-spacing: 0.08em;
   color: var(--r4ds-amber);
   text-transform: uppercase;
+  font-weight: 600;
 }

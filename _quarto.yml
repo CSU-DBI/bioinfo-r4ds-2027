@@ -81,6 +81,9 @@ website:
       - icon: github
         href: https://github.com/CSU-DBI/bioinfo-r4ds-2027
         aria-label: GitHub 仓库
+  page-footer:
+    left: "© 2027 中南大学 · 生物医学信息系 · 《R语言数据分析》"
+    right: "内容 CC BY-NC-SA 4.0 · 代码 MIT"
   sidebar:
     - id: lectures-nav
       title: "讲义目录"
