@@ -133,3 +133,14 @@ website:
             - lectures/lecture-30-ml-validation-omics.qmd
             - lectures/lecture-31-capstone-workshop.qmd
             - lectures/lecture-32-presentations-review.qmd
+format:
+  html:
+    theme:
+      light: [cosmo, styles/course.scss]
+      dark: [darkly, styles/course.scss, styles/course-dark.scss]
+    css: styles/components.css
+    toc: true
+    toc-location: right
+    code-copy: true
+    fig-width: 7.5
+    fig-height: 5

@@ -59,19 +59,20 @@ def build_sidebar() -> str:
 def main() -> int:
     check = "--check" in sys.argv
     text = QUARTO.read_text()
-    m = re.search(r"^  sidebar:\n(?:.*\n)*", text, re.M)
+    # sidebar 段的替换范围止于下一个顶层键（如 format:）——不能吞掉文件尾的其他配置
+    m = re.search(r"^  sidebar:\n(?:^(?!  \w|\S).*\n)*", text, re.M)
     if not m:
         print("gen_nav: sidebar section not found", file=sys.stderr)
         return 1
     generated = build_sidebar()
-    current = text[m.start():]
+    current = text[m.start():m.end()]
     if check:
         if current == generated:
             print("gen_nav: OK (sidebar in sync with schedule.yml)")
             return 0
         print("gen_nav: MISMATCH — run `make nav` to regenerate", file=sys.stderr)
         return 1
-    QUARTO.write_text(text[: m.start()] + generated)
+    QUARTO.write_text(text[: m.start()] + generated + text[m.end():])
     print("gen_nav: sidebar regenerated from schedule.yml")
     return 0
 
