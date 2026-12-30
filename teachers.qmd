@@ -22,13 +22,11 @@ card <- function(t) {
     paste0('<div class="teacher-photo teacher-photo--placeholder"><span>',
            substr(t$name, 1, 1), '</span></div>')
   }
-  link <- if (!is.null(t$homepage)) {
-    paste0('<a href="', t$homepage, '" target="_blank" rel="noopener">教师主页 ↗</a>')
-  } else if (!is.null(t$lab)) {
-    paste0('<a href="', t$lab, '" target="_blank" rel="noopener">课题组 ↗</a>')
-  } else {
-    '<span class="teacher-link--none">主页待开通</span>'
-  }
+  links <- c()
+  if (!is.null(t$homepage)) links <- c(links, sprintf('<a href="%s" target="_blank" rel="noopener">教师主页 ↗</a>', t$homepage))
+  if (!is.null(t$github)) links <- c(links, sprintf('<a href="%s" target="_blank" rel="noopener">GitHub ↗</a>', t$github))
+  if (!is.null(t$lab)) links <- c(links, sprintf('<a href="%s" target="_blank" rel="noopener">课题组 ↗</a>', t$lab))
+  link <- if (length(links)) paste(links, collapse = " · ") else '<span class="teacher-link--none">主页待开通</span>' 
   research <- if (!is.null(t$research)) t$research else "（待核实）"
   badge <- if (isTRUE(t$verify)) '<span class="teacher-badge">信息待核实</span>' else ""
   sprintf(

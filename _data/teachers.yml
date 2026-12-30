@@ -9,7 +9,8 @@
 # 来源记录（2026-12-30 获取）：
 #   王诗翔 https://faculty.csu.edu.cn/wangshixiang （简介）；照片：生命科学学院官网师资页
 #   刘雪飞 https://faculty.csu.edu.cn/liuxuefei1 （简介+照片均取自生科院官网师资页）
-#   张伟 / 刘可夫：生命科学学院官网「生物医学信息学系」名册（职称），主页/照片待核实
+#   张伟 https://faculty.csu.edu.cn/zhangwei1234 （简介/照片；负责人 2026-12-30 提供链接）
+#   刘可夫 无教师主页；GitHub @liukf10（头像与 bio），正式照片待核实
 
 teachers:
   - id: wang-shixiang
@@ -30,6 +31,7 @@ teachers:
     dept: 生物医学信息学系
     photo: assets/img/teachers/liu-xuefei.png
     homepage: https://faculty.csu.edu.cn/liuxuefei1
+    github: https://github.com/liuxuefei99
     lab: null
     research: 肿瘤转移微环境的单细胞与空间转录组解析；循环肿瘤细胞（CTC）分离富集与免疫治疗响应预测
     duties: 主讲教师
@@ -38,24 +40,26 @@ teachers:
 
   - id: zhang-wei
     name: 张伟
-    title: 讲师
+    title: 讲师，工学博士
     dept: 生物医学信息学系
-    photo: null
-    homepage: null
+    photo: assets/img/teachers/zhang-wei.png
+    homepage: https://faculty.csu.edu.cn/zhangwei1234
+    github: https://github.com/zhangwei2015
     lab: null
-    research: null
+    research: 计算免疫学与免疫相关疾病的生物信息学研究（2024 年入职，湖南省芙蓉计划高层次人才青年项目入选者）
     duties: 主讲教师
     email: null
-    verify: true          # 主页/照片/研究方向待核实（注意：faculty.csu.edu.cn/zhangwei1 为电子信息学院同名教师，勿混用）
+    verify: false          # 来源：教师主页 zhangwei1234（2026-12-30）；注意 faculty.csu.edu.cn/zhangwei1 为电子信息学院同名教师，勿混用
 
   - id: liu-kefu
     name: 刘可夫
     title: 讲师
     dept: 生物医学信息学系
-    photo: null
+    photo: assets/img/teachers/liu-kefu.png
     homepage: null
+    github: https://github.com/liukf10
     lab: null
-    research: null
+    research: 生物信息学与神经科学
     duties: 主讲教师
     email: null
-    verify: true          # 主页/照片/研究方向待核实
+    verify: true          # 教师主页未开通；GitHub 资料补充（头像/bio，2026-12-30）——正式照片与完整履历待核实
