@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <title>中心极限定理：右偏总体反复抽样后样本均值近似正态</title>
+  <desc>左栏是右偏的总体分布；中栏表示每次抽 n 个观测并计算样本均值，重复 5000 次；右栏显示样本均值的分布近似钟形，宽度为标准误 σ/√n。下方给出 x̄ 近似 N(μ, σ²/n)、SE = σ/√n，以及独立、方差有限、n 相对偏度足够大三个条件。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#22272b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+
+  <text x="40" y="50" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="24" font-weight="700" fill="#22272b">中心极限定理：总体右偏，样本均值的分布仍趋近正态</text>
+  <text x="40" y="82" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b">单个观测的分布和统计量的分布是两回事；后者由样本量 n 与标准误决定</text>
+
+  <rect x="40" y="110" width="250" height="270" rx="12" fill="#ffffff" stroke="#22272b" stroke-width="2"/>
+  <text x="60" y="144" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">总体：右偏分布</text>
+  <path d="M60 320 L60 315 C72 315 74 180 102 180 C132 180 140 245 180 282 C210 308 240 315 270 317 L270 320 Z" fill="#b7791f" fill-opacity="0.35" stroke="#b7791f" stroke-width="2.5"/>
+  <line x1="128" y1="200" x2="128" y2="320" stroke="#8a1c2b" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="134" y="212" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#8a1c2b">μ</text>
+  <text x="165" y="346" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">多数值小，少数值大，右尾长</text>
+  <text x="165" y="368" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">单次观测的分布</text>
+
+  <line x1="292" y1="245" x2="372" y2="245" stroke="#22272b" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="332" y="225" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">每次抽 n 个</text>
+  <text x="332" y="270" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">算一个 x̄</text>
+
+  <rect x="380" y="110" width="200" height="270" rx="12" fill="#ffffff" stroke="#22272b" stroke-width="2"/>
+  <text x="398" y="144" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">重复很多次</text>
+  <circle cx="404" cy="180" r="4" fill="#1f6f6b"/>
+  <circle cx="418" cy="180" r="4" fill="#1f6f6b"/>
+  <circle cx="432" cy="180" r="4" fill="#1f6f6b"/>
+  <text x="448" y="185" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">样本 1 → x̄₁</text>
+  <circle cx="404" cy="213" r="4" fill="#1f6f6b"/>
+  <circle cx="418" cy="213" r="4" fill="#1f6f6b"/>
+  <circle cx="432" cy="213" r="4" fill="#1f6f6b"/>
+  <text x="448" y="218" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">样本 2 → x̄₂</text>
+  <circle cx="404" cy="246" r="4" fill="#1f6f6b"/>
+  <circle cx="418" cy="246" r="4" fill="#1f6f6b"/>
+  <circle cx="432" cy="246" r="4" fill="#1f6f6b"/>
+  <text x="448" y="251" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">样本 3 → x̄₃</text>
+  <text x="398" y="292" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">…… 重复 5000 次</text>
+  <text x="398" y="340" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">把 5000 个 x̄ 排成一列</text>
+  <text x="398" y="366" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">x̄₁, x̄₂, …, x̄₅₀₀₀</text>
+
+  <line x1="582" y1="245" x2="638" y2="245" stroke="#22272b" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="610" y="230" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">画出来</text>
+
+  <rect x="640" y="110" width="280" height="270" rx="12" fill="#ffffff" stroke="#22272b" stroke-width="2"/>
+  <text x="660" y="144" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#22272b">样本均值的分布：钟形</text>
+  <path d="M660 320 C700 320 714 170 780 170 C846 170 860 320 900 320 Z" fill="#1f6f6b" fill-opacity="0.22" stroke="#1f6f6b" stroke-width="2.5"/>
+  <line x1="780" y1="166" x2="780" y2="320" stroke="#8a1c2b" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <line x1="744" y1="292" x2="816" y2="292" stroke="#8a1c2b" stroke-width="1.8" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="780" y="283" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">σ/√n</text>
+  <text x="780" y="343" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">μ</text>
+  <text x="780" y="367" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">n 越大，越窄越高</text>
+
+  <rect x="40" y="400" width="880" height="135" rx="12" fill="#ffffff" stroke="#22272b" stroke-width="2"/>
+  <text x="60" y="432" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">记住这两行，以及它们成立的条件</text>
+  <text x="60" y="464" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="17" fill="#22272b">x̄ ≈ N(μ, σ²/n)      SE = σ/√n</text>
+  <text x="60" y="494" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b">n 扩大 4 倍，标准误减半：1.50 → 0.75 → 0.375（σ = 3）</text>
+  <text x="60" y="522" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b">条件：① 观测相互独立　② 方差有限　③ n 相对偏度足够大</text>
+</svg>
