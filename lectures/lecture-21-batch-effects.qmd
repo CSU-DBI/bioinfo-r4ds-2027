@@ -69,6 +69,7 @@ source("R/fonts.R")
 
 ```{r}
 #| label: identify-batch
+#| fig-alt: "PC1 得分按批次分组的箱线图：两个批次的 PC1 分布上下分层不重叠，说明批次是 PC1 的主要驱动——批次效应的识别证据"
 d <- read.csv("data/rnaseq_pca_qc.csv")
 Ms <- scale(as.matrix(d[, 4:11]))
 pc <- prcomp(Ms)
