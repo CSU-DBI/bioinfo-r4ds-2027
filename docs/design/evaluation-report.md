@@ -502,6 +502,15 @@
 | 站点冒烟测试（本地 HTTP） | syllabus.html 空壳（100 B） | include 目标 draft:true 抑制内容——已去除；validate_build 新增空壳页检查（<500 B 即报错） |
 
 抽样评审的教训记录：评审代理跑得快但验证值要本地复算后才入文（S21 代理给的 PC1 方差 1.86 实为未对齐尺度，改用关联 p 值）；冻结输出是「事实」不等于「事实正确」——改代码必须重渲染并抽查渲染产物中的数值。
+### 负责人指令轮：教师页 / 运维分离 / PPTX 模板 / UI 美化（2026-12-30）
+
+| 指令 | 落地 |
+|---|---|
+| 教师页 | `_data/teachers.yml` 数据驱动 + `teachers.qmd` 卡片页；四人信息实际查询核实（CSU 教师主页 + 生科院系名册 + 负责人提供的链接/GitHub）；照片三张来自官方页、刘可夫用 GitHub 头像；陷阱记录：faculty.csu.edu.cn/zhangwei1 为电子信息学院同名教师；首页头像瓦片汇总 |
+| 运维分离 | `ops.qmd` 运维手册（数据派生/构建/QA/部署/维护清单/已知坑）；schedule 页的机制表述改为学生语言；导航加「运维手册（教师）」 |
+| PPTX 模板 | `build_reference_pptx.py`：校徽注入母版（WangLabCSU/courses/logo）、Arial+雅黑正文、Consolas 代码（otherStyle 机制）、中南红顶带；postrender 修复 pandoc 丢图片关系问题；32 份课件全部重建并过 QA |
+| UI 美化 | subagent 执行中（对照 WangLabCSU/courses 设计手法，统一卡片体系/hero/讲义排版/深色模式） |
+| AI 感清除 | subagent 执行中（评审标记的口号/破折号密集段落定点改写） |
 ### 全内容多角色评审（2026-12-29，终极轮）
 
 | 角色 | 范围 | 发现与处置 |
