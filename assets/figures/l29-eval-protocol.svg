@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l29-title l29-desc">
+<title id="l29-title">机器学习评估协议：先划分，再折内预处理，测试集只碰一次</title>
+<desc id="l29-desc">三集划分（训练集 180、验证集 60、测试集 60）；左侧为干净流程：每折内用训练折的均值与 SD 标准化、只用训练折标签选 top 10 特征、训练折拟合、折外预测；右侧为泄漏流程：全数据标准化、全数据选 top 10 特征后做 5 折交叉验证。纯噪声数据上干净版准确率 0.523，泄漏版 0.720；测试集在所有决定定下后打开，准确率 0.667，5 折交叉验证估计 0.710（折间 SD 0.040）。</desc>
+<rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+<text x="32" y="38" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="24" font-weight="700" fill="#22272b" text-anchor="start">机器学习评估协议：先划分，再折内预处理，测试集只碰一次</text>
+<text x="32" y="64" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="400" fill="#22272b" text-anchor="start">模拟队列 n = 300｜2 个信号特征 + 18 个噪声特征｜分层 60/20/20</text>
+<rect x="32" y="86" width="280" height="94" rx="10" fill="#ffffff" stroke="#1f6f6b" stroke-width="2"/>
+<text x="48" y="114" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#1f6f6b" text-anchor="start">训练集 180（60%）</text>
+<text x="48" y="140" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">90 病例 + 90 对照</text>
+<text x="48" y="162" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">用来拟合参数</text>
+<rect x="332" y="86" width="280" height="94" rx="10" fill="#ffffff" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="348" y="114" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#b7791f" text-anchor="start">验证集 60（20%）</text>
+<text x="348" y="140" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">30 病例 + 30 对照</text>
+<text x="348" y="162" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">用来选模型、定阈值</text>
+<rect x="632" y="86" width="280" height="94" rx="10" fill="#ffffff" stroke="#8a1c2b" stroke-width="2"/>
+<text x="648" y="114" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="20" font-weight="700" fill="#8a1c2b" text-anchor="start">测试集 60（20%）</text>
+<text x="648" y="140" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">30 病例 + 30 对照</text>
+<text x="648" y="162" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">终审：只打开一次</text>
+<rect x="32" y="194" width="440" height="258" rx="12" fill="#ffffff" stroke="#1f6f6b" stroke-width="2"/>
+<text x="48" y="222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#1f6f6b" text-anchor="start">干净流程：每一步只看训练折</text>
+<line x1="58" y1="258" x2="58" y2="402" stroke="#1f6f6b" stroke-width="2"/>
+<circle cx="58" cy="258" r="11" fill="#1f6f6b"/>
+<text x="58" y="263" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="80" y="263" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">用训练折的均值/SD 标准化，套到验证折</text>
+<circle cx="58" cy="294" r="11" fill="#1f6f6b"/>
+<text x="58" y="299" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="80" y="299" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">只用训练折标签选 |r| 最大的 10 个特征</text>
+<circle cx="58" cy="330" r="11" fill="#1f6f6b"/>
+<text x="58" y="335" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="80" y="335" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">训练折拟合 glm，预测验证折</text>
+<circle cx="58" cy="366" r="11" fill="#1f6f6b"/>
+<text x="58" y="371" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="80" y="371" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">循环 5 折，汇总折外预测</text>
+<circle cx="58" cy="402" r="11" fill="#1f6f6b"/>
+<text x="58" y="407" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="80" y="407" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">报告 5 折均值 ± SD</text>
+<text x="48" y="438" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#1f6f6b" text-anchor="start">纯噪声对照：干净版 0.523</text>
+<rect x="488" y="194" width="424" height="258" rx="12" fill="#ffffff" stroke="#8a1c2b" stroke-width="2"/>
+<text x="504" y="222" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#8a1c2b" text-anchor="start">泄漏流程：选特征时偷看了验证折</text>
+<line x1="514" y1="258" x2="514" y2="366" stroke="#8a1c2b" stroke-width="2"/>
+<rect x="503" y="247" width="22" height="22" rx="3" fill="#8a1c2b"/>
+<text x="514" y="263" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="534" y="263" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">全数据 300 个样本一起标准化</text>
+<rect x="503" y="283" width="22" height="22" rx="3" fill="#8a1c2b"/>
+<text x="514" y="299" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="534" y="299" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">全数据标签选 |r| 最大的 10 个特征</text>
+<rect x="503" y="319" width="22" height="22" rx="3" fill="#8a1c2b"/>
+<text x="514" y="335" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="534" y="335" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">在这 10 个特征上做 5 折 CV</text>
+<rect x="503" y="355" width="22" height="22" rx="3" fill="#8a1c2b"/>
+<text x="514" y="371" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="534" y="371" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">读出 0.720 的「准确率」</text>
+<text x="504" y="404" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#8a1c2b" text-anchor="start">验证折的标签参与了选特征 → 评估虚高</text>
+<text x="504" y="438" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#8a1c2b" text-anchor="start">纯噪声对照：泄漏版 0.720</text>
+<rect x="32" y="464" width="896" height="54" rx="10" fill="#22272b"/>
+<text x="48" y="486" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="600" fill="#ffffff" text-anchor="start">测试集只碰一次：决定定下后打开 → 准确率 0.667｜5 折 CV 0.710 ± 0.040（折间 SD）</text>
+<text x="48" y="508" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#ffffff" text-anchor="start">泄漏四型：预处理泄漏 · 特征选择泄漏 · 测试集信息进训练 · 标签泄漏</text>
+<text x="32" y="540" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">数据：set.seed(29) 三集划分与 5 折 CV；set.seed(31) 纯噪声对照；数字均为本讲代码实测。</text>
+</svg>
