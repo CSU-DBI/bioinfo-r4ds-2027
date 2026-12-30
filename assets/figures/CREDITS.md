@@ -12,6 +12,7 @@
 | `l02-df-indexing.svg` | S02 概念一 | 数据框三种取法及其返回类型：`df["lib_size"]` 仍是数据框，`df[["lib_size"]]` 与 `df$lib_size` 是 integer 向量，逻辑行筛选返回数据框（原创） |
 | `l03-clean-pipeline.svg` | S03 概念二/概念五 | 24 人表型表的四步清洗管道（读入检查 → 规整标记 → 分组汇总 → 保存快照）与三条缺失策略（删除、插补、视为信息）的代价对比（原创） |
 | `l04-grammar-of-graphics.svg` | S04 概念二 | ggplot2 图形语法五层（data、mapping、geom、scale、facet）与 BMI 分组直方图真实计数的对应示意（原创） |
+| `l05-robust-shift.svg` | S05 概念二 | 一个 96.7 对四个统计量的影响：均值 5.40→14.53、SD 0.43→28.87 被拉动，中位数 5.20→5.25、MAD 0.15→0.37 几乎不动（原创） |
 
 ## 外部素材
 
