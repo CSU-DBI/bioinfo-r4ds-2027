@@ -10,6 +10,7 @@
 |---|---|---|
 | `l01-vector-indexing.svg` | S01 概念二 | 6 元素向量的位置、负、逻辑索引与 NA 传播示意（原创） |
 | `l02-df-indexing.svg` | S02 概念一 | 数据框三种取法及其返回类型：`df["lib_size"]` 仍是数据框，`df[["lib_size"]]` 与 `df$lib_size` 是 integer 向量，逻辑行筛选返回数据框（原创） |
+| `l03-clean-pipeline.svg` | S03 概念二/概念五 | 24 人表型表的四步清洗管道（读入检查 → 规整标记 → 分组汇总 → 保存快照）与三条缺失策略（删除、插补、视为信息）的代价对比（原创） |
 | `l04-grammar-of-graphics.svg` | S04 概念二 | ggplot2 图形语法五层（data、mapping、geom、scale、facet）与 BMI 分组直方图真实计数的对应示意（原创） |
 
 ## 外部素材

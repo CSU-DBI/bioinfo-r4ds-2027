@@ -4,164 +4,304 @@ subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 3
 ---
 
+## 今天要带走的三件事
+
+- 给定含缺失与异常的表型表，用 dplyr 五类操作完成清洗与汇总
+- 说清 `NA` 在比较、过滤、汇总中的传播，为三种缺失策略说出代价
+- 把清洗写成一条 `|>` 管道，并保存 `data/pheno_clean.csv` 快照
+
+::: notes
+开场 1 分钟，念完三条就够。提问：这三条里哪一条你现在最没把握？记住它，下课前再回头看。第 2 讲 Quarto 报告没交的同学，课后来找助教。
+:::
+
 # 开场
 
-## S02 回评与一张脏表
-
-- S02 高频问题：手抄数字进正文、函数 NA 语义没写清
-- 本周问题：24 人表型表——缺失、BMI = 96.7、「current 」与「current」并存
-- 目标：洗成整洁数据 + 回答「两组基线是否相当」的前置问题
-
 ::: notes
-投屏展示脏表原样（特别是 96.7 与尾随空格），让脏数据的冲击先到位。强调：今天写的清洗脚本 S05/S13 直接复用——清洗一次受益三讲。
+停一拍，从一张真实形状的表切入，先不要讲概念。
 :::
 
-# 概念一 · readr 与 dplyr 动词
+## 24 行，7 列，四处伤口
 
-## 情境与直觉
+- `data/pheno_raw.csv`：24 人，control 12 · treatment 12
+- HbA1c 缺 3｜Age 缺 1｜Smoking 缺 2｜BMI = 96.7
+- 处理组 BMI 均值：30.9 → 标掉 96.7 后 24.9
+- 今天交付：`practice-l03.R` + `data/pheno_clean.csv`
 
-- readr：读数据时**解析并声明每列类型**（col spec）
-- dplyr 六板斧 = 单功能刀具；`|>` 把它们串成流水线
+::: notes
+先问全班「直接算处理组 BMI 均值会得到什么」，再给出 30.9 与 24.9 的对比。提问：一个格子就把结论翻了过来，这说明清洗在哪一步最要紧？强调今天写出的脚本第 04、05 讲直接复用。
+:::
+
+# 概念 1 · readr 导入
+
+::: notes
+第一块：读入是解析，不只是复制。
+:::
+
+## 读进来不等于读对了
+
+- `read.csv()`：留 4 个 `"current "`、2 个 `""`
+- `read_csv()`：4 个 `"current"`、2 个 `NA`
+- col spec：`chr 3`｜`dbl 4`｜24 × 7
+- 默认规则：`trim_ws = TRUE`；`na = c("", "NA")`
+- tibble：打印列类型，不设行名
+
+::: notes
+先让学生猜同一张表用两种读法结果会不会一样，再揭晓。提问：`read.csv()` 读出来的空 Smoking 是 NA 吗？——是空字符串 `""`。易错点：以为 csv 里的空就是缺失。
+:::
+
+## 示例：同一张表，两种读法
 
 ```r
-pheno |> filter(...) |> mutate(...)
+library(readr)
+pheno_raw <- read_csv("data/pheno_raw.csv")
+
+table(pheno_raw$Smoking, useNA = "always")
+# current 4  former 3  never 15  <NA> 2
+
+base_tbl <- read.csv("data/pheno_raw.csv")
+sum(nchar(base_tbl$Smoking) == 8, na.rm = TRUE)  # 4
+sum(base_tbl$Smoking == "")                       # 2
 ```
 
 ::: notes
-现场 read_csv 展示 col spec 打印，指出哪列被猜成了什么。管道读法练一句：把 select-filter 管道用中文语序念出来。
+先让学生预测 `table()` 会不会出现 NA，提醒 `useNA = "always"` 的作用。提问：`nchar()` 等于 8 的 4 个值是哪一个？多出的字符在哪里？易错点：不写 `useNA` 就看不到那 2 个 NA。
 :::
 
-## 定义：六个动词与管道规则
+## 当堂检测：它读成了什么？
 
-- select 挑列｜filter 挑行｜mutate 改列｜arrange 排序
-- group_by + summarise 分组汇总｜*_join 拼表
-- 原生管道 `|>`：上一步结果 → 下一步**第一个参数**
+**Q1** `read_csv()` 读入 `"current "` 后，`nchar()` 是几？
+
+**Q2** `read.csv()` 读空单元格得到什么？是 `NA` 吗？
+
+**Q3** 想让 999 记作缺失，该改哪个参数？
 
 ::: notes
-强调统一 `|>` 的原因（原生、语义明确）。六板斧不要求一次记住，今天用四个，joins 在概念三、长宽转换在 S04。
+答案：Q1 是 7，`trim_ws` 默认 TRUE，空格被剪掉；Q2 是 `""` 空字符串，不是 NA；Q3 `na = c("", "NA", "999")`。让全班举手投票再逐题揭晓，Q2 最常答错。追问：要查谁多打了空格，怎么读才看得见？——`trim_ws = FALSE`。
 :::
 
-## 示例与边界
+# 概念 2 · 六板斧与原生管道
+
+::: notes
+第二块：六个动词各管一件事，用管道串成流水线。
+:::
+
+## 六个动词，一条流水线
+
+- select 挑列｜filter 挑行｜mutate 加/改列｜arrange 排序
+- group_by + summarise 分组汇总｜`*_join` 拼表
+- `x |> f(y)` 就是 `f(x, y)`：上一步结果进第一个参数
+- `filter(a, b)` 是「且」；`arrange(desc(x))` 降序
+
+::: notes
+让学生用中文念一遍 `select |> filter |> arrange` 的语序。提问：为什么每个 dplyr 动词都把数据框放在第一个参数？——为了能被管道接上。强调本课程统一 `|>`，不用 `%>%`。
+:::
+
+## 示例：一个动词一步
 
 ```r
-pheno |>
-  select(SampleID, Group, BMI) |>
-  filter(BMI > 30 | is.na(BMI))
+library(dplyr)
+pheno_raw |>
+  mutate(hba1c_high = HbA1c > 5.5) |>
+  count(hba1c_high)
+# FALSE 12 | TRUE 9 | NA 3
+
+pheno_raw |>
+  select(SampleID, Group, BMI, HbA1c) |>
+  filter(HbA1c > 5.5) |>
+  arrange(desc(HbA1c)) |>
+  print(n = 4)
+# 9 x 4: P01 7.0, P22 6.5, P13 6.2, P21 6.0
 ```
 
-- 编码缺失（999 / -1）：导入时 `na =` 显式声明
-- filter 丢掉 NA 行——先想清楚是不是你想要的
-
 ::: notes
-运行示例让学生看到 96.7 与 NA 行同时出现。追问：如果只写 BMI > 30，NA 行去哪了？
+先只看第一段，让学生口算 12 + 9 + 3 是不是 24。提问：第二段为什么是 9 行，那 3 个 NA 去哪了？易错点：以为 filter 会把 NA 留下来。顺带指出 P24 的 BMI 96.7 还在列表末尾。
 :::
 
-# 概念二 · 分组汇总
-
-## 情境与直觉
-
-- 情境：临床论文 Table 1——按组算均值与缺失数
-- 直觉：`group_by` 切成本子；`summarise` 每本算一个数再合上
+## 清洗三步：先标记，再置 NA
 
 ```r
-pheno |>
+pheno_clean <- pheno_raw |>
+  mutate(
+    Smoking = trimws(tolower(Smoking)),
+    bmi_flag = !is.na(BMI) & BMI > 60,
+    BMI = ifelse(bmi_flag, NA, BMI)
+  )
+```
+
+- 输出 1 行：P24，BMI 为 NA，`bmi_flag` 为 TRUE
+
+::: notes
+提问：`bmi_flag` 为什么写在 `BMI = ifelse(...)` 前面？——mutate 从上往下执行，顺序反了标记会变成 NA。再问：`!is.na(BMI)` 这一半能省吗？——缺失的 BMI 会让 `BMI > 60` 得 NA。强调标记留着，汇总时才能数出异常。
+:::
+
+## 当堂检测：NA 行去哪了？
+
+**Q1** `pheno_raw |> filter(HbA1c > 5.5)` 返回几行？
+
+**Q2** 想留下 3 个缺失的 HbA1c，条件怎么写？
+
+**Q3** `count(hba1c_high)` 里 NA 一类是几个？
+
+::: notes
+答案：Q1 是 9 行；Q2 写 `filter(HbA1c > 5.5 | is.na(HbA1c))`，得 12 行；Q3 是 3 个，P03、P09、P17。追问：不先 `count()` 一遍，你怎么知道丢了 3 行？
+:::
+
+# 概念 3 · 分组汇总
+
+::: notes
+第三块：一张 Table 1 就是一个 group_by 加一个 summarise。
+:::
+
+## 示例：Table 1 一行写完
+
+```r
+pheno_clean |>
   group_by(Group) |>
-  summarise(n = n(),
-            age_mean = mean(Age, na.rm = TRUE))
+  summarise(
+    n = n(),
+    age_mean = mean(Age, na.rm = TRUE),
+    bmi_mean = mean(BMI, na.rm = TRUE),
+    hba1c_mean = mean(HbA1c, na.rm = TRUE),
+    hba1c_missing = sum(is.na(HbA1c))
+  ) |>
+  ungroup()
 ```
 
-::: notes
-现场跑分组汇总，指出 BMI 异常对均值的拉动——引出「先清洗后汇总」的工作顺序。聚合函数 na.rm 几乎必带。
-:::
-
-## 边界：分组标记与异常值
-
-- summarise 后的 tibble 仍带分组标记 → `ungroup()` 习惯
-- 均值对异常值敏感（96.7 会拉飞）→ 清洗阶段标记为缺失
-- 稳健统计：S05 展开
+- 输出 2 行：两组各 12 人；BMI 均值 25.5 vs 24.9
 
 ::: notes
-演示 group_by 后 mutate(n = n()) 的行数 vs summarise 的行数，让「按组行为」可见。提醒本课程纪律：警告当错误、异常值先标记再处理。
+跑完让学生对照：清洗前 treatment 的 BMI 均值是 30.9，现在 24.9。提问：不写 `na.rm = TRUE`，control 组的 `hba1c_mean` 会是什么？——NA。再问：`ungroup()` 这一段能不能省？——本段可以，后面还要按组算就必须注意。易错点：`n()` 数的是行数，缺失也数。
 :::
 
-# 概念三 · 多表连接
+## 当堂检测：结果有几行？
 
-## 情境与直觉
+**Q1** `group_by(Group) |> mutate(n = n())` 有几行？
 
-- 情境：表型一张表、化验另一张表——按键对齐才能分析
-- 直觉：left_join 贴便利贴——保左表，右表贴不上的留 NA
+**Q2** 不写 `na.rm = TRUE`，control 组 `mean(HbA1c)` 返回什么？
+
+**Q3** `summarise()` 之后为什么要 `ungroup()`？
+
+::: notes
+答案：Q1 是 24 行，`n` 是每组总人数贴在每一行；Q2 返回 NA，control 组有 2 个 HbA1c 缺失；Q3 分组标记会带入下一步，后续 mutate 会按组算。追问：想把分组只借一步，怎么写？——`summarise(..., .by = Group)`。
+:::
+
+# 概念 4 · 多表连接
+
+::: notes
+第四块：两张表按键拼起来，先想清楚保留谁。
+:::
+
+## 按键拼表：保留谁，查什么
+
+- `left_join(x, y)`：保留 x 全部，y 对不上补 NA
+- `inner_join(x, y)`：只留两边键都有的行
+- `anti_join(x, y)`：x 有、y 没有的键，用来查漏
+- `full_join(x, y)`：保留两表出现过的全部键
+
+::: notes
+用 3 行 labs 提问：P01 有两条化验记录，`left_join` 之后是几行？——25 行。一对一之外还有「一对多」，按行算均值会把 P01 数两次。再问 `anti_join(pheno_clean, labs)` 的 22 行说明什么？——24 人里 22 人没有化验记录。
+:::
+
+## 当堂检测：连接前三查
+
+**Q1** `left_join(labs)` 后 `nrow(joined)` 是 25 不是 24，为什么？
+
+**Q2** `anti_join(pheno_clean, labs)` 返回 22 行，说明什么？
+
+**Q3** 两边的键一边 `"P01"` 一边 `"p01"`，连接结果怎样？
+
+::: notes
+答案：Q1 是 P01 有两条化验，一对多把一行展开成两行；Q2 说明 24 人中有 22 人没有化验记录；Q3 匹配 0 行，不报错但右表的列全是 NA。追问：怎么提前发现？——`count()` 查重、`class()` 核对类型、`anti_join()` 查漏。
+:::
+
+# 概念 5 · 缺失值策略
+
+::: notes
+第五块：删、补、当信息，三条路各有代价。
+:::
+
+## 三条策略：删、补、当信息
+
+- 删除：`filter(!is.na(HbA1c))` → 24 → 21 行（control 10 · treatment 11）
+- 插补：先记 `was_imputed`，再用中位数 5.5 填 3 格
+- 视为信息：按组报告缺失（HbA1c：control 2/12 · treatment 1/12）
 
 ```r
-pheno |> left_join(labs, by = "SampleID")
+imputed <- pheno_clean |>
+  mutate(
+    was_imputed = is.na(HbA1c),
+    HbA1c = ifelse(was_imputed, median(HbA1c, na.rm = TRUE), HbA1c)
+  )
 ```
 
 ::: notes
-用 3 行 labs 表演示贴便利贴效果，突出 P01 有两条化验记录时的行膨胀（一对多）。四类 join 用「保留谁」一句话区分。
+提问：为什么先记 `was_imputed` 再填？——填完再 `is.na()` 全是 FALSE。再问：插补改变了什么？——均值 5.54 几乎不动，SD 从 0.57 降到 0.53。强调本讲快照保留缺失、不插补。
 :::
 
-## 定义与边界：连接前三查
+## 当堂检测：填完之后的均值
 
-- left / inner / full / anti —— 差别只在保留谁
-- 三查：**键唯一？类型一致？样本齐全？**（anti_join 查漏）
+**Q1** 中位数插补后，HbA1c 均值为什么几乎不变？
 
-::: notes
-让学生说出临床数据对齐最常见的事故（一对多爆行、键类型不一致）。anti_join 当场演示查「表型有、化验无」的样本。
-:::
+**Q2** 标准差为什么从 0.57 降到 0.53？
 
-## NA 处理策略（知晓级）
-
-- 删除 / 插补 / 视为信息——没有对错，只有**论证**
-- 插补必留标记：`was_imputed = is.na(x)` 先记后补
-- 本讲策略：保留缺失 + 标记异常 + 汇总里报告
+**Q3** 本讲的快照对 HbA1c 缺失怎么处理？
 
 ::: notes
-30 秒带过三策略，重点讲「先报告再决策」与留标记的纪律。非随机缺失的坑到 S28 再展开。
+答案：Q1 中位数 5.5 贴近均值 5.54，3 个填值落在分布中间；Q2 填值离均值距离为 0 又让分母变大，方差被低估；Q3 保留缺失不插补，96.7 用 `bmi_flag` 标记后置 NA。追问：若缺失不是随机的，插补还安全吗？
 :::
 
 # 课堂实践
 
-## 上机任务卡（40′，第 2 次正式上机）
-
-1. **导入与检查**（8′）：read_csv + col spec + 各列缺失数
-2. **清洗管道与快照**（22′）：Smoking 规整；BMI 先标记后置 NA；末端保存快照
-3. **分组汇总**（10′）：按 Group 汇总 n / 均值 / 缺失数 + 一句策略注释
-
 ::: notes
-计时器 8/15/10/7。验收值在讲义（Smoking 只剩三个取值、bmi_flag 1 行、处理组 12 人）。巡视重点：管道是否每步一个动词、有没有先标记后置 NA 的顺序错误。
+进入 40 分钟正式上机，投屏计时器。
 :::
 
-## 提交说明
+## 任务卡：把 24 人表洗成可分析数据
 
-- 交付：`practice-l03.R` + `data/pheno_clean.csv`，课内按指引提交
-- 自检清单：每步一个动词？异常删还是标？快照相对路径？
-- 补交规则见考核总览
+**数据** `data/pheno_raw.csv`（24 行 × 7 列）　**时间** 40 分钟　**文件** `practice-l03.R`
+
+1. 导入与检查（8′）：col spec、各列缺失数、Smoking 空格数
+2. 清洗管道与快照（22′）：Smoking 规整，`bmi_flag` 先记后置 NA，写 `data/pheno_clean.csv`
+3. 分组汇总与连接（10′）：按 Group 汇总 SBP 与吸烟；`left_join` 随访表并 `anti_join` 查漏
+
+**微实践（5′）**：`filter(HbA1c > 5.5)` 返回几行？3 个缺失去哪了？
 
 ::: notes
-交前 3 分钟过自检清单。口播预告：S04 把这张长表交给 tidyr 和 ggplot2——你的第一批正式图形。
+计时 8/22/10，题干细节看讲义。提问：第 3 步的汇总与讲义示例哪里不同？——变量换成 SBP 与吸烟，阈值换成 `SBP >= 130`。巡视重点：`bmi_flag` 顺序、有没有 `ungroup()`、`write_csv()` 路径。
 :::
 
-# 小结
+## 验收标准与提示
 
-## 五点小结
-
-- 导入即检查：col spec + 缺失清单 + 编码缺失显式声明
-- 六板斧各做一件事；管道 3–5 步为限
-- group_by + summarise = Table 1 引擎；na.rm 必带；ungroup 习惯
-- 连接前三查：键唯一、类型一致、样本齐全
-- 缺失策略先报告再决策：删除 / 插补（留标记）/ 视为信息
+- 快照 24 行 × 8 列；`Smoking` 只剩 current / former / never
+- `bmi_flag` 为 TRUE 1 行；treatment n = 12
+- `sbp_high` 合计 5（control 3 · treatment 2）
+- `left_join` 后 24 行；`anti_join` 21 行
+- 微实践：`filter(HbA1c > 5.5)` 9 行；加 `| is.na(HbA1c)` 12 行
 
 ::: notes
-齐读 30 秒。预习卡：R4DS「Data tidying」与「Layers」两章，带一个预测——「宽表和长表各适合什么分析」。
+这些数字都是 `data/pheno_raw.csv` 的实测。先让学生自查再对答案。提示：逐步提示在讲义「课堂实践」的折叠块里，先独立试 5 分钟再展开。交前 3 分钟过自检清单，同桌互查。
+:::
+
+## 五句话带走
+
+1. 读入是解析：先看 col spec，`trim_ws` 与 `na` 有默认值
+2. 六个动词各做一件事，`|>` 把上一步结果送进下一个函数的第一个参数
+3. `filter()` 只留 TRUE，NA 行悄悄丢；`summarise()` 带 `na.rm`，用完 `ungroup()`
+4. 连接前三查：键唯一、类型一致、样本齐全；一对多会爆行
+5. 缺失先报告再决策：本讲保留缺失，96.7 记 `bmi_flag`
+
+::: notes
+带全班齐读 30 秒。提问：五句话里哪一句你还没把握？请一位同学说，课后到页面底部的讨论区提问。课后的 5 道自测题在讲义末尾。
 :::
 
 ## 下一讲预告
 
-**第 04 讲 · tidyr 长宽转换与 ggplot2 图形语法**
+**第 04 讲 · tidyr 长宽转换与 ggplot2 图形语法**（60′ 讲授 + 30′ 实践）
 
-- pivot_longer/wider：什么时候用长表
-- ggplot2 七层语法：数据、映射、几何、标度、分面
+- `pivot_longer()` 与 `pivot_wider()`：什么时候用长表
+- ggplot2 图形语法：数据、映射、几何、标度、分面
 - 用 `data/pheno_clean.csv` 画出第一组组间比较图
 
 ::: notes
-预告 30 秒。S04 是 60+30 讲课结构（非上机），但图形语法信息量大，建议提前预习两章。
+预告 30 秒。提问：今天洗出的快照下一步被谁读？——第 04 讲的 ggplot2。提醒预习 R4DS 的 Data tidying 与 Layers 两章，带一个预测来上课：宽表和长表各适合什么分析？
 :::

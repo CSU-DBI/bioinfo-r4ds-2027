@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l03p-title l03p-desc">
+  <title id="l03p-title">一张表从 raw 到 clean：四步管道与三条缺失策略</title>
+  <desc id="l03p-desc">24 人表型表的清洗管道：read_csv 读入与检查（3 列 chr、4 列 dbl，缺失 Age 1、HbA1c 3、Smoking 2，Smoking 首尾空格 4 处）；mutate 规整与标记（Smoking 去空格小写，bmi_flag 先记 !is.na(BMI) 与 BMI 大于 60，BMI 用 ifelse 置 NA）；group_by 与 summarise 分组汇总输出 2 行、两组各 12 人；write_csv 保存 data/pheno_clean.csv（24 行 8 列）。下方比较三种缺失策略：删除使 24 行变 21 行、control 10 人 treatment 11 人；插补用中位数 5.5 填 3 格、先记 was_imputed、均值 5.54 不变而标准差 0.57 降到 0.53；视为信息按组报告缺失 HbA1c control 2/12 与 treatment 1/12。快照不删行、不补数，BMI 96.7 记 bmi_flag 为 TRUE 后置 NA。</desc>
+  <rect x="0" y="0" width="960" height="560" fill="#f6f5f1"/>
+  <rect x="28" y="22" width="6" height="30" fill="#8a1c2b"/>
+  <text x="44" y="45" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="24" fill="#22272b" font-weight="700">从 raw 到 clean：四步管道与三条缺失策略</text>
+  <text x="44" y="71" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" fill="#22272b">24 人表型表 data/pheno_raw.csv：读入即检查，改列留标记，汇总前先看缺失</text>
+  <rect x="20" y="88" width="220" height="250" fill="#ffffff" stroke="#4a5899" stroke-width="1.5"/>
+  <rect x="21" y="89" width="218" height="31" fill="#4a5899"/>
+  <text x="130" y="110" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">① 读入与检查</text>
+  <rect x="260" y="88" width="236" height="250" fill="#ffffff" stroke="#8a1c2b" stroke-width="1.5"/>
+  <rect x="261" y="89" width="234" height="31" fill="#8a1c2b"/>
+  <text x="378" y="110" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">② 规整与标记</text>
+  <rect x="512" y="88" width="196" height="250" fill="#ffffff" stroke="#1f6f6b" stroke-width="1.5"/>
+  <rect x="513" y="89" width="194" height="31" fill="#1f6f6b"/>
+  <text x="610" y="110" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">③ 分组汇总</text>
+  <rect x="726" y="88" width="210" height="250" fill="#ffffff" stroke="#b7791f" stroke-width="1.5"/>
+  <rect x="727" y="89" width="208" height="31" fill="#b7791f"/>
+  <text x="831" y="110" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">④ 保存快照</text>
+  <line x1="242" y1="213" x2="248" y2="213" stroke="#22272b" stroke-width="2"/>
+  <polygon points="258,213 247,207.5 247,218.5" fill="#22272b"/>
+  <line x1="498" y1="213" x2="500" y2="213" stroke="#22272b" stroke-width="2"/>
+  <polygon points="510,213 499,207.5 499,218.5" fill="#22272b"/>
+  <line x1="710" y1="213" x2="714" y2="213" stroke="#22272b" stroke-width="2"/>
+  <polygon points="724,213 713,207.5 713,218.5" fill="#22272b"/>
+  <text x="34" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899">pheno_raw &lt;- read_csv(</text>
+  <text x="34" y="167" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899">"data/pheno_raw.csv")</text>
+  <text x="34" y="188" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#4a5899"># 3 chr, 4 dbl</text>
+  <text x="34" y="209" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">缺失：Age 1 · HbA1c 3</text>
+  <text x="34" y="230" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">Smoking 2</text>
+  <text x="34" y="251" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">空格：Smoking 4 处</text>
+  <text x="34" y="272" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">（trim_ws 已剪掉）</text>
+  <text x="34" y="293" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">col spec：先看列类型</text>
+  <text x="274" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">mutate(</text>
+  <text x="274" y="166" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">  Smoking = trimws(</text>
+  <text x="274" y="186" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">    tolower(Smoking)),</text>
+  <text x="274" y="206" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">  bmi_flag =</text>
+  <text x="274" y="226" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">    !is.na(BMI) &amp;</text>
+  <text x="274" y="246" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">      BMI &gt; 60,</text>
+  <text x="274" y="266" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">  BMI = ifelse(</text>
+  <text x="274" y="286" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">    bmi_flag, NA, BMI)</text>
+  <text x="274" y="306" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">)</text>
+  <text x="526" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">pheno_clean |&gt;</text>
+  <text x="526" y="166" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">  group_by(Group) |&gt;</text>
+  <text x="526" y="186" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">  summarise(</text>
+  <text x="526" y="206" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">    n = n(),</text>
+  <text x="526" y="226" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">    mean(Age,</text>
+  <text x="526" y="246" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">     na.rm = TRUE),</text>
+  <text x="526" y="266" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">    ...)</text>
+  <text x="526" y="296" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">输出 2 行 × 6 列</text>
+  <text x="526" y="318" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">两组各 12 人</text>
+  <text x="740" y="146" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f">pheno_clean |&gt;</text>
+  <text x="740" y="168" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f">  write_csv("data/</text>
+  <text x="740" y="190" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f">    pheno_clean.csv")</text>
+  <text x="740" y="220" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">24 行 × 8 列</text>
+  <text x="740" y="244" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">多一列 bmi_flag</text>
+  <text x="740" y="268" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">NA 写成文本 "NA"</text>
+  <text x="740" y="292" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">读回仍是 NA</text>
+  <text x="740" y="316" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">S04 起直接复用</text>
+  <text x="20" y="358" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">管道 |&gt;：上一步的输出交给下一步的第一个参数；每一步都可以单独运行、单独核对。</text>
+  <text x="20" y="388" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" fill="#22272b" font-weight="700">三条缺失策略与它们的代价</text>
+  <rect x="20" y="402" width="296" height="126" fill="#ffffff" stroke="#8a1c2b" stroke-width="1.5"/>
+  <rect x="20" y="402" width="6" height="126" fill="#8a1c2b"/>
+  <circle cx="50" cy="430" r="13" fill="#8a1c2b"/>
+  <text x="50" y="435" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+  <text x="72" y="436" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b" font-weight="700">删除（complete-case）</text>
+  <text x="34" y="460" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b">filter(!is.na(HbA1c))</text>
+  <text x="34" y="480" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">24 行 → 21 行</text>
+  <text x="34" y="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">control 10 · treatment 11</text>
+  <text x="34" y="520" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">缺失非随机时，结果会偏</text>
+  <rect x="332" y="402" width="296" height="126" fill="#ffffff" stroke="#1f6f6b" stroke-width="1.5"/>
+  <rect x="332" y="402" width="6" height="126" fill="#1f6f6b"/>
+  <circle cx="362" cy="430" r="13" fill="#1f6f6b"/>
+  <text x="362" y="435" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+  <text x="384" y="436" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b" font-weight="700">插补（先留标记）</text>
+  <text x="346" y="460" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#1f6f6b">was_imputed = is.na(HbA1c)</text>
+  <text x="346" y="480" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">中位数 5.5 填 3 格</text>
+  <text x="346" y="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">均值 5.54；SD 0.57 → 0.53</text>
+  <text x="346" y="520" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">先记标记，再填值</text>
+  <rect x="644" y="402" width="296" height="126" fill="#ffffff" stroke="#b7791f" stroke-width="1.5"/>
+  <rect x="644" y="402" width="6" height="126" fill="#b7791f"/>
+  <circle cx="674" cy="430" r="13" fill="#b7791f"/>
+  <text x="674" y="435" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+  <text x="696" y="436" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" fill="#22272b" font-weight="700">视为信息（先报告）</text>
+  <text x="658" y="460" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">HbA1c：control 2/12</text>
+  <text x="658" y="480" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">treatment 1/12；Age 1；Smoking 2</text>
+  <text x="658" y="500" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">缺失比例本身可比较</text>
+  <text x="658" y="520" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">先报告，再选策略</text>
+  <text x="20" y="548" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">本讲快照 data/pheno_clean.csv：不删行、不补数，BMI 96.7 记 bmi_flag = TRUE 后置 NA。</text>
+</svg>
