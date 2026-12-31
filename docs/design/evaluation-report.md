@@ -560,3 +560,39 @@
 | 表格列宽（eb7268c） | `strip-web-furniture.lua` 按内容自然宽度对 typst 表格列宽做水位分配（ASCII 1.15、CJK 2、留余量），单元格不两端对齐；PDF 454 → 441 页 |
 | 第二轮修复 | 前言标题由 front-matter 改为正文 `# 前言 {.unnumbered}`（PDF 书签、EPUB 目录与 h1 不再带字面 `#`）；术语表按讲次排序并加题注；L12–L15 时间构成表与考核总览 2 表加题注；长表允许分页续排且题注 sticky（修复术语表溢出页面压住页脚与题注孤立）；EPUB `number-sections: false` 与 HTML 书一致；评估报告过期页数更新 |
 | 复核结论 | 第二轮 6 个 P0/P1 中 5 个完全闭合、表格题注 34/38 后补齐；修复前言标题回归与表题注后书籍层判「可付印」。保留的已知取舍（P2）：49 个 R 图 `fig-cap` 与 `fig-alt` 同文（冗余不损读音）、课件图片偏少、首页 title 块 h1 由 CSS 隐藏 |
+
+## 11. 全量独立审查轮：科学准确性、实践去重、环境与 CI（2027-01-01）
+
+审查方式：独立 worktree、两轮视角（开发者 / 读者 / 学科 / 运维），32 讲讲义与代码块全部实际运行，约 250 个叙述数值逐一复算，PPTX/HTML/EPUB 产物做字体、备注、替代文本与链接扫描，外链与版本信息按 2027-01-01 核实。全部修复在分支 `review/full-audit-2026-12-31`，`make check-static` 通过；完整 `make check` 与 PR CI 结果见 PR 描述。
+
+### 11.1 已修复（按严重度）
+
+| 类别 | 发现 | 处置 |
+|---|---|---|
+| 统计口径 | S03 把 `group_by(Group) |> summarise()` 的结果说成仍带分组标记（dplyr ≥ 1.0 单变量分组后已 ungroup），误区 3 与诊断题不成立 | 定义、边界、误区 3、幻灯片 Q3 改按两变量分组叙述，并解释 `summarise()` 只去掉最后一层分组 |
+| 统计口径 | S05 MAD 从 0.15 变 0.37 的机制解释错（「离群值在偏差中位数里占一票」，实际 91.45 排最后一位） | 改写为中位数位移 + 奇偶个数导致秩位变化；月薪均值改为 504,500 |
+| 统计口径 | S06 Poisson 过离散方向写反（「不那么罕见」） | 改为「偏罕见」，与误区 2、幻灯片一致 |
+| 统计口径 | S11 伪重复导致 SE 低估写成 √3；按本讲参数 ICC = 0.5 应为 √2 | 改为 √2，给出 0.333 对 0.236 的推导 |
+| 统计口径 | S21 p 值句「只有 0.4% 的概率恰好看到这么大的批次差」漏掉 H₀ 前提与「或更大」 | 按 ASA 口径改写 |
+| 代码行为 | S12 `rbind(solve = beta_solve, lm = beta_lm)` 输出畸形 3×1 并警告；`matrix * matrix` 维度不同被说成「按回收补齐」（R 4.5 实为 non-conformable arrays） | `drop()` 后再并排；示例改为矩阵乘向量的回收陷阱 |
+| 代码行为 | S07 实践把 24 个 SBP 当总体却用 `sd()`（n − 1）算理论 SE，与实测系统性差 2% | 改用总体标准差，理论 6.68/3.66/2.11 与实测几乎重合 |
+| 代码行为 | S08 Cohen's d 用 `sd(ctrl)` 而非定义的合并 SD，规范结论缺 95% CI | 改用合并 SD，补 CI 0.18–0.66 |
+| 实践设计 | S06 当堂任务与讲义示例参数、阈值、种子全同；S07 实践题 2 仅种子不同 | S06 换 200 位点 × 0.08、λ = 8、θ = 1.2、阈值 ≥ 22、种子 2040；S07 换 Poisson(8)/NB(8, 2)、种子 717 |
+| 实践设计 | S09 正式上机与示例同数据同分析（drug_trial/pain_paired） | 新增同构变体 `drug_trial_practice.csv` / `pain_paired_practice.csv`（`data-raw/make_trial_data.R` 生成并登记），任务、验收值、幻灯片任务卡同步 |
+| 实践设计 | S08 实践按自然写法顺序跑时 sd(x) 覆盖率 0.953，验收却要求解释「略低于」 | 明确每次模拟前重设种子，验收改为 0.92–0.95 区间 |
+| 跨讲衔接 | S20 导读称「上一讲把 airway 装进了 SE」（S19 未用 airway）；S05 引用 S03 并不存在的「待 S05 判决」、把 S04 箱线图说成直方图、指向 S28 讲插补（S28 无） | 逐条改为与前文一致的表述；airway 细胞统一为「气道平滑肌细胞系」 |
+| 数值表述 | S25 独立过滤阈值写成「平均计数不到 5」（实为约 4.5）；lfc_cor 0.984 未限定显著基因内；S28 log-rank 只给简化式（手算 10.23 对 survdiff 10.33）；S27 GSEA「默认权重为 1」易误读 | 分别补阈值来源、计算范围、标准式 (O−E)²/V 与加权指数说明 |
+| 引用 | love2014/ritchie2015/law2014 缺 DOI；S25 用 apeglm 未引原文；S11 Hoenig & Heisey 以纯文本引用；S06 把 d/p/q/r 归于 R4DS（不可核实） | Crossref 核实后补 DOI，新增 `zhu2019apeglm`、`hoenig2001abuse`；d/p/q/r 改引 R 内置帮助与 MSMB |
+| 其他 | S01 自测 3 回收答案错；S02「按键步」；S04「图注印在图上方」；S09 一侧检验「名义 α 翻倍」、Wilcoxon 原假设表述；S10 Bonferroni 指向与验收种子不一致；S11「自由度按 3 算」；S12 英文报错括注；S22 单组方差 df；讲义包启动消息外露（S03/S05/S20/S23/S26/S30） | 逐条修正；库调用改为 `suppressPackageStartupMessages(library())` |
+| 指南 | `guides/setup.qmd` 写「R ≥ 4.5」「应显示 1.9.x」，与 S19 锁定的 4.5.2 / Bioc 3.22 / 1.40.0 矛盾；S19 与计划都指向此页的「Bioconductor 镜像/预装脚本」，页面却没有；清华 Bioconductor 镜像只保留最新版（现为 3.24），对 3.22 会 404 | 重写为锁定环境表、R 4.5.2 安装包直链（CRAN 新目录 `bin/macosx/<build>/base/`、`bin/windows/base/old/`，已验证）、PPM 的 Bioc 3.22 二进制镜像 + 预装脚本、五项自检；FAQ macOS 要求、ai-learning p 值表述、naming 图片扩展名与 QA 能力表述同步修正 |
+| 工程与文档 | CI `deps` 用 PPM `noble/latest` 与 Bioc `release/bioc`（随时间漂移；R 4.7 发布后 latest 可能混入要求 R ≥ 4.6 的包）；AGENTS.md 把 `validate_content.py` 写成 AST 解析、提到不存在的 `lychee.toml` 与 `templates/`；幻灯片图标签 5 种写法 | PPM 钉 `noble/2026-12-31` 日期快照（job 级 `RSPM`），BiocParallel 钉 3.24 仓库；AGENTS.md v0.4 与 repository-plan §5.3/§6 同步实际实现；图标签统一 `fig-slides-lXX-<name>` |
+
+### 11.2 待负责人裁决（本轮未改）
+
+1. **S09 结构**：概念一、二用 16′ 重讲 S08 的 p 值与两类错误；`curriculum-map.md` 的 S09 概念清单不含它们，`alignment-matrix.md` 的 LO9-1/2 却含。二选一：压缩为 6′ 回顾并把时间让给 Wilcoxon 前提与效应量；或修订课程地图把 p 值/两类错误列为 S09 正式复习概念。
+2. **教师版答案**：`instructor/solutions/` 在 AGENTS §2.2/§3.1 与计划中是契约，但目录不存在，32 讲当堂任务目前没有完整答案。
+3. **R 4.6 / Bioconductor 3.24 迁移**：课程锁定 4.5.2 + 3.22（CRAN 仍为 R 4.5 提供包，直到 2027 年 4 月 R 4.7 发布后可能收缩）；是否在开学前迁移到 R 4.6.2 + Bioc 3.24 需结合机房镜像决定，迁移时 S19 的版本号输出与全部 Bioc 数字需重算。
+4. **课件配图**：32 张概念 SVG 只用于讲义，32 份 PPTX 中 20 份零图片；是否把 SVG 插入课件（需先在一份 deck 上验证 Quarto→PPTX 的 SVG 嵌入与 PowerPoint 兼容性）。
+5. **S27 `enrichGO` 块耗时**：本机 19 s，超过「单块 < 15 s」规则；可选方案是把结果存为 `data/` 快照并把实时调用标 `eval: false`，或接受为已注释的例外。
+6. **S10 记号**：校正后 p 值记作 q₍ᵢ₎ 与同讲「别和 Storey q 值混叫」的告诫冲突（建议改 p̃₍ᵢ₎）；FWER/FDR 在单轮模拟语境下的措辞（建议区分 FDP 与 FDR）。
+7. **首页重复 id** `title-block-header`（CSS 隐藏的 h1 块），不影响渲染，属 Quarto 模板层，留待主题升级时处理。

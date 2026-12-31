@@ -44,23 +44,27 @@ jobs:
   deps:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    # CRAN 二进制包固定到 PPM 的日期快照（setup-r 在 RSPM 已设置时直接沿用），避免
+    # latest 在 R 4.7 发布后混入要求 R >= 4.6 的包；升级快照日期时同步升缓存 key 的 -vN。
+    env:
+      RSPM: https://packagemanager.posit.co/cran/__linux__/noble/2026-12-31
     steps:
       - name: Checkout
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7
         with:
           persist-credentials: false
-      - name: Setup R 4.5.2 (Posit Package Manager binaries)
+      - name: Setup R 4.5.2 (Posit Package Manager binaries, dated snapshot)
         uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: '4.5.2'
           use-public-rspm: true
-      - name: Pre-install BiocParallel (1.44.0 has bundled-boost build bug; release is pure R)
+      - name: Pre-install BiocParallel (1.44.0 has bundled-boost build bug; 3.24's 1.48 is pure R)
         run: |
           Rscript -e '
-            ppm <- "https://packagemanager.posit.co/cran/__linux__/noble/latest"
+            ppm <- Sys.getenv("RSPM")
             install.packages(c("futile.logger", "snow", "BH", "cpp11"), repos = ppm)
             install.packages("BiocParallel",
-                             repos = "https://bioconductor.org/packages/release/bioc")
+                             repos = "https://bioconductor.org/packages/3.24/bioc")
             stopifnot(packageVersion("BiocParallel") >= "1.48")
           '
       - name: Cache R library (explicit, shared across jobs)
@@ -84,12 +88,14 @@ jobs:
     needs: [qa-static, deps]
     runs-on: ubuntu-24.04
     timeout-minutes: 120   # 网站 + PPTX + 书籍三格式（HTML/Typst/EPUB 各执行一遍 R 代码）
+    env:
+      RSPM: https://packagemanager.posit.co/cran/__linux__/noble/2026-12-31   # 与 deps 相同的日期快照
     steps:
       - name: Checkout
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7
         with:
           persist-credentials: false
-      - name: Setup R 4.5.2 (Posit Package Manager binaries)
+      - name: Setup R 4.5.2 (Posit Package Manager binaries, dated snapshot)
         uses: r-lib/actions/setup-r@1e03434f9fdf4224c0fdecbfa86c12cc9505979a # v2.14.1
         with:
           r-version: '4.5.2'

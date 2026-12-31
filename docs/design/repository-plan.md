@@ -1,6 +1,6 @@
 # 《R语言数据分析》课程仓库总体规划（Repository Plan）
 
-> **版本**：v0.3（2026-12-28）｜**状态**：规划完成，负责人三轮反馈后**全部决策关闭**（`evaluation-report.md` §7/§9）；P0 基础设施待开工指令后实施
+> **版本**：v0.4（2027-01-01）｜**状态**：规划完成，负责人三轮反馈后**全部决策关闭**（`evaluation-report.md` §7/§9）；P0 基础设施待开工指令后实施
 > **配套文件**：`AGENTS.md`（协作契约）、`docs/design/curriculum-map.md`（32 讲地图）、`docs/design/alignment-matrix.md`（层级与学习目标矩阵）、`docs/design/evaluation-report.md`（多角色评审与修订记录）
 
 ---
@@ -303,7 +303,7 @@ lang: zh
 
 ### 5.3 仓库结构与命名
 
-见 `AGENTS.md` §3.1、§3.3。要点：`lectures/` 与 `slides/` 同名成对；`modules/` 5 页；`assignments/` 含变体库；`scripts/` 纯 Python（stdlib + PyYAML/pyyaml + python-pptx）；`templates/` 提供新讲脚手架。
+见 `AGENTS.md` §3.1、§3.3。要点：`lectures/` 与 `slides/` 同名成对；`modules/` 5 页；`assignments/` 含变体库；`scripts/` 纯 Python（stdlib + PyYAML + python-pptx + beautifulsoup4）；`templates/`（新讲脚手架）与 `instructor/`（教师版答案）为规划目录，尚未建立。
 
 ### 5.4 PPTX 生成细节
 
@@ -329,13 +329,13 @@ lang: zh
 | 脚本 | 运行时机 | 关键断言 |
 |---|---|---|
 | `validate_curriculum.py` | 静态，PR 最快反馈 | 32 讲编号连续；`syllabus.yml` 20 条全覆盖且顺序一致；**逐条**比对大纲实践学时 × 45（`formal_lab` 合计 720）；总 practice=1230；每讲 `lecture+practice=90`；S01–S31 实践占比 ∈[0.30,0.50]；S32 `exception: true` 且 practice=90；当堂交付物非空；每条 LO 至少被 1 个交付/checkpoint/大作业/期末蓝图覆盖 |
-| `validate_content.py` | 静态（markdown-it-py AST，跳过代码块/YAML） | frontmatter 与 schedule 一致（键名 `syllabus_item`、`formal_lab`、`deliverable` 以 `schedule.yml` 为准）；9 个必备二级标题；唯一 `## 核心概念` 且 `###` 概念 ≤5、2–3 个含五锚点；≥3 条可测量目标且动词-层级匹配；误区 ≥3 且带来源；`## 自测` 3–5 题；`## 延伸阅读` 带标签；无 TODO/TBD/占位；图片有 alt（`#| fig-alt` + `#| label: fig-lXX-…`）；`eval: false` 为 `#| eval: false # 原因: …`；引用 key 在 `references.bib`（排除 `fig-/tbl-/eq-/sec-` 与邮箱）；实践代码只读 `data/` 或包内数据；`slides/*.qmd` 有 `format: pptx` |
+| `validate_content.py` | 静态（逐行正则，跳过代码块/YAML） | frontmatter 与 schedule 一致（键名 `syllabus_item`、`formal_lab`、`deliverable` 以 `schedule.yml` 为准）；9 个必备二级标题；唯一 `## 核心概念` 且 `###` 概念 ≤5、2–3 个含五锚点；≥3 条可测量目标且动词-层级匹配；误区 ≥3 且带来源；`## 自测` 3–5 题；`## 延伸阅读` 带标签；无 TODO/TBD/占位；图片有 alt（`#| fig-alt` + `#| label: fig-lXX-…`）；`eval: false` 为 `#| eval: false # 原因: …`；引用 key 在 `references.bib`（排除 `fig-/tbl-/eq-/sec-` 与邮箱）；实践代码只读 `data/` 或包内数据；`slides/*.qmd` 有 `format: pptx` |
 | `validate_build.py` | 渲染后 | `_site` 有 32 个讲义 HTML 与 32 个 PPTX；pptx 合法 zip、python-pptx 可打开、15–28 页、**内容页备注覆盖率 100%**（除 Title Slide/Section Header）；无残留 `.qmd` href；每页 PPTX 下载链接可达；TODO/TBD 扫描覆盖 notes；`sitemap.xml`/`search.json` 存在；内部链接交给 lychee（单点负责），脚本只查本地下载文件 |
 | `postrender.py` | post-render | 读 `QUARTO_PROJECT_OUTPUT_FILES`；页脚/页码注入、图片 `descr`/notes/TODO 检查、调用 `bundle_pptx.py`（须在 render 之后、validate/upload 之前） |
 | `bundle_pptx.py`（可选） | post-render | 生成全部 PPTX 的 zip 供下载 |
 | `patch_reference_pptx.py` | 维护时 | raw XML 补丁主题/字体/版式；模板变更记录并重生成所有 deck |
 
-> 脚本以 Python 3.13 实现（stdlib + `pyyaml`、`python-pptx`、`markdown-it-py`）；依赖固定于 `scripts/requirements.txt`。`Makefile` 提供 `make check` 一键执行与 `make unfreeze FILE=…`。CI 另加可访问性检查（`axe-core`/`pa11y`，Phase 6 质量门）。
+> 脚本以 Python 3.13 实现（stdlib + `PyYAML`、`python-pptx`、`beautifulsoup4`）；依赖固定于 `scripts/requirements.txt`。`validate_content.py` 目前是逐行正则而非 AST 解析，复杂结构（嵌套列表、表格内标题）以人工评审补足。`Makefile` 提供 `make check` 一键执行与 `make unfreeze FILE=…`。CI 另加可访问性检查（`axe-core`/`pa11y`，Phase 6 质量门）。
 
 ### 6.2 GitHub Actions（`.github/workflows/ci.yml`）
 
@@ -343,13 +343,15 @@ lang: zh
 - 权限：默认 `contents: read`；deploy job 额外 `pages: write`、`id-token: write`。
 - **workflow 级 concurrency**：`group: ${{ github.workflow }}-${{ github.ref }}`，`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`（避免 PR 阻塞甚至取消 main 部署）；deploy job 级 `concurrency: {group: pages, cancel-in-progress: false}`。
 - Jobs：
-  1. `qa-static`（ubuntu-latest，1–2 分钟）：checkout（`persist-credentials: false`）→ setup-python 3.13（`cache: pip`）→ pip install requirements → `validate_curriculum.py` → `validate_content.py`。
-  2. `render`（needs: qa-static，`timeout-minutes: 45`）：checkout → `r-lib/actions/setup-r@v2`（`use-public-rspm: true`、`r-version: '4.5.2'`）→ `setup-r-dependencies@v2`（`cache: true`、`extra-packages: any::BiocManager, any::sessioninfo, any::knitr, any::rmarkdown`）→ `quarto-dev/quarto-actions/setup@v2`（固定 `1.9.36`）→ `fonts-noto-cjk` + `fc-cache -f` → setup-python 3.13 → `quarto check knitr` → `quarto render` → `validate_build.py` → `upload-artifact@v7`（`_site` + PPTX zip，`retention-days: 7`）。
-  3. `link-check`（needs: render）：checkout → **`download-artifact@v8`（name: site，path: `_site`）**→ `lycheeverse/lychee-action@v2`，`--offline --no-progress --root-dir ${{ github.workspace }}/_site _site` 只查站内链接（必须全部通过）。**外链**另设 `.github/workflows/external-links.yml`（`schedule` 每周 + `workflow_dispatch`，非阻断；去掉 `--offline`；`lychee.toml` 设 `accept = [200, 206, 429]` 与逐条注明原因的 `exclude`）。
-  4. `deploy`（needs: [render, link-check]；`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`；`environment: {name: github-pages, url: …}`；job 级 `concurrency: pages`）：download-artifact → `actions/configure-pages@v6` → `actions/upload-pages-artifact@v5`（path `_site`）→ `id: deployment` + `actions/deploy-pages@v5`。
+  1. `qa-static`（ubuntu-24.04，1–2 分钟）：checkout（`persist-credentials: false`）→ setup-python 3.13（`cache: pip`）→ pip install requirements → `gen_nav.py --check` → `check_deps.py` → `validate_curriculum.py` → `validate_content.py`。
+  2. `deps`（`timeout-minutes: 120`）：`setup-r@v2`（`r-version: '4.5.2'`；CRAN 二进制固定到 PPM 日期快照 `__linux__/noble/2026-12-31`，经 job 级 `RSPM` 环境变量传入，setup-r 检测到后直接沿用）→ 预装 BiocParallel（钉 `bioconductor.org/packages/3.24/bioc`，其 1.48 为纯 R；3.22 的 1.44.0 带 bundled boost 在 CI 编译器上编译失败）→ `setup-r-dependencies@v2`（`cache: false`，Linux 无 Bioc 二进制、源码编译整棵树 40–60 分钟）→ 显式 `actions/cache` 持久化 R 库（key 含 `hashFiles('DESCRIPTION')`）。
+  3. `render`（needs: qa-static, deps；`timeout-minutes: 120`）：checkout → setup-r（同上）→ 恢复 R 库缓存 → `setup-r-dependencies@v2`（缓存命中时为空操作）→ `quarto-dev/quarto-actions/setup@v2`（固定 `1.11.10`）→ `fonts-noto-cjk` + 仓库自带 Latin 字体 `assets/fonts/ttf/` + `fc-cache -f` → setup-python 3.13 → `quarto check knitr` → `make render`（网站 + PPTX + 书籍）→ `make check-build` → 上传 `_site` artifact。
+ender` → `validate_build.py` → `upload-artifact@v7`（`_site` + PPTX zip，`retention-days: 7`）。
+  4. `link-check`（needs: render）：checkout → **`download-artifact@v8`（name: site，path: `_site`）**→ `lycheeverse/lychee-action@v2`，`--offline --no-progress --root-dir ${{ github.workspace }}/_site _site` 只查站内链接（必须全部通过）。**外链**另设 `.github/workflows/external-links.yml`（`schedule` 每周 + `workflow_dispatch`，非阻断；去掉 `--offline`；exclude 以内联 `--exclude` 写在该 workflow 里并逐条注明原因，无单独的 `lychee.toml`）。
+  5. `deploy`（needs: [qa-static, render, link-check]；`if: github.event_name == 'push' && github.ref == 'refs/heads/main'`；`environment: {name: github-pages, url: …}`；job 级 `concurrency: pages`）：download-artifact → `actions/configure-pages@v6` → `actions/upload-pages-artifact@v5`（path `_site`）→ `id: deployment` + `actions/deploy-pages@v5`。
 - 分支保护：main 要求 `qa-static`、`render`、`link-check` 通过；**Pages Source 须在仓库 Settings→Pages 手动设为 GitHub Actions**（`configure-pages` 的 `enablement` 需 administration 权限，`GITHUB_TOKEN` 没有）；仓库为 Public，Actions 分钟不受限。
 - 安全：公开仓库**不用 `pull_request_target`** 执行 fork 代码；第三方 action 按 commit SHA 固定并启用 Dependabot；PR job checkout 设 `persist-credentials: false`；不写入任何密钥，只用 `GITHUB_TOKEN`。
-- 缓存与耗时：R 包缓存由 `setup-r-dependencies` 处理；freeze 缓存仅限本地加速（不入库）；CI 全量冷构建约 10–15 分钟（网站）+ 10–15 分钟（书籍）；控制 `fig-dpi` 与图片体积（Pages 站点约 1 GB 限制）。
+- 缓存与耗时：R 包缓存由显式 `actions/cache`（deps → render）处理，`setup-r-dependencies` 内部缓存跨 job 不可靠故关闭；freeze 缓存仅限本地加速（不入库）；CI 全量冷构建约 10–15 分钟（网站）+ 10–15 分钟（书籍）；控制 `fig-dpi` 与图片体积（Pages 站点约 1 GB 限制）。
 
 ### 6.3 本地开发与验证
 
