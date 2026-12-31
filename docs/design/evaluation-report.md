@@ -20,7 +20,7 @@
 - **S32 正式上机 90′**（与大纲 1 讲课 + 3 实践对应），`formal_lab` 逐条校验 720′（不仅查总和）；S32 改为「学生主导汇报/互评 + 5′ 教师收束」，给出 6 组时间分配示例。
 - **概念预算**：每讲 2–3 个核心概念走完整五步，其余知晓级「定义–示例–边界」；60′ 讲 ≤4 个核心概念、45′ 讲 ≤3 个。S01/S02/S12/S14/S15/S17/S20/S22/S23/S25/S26/S29/S30 的概念清单已裁剪并注明「知晓级」「选学」去向。
 - **首课去门槛**：S01 交付物为「可运行 `.R` 脚本（3 个步骤）+ 1 句反思」，Quarto 首次出现移到 S02；新增「第 0 讲 · 环境验收」（不计学时，开课前 48 h 提交 `sessionInfo()` + 自检）。
-- **实践口径**：随堂微练计入 `practiceMin`，不设第二本账；30′ 课 1–2 任务、45′ 课 2–3 任务（含迁移任务 + 出口卡）。
+- **实践口径**：随堂微练计入 `practiceMin`，不设第二本账；30′ 课恰为 1 个当堂任务（可另加 ≤5′ 微实践）、45′ 课 ≤3 个任务（含迁移任务 + 出口卡；任务内子步骤写作「第 N 步」）。
 - **S19 前置准备**：开学两周前发布 Bioconductor 预装/离线包；课堂提供已建 SE 兜底对象。
 - **大作业时间线**：A1 S13 公布 → S15 计划 → S18 交纸质报告 + 电子附件（S19 开场 15′ 抽签问答，5 人 × 3′）；A2 S25 公布 → S29 计划 → S31 中期检查 → S32 汇报 → 期末周终稿；机器学习为延伸/Track E（计划 S30 课后交）。（首轮方案及其调整理由见 §9.2 F1–F3。）
 - **课后负担**：明确「常规练习不拖到课后；课后用于大作业、预习与延伸」；首页新增学习预算（课前 20′、课中 90′、课后 ≤2 h；大作业周 6–8 h）。
@@ -560,3 +560,14 @@
 | 表格列宽（eb7268c） | `strip-web-furniture.lua` 按内容自然宽度对 typst 表格列宽做水位分配（ASCII 1.15、CJK 2、留余量），单元格不两端对齐；PDF 454 → 441 页 |
 | 第二轮修复 | 前言标题由 front-matter 改为正文 `# 前言 {.unnumbered}`（PDF 书签、EPUB 目录与 h1 不再带字面 `#`）；术语表按讲次排序并加题注；L12–L15 时间构成表与考核总览 2 表加题注；长表允许分页续排且题注 sticky（修复术语表溢出页面压住页脚与题注孤立）；EPUB `number-sections: false` 与 HTML 书一致；评估报告过期页数更新 |
 | 复核结论 | 第二轮 6 个 P0/P1 中 5 个完全闭合、表格题注 34/38 后补齐；修复前言标题回归与表题注后书籍层判「可付印」。保留的已知取舍（P2）：49 个 R 图 `fig-cap` 与 `fig-alt` 同文（冗余不损读音）、课件图片偏少、首页 title 块 h1 由 CSS 隐藏 |
+
+### 独立复核轮：讲师专家复审 + UI/字体/无障碍复核（2027-01-01）
+
+| 项 | 落地 |
+|---|---|
+| 复核方式 | 两名独立子代理：① 模拟顶级大学讲师复审 87eb738 的讲义/幻灯片/图书/文档一致性与教学法；② 模拟 UI、排版与无障碍专家，在真实浏览器（Playwright）中实测字体加载、动效、减少动态效果、无 JS、深色模式、打印、键盘与评论区范围 |
+| 讲师复审（P1/P2） | 修复 Bootswatch cosmo/darkly 的 `@import` 把 Google Fonts 带回首屏（`styles/course.scss` 置 `$web-font-path: false`，Sass 中不能写 `null`）；12 讲课堂实践子步骤统一为「第 N 步」并收紧 30′ 实践不得再拆分钟（`validate_content.py` 新增两条规则）；同步 4 份幻灯片讲稿提示；S09 幻灯片 Cohen's d 改为配对版定义并与讲义数值（2.56，95% CI [5.29, 10.56] mmHg）对齐；更新 repository-plan / evaluation-report / content-rebuild / AGENTS / ops 中过期的实践口径、交付物与 PDF 页数（约 420–425 页）；清除孤立的「第三，」 |
+| UI 复核（P1-1 入场竞态） | 滚动显隐增加同步扫描兜底：页面上沿进入视口（含已滚过或位于视口上方）的待显示节点直接揭示，覆盖深链跳转、刷新恢复滚动位置、End 键直达页底，以及超高章节只露出 60px 时 IntersectionObserver 比例不足不触发的情况；Playwright 新增三组回归用例 |
+| UI 复核（P1-3 数学符号） | 18 个 Google Fonts 拉丁子集不含 `≥ ≤ → ← ≈ √ ∑ ≠` 与上下标，网页会退到全角 CJK 字形。`scripts/build_fonts.py` 现在同时从可变字体裁出 6 个 `*-math-*.woff2`（保留字重轴，约 56 KB），`styles/fonts.css` 追加 6 条 `@font-face`（24 条合计），`unicode-range` 与脚本 `MATH_UNICODES` 一致；浏览器实测 `≥ → ≈ √ ∑ ≠ ⁻ ₀` 命中 Source Sans 3 子集 |
+| UI 复核（P2） | ① 减少动态效果时只跳过刊头入场与滚动显隐，进度条、返回顶部、导航投影保留（点击直接跳转）；② 滚动显隐改用 `@keyframes` + `backwards` 填充，不再用 transition 覆盖卡片悬停过渡；③ EPUB 归档时内嵌 11 个 TTF 子集并补 `@font-face` 与 OPF manifest，`collect_book.py --check` 断言字体数；`epub.css` 与网站令牌对齐；④ 三处等宽栈在 Menlo 前插入苹方/微软雅黑，修复 macOS Typst PDF 代码中汉字落到 Osaka-Mono；24 张静态 SVG 图的等宽字体族统一为 JetBrains Mono 优先并补 CJK 回退，3 处中英混排图注改用无衬线栈，PDF 字体审计中 Osaka-Mono 归零（421 页）；⑤ CI 字体安装改到 `~/.local/share/fonts` 并逐字族断言、核对 fontconfig 可见文件数；⑥ `build_fonts.py` 增加 Source Serif 4 BoldItalic 实例（TTF 共 11 个），写文件前先校验全部源文件，补充 brotli 依赖说明；⑦ ops 对 giscus 未安装时的 403 表述改为「iframe 提示 + 后台 API 403」，AGENTS 目录树补 `assets/fonts/`、`assets/includes/`、`styles/fonts.css`；⑧ giscus 挂载范围收紧为 `lectures/guides/assignments/modules`（排除 `assignments/templates/`），`assets/figures/CREDITS.md` 不再渲染成独立网页 |
+| 已知取舍 | Source 可变字体不含下标 `ₙ`（U+2099），该字符仍回退到系统 CJK 字体；术语首现自动校验（讲师复审选做 P2）未纳入脚本，靠人工评审覆盖；EPUB 内嵌字体在支持自定义字体的阅读器生效，Kindle 等忽略嵌入字体的设备仍用阅读器默认字体与 CSS 回退栈 |

@@ -186,6 +186,13 @@ def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
     loose = re.findall(r"\*\*题\s*\d", practice)
     if loose:
         fail(f"{where}: practice labels subtasks as 题 N (use 第 N 步 inside the single task): {loose}")
+    non_step = re.findall(r"\*\*(?:任务\s*[0-9A-Za-z一二三四五六]|步骤\s*\d|第\s*\d+\s*张)", practice)
+    if non_step:
+        fail(f"{where}: sub-step labels must use 第 N 步: {non_step}")
+    if practice_min <= 30:
+        timed_steps = re.findall(r"\*\*第\s*\d+\s*步[^*\n]*′[^*\n]*\*\*", practice)
+        if timed_steps:
+            fail(f"{where}: 30-min practice sub-steps should not carry minute splits: {timed_steps}")
     if not 1 <= len(tasks) <= max_tasks:
         fail(f"{where}: {len(tasks)} timed practice tasks for {practice_min} min practice (allowed 1-{max_tasks})")
 

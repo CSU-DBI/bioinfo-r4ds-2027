@@ -2,10 +2,12 @@
 <script>
 (function () {
   var path = window.location.pathname;
+  /* 只挂在内容页：讲义、指南、大作业（不含模板）、模块导览；
+     首页、大纲、考核、政策、资源、教师等总览页不放评论区 */
   var isContentPage =
-    /\/(lectures|guides|assignments|modules)\//.test(path) ||
-    (/\/[^\/]+\.html$/.test(path) &&
-      !/\/(index|teachers|downloads|teaching-slides|ops|knowledge-graph)\.html$/.test(path));
+    /\/(lectures|guides|assignments|modules)\//.test(path) &&
+    !/\/assignments\/templates\//.test(path) &&
+    !/\/assets\//.test(path);
   if (!isContentPage || document.getElementById("giscus-section")) return;
 
   var main = document.getElementById("quarto-document-content") || document.querySelector("main");

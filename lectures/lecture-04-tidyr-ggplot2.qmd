@@ -269,11 +269,11 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 
 新建 Quarto 文档 `figures-l04.qmd`，用三份讲义示例里没有出现过的数据各画一张图，再为每张图写一行映射说明。三份数据都在 `data/` 下：`pain_paired.csv`（12 位病人治疗前后的疼痛评分）、`drug_trial.csv`（24 人，placebo 与 drug 两组，`sbp_drop` 是血压下降值）、`expression_age.csv`（40 个样本的年龄与某基因表达量）。
 
-**第 1 张 · 宽表转长表，画配对折线（8′）** 读入 `data/pain_paired.csv`，用 `pivot_longer()` 把 `pain_before`、`pain_after` 两列转成 `time` 与 `pain` 两列的长表（12 行变 `r nrow(pivot_longer(read.csv("data/pain_paired.csv"), cols = c(pain_before, pain_after), names_to = "time", values_to = "pain"))` 行），画每位病人 before → after 的折线加数据点，`x = time`、`y = pain`、`group = patient_id`。算一算 12 人治疗前后的平均疼痛评分各是多少，平均下降多少分。
+**第 1 步 · 宽表转长表，画配对折线** 读入 `data/pain_paired.csv`，用 `pivot_longer()` 把 `pain_before`、`pain_after` 两列转成 `time` 与 `pain` 两列的长表（12 行变 `r nrow(pivot_longer(read.csv("data/pain_paired.csv"), cols = c(pain_before, pain_after), names_to = "time", values_to = "pain"))` 行），画每位病人 before → after 的折线加数据点，`x = time`、`y = pain`、`group = patient_id`。算一算 12 人治疗前后的平均疼痛评分各是多少，平均下降多少分。
 
-**第 2 张 · 两组比较（8′）** 用 `data/drug_trial.csv` 画 placebo 与 drug 两组 `sbp_drop` 的箱线图，叠加抖动后的原始点，按组着色，去掉图例（横轴已经写了组名）。写出两组的中位数。
+**第 2 步 · 两组比较** 用 `data/drug_trial.csv` 画 placebo 与 drug 两组 `sbp_drop` 的箱线图，叠加抖动后的原始点，按组着色，去掉图例（横轴已经写了组名）。写出两组的中位数。
 
-**第 3 张 · 两个连续变量的关系（9′）** 用 `data/expression_age.csv` 画 `age` 与 `gene_expr` 的散点图，加 `geom_smooth(method = "lm", se = TRUE)`，写出相关系数。
+**第 3 步 · 两个连续变量的关系** 用 `data/expression_age.csv` 画 `age` 与 `gene_expr` 的散点图，加 `geom_smooth(method = "lm", se = TRUE)`，写出相关系数。
 
 **映射说明** 在每张图下面写一行：`geom = …；x = …；y = …；colour/fill = …`，再加一句结论。结论要给出数字或事实，比如「12 人全部下降」；「图很好看」不算结论。三张图都要带 `#| label: fig-l04-my-…` 与 `#| fig-alt: "对象 + 结论"`。
 

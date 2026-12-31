@@ -44,7 +44,7 @@
 <text x="248" y="522" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">删失（随访结束）</text>
 <text x="570" y="112" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#1f6f6b" text-anchor="start">② Kaplan–Meier 估计</text>
 <text x="570" y="140" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">每个死亡时点：</text>
-<text x="686" y="140" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="400" fill="#22272b" text-anchor="start">S ← S × (1 − d/n)</text>
+<text x="686" y="140" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14.5" font-weight="400" fill="#22272b" text-anchor="start">S ← S × (1 − d/n)</text>
 <line x1="620" y1="175" x2="920" y2="175" stroke="#ddd9cf" stroke-width="1"/>
 <line x1="620" y1="315" x2="920" y2="315" stroke="#ddd9cf" stroke-width="1"/>
 <line x1="620" y1="455" x2="920" y2="455" stroke="#ddd9cf" stroke-width="1"/>

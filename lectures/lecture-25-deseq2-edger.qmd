@@ -307,11 +307,11 @@ ggplot(volcano, aes(lfc, neglogp, colour = status)) +
 
 数据：`data(airway)`（原始计数）与 `data/deg_limma.csv`（voom 快照）。讲义的对照用 α = 0.05，这次改用 α = 0.01，其余流程相同；数字会变，结论的口径不变。
 
-**任务 1 · DESeq2 全流程（15′）** 从 `data(airway)` 出发：`DESeqDataSet(airway, design = ~ cell + dex)` → `relevel(dds$dex, "untrt")` → `estimateSizeFactors` → `estimateDispersions` → `nbinomWaldTest` → `results(dds, name = "dex_trt_vs_untrt")` → `lfcShrink(coef = "dex_trt_vs_untrt", type = "apeglm")`。记录：离散度中位数、`resultsNames(dds)` 的最后一列、padj < 0.01 的基因数、其中收缩后 |log2FC| > 1 的个数。
+**第 1 步 · DESeq2 全流程（15′）** 从 `data(airway)` 出发：`DESeqDataSet(airway, design = ~ cell + dex)` → `relevel(dds$dex, "untrt")` → `estimateSizeFactors` → `estimateDispersions` → `nbinomWaldTest` → `results(dds, name = "dex_trt_vs_untrt")` → `lfcShrink(coef = "dex_trt_vs_untrt", type = "apeglm")`。记录：离散度中位数、`resultsNames(dds)` 的最后一列、padj < 0.01 的基因数、其中收缩后 |log2FC| > 1 的个数。
 
-**任务 2 · 与 voom 快照对照（12′）** 读入 `data/deg_limma.csv`（列 `logFC`、`adj.P.Val` 等，行名是基因 ID），用阈值 0.01 比较两份清单：交集、并集、Jaccard；公共基因 logFC 的相关系数；共同显著基因的符号一致比例；列一张 top 5 并排表（DESeq2 用收缩后的 logFC，voom 用 `logFC`），看看两边各自排第一的基因是不是同一个。
+**第 2 步 · 与 voom 快照对照（12′）** 读入 `data/deg_limma.csv`（列 `logFC`、`adj.P.Val` 等，行名是基因 ID），用阈值 0.01 比较两份清单：交集、并集、Jaccard；公共基因 logFC 的相关系数；共同显著基因的符号一致比例；列一张 top 5 并排表（DESeq2 用收缩后的 logFC，voom 用 `logFC`），看看两边各自排第一的基因是不是同一个。
 
-**任务 3 · 结论段（13′）** 写 5–6 句：设计公式、参照水平、两个阈值、对照数字、差异来源、局限与如实声明，其中要有一句话说明「两个工具用同一批样本，不构成互相验证」。
+**第 3 步 · 结论段（13′）** 写 5–6 句：设计公式、参照水平、两个阈值、对照数字、差异来源、局限与如实声明，其中要有一句话说明「两个工具用同一批样本，不构成互相验证」。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

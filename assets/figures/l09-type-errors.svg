@@ -16,7 +16,7 @@
   <rect x="40" y="142" width="150" height="106" fill="#22272b" fill-opacity="0.06" stroke="#22272b" stroke-width="1.5"/>
   <text x="115.0" y="184" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="700" fill="#22272b">判显著</text>
   <text x="115.0" y="206" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b">拒绝 H0</text>
-  <text x="115.0" y="228" text-anchor="middle" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">p &lt; α</text>
+  <text x="115.0" y="228" text-anchor="middle" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b">p &lt; α</text>
   <rect x="190" y="142" width="190" height="106" fill="#8a1c2b" fill-opacity="0.12" stroke="#8a1c2b" stroke-width="3"/>
   <rect x="380" y="142" width="190" height="106" fill="#1f6f6b" fill-opacity="0.12" stroke="#1f6f6b" stroke-width="2"/>
   <text x="285.0" y="182" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#8a1c2b">第一类错误 · 误报</text>

@@ -19,11 +19,11 @@
 <line x1="252" y1="262" x2="252" y2="276" stroke="#22272b" stroke-width="1.8"/>
 <polygon points="247,269 257,269 252,276" fill="#22272b"/>
 <rect x="48" y="278" width="408" height="88" rx="6" fill="#f6f5f1" stroke="#8a1c2b" stroke-width="1.6"/>
-<text x="64" y="300" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b" text-anchor="start">N = 11,500   M = 389</text>
+<text x="64" y="300" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b" text-anchor="start">N = 11,500   M = 389</text>
 <text x="440" y="300" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="end">N 背景 · M 条目</text>
-<text x="64" y="322" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b" text-anchor="start">n = 4,168    k = 223</text>
+<text x="64" y="322" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" fill="#8a1c2b" text-anchor="start">n = 4,168    k = 223</text>
 <text x="440" y="322" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="end">n 清单 · k 命中</text>
-<text x="64" y="348" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" fill="#8a1c2b" text-anchor="start" font-weight="700">p = 6.5 × 10⁻¹⁸</text>
+<text x="64" y="348" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" fill="#8a1c2b" text-anchor="start" font-weight="700">p = 6.5 × 10⁻¹⁸</text>
 <text x="48" y="386" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" text-anchor="start">问：清单里的条目成员是否超额出现？</text>
 <text x="48" y="406" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#b7791f" text-anchor="start">丢掉：方向、效应大小、临界基因</text>
 <rect x="488" y="100" width="440" height="320" rx="10" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="2" stroke-dasharray="8 5"/>

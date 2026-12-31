@@ -29,13 +29,13 @@
 <text x="480" y="310" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">两条路线分工不同，可并用</text>
 <rect x="50" y="316" width="400" height="134" rx="10" fill="#ffffff" stroke="#4a5899" stroke-width="2.5"/>
 <text x="250" y="343" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" fill="#4a5899" font-weight="bold" text-anchor="middle">策略一 · 模型纳入批次</text>
-<text x="250" y="369" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">lm(y ~ condition + batch)</text>
+<text x="250" y="369" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">lm(y ~ condition + batch)</text>
 <text x="250" y="394" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">产物：带标准误的估计</text>
 <text x="250" y="417" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">下游：差异检验（S24 保留原始值）</text>
 <text x="250" y="440" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#4a5899" font-weight="normal" text-anchor="middle">标准误 gene1 0.939 → 0.649</text>
 <rect x="510" y="316" width="400" height="134" rx="10" fill="#ffffff" stroke="#1f6f6b" stroke-width="2.5"/>
 <text x="710" y="343" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" fill="#1f6f6b" font-weight="bold" text-anchor="middle">策略二 · 洗掉批次</text>
-<text x="710" y="369" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">ComBat() · removeBatchEffect()</text>
+<text x="710" y="369" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">ComBat() · removeBatchEffect()</text>
 <text x="710" y="394" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">产物：校正后的数据（mod 保护条件）</text>
 <text x="710" y="417" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="middle">下游：仅 PCA、热图、聚类</text>
 <text x="710" y="440" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#8a1c2b" font-weight="bold" text-anchor="middle">不进差异检验</text>

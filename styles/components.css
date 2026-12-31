@@ -883,15 +883,20 @@ footer.footer {
   transform: translateY(16px);
 }
 
-/* 滚动显隐：进入视口前上浮 14px 并透明，进入视口后复位 */
-.r4ds-reveal {
-  transition: opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--r4ds-delay, 0ms);
-}
+/* 滚动显隐：进入视口前上浮 14px 并透明；进入视口后播一次关键帧动画。
+   用 animation 的 backwards 填充而不是 transition，避免覆盖卡片自身的
+   悬停过渡与延迟。 */
 .r4ds-reveal:not(.r4ds-in) {
   opacity: 0;
   transform: translateY(14px);
+}
+.r4ds-reveal.r4ds-in {
+  animation: r4ds-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--r4ds-delay, 0ms);
+}
+@keyframes r4ds-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
 }
 
 /* 主按钮 hover 反白（黑↔白），次按钮轻抬 1px */

@@ -267,9 +267,9 @@ exp(coef(g_bin))   # 1.30
 ## 任务卡：diag_sick 的体检与修正
 
 - 数据：`data/diag_sick.csv` 的 `dose >= 2` 切片（37 行）与 `confounding_demo.csv`
-- 任务 1（15′）三联诊断 + Cook's D 图，每图一句 verdict
-- 任务 2（15′）剔除 D07 + log 版，三斜率表并重述解释
-- 任务 3（10′）两场嵌套 F + 6–8 句报告
+- 第 1 步（15′）三联诊断 + Cook's D 图，每图一句 verdict
+- 第 2 步（15′）剔除 D07 + log 版，三斜率表并重述解释
+- 第 3 步（10′）两场嵌套 F + 6–8 句报告
 - 交付：`results-l15.qmd`（诊断图集 + 修正报告）
 
 ::: notes

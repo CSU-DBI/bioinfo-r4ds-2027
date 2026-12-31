@@ -1,6 +1,6 @@
 # 《R语言数据分析》课程仓库总体规划（Repository Plan）
 
-> **版本**：v0.3（2026-12-28）｜**状态**：规划完成，负责人三轮反馈后**全部决策关闭**（`evaluation-report.md` §7/§9）；P0 基础设施待开工指令后实施
+> **版本**：v0.4（2027-01-01）｜**状态**：规划完成，负责人三轮反馈后**全部决策关闭**（`evaluation-report.md` §7/§9）；P0 基础设施待开工指令后实施
 > **配套文件**：`AGENTS.md`（协作契约）、`docs/design/curriculum-map.md`（32 讲地图）、`docs/design/alignment-matrix.md`（层级与学习目标矩阵）、`docs/design/evaluation-report.md`（多角色评审与修订记录）
 
 ---
@@ -86,7 +86,7 @@
 - 每讲正文 ≥3,000 中文字（不含代码与答案），每个核心概念 ≥400 字；完整句子、逻辑衔接、可脱离课堂阅读。
 - 每讲 **2–3 个核心概念**完成完整「概念解构五步」（五个可见锚点：情境/直觉/定义/示例/边界；QA 检查锚点标签），其余知晓级概念用「定义–示例–边界」简写；**核心概念总数 3–5 个**。
 - 每讲 ≥3 条「常见误区」（注明来源：文献/往年错误/前测，并配 1 道诊断题）、3–5 条可测量学习目标（来自 `docs/design/alignment-matrix.md`，动词与层级匹配）、≥1 个科研诚信/统计伦理提示（自然融入）。
-- 每讲「课堂实践」：30′ 课 1–2 个任务、45′ 课 2–3 个任务，含 1 个迁移任务 + 1 分钟出口卡；公开页给任务目标、提示、验收标准、自检清单、常见错误、当堂交付物、提交方式；**完整答案分层**：示例/自测用 `<details>` 折叠（先提示「先独立尝试 5 分钟再展开」），当堂交付任务的答案仅放 `instructor/solutions/`（不部署）；实践任务与示例同构但不同数据。
+- 每讲「课堂实践」：30′ 课恰为 1 个当堂任务（可另加 ≤5′ 微实践）、45′ 课 ≤3 个任务，任务内子步骤写作「第 N 步」不计为独立任务；含 1 个迁移任务 + 1 分钟出口卡；公开页给任务目标、提示、验收标准、自检清单、常见错误、当堂交付物、提交方式；**完整答案分层**：示例/自测用 `<details>` 折叠（先提示「先独立尝试 5 分钟再展开」），当堂交付任务的答案仅放 `instructor/solutions/`（不部署）；实践任务与示例同构但不同数据。
 - 代码块可运行、可复现（`set.seed`）、数据本地化（输入来自 `data/` 或包内数据，不依赖其他讲次内存对象）；图表带替代文本（`#| fig-alt` 写清对象 + 结论）与 `#| label: fig-lXX-…`。
 - 内容来源与引用齐全；无 `TODO`/占位；`eval: false` 写成 `#| eval: false # 原因: …`。
 
@@ -195,7 +195,7 @@
 **视觉系统（拟）**：
 
 - 背景：暖纸色 `#FAF8F2`，正文墨色 `#1E1E1C`；主色中南红（`#8A1C2B` 量级）只用于关键强调与链接；实践/行动色青绿；数据高亮琥珀；细网格/刻度线作为「记录本」装饰元素（CSS 背景，不抢内容）。
-- 字体：中文标题用衬线（`Noto Serif SC`/`Source Han Serif SC`/`Songti SC`），正文用无衬线（`Noto Sans SC`/`PingFang SC`/`Microsoft YaHei`），代码 `JetBrains Mono`/`Fira Code`；**系统字体栈优先**，网络字体需子集化。
+- 字体：拉丁/希腊/数学符号自托管子集（Source Sans 3 正文、Source Serif 4 标题、JetBrains Mono 代码，SIL OFL 1.1，`assets/fonts/` 与 `styles/fonts.css`），汉字回退系统 CJK 字体栈（Noto SC → 苹方 → 微软雅黑 / 宋体）；网站、HTML 书、Typst PDF 与 EPUB 共用同一套栈与令牌（见 `assets/fonts/README.md`）。
 - 组件：章节编号（如 `01 / 32`）、时间条（90′ 中 30–45′ 实践高亮，须有文本等价物）、模块色带、标签 chips、callout 五类样式（概念/提示/误区/科研诚信/重点）、「当堂交付」印章式徽标、面包屑、上一讲/下一讲大按钮（语义化 `<a>`，可键盘操作）。
 - 可访问性：信息编码不只靠颜色（同时用形状/线型/文字）；每张内容图有「对象 + 结论」alt（装饰图 `alt=\"\"`）；标题层级不跳级；链接文字可独立表意；深色模式对比度 WCAG AA；尊重 `prefers-reduced-motion`。
 - 深色模式：`course-dark.scss` 配套。
@@ -389,7 +389,7 @@ lang: zh
 | 风险 | 影响 | 对策 |
 |---|---|---|
 | 大纲/学时映射偏差 | 不满足「完全匹配」 | `syllabus.yml` + `schedule.yml` + `validate_curriculum.py` 机器校验（**逐条**比对大纲实践学时 × 45，不仅查总和）；映射表公示于 `syllabus.qmd` |
-| 每讲内容过载、实践时间被挤占 | 30–50% 实践流于形式 | 硬性时间预算（frontmatter）；**概念预算**（60′ 讲 ≤4 核心概念、45′ 讲 ≤3，其余知晓级）；课堂实践 30′ 1 个当堂任务（可另加 5′ 微实践）、45′ 2–3 任务；有验收标准与出口卡 |
+| 每讲内容过载、实践时间被挤占 | 30–50% 实践流于形式 | 硬性时间预算（frontmatter）；**概念预算**（60′ 讲 ≤4 核心概念、45′ 讲 ≤3，其余知晓级）；课堂实践 30′ 1 个当堂任务（可另加 5′ 微实践）、45′ ≤3 任务；有验收标准与出口卡 |
 | 学生用 AI 代做 | 学习效果下降 | 当堂交付物；当堂任务答案不公开（教师版）；同构不同数据；变体参数化；全员书面代码解释 + 随机答辩；过程证据；AI 声明；课堂设备规则（只开 RStudio 与课程网站） |
 | 难度档/Track 不等值、变体扰动不同 | 评分不公平 | 统一 100 分 rubric；共同核心 + 可选进阶挑战；同组扰动；参考区间 + 中间检查点；每 Track 样例双教师校准 |
 | R/Bioconductor 依赖重、CI 慢/易挂 | 构建失败 | 最小依赖；固定 R 4.5.2 + PPM Bioc 二进制快照；`DESCRIPTION`+pak 缓存；`timeout-minutes: 45`；重包延至 P4；页面独立可渲染 |
@@ -437,7 +437,7 @@ lang: zh
   module: 1
   syllabus_item: 1
   time: { lecture: 60, practice: 30, formal_lab: 0 }
-  deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+  deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
   lo: [LO1-1, LO1-2, LO1-3]
   keywords: [R, RStudio, vector, reproducible-report]
   source: { lecture: lectures/lecture-01-r-and-rstudio.qmd, slides: slides/lecture-01-r-and-rstudio.qmd }
@@ -454,7 +454,7 @@ session: 1
 module: 1
 syllabus_item: 1
 time: { lecture: 60, practice: 30, formal_lab: 0 }
-deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
 lo: [LO1-1, LO1-2, LO1-3]
 keywords: [R, RStudio, vector, reproducible-report]
 ---

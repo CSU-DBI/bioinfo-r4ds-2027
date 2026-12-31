@@ -347,11 +347,11 @@ ggplot(chart, aes(id, cooks_d)) +
 
 数据用 `data/diag_sick.csv`，但讲义示例用的是全部 40 行，这里先按剂量切一刀：只保留 `dose >= 2` 的 37 行（去掉 3 个最低剂量点），再走一遍流程。换了一个数据切片，阈值和斜率都会跟着变，正好检验你是按步骤做还是背了答案。
 
-**任务 1 · 三联诊断与 Cook's D（15′）** 在 37 行数据上拟合 `lm(response ~ dose)`。画残差-拟合图、Q-Q 图、尺度-位置图（`plot(fit, which = 1:3)` 或 ggplot2 自绘），每张图写一句 verdict：哪条假设疑似违背，证据是什么。再画 Cook's D 柱状图，用 4/n 标出过线的点。
+**第 1 步 · 三联诊断与 Cook's D（15′）** 在 37 行数据上拟合 `lm(response ~ dose)`。画残差-拟合图、Q-Q 图、尺度-位置图（`plot(fit, which = 1:3)` 或 ggplot2 自绘），每张图写一句 verdict：哪条假设疑似违背，证据是什么。再画 Cook's D 柱状图，用 4/n 标出过线的点。
 
-**任务 2 · 修正两条路径（15′）** 剔除 Cook's D 最大的点，写下依据并核对它是谁；重拟合后检查过线的点有没有换人。再拟合 `log(response) ~ dose`（剔除同一点），把它的斜率翻译成「每单位剂量乘多少」。把三条斜率（裸、剔除后、log 后）列成一张表，标明各自的尺度。
+**第 2 步 · 修正两条路径（15′）** 剔除 Cook's D 最大的点，写下依据并核对它是谁；重拟合后检查过线的点有没有换人。再拟合 `log(response) ~ dose`（剔除同一点），把它的斜率翻译成「每单位剂量乘多少」。把三条斜率（裸、剔除后、log 后）列成一张表，标明各自的尺度。
 
-**任务 3 · 嵌套 F 与报告（10′）** 在 `data/confounding_demo.csv` 上拟合 m1 = `sbp_drop ~ treatment`、m2 = `sbp_drop ~ treatment + age`、m3 = `sbp_drop ~ treatment * sex + age`（先把 `treatment` 的参考设为 placebo、`sex` 设为 male），用 `anova(m1, m2)` 与 `anova(m2, m3)` 各报一条 F 检验。再写 6–8 句报告，按「模型与体检 → 修正路径与依据 → 最终斜率与真值 0.8 对照 → 嵌套 F → 局限」组织。
+**第 3 步 · 嵌套 F 与报告（10′）** 在 `data/confounding_demo.csv` 上拟合 m1 = `sbp_drop ~ treatment`、m2 = `sbp_drop ~ treatment + age`、m3 = `sbp_drop ~ treatment * sex + age`（先把 `treatment` 的参考设为 placebo、`sex` 设为 male），用 `anova(m1, m2)` 与 `anova(m2, m3)` 各报一条 F 检验。再写 6–8 句报告，按「模型与体检 → 修正路径与依据 → 最终斜率与真值 0.8 对照 → 嵌套 F → 局限」组织。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

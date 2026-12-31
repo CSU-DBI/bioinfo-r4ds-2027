@@ -6,25 +6,25 @@
   <text x="40" y="50" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="26" font-weight="700" fill="#22272b" text-anchor="start">第 20 讲 · 从 8 个样本到质控 PCA 的一条流水线</text>
   <text x="40" y="98" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#22272b" text-anchor="start">① 设计：4 位供体 × 2 种处理 = 8 个样本（4 对）</text>
   <rect x="40" y="112" width="165" height="92" rx="8" fill="#f6f5f1" stroke="#22272b" stroke-width="1.3"/>
-  <text x="122.5" y="137" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N61311</text>
+  <text x="122.5" y="137" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N61311</text>
   <rect x="65" y="146" width="115" height="24" rx="4" fill="#8a1c2b" stroke="#8a1c2b" stroke-width="1"/>
   <text x="122.5" y="163" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">trt</text>
   <rect x="65" y="174" width="115" height="24" rx="4" fill="#1f6f6b" stroke="#1f6f6b" stroke-width="1"/>
   <text x="122.5" y="191" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">untrt</text>
   <rect x="220" y="112" width="165" height="92" rx="8" fill="#f6f5f1" stroke="#22272b" stroke-width="1.3"/>
-  <text x="302.5" y="137" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N052611</text>
+  <text x="302.5" y="137" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N052611</text>
   <rect x="245" y="146" width="115" height="24" rx="4" fill="#8a1c2b" stroke="#8a1c2b" stroke-width="1"/>
   <text x="302.5" y="163" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">trt</text>
   <rect x="245" y="174" width="115" height="24" rx="4" fill="#1f6f6b" stroke="#1f6f6b" stroke-width="1"/>
   <text x="302.5" y="191" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">untrt</text>
   <rect x="400" y="112" width="165" height="92" rx="8" fill="#f6f5f1" stroke="#22272b" stroke-width="1.3"/>
-  <text x="482.5" y="137" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N080611</text>
+  <text x="482.5" y="137" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N080611</text>
   <rect x="425" y="146" width="115" height="24" rx="4" fill="#8a1c2b" stroke="#8a1c2b" stroke-width="1"/>
   <text x="482.5" y="163" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">trt</text>
   <rect x="425" y="174" width="115" height="24" rx="4" fill="#1f6f6b" stroke="#1f6f6b" stroke-width="1"/>
   <text x="482.5" y="191" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">untrt</text>
   <rect x="580" y="112" width="165" height="92" rx="8" fill="#f6f5f1" stroke="#22272b" stroke-width="1.3"/>
-  <text x="662.5" y="137" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N061011</text>
+  <text x="662.5" y="137" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="700" fill="#22272b" text-anchor="middle">N061011</text>
   <rect x="605" y="146" width="115" height="24" rx="4" fill="#8a1c2b" stroke="#8a1c2b" stroke-width="1"/>
   <text x="662.5" y="163" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="700" fill="#f6f5f1" text-anchor="middle">trt</text>
   <rect x="605" y="174" width="115" height="24" rx="4" fill="#1f6f6b" stroke="#1f6f6b" stroke-width="1"/>

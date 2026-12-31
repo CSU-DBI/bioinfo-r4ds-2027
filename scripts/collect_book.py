@@ -7,14 +7,22 @@ Input (produced by `cd book && quarto render`):
   book/_book/*.epub                       → _site/downloads/r4ds-2027-book.epub
 
 All three formats come from Quarto's native book pipeline (HTML theme, Typst PDF,
-EPUB with cover) — no custom HTML merging or headless-Chrome printing.
+EPUB with cover) — no custom HTML merging or headless-Chrome printing. The EPUB
+is copied with the self-hosted Latin/Greek/math TTF subsets (assets/fonts/ttf)
+embedded and declared via @font-face, so e-readers that honour embedded fonts
+render the same typography as the website and PDF.
 
 Usage: python3 scripts/collect_book.py [--check]
 """
 from __future__ import annotations
 
+import os
+import posixpath
+import re
 import shutil
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +33,22 @@ DOWNLOADS = SITE / "downloads"
 PDF = DOWNLOADS / "r4ds-2027-book.pdf"
 EPUB = DOWNLOADS / "r4ds-2027-book.epub"
 STALE_SINGLE_HTML = DOWNLOADS / "r4ds-2027-book.html"
+FONT_DIR = ROOT / "assets" / "fonts" / "ttf"
+
+# (file, family, style, weight) — must match scripts/build_fonts.py INSTANCES.
+FONT_FACES = [
+    ("SourceSans3-Regular.ttf", "Source Sans 3", "normal", "400"),
+    ("SourceSans3-It.ttf", "Source Sans 3", "italic", "400"),
+    ("SourceSans3-Bold.ttf", "Source Sans 3", "normal", "700"),
+    ("SourceSans3-BoldIt.ttf", "Source Sans 3", "italic", "700"),
+    ("SourceSerif4-Regular.ttf", "Source Serif 4", "normal", "400"),
+    ("SourceSerif4-It.ttf", "Source Serif 4", "italic", "400"),
+    ("SourceSerif4-Bold.ttf", "Source Serif 4", "normal", "700"),
+    ("SourceSerif4-BoldIt.ttf", "Source Serif 4", "italic", "700"),
+    ("JetBrainsMono-Regular.ttf", "JetBrains Mono", "normal", "400"),
+    ("JetBrainsMono-It.ttf", "JetBrains Mono", "italic", "400"),
+    ("JetBrainsMono-Bold.ttf", "JetBrains Mono", "normal", "700"),
+]
 
 
 def find_one(suffix: str) -> Path | None:
@@ -37,6 +61,88 @@ def fail(msg: str) -> int:
     return 1
 
 
+def font_face_css(fonts_rel: str) -> str:
+    rules = ["\n/* 内嵌字体：拉丁/希腊/数学子集（SIL OFL 1.1，assets/fonts/ttf） */"]
+    for file_name, family, style, weight in FONT_FACES:
+        rules.append(
+            "@font-face {\n"
+            f'  font-family: "{family}";\n'
+            f"  font-style: {style};\n"
+            f"  font-weight: {weight};\n"
+            f'  src: url("{fonts_rel}/{file_name}") format("truetype");\n'
+            "}"
+        )
+    return "\n".join(rules) + "\n"
+
+
+def copy_epub_with_fonts(src: Path, dst: Path) -> None:
+    """Write dst as a copy of src with the TTF subsets added to the manifest."""
+    missing = [name for name, *_ in FONT_FACES if not (FONT_DIR / name).exists()]
+    if missing:
+        raise FileNotFoundError(f"missing font subsets in {FONT_DIR}: {', '.join(missing)}")
+
+    with zipfile.ZipFile(src) as zin:
+        names = zin.namelist()
+        opf_names = [n for n in names if n.endswith(".opf")]
+        if len(opf_names) != 1:
+            raise ValueError(f"expected exactly one OPF in {src.name}, found {opf_names}")
+        opf_name = opf_names[0]
+        opf = zin.read(opf_name).decode("utf-8")
+        if 'href="fonts/' in opf:
+            shutil.copy2(src, dst)
+            return
+
+        css_names = [n for n in names if n.startswith("EPUB/styles/") and n.endswith(".css")]
+        if not css_names:
+            raise ValueError(f"no stylesheet under EPUB/styles/ in {src.name}")
+        css_name = css_names[0]
+
+        fonts_dir = posixpath.join(posixpath.dirname(opf_name), "fonts")
+        fonts_rel = posixpath.relpath(fonts_dir, posixpath.dirname(opf_name))
+        css_fonts_rel = posixpath.relpath(fonts_dir, posixpath.dirname(css_name))
+
+        items = "".join(
+            f'    <item id="font-{Path(name).stem.lower()}" href="{fonts_rel}/{name}" '
+            'media-type="application/vnd.ms-opentype" />\n'
+            for name, *_ in FONT_FACES
+        )
+        match = re.search(r"([ \t]*)</manifest>", opf)
+        if not match:
+            raise ValueError(f"no </manifest> in {opf_name}")
+        opf = opf[: match.start()] + items + opf[match.start() :]
+
+        css = zin.read(css_name).decode("utf-8")
+        if "@font-face" not in css:
+            css += font_face_css(css_fonts_rel)
+
+        tmp_fd, tmp_name = tempfile.mkstemp(dir=dst.parent, suffix=".epub.tmp")
+        os.close(tmp_fd)
+        tmp = Path(tmp_name)
+        try:
+            with zipfile.ZipFile(tmp, "w") as zout:
+                for name in names:
+                    data = zin.read(name)
+                    if name == opf_name:
+                        data = opf.encode("utf-8")
+                    elif name == css_name:
+                        data = css.encode("utf-8")
+                    if name == "mimetype":
+                        # EPUB requires mimetype first and stored uncompressed
+                        zout.writestr(zipfile.ZipInfo("mimetype"), data, compress_type=zipfile.ZIP_STORED)
+                    else:
+                        zout.writestr(name, data, compress_type=zipfile.ZIP_DEFLATED)
+                for file_name, *_ in FONT_FACES:
+                    zout.write(
+                        FONT_DIR / file_name,
+                        f"{fonts_dir}/{file_name}",
+                        compress_type=zipfile.ZIP_DEFLATED,
+                    )
+            os.replace(tmp, dst)
+        except Exception:
+            tmp.unlink(missing_ok=True)
+            raise
+
+
 def main() -> int:
     if "--check" in sys.argv:
         missing = [
@@ -46,7 +152,11 @@ def main() -> int:
         ]
         if missing:
             return fail(f"missing book artifacts: {missing}")
-        print("collect_book: OK (book site + PDF + EPUB deployed)")
+        with zipfile.ZipFile(EPUB) as zf:
+            embedded = [n for n in zf.namelist() if n.startswith("EPUB/fonts/") and n.endswith(".ttf")]
+        if len(embedded) != len(FONT_FACES):
+            return fail(f"EPUB embeds {len(embedded)} fonts, expected {len(FONT_FACES)}")
+        print("collect_book: OK (book site + PDF + EPUB with embedded fonts)")
         return 0
 
     if not (BOOK_OUT / "index.html").exists():
@@ -67,7 +177,10 @@ def main() -> int:
     # PDF / EPUB → _site/downloads/
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     shutil.copy2(pdf, PDF)
-    shutil.copy2(epub, EPUB)
+    try:
+        copy_epub_with_fonts(epub, EPUB)
+    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+        return fail(f"EPUB font embedding failed: {exc}")
     if STALE_SINGLE_HTML.exists():
         STALE_SINGLE_HTML.unlink()
 
@@ -75,7 +188,7 @@ def main() -> int:
     print(
         f"collect_book: book site ✓ ({n_pages + 3} pages), "
         f"pdf ✓ ({PDF.stat().st_size // 1024} KB), "
-        f"epub ✓ ({EPUB.stat().st_size // 1024} KB)"
+        f"epub ✓ ({EPUB.stat().st_size // 1024} KB, {len(FONT_FACES)} embedded fonts)"
     )
     return 0
 

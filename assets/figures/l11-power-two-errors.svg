@@ -28,20 +28,20 @@
 <text x="52" y="128" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14.5" font-weight="normal" fill="#22272b" text-anchor="start">概率密度</text>
 <text x="290" y="186" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="bold" fill="#22272b" text-anchor="end">H₀ 分布（真效应为 0）</text>
 <text x="492" y="186" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="bold" fill="#22272b" text-anchor="middle">H₁ 分布（真效应为 δ）</text>
-<circle cx="325" cy="371" r="12" fill="#ffffff" stroke="#8a1c2b" stroke-width="2"/><text x="325" y="376" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#8a1c2b" text-anchor="middle">1</text>
-<circle cx="268" cy="371" r="12" fill="#ffffff" stroke="#b7791f" stroke-width="2"/><text x="268" y="376" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="middle">2</text>
-<circle cx="430" cy="371" r="12" fill="#ffffff" stroke="#1f6f6b" stroke-width="2"/><text x="430" y="376" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#1f6f6b" text-anchor="middle">3</text>
+<circle cx="325" cy="371" r="12" fill="#ffffff" stroke="#8a1c2b" stroke-width="2"/><text x="325" y="376" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#8a1c2b" text-anchor="middle">1</text>
+<circle cx="268" cy="371" r="12" fill="#ffffff" stroke="#b7791f" stroke-width="2"/><text x="268" y="376" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="middle">2</text>
+<circle cx="430" cy="371" r="12" fill="#ffffff" stroke="#1f6f6b" stroke-width="2"/><text x="430" y="376" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#1f6f6b" text-anchor="middle">3</text>
 <rect x="60" y="430" width="22" height="22" fill="url(#patA)" stroke="#8a1c2b" stroke-width="1.6"/>
 <circle cx="108" cy="441" r="12" fill="#ffffff" stroke="#8a1c2b" stroke-width="2"/>
-<text x="108" y="446" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#8a1c2b" text-anchor="middle">1</text>
+<text x="108" y="446" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#8a1c2b" text-anchor="middle">1</text>
 <text x="130" y="447" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15.5" font-weight="normal" fill="#22272b" text-anchor="start">α 假阳性：H₀ 为真却判显著，概率就是设定的 α（如 0.05）</text>
 <rect x="60" y="466" width="22" height="22" fill="url(#patB)" stroke="#b7791f" stroke-width="1.6"/>
 <circle cx="108" cy="477" r="12" fill="#ffffff" stroke="#b7791f" stroke-width="2"/>
-<text x="108" y="482" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="middle">2</text>
+<text x="108" y="482" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="middle">2</text>
 <text x="130" y="483" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15.5" font-weight="normal" fill="#22272b" text-anchor="start">β 漏检：效应真实存在却判不显著，概率随 δ、n 与 σ 变化</text>
 <rect x="60" y="502" width="22" height="22" fill="url(#patC)" stroke="#1f6f6b" stroke-width="1.6"/>
 <circle cx="108" cy="513" r="12" fill="#ffffff" stroke="#1f6f6b" stroke-width="2"/>
-<text x="108" y="518" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#1f6f6b" text-anchor="middle">3</text>
+<text x="108" y="518" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="bold" fill="#1f6f6b" text-anchor="middle">3</text>
 <text x="130" y="519" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15.5" font-weight="normal" fill="#22272b" text-anchor="start">功效 1 − β：效应真实存在时被检出的概率，惯例目标 ≥ 0.80</text>
 <rect x="672" y="92" width="262" height="444" rx="10" fill="#ffffff" stroke="#22272b" stroke-width="1.5"/>
 <text x="803" y="124" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17.5" font-weight="bold" fill="#22272b" text-anchor="middle">四个旋钮（固定其余）</text>

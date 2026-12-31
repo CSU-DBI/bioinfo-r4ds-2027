@@ -238,7 +238,7 @@ time:
   lecture: 60        # 分钟
   practice: 30       # 分钟（30–50%）
   formal_lab: 0      # 分钟（计入官方 16 实践学时）
-deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
 lo: [LO1-1, LO1-2, LO1-3]   # 与 docs/design/alignment-matrix.md 对应
 keywords: [R, RStudio, vector, reproducible-report]
 ---
@@ -277,7 +277,7 @@ make clean              # 清理 _site 与临时产物
 | `validate_build.py` | 渲染后检查 `_site`：32 个讲义 HTML、32 个 PPTX 存在；PPTX 为合法 zip 且页数 15–28；**内容页备注覆盖率 100%**（除 Title Slide/Section Header）；无残留 `.qmd` href；每页 PPTX 下载链接可达；`TODO/TBD` 扫描覆盖 notes；内部链接交给 lychee，脚本只查本地下载文件 |
 | `gen_nav.py` / `check_deps.py` | 侧栏由 `schedule.yml` 生成（`--check` 进 QA）；讲义 `library()` 调用与 `DESCRIPTION` 对账 |
 | `postrender.py` | post-render：PPTX 页脚注入、校徽图片关系补全、课件 zip 打包、`teaching-slides/` 复制、`_site/llms.txt` 生成 |
-| `collect_book.py` / `make_cover.py` | 书籍：Quarto book 原生三格式（HTML 主题 / Typst PDF 自定义模板 / EPUB）归档——HTML 全书 → `_site/book/`，PDF/EPUB → `_site/downloads/r4ds-2027-book.*`；`make_cover.py` 生成 EPUB 封面 `book/cover.png` |
+| `collect_book.py` / `make_cover.py` | 书籍：Quarto book 原生三格式（HTML 主题 / Typst PDF 自定义模板 / EPUB）归档——HTML 全书 → `_site/book/`，PDF/EPUB → `_site/downloads/r4ds-2027-book.*`；归档 EPUB 时把 `assets/fonts/ttf/` 的 11 个 TTF 子集内嵌进包并补 `@font-face` 与 OPF manifest，`--check` 校验字体数；`make_cover.py` 生成 EPUB 封面 `book/cover.png` |
 | `build_reference_pptx.py` / `patch_reference_pptx.py` | 课件母版：校徽 + 色带注入母版 XML；Arial/YaHei 正文、Consolas 代码字体 |
 
 ### 4.3 CI/CD（`.github/workflows/ci.yml`）
@@ -358,4 +358,4 @@ make clean              # 清理 _site 与临时产物
 - 实验室：<https://wanglabcsu.github.io/>｜GitHub 组织：<https://github.com/CSU-DBI>
 - 本文件变更须同步更新 `docs/design/repository-plan.md` 与版本日期；重大决策记入 `docs/design/evaluation-report.md` 的「决策记录」。
 
-*最后更新：2026-12-29*
+*最后更新：2027-01-01*

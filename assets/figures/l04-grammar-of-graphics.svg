@@ -16,7 +16,7 @@
   <rect x="40" y="256" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
   <rect x="40" y="256" width="6" height="62" fill="#8a1c2b" rx="3"/>
   <text x="62" y="282" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">geom · 几何对象</text>
-  <text x="62" y="305" text-anchor="start" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" font-weight="400" fill="#22272b">geom_histogram(binwidth = 2)</text>
+  <text x="62" y="305" text-anchor="start" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" font-weight="400" fill="#22272b">geom_histogram(binwidth = 2)</text>
   <rect x="40" y="332" width="440" height="62" fill="#ffffff" rx="10" stroke="#d9d6cc" stroke-width="1.2"/>
   <rect x="40" y="332" width="6" height="62" fill="#b7791f" rx="3"/>
   <text x="62" y="358" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#22272b">scale · 标度</text>

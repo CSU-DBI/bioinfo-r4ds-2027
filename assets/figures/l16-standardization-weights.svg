@@ -7,47 +7,47 @@
 <text x="40" y="78" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">data/expr_distance.csv：20 个样本 × 6 个基因；条形长度 = 该基因方差 ÷ 六列方差之和</text>
 <text x="40" y="126" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#8a1c2b" text-anchor="start">原始尺度：方差占比</text>
 <text x="540" y="126" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="18" font-weight="700" fill="#1f6f6b" text-anchor="start">标准化后：每列等权</text>
-<text x="40" y="177" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene1</text>
+<text x="40" y="177" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene1</text>
 <rect x="110" y="160" width="270.0" height="24" rx="2" fill="#8a1c2b"/>
 <text x="388.0" y="177" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">40.8%</text>
-<text x="540" y="177" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene1</text>
+<text x="540" y="177" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene1</text>
 <rect x="610" y="160" width="110.3" height="24" rx="2" fill="#1f6f6b"/>
 <text x="728.3" y="177" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">16.7%</text>
-<text x="40" y="213" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene2</text>
+<text x="40" y="213" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene2</text>
 <rect x="110" y="196" width="152.9" height="24" rx="2" fill="#8a1c2b"/>
 <text x="270.9" y="213" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">23.1%</text>
-<text x="540" y="213" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene2</text>
+<text x="540" y="213" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene2</text>
 <rect x="610" y="196" width="110.3" height="24" rx="2" fill="#1f6f6b"/>
 <text x="728.3" y="213" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">16.7%</text>
-<text x="40" y="249" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene3</text>
+<text x="40" y="249" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene3</text>
 <rect x="110" y="232" width="169.4" height="24" rx="2" fill="#8a1c2b"/>
 <text x="287.4" y="249" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">25.6%</text>
-<text x="540" y="249" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene3</text>
+<text x="540" y="249" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene3</text>
 <rect x="610" y="232" width="110.3" height="24" rx="2" fill="#1f6f6b"/>
 <text x="728.3" y="249" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">16.7%</text>
-<text x="40" y="285" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene4</text>
+<text x="40" y="285" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene4</text>
 <rect x="110" y="268" width="46.3" height="24" rx="2" fill="#8a1c2b"/>
 <text x="164.3" y="285" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">7.0%</text>
-<text x="540" y="285" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene4</text>
+<text x="540" y="285" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene4</text>
 <rect x="610" y="268" width="110.3" height="24" rx="2" fill="#1f6f6b"/>
 <text x="728.3" y="285" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">16.7%</text>
-<text x="40" y="321" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene5</text>
+<text x="40" y="321" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene5</text>
 <rect x="110" y="304" width="15.9" height="24" rx="2" fill="#8a1c2b"/>
 <text x="133.9" y="321" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">2.4%</text>
-<text x="540" y="321" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene5</text>
+<text x="540" y="321" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene5</text>
 <rect x="610" y="304" width="110.3" height="24" rx="2" fill="#1f6f6b"/>
 <text x="728.3" y="321" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">16.7%</text>
-<text x="40" y="357" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene6</text>
+<text x="40" y="357" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene6</text>
 <rect x="110" y="340" width="7.3" height="24" rx="2" fill="#8a1c2b"/>
 <text x="125.3" y="357" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">1.1%</text>
-<text x="540" y="357" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene6</text>
+<text x="540" y="357" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="start">gene6</text>
 <rect x="610" y="340" width="110.3" height="24" rx="2" fill="#1f6f6b"/>
 <text x="728.3" y="357" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">16.7%</text>
 <text x="40" y="392" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">前三列合计 89.5%：gene1 一列决定约四成方差</text>
 <text x="540" y="392" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">每列标准差都是 1，各占 1/6 = 16.7%</text>
 <line x1="440" y1="265" x2="508" y2="265" stroke="#22272b" stroke-width="2"/>
 <polygon points="515,265 504,258 504,272" fill="#22272b"/>
-<text x="477" y="242" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="middle">scale()</text>
+<text x="477" y="242" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#22272b" text-anchor="middle">scale()</text>
 <text x="477" y="292" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="middle">减均值 ÷ SD</text>
 <rect x="40" y="410" width="880" height="125" rx="10" fill="none" stroke="#22272b" stroke-width="1.5"/>
 <text x="60" y="440" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="16" font-weight="700" fill="#22272b" text-anchor="start">同一对样本 S01 与 S11（亚型不同）：</text>

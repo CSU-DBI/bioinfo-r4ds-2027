@@ -9,27 +9,27 @@
 <rect x="46" y="110" width="156" height="104" rx="10" fill="#f6f5f1" stroke="#22272b" stroke-width="2"/>
 <rect x="46" y="110" width="156" height="7" rx="3" fill="#4a5899"/>
 <text x="124.0" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#22272b" text-anchor="middle">设计</text>
-<text x="124.0" y="176" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#4a5899" text-anchor="middle">S12 · S20</text>
+<text x="124.0" y="176" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#4a5899" text-anchor="middle">S12 · S20</text>
 <text x="124.0" y="200" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="middle">数据、n 与比较声明</text>
 <rect x="224" y="110" width="156" height="104" rx="10" fill="#f6f5f1" stroke="#22272b" stroke-width="2"/>
 <rect x="224" y="110" width="156" height="7" rx="3" fill="#1f6f6b"/>
 <text x="302.0" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#22272b" text-anchor="middle">质控</text>
-<text x="302.0" y="176" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#1f6f6b" text-anchor="middle">S20</text>
+<text x="302.0" y="176" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#1f6f6b" text-anchor="middle">S20</text>
 <text x="302.0" y="200" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="middle">过滤、归一化、PCA</text>
 <rect x="402" y="110" width="156" height="104" rx="10" fill="#f6f5f1" stroke="#22272b" stroke-width="2"/>
 <rect x="402" y="110" width="156" height="7" rx="3" fill="#8a1c2b"/>
 <text x="480.0" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#22272b" text-anchor="middle">分析</text>
-<text x="480.0" y="176" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#8a1c2b" text-anchor="middle">S24–S30</text>
+<text x="480.0" y="176" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#8a1c2b" text-anchor="middle">S24–S30</text>
 <text x="480.0" y="200" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="middle">按 Track 选主工具</text>
 <rect x="580" y="110" width="156" height="104" rx="10" fill="#f6f5f1" stroke="#22272b" stroke-width="2"/>
 <rect x="580" y="110" width="156" height="7" rx="3" fill="#b7791f"/>
 <text x="658.0" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#22272b" text-anchor="middle">检验</text>
-<text x="658.0" y="176" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#b7791f" text-anchor="middle">S09 · S10</text>
+<text x="658.0" y="176" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#b7791f" text-anchor="middle">S09 · S10</text>
 <text x="658.0" y="200" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="middle">p 值与多重校正</text>
 <rect x="758" y="110" width="156" height="104" rx="10" fill="#f6f5f1" stroke="#22272b" stroke-width="2"/>
 <rect x="758" y="110" width="156" height="7" rx="3" fill="#22272b"/>
 <text x="836.0" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="22" font-weight="700" fill="#22272b" text-anchor="middle">解读</text>
-<text x="836.0" y="176" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="middle">S15 · S27 · S28</text>
+<text x="836.0" y="176" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="middle">S15 · S27 · S28</text>
 <text x="836.0" y="200" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="middle">结论、数字、局限</text>
 <line x1="206" y1="162.0" x2="220" y2="162.0" stroke="#22272b" stroke-width="2.4" marker-end="url(#arw)"/>
 <line x1="384" y1="162.0" x2="398" y2="162.0" stroke="#22272b" stroke-width="2.4" marker-end="url(#arw)"/>

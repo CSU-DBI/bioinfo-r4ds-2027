@@ -118,9 +118,22 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-cjk
-          mkdir -p ~/.fonts && cp assets/fonts/ttf/*.ttf ~/.fonts/
+          font_dir="$HOME/.local/share/fonts"
+          mkdir -p "$font_dir" && cp assets/fonts/ttf/*.ttf "$font_dir/"
           fc-cache -f
-          fc-list | grep -E "Source Sans 3|Source Serif 4|JetBrains Mono" | head -3
+          for fam in "Source Sans 3" "Source Serif 4" "JetBrains Mono"; do
+            if ! fc-list : family | grep -Fq "$fam"; then
+              echo "::error::missing bundled font family: $fam"
+              exit 1
+            fi
+          done
+          expected=$(ls assets/fonts/ttf/*.ttf | wc -l)
+          found=$(fc-list | grep -c "$font_dir/" || true)
+          if [ "$found" -lt "$expected" ]; then
+            echo "::error::fontconfig sees $found/$expected bundled TTFs"
+            exit 1
+          fi
+          fc-list | grep -E "Source Sans 3|Source Serif 4|JetBrains Mono" | sort | head -4
       - name: Setup Python (build validators)
         uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d # v7
         with:

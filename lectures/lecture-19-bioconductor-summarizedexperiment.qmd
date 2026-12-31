@@ -285,13 +285,13 @@ ggplot(plot_d, aes(gene, expr, colour = subtype, fill = subtype)) +
 
 打开 RStudio 项目，新建脚本 `practice-l19.R`。使用 `data/rnaseq_pca_qc.csv`：24 个样本、8 个基因（`gene1`–`gene8`，数值为 log 刻度表达量），另有 `batch` 与 `condition` 两列样本信息。讲义示例用的是 20 样本 × 6 基因的 `expr_distance.csv`，练习换成这份 24 × 8 的数据，槽结构与操作方式相同。
 
-**任务一 · 构建 SE（18′）**
+**第 1 步 · 构建 SE（18′）**
 
 1. 读入 CSV，把 `gene1`–`gene8` 这 8 列转置成「基因 × 样本」矩阵，列名设为 `sample_id`，行名设为基因名；
 2. 构建 `se`：`assays` 放 `list(expr = mat)`；`colData` 放 `batch` 与 `condition`，行名用 `sample_id`；`rowData` 放 `gene` 与 `mean_expr`（该基因在 24 个样本上的均值）；`metadata` 记数据来源；
 3. 打印 `dim(se)` 与整个 `se`，再打印 `assay(se)[1:2, 1:2]`。
 
-**任务二 · 同步子集与断言（22′）**
+**第 2 步 · 同步子集与断言（22′）**
 
 1. 取 `condition == "treated"` 的样本，存为 `se_t`，打印 `dim(se_t)`；
 2. 取 `rowData(se)$mean_expr > median(rowData(se)$mean_expr)` 的基因，存为 `se_high`，打印选中的基因名与 `dim(se_high)`；

@@ -19,39 +19,39 @@
 <line x1="24" y1="334" x2="584" y2="334" stroke="#b9b5a9" stroke-width="1"/>
 <rect x="370" y="153" width="108" height="5" fill="#1f6f6b"/>
 <rect x="236" y="153" width="134" height="5" fill="#8a1c2b"/>
-<text x="84.0" y="145" font-size="14" fill="#f6f5f1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">sample_id</text>
-<text x="190.0" y="145" font-size="14" fill="#f6f5f1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">cell_line</text>
-<text x="303.0" y="145" font-size="14" fill="#f6f5f1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">treatment</text>
-<text x="424.0" y="145" font-size="14" fill="#f6f5f1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">lib_size</text>
-<text x="531.0" y="145" font-size="14" fill="#f6f5f1" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">rna_quality</text>
-<text x="84.0" y="187" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039508</text>
-<text x="190.0" y="187" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">N061011</text>
-<text x="303.0" y="187" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">control</text>
-<text x="424.0" y="187" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">20637971</text>
-<text x="531.0" y="187" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">8.3</text>
-<text x="84.0" y="231" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039509</text>
-<text x="190.0" y="231" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">N061011</text>
-<text x="303.0" y="231" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">dexamethasone</text>
-<text x="424.0" y="231" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">21148458</text>
-<text x="531.0" y="231" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">8.1</text>
-<text x="84.0" y="275" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039512</text>
-<text x="190.0" y="275" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">N052611</text>
-<text x="303.0" y="275" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">control</text>
-<text x="424.0" y="275" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">21529186</text>
-<text x="531.0" y="275" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">8.6</text>
-<text x="84.0" y="319" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039513</text>
-<text x="190.0" y="319" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">N052611</text>
-<text x="303.0" y="319" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">dexamethasone</text>
-<text x="424.0" y="319" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">22435499</text>
+<text x="84.0" y="145" font-size="14" fill="#f6f5f1" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">sample_id</text>
+<text x="190.0" y="145" font-size="14" fill="#f6f5f1" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">cell_line</text>
+<text x="303.0" y="145" font-size="14" fill="#f6f5f1" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">treatment</text>
+<text x="424.0" y="145" font-size="14" fill="#f6f5f1" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">lib_size</text>
+<text x="531.0" y="145" font-size="14" fill="#f6f5f1" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">rna_quality</text>
+<text x="84.0" y="187" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039508</text>
+<text x="190.0" y="187" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">N061011</text>
+<text x="303.0" y="187" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">control</text>
+<text x="424.0" y="187" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">20637971</text>
+<text x="531.0" y="187" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">8.3</text>
+<text x="84.0" y="231" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039509</text>
+<text x="190.0" y="231" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">N061011</text>
+<text x="303.0" y="231" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">dexamethasone</text>
+<text x="424.0" y="231" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">21148458</text>
+<text x="531.0" y="231" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">8.1</text>
+<text x="84.0" y="275" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039512</text>
+<text x="190.0" y="275" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">N052611</text>
+<text x="303.0" y="275" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">control</text>
+<text x="424.0" y="275" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">21529186</text>
+<text x="531.0" y="275" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">8.6</text>
+<text x="84.0" y="319" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039513</text>
+<text x="190.0" y="319" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">N052611</text>
+<text x="303.0" y="319" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">dexamethasone</text>
+<text x="424.0" y="319" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">22435499</text>
 <rect x="479" y="291" width="104" height="42" fill="#f3e3c3"/>
-<text x="531.0" y="319" font-size="14" fill="#b7791f" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">NA</text>
-<text x="84.0" y="363" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039516</text>
-<text x="190.0" y="363" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">N080611</text>
-<text x="303.0" y="363" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">control</text>
-<text x="424.0" y="363" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">22165081</text>
-<text x="531.0" y="363" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle">7.9</text>
+<text x="531.0" y="319" font-size="14" fill="#b7791f" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700" text-anchor="middle">NA</text>
+<text x="84.0" y="363" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">SRR1039516</text>
+<text x="190.0" y="363" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">N080611</text>
+<text x="303.0" y="363" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">control</text>
+<text x="424.0" y="363" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">22165081</text>
+<text x="531.0" y="363" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" text-anchor="middle">7.9</text>
 <text x="28" y="404" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">每列是一条向量，列类型可不同，行数必须相同；完整表 10 行。</text>
-<text x="28" y="430" font-size="14" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace">class(info) → "data.frame"　dim(info) → 10 5</text>
+<text x="28" y="430" font-size="14" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace">class(info) → "data.frame"　dim(info) → 10 5</text>
 <rect x="604" y="90" width="328" height="128" rx="8" fill="#ffffff" stroke="#22272b" stroke-width="1.2"/>
 <rect x="604" y="90" width="8" height="128" rx="4" fill="#4a5899"/>
 <rect x="624" y="112" width="14" height="14" rx="2" fill="none" stroke="#4a5899" stroke-width="2"/>
@@ -60,7 +60,7 @@
 <rect x="624" y="130" width="14" height="14" rx="2" fill="none" stroke="#4a5899" stroke-width="2"/>
 <rect x="641" y="130" width="14" height="14" rx="2" fill="none" stroke="#4a5899" stroke-width="2"/>
 <rect x="658" y="130" width="14" height="14" rx="2" fill="none" stroke="#4a5899" stroke-width="2"/>
-<text x="686" y="118" font-size="16" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700">info["lib_size"]</text>
+<text x="686" y="118" font-size="16" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700">info["lib_size"]</text>
 <text x="686" y="148" font-size="15" fill="#4a5899" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-weight="700">data.frame · 10 行 × 1 列</text>
 <text x="686" y="173" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">用单中括号取列，保留数据框结构</text>
 <text x="686" y="195" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">class() 返回 "data.frame"</text>
@@ -72,8 +72,8 @@
 <rect x="646" y="257" width="10" height="14" rx="2" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="2"/>
 <rect x="657" y="257" width="10" height="14" rx="2" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="2"/>
 <rect x="668" y="257" width="10" height="14" rx="2" fill="#f6f5f1" stroke="#1f6f6b" stroke-width="2"/>
-<text x="686" y="251" font-size="15" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700">info[["lib_size"]]</text>
-<text x="686" y="271" font-size="15" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700">info$lib_size</text>
+<text x="686" y="251" font-size="15" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700">info[["lib_size"]]</text>
+<text x="686" y="271" font-size="15" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700">info$lib_size</text>
 <text x="686" y="297" font-size="15" fill="#1f6f6b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-weight="700">integer 向量 · 长度 10</text>
 <text x="686" y="320" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">双中括号或美元符号取出列向量</text>
 <text x="686" y="341" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">可直接参与算术与比较运算</text>
@@ -82,8 +82,8 @@
 <rect x="624" y="388" width="50" height="11" rx="2" fill="#d8d5cc"/>
 <rect x="624" y="404" width="50" height="11" rx="2" fill="#8a1c2b"/>
 <rect x="624" y="420" width="50" height="11" rx="2" fill="#d8d5cc"/>
-<text x="686" y="387" font-size="15" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700">info[info$treatment ==</text>
-<text x="686" y="407" font-size="15" fill="#22272b" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-weight="700">"dexamethasone", ]</text>
+<text x="686" y="387" font-size="15" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700">info[info$treatment ==</text>
+<text x="686" y="407" font-size="15" fill="#22272b" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-weight="700">"dexamethasone", ]</text>
 <text x="686" y="433" font-size="15" fill="#8a1c2b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-weight="700">data.frame · 5 行 × 5 列</text>
 <text x="686" y="456" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">按逻辑条件筛选行，仍返回数据框</text>
 <text x="686" y="477" font-size="14" fill="#22272b" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif">每列的名字和类型都保留</text>

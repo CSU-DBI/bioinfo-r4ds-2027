@@ -5,6 +5,11 @@
 
 /*-- scss:defaults --*/
 
+/* 关闭 cosmo/darkly 主题自带的 Google Fonts @import：西文字形由 assets/fonts 自托管
+   （styles/fonts.css），断网时首屏不再等待 fonts.googleapis.com 超时。
+   Sass 的 !default 把 null 视为未赋值，必须显式写 false。 */
+$web-font-path: false;
+
 :root {
   --r4ds-ink: #1e1e1c;        /* 墨色 */
   --r4ds-paper: #faf8f4;      /* 纸色 */
@@ -27,8 +32,9 @@
     "Noto Sans CJK SC", -apple-system, "Segoe UI", sans-serif;
   --r4ds-font-serif: "Source Serif 4", "Noto Serif SC", "Source Han Serif SC",
     "Songti SC", STSong, "Noto Serif CJK SC", "SimSun", serif;
-  --r4ds-font-mono: "JetBrains Mono", "Noto Sans Mono CJK SC", "SF Mono",
-    "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+  --r4ds-font-mono: "JetBrains Mono", "Noto Sans Mono CJK SC", "PingFang SC",
+    "Microsoft YaHei", "SF Mono", "Cascadia Code", Menlo, Consolas,
+    "Liberation Mono", monospace;
 
   --bs-body-bg: var(--r4ds-paper);
   --bs-body-font-family: var(--r4ds-font-sans);

@@ -250,8 +250,8 @@ head(rowData(se)$is_high, 6)                    # TRUE TRUE TRUE FALSE FALSE FAL
 
 **数据** `data/rnaseq_pca_qc.csv`（24 样本 × 8 基因，含 batch、condition）｜**时间** 40′｜**文件** `practice-l19.R`
 
-- 任务一（18′）：转置为基因 × 样本矩阵，四槽齐建，打印 `dim(se)` 与 `se`
-- 任务二（22′）：取 treated 样本，再取 `rowData(se)$mean_expr` 高于中位数的基因，写三行断言
+- 第 1 步（18′）：转置为基因 × 样本矩阵，四槽齐建，打印 `dim(se)` 与 `se`
+- 第 2 步（22′）：取 treated 样本，再取 `rowData(se)$mean_expr` 高于中位数的基因，写三行断言
 - 交付：可运行脚本 + 对象检查输出（`se` 摘要、`assay(se)[1:2, 1:2]`、三个子集维度）
 - 微实践 5′：`x <- se[1:3, ]` 的 `dim(x)`、`nrow(rowData(x))`、`nrow(colData(x))` 各是多少？
 

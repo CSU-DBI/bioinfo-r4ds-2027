@@ -12,9 +12,9 @@
 
 // 拉丁优先：Source 字族（assets/fonts/ttf，CI 与本地渲染前安装）负责拉丁与希腊字母；
 // 汉字与全角标点回退到 Noto CJK（Linux CI）→ 苹方 / 宋体（macOS）。
-#let font-sans = ("Source Sans 3", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB")
-#let font-serif = ("Source Serif 4", "Noto Serif CJK SC", "Songti SC")
-#let font-mono = ("JetBrains Mono", "Noto Sans Mono CJK SC", "Menlo", "DejaVu Sans Mono")
+#let font-sans = ("Source Sans 3", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei")
+#let font-serif = ("Source Serif 4", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", "Source Han Serif SC")
+#let font-mono = ("JetBrains Mono", "Noto Sans Mono CJK SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Menlo", "DejaVu Sans Mono")
 
 // —— 文档级状态：目录、书眉、页码偏移 ——
 #let r4ds-part-recs = state("r4ds-part-recs", ())

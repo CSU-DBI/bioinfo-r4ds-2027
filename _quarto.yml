@@ -17,6 +17,7 @@ project:
     - "!book/**"       # 书籍子项目有自己的渲染管线
     - "!teaching-slides/**"  # 教师授课版课件目录（二进制归档，teaching-slides.qmd 负责展示）
     - "!/templates/**"  # 根目录脚手架模板不渲染（assignments/templates 是作业模板页，照常渲染）
+    - "!assets/figures/CREDITS.md"  # 素材出处清单仅存于仓库，不生成独立网页
 
 website:
   title: "R语言数据分析"

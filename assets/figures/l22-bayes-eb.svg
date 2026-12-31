@@ -21,7 +21,7 @@
 <line x1="532" y1="168" x2="532" y2="326" stroke="#22272b" stroke-width="1.5"/>
 <text x="514" y="152" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" fill="#22272b" font-weight="normal" text-anchor="start">方差</text>
 <line x1="532" y1="250" x2="908" y2="250" stroke="#b7791f" stroke-width="2" stroke-dasharray="7 5"/>
-<text x="908" y="240" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="end">s0² = 1.39</text>
+<text x="908" y="240" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="14" fill="#b7791f" font-weight="bold" text-anchor="end">s0² = 1.39</text>
 <line x1="566" y1="184" x2="566" y2="195.5" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
 <line x1="611" y1="318" x2="611" y2="306.0" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>
 <line x1="656" y1="204" x2="656" y2="210.5" stroke="#22272b" stroke-width="1.2" opacity="0.6"/>

@@ -49,29 +49,29 @@
 <text x="566" y="120" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="17" font-weight="700" fill="#22272b" text-anchor="start">方差占比（%）：前 3 个累计 73.6%</text>
 <line x1="610.0" y1="154" x2="610.0" y2="462" stroke="#22272b" stroke-width="1.4" stroke-opacity="0.5"/>
 <rect x="610.0" y="174" width="223.0" height="22" rx="3" fill="#1f6f6b" fill-opacity="0.9"/>
-<text x="566" y="190" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC1</text>
-<text x="841.04" y="190" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">27.2%</text>
+<text x="566" y="190" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC1</text>
+<text x="841.04" y="190" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">27.2%</text>
 <rect x="610.0" y="210" width="209.1" height="22" rx="3" fill="#1f6f6b" fill-opacity="0.9"/>
-<text x="566" y="226" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC2</text>
-<text x="827.1" y="226" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">25.5%</text>
+<text x="566" y="226" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC2</text>
+<text x="827.1" y="226" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">25.5%</text>
 <rect x="610.0" y="246" width="171.4" height="22" rx="3" fill="#1f6f6b" fill-opacity="0.9"/>
-<text x="566" y="262" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC3</text>
-<text x="789.38" y="262" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">20.9%</text>
+<text x="566" y="262" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC3</text>
+<text x="789.38" y="262" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">20.9%</text>
 <rect x="610.0" y="282" width="73.0" height="22" rx="3" fill="#4a5899" fill-opacity="0.9"/>
-<text x="566" y="298" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC4</text>
-<text x="690.98" y="298" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">8.9%</text>
+<text x="566" y="298" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC4</text>
+<text x="690.98" y="298" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">8.9%</text>
 <rect x="610.0" y="318" width="59.0" height="22" rx="3" fill="#4a5899" fill-opacity="0.9"/>
-<text x="566" y="334" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC5</text>
-<text x="677.04" y="334" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">7.2%</text>
+<text x="566" y="334" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC5</text>
+<text x="677.04" y="334" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">7.2%</text>
 <rect x="610.0" y="354" width="41.8" height="22" rx="3" fill="#4a5899" fill-opacity="0.9"/>
-<text x="566" y="370" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC6</text>
-<text x="659.8199999999999" y="370" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">5.1%</text>
+<text x="566" y="370" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC6</text>
+<text x="659.8199999999999" y="370" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">5.1%</text>
 <rect x="610.0" y="390" width="32.0" height="22" rx="3" fill="#4a5899" fill-opacity="0.9"/>
-<text x="566" y="406" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC7</text>
-<text x="649.98" y="406" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">3.9%</text>
+<text x="566" y="406" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC7</text>
+<text x="649.98" y="406" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">3.9%</text>
 <rect x="610.0" y="426" width="11.5" height="22" rx="3" fill="#4a5899" fill-opacity="0.9"/>
-<text x="566" y="442" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC8</text>
-<text x="629.48" y="442" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">1.4%</text>
+<text x="566" y="442" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="16" font-weight="600" fill="#22272b" text-anchor="start">PC8</text>
+<text x="629.48" y="442" font-family="JetBrains Mono, Menlo, Consolas, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, DejaVu Sans Mono, monospace" font-size="15" font-weight="600" fill="#22272b" text-anchor="start">1.4%</text>
 <rect x="566" y="478" width="14" height="14" rx="2" fill="#1f6f6b"/>
 <text x="588" y="491" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif" font-size="14" font-weight="400" fill="#22272b" text-anchor="start">前 3 个（PC1–PC3）：73.6%</text>
 <rect x="566" y="500" width="14" height="14" rx="2" fill="#4a5899"/>

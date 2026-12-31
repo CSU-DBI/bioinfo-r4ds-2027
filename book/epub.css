@@ -1,11 +1,11 @@
 /* 书籍 EPUB 样式 —— 与网站/PDF 同一套「学术期刊」视觉 */
 body {
-  font-family: "Source Serif 4", "Noto Serif CJK SC", "Songti SC", "Source Han Serif SC", serif;
+  font-family: "Source Serif 4", "Noto Serif SC", "Noto Serif CJK SC", "Songti SC", "Source Han Serif SC", serif;
   line-height: 1.75;
   margin: 0 4%;
 }
 h1, h2, h3, h4 {
-  font-family: "Source Sans 3", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-family: "Source Sans 3", "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   color: #1e1e1c;
   line-height: 1.35;
   page-break-after: avoid;
@@ -15,7 +15,7 @@ h2 { font-size: 1.25em; border-left: 3px solid #8a1c2b; padding-left: 0.5em; mar
 h3 { font-size: 1.08em; margin: 1.1em 0 0.5em; }
 a { color: #8a1c2b; text-decoration: none; }
 code, pre {
-  font-family: "JetBrains Mono", "Noto Sans Mono CJK SC", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-family: "JetBrains Mono", "Noto Sans Mono CJK SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", Menlo, Consolas, "DejaVu Sans Mono", monospace;
   font-size: 0.86em;
 }
 pre {
