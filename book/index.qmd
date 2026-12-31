@@ -1,6 +1,4 @@
----
-title: "# 前言 {.unnumbered}"
----
+# 前言 {.unnumbered}
 
 ## 这本书是什么
 

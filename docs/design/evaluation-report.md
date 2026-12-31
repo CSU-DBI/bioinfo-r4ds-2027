@@ -545,8 +545,18 @@
 | 根因 | 旧书 = 分章 HTML 自行合并（自写 CSS）+ Chrome 无头打印 PDF + pandoc 转 EPUB，排版粗糙；另一根因：讲义正文用 `#` 一级标题（网页渲染出多个 `<h1>`、书中与章标题同级），书的目录把每节当一章（761 页） |
 | 标题层级统一 | 全站与讲义 Markdown 标题下移一级（`#`→`##`，`##`→`###`；讲义 `### 概念` 保持），页面标题独占 h1；`components.css` 主章节 01/02 编号改挂 `.level2 > h2`（h3 小节、h4 更深）；`validate_content.py` 按 `##` 校验九段结构，并把「一幅图看数据」排除在概念计数之外 |
 | 书（HTML） | Quarto book 原生 HTML：与网站共用 `styles/course.scss` + `components.css` + `styles/book.scss`（浅/深色），`number-sections: false`（章名自带「第 XX 讲」），隐藏关键词块；`book/` 用符号链接引用 `lectures/`、`styles/`、`assets/`、`data/`、`R/`、`references.bib`，保持单一事实源 |
-| 书（PDF） | Typst 自定义版式 `book/typst/r4ds-book.typ` + `typst-show.typ` + 定制 `definitions.typ`（提示框）：封面（校徽 + 墨色/中南红竖条）、目录（模块 + 讲次 + 点线页码引导）、模块分隔页、章首页（红短线 + 衬线标题 + 细线）、书眉（偶页书名 / 奇页章名）、页码（前置罗马、正文 1 起；A4 共 214 页）、三线表（不跨页，短表按内容比例补列宽）、青绿左边条代码块（重写 Skylighting）、提示框（左色条 + 淡底）、概念五步琥珀锚标 |
+| 书（PDF） | Typst 自定义版式 `book/typst/r4ds-book.typ` + `typst-show.typ` + 定制 `definitions.typ`（提示框）：封面（校徽 + 墨色/中南红竖条）、目录（模块 + 讲次 + 点线页码引导）、模块分隔页、章首页（红短线 + 衬线标题 + 细线）、书眉（偶页书名 / 奇页章名）、页码（前置罗马、正文 1 起；A4 开本，当前约 440 页）、三线表（小表不跨页、长表分页续排，短表按内容比例补列宽）、青绿左边条代码块（重写 Skylighting）、提示框（左色条 + 淡底）、概念五步琥珀锚标 |
 | 书（EPUB） | Quarto 原生 epub + 封面 `book/cover.png`（`scripts/make_cover.py`，Pillow）+ `book/epub.css`；书内跨章链接经滤镜映射到章标题 id（pandoc 自动重写为 `chNNN.xhtml#…`） |
 | 滤镜与链接 | `book/strip-web-furniture.lua` 重写：移除网页导航条；书内章链接按格式改写（HTML → `.html`；Typst → `#link(<ch-…>)`，并在合并文档每个一级标题前注入 `#metadata(none) <ch-…>` 锚点；EPUB → 章标题 id）；书外页面 → 站点绝对 URL；PPTX/数据/Markdown 链接降级纯文本 |
 | 内容顺手修 | 讲义 32 处 ``图 `@fig-lXX-…` `` 字面量引用（网站同样显示成代码标签）→「上图」（逐条核对均紧跟前一幅图） |
 | 归档与构建 | `scripts/collect_book.py` 重写（HTML 书 → `_site/book/`，PDF/EPUB → `_site/downloads/r4ds-2027-book.*`），删除 `merge_book.py` 与 Chrome/pandoc 旧管线；`Makefile`/`AGENTS.md`/`ops.qmd`/`llms.txt`/下载页同步 |
+
+### 独立复核轮：出版商 + 高级学习者/专家双视角复核（2026-12-31）
+
+| 项 | 落地 |
+|---|---|
+| 复核方式 | 独立子代理只读复核全部交付物（讲义 32 讲、PPTX 32 份、书 HTML/PDF/EPUB、网站），两轮报告：首轮列出 P0/P1 问题与 P2 打磨项，第二轮逐条核对修复状态并做回归检查 |
+| 首轮修复（6df8bcc） | 49 个 R 图块补 `fig-cap`、32 张静态 SVG 补 `fig-alt`（两轮合计 81 图无空题注、无缺 alt）；Typst 章节编号驱动图/表章号（图 7.1、表 5.1）与按讲编号公式；34 张正文表补题注与标签；前言不编号；4 条参考文献经 Crossref 补全作者；删去 214 页/2 MB 过期表述；PPTX 页脚标签框加宽 |
+| 表格列宽（eb7268c） | `strip-web-furniture.lua` 按内容自然宽度对 typst 表格列宽做水位分配（ASCII 1.15、CJK 2、留余量），单元格不两端对齐；PDF 454 → 441 页 |
+| 第二轮修复 | 前言标题由 front-matter 改为正文 `# 前言 {.unnumbered}`（PDF 书签、EPUB 目录与 h1 不再带字面 `#`）；术语表按讲次排序并加题注；L12–L15 时间构成表与考核总览 2 表加题注；长表允许分页续排且题注 sticky（修复术语表溢出页面压住页脚与题注孤立）；EPUB `number-sections: false` 与 HTML 书一致；评估报告过期页数更新 |
+| 复核结论 | 第二轮 6 个 P0/P1 中 5 个完全闭合、表格题注 34/38 后补齐；修复前言标题回归与表题注后书籍层判「可付印」。保留的已知取舍（P2）：49 个 R 图 `fig-cap` 与 `fig-alt` 同文（冗余不损读音）、课件图片偏少、首页 title 块 h1 由 CSS 隐藏 |

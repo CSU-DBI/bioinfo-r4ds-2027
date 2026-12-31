@@ -131,11 +131,6 @@
 
   show heading.where(level: 1): it => {
     let body = it.body
-    // 前言在 index.qmd 里写作 "# 前言 {.unnumbered}"（Quarto 识别不编号章节的写法），
-    // typst 书中会带上转义的 "#" 符号，这里去掉后再用于页眉、目录与标题
-    if "children" in body.fields() and body.children.len() >= 2 and body.children.at(0).fields().at("text", default: "") == "#" {
-      body = body.children.slice(2).join()
-    }
     pagebreak(weak: true)
     context {
       let pg = here().page()
@@ -199,13 +194,19 @@
   set table(inset: (x: 5pt, y: 5pt), stroke: none)
   show table.hline: set line(stroke: 0.5pt + luma(140))
   show table.header: set text(weight: "bold")
-  show table: it => block(
-    width: 100%,
-    breakable: false,   // 讲义里的表都是小表，整表不跨页
-    stroke: (top: 0.9pt + ink, bottom: 0.9pt + ink),
-    inset: (y: 2pt),
-    it,
-  )
+  show table: it => {
+    // 讲义里的表都是小表，整表不跨页；超过 20 行的长表允许分页，避免非断行块溢出页面压住页脚
+    let cells = it.children.map(c => if c.func() == table.header { c.children.len() } else { 1 }).sum()
+    let ncol = if type(it.columns) == array { it.columns.len() } else { 0 }
+    let nrow = if ncol > 0 { calc.ceil(cells / ncol) } else { 0 }
+    block(
+      width: 100%,
+      breakable: nrow > 20,
+      stroke: (top: 0.9pt + ink, bottom: 0.9pt + ink),
+      inset: (y: 2pt),
+      it,
+    )
+  }
 
   // —— 图与表：无图注时不显示空图注；编号带章号（与 HTML 版「图 7.1」「表 7.1」一致）——
   show figure: set block(above: 12pt, below: 12pt)
@@ -215,6 +216,14 @@
   show figure.where(kind: "quarto-float-tbl"): set figure(
     numbering: n => numbering("1.1", counter(heading).get().first(), n),
   )
+  // 表格的 figure 外层默认不可断页；这里放开，是否跨页由上面 show table 的行数规则决定
+  // （小表仍整表同页；附录术语表这类超过一页的长表才能分页续排，不会溢出压住页脚）。
+  // 题注设为 sticky，避免小表换页时题注孤零零留在上一页底部。
+  show figure.where(kind: "quarto-float-tbl"): it => {
+    set block(breakable: true)
+    show figure.caption: c => block(sticky: true, c)
+    it
+  }
 
   // —— 页面：A4，页眉细线 + 书眉，页脚居中页码 ——
   set page(

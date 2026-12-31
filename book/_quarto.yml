@@ -117,3 +117,4 @@ format:
   epub:
     cover-image: cover.png
     css: epub.css
+    number-sections: false   # 与 HTML 书一致：章标题自带「第 XX 讲」，不叠加 pandoc 节号
