@@ -128,6 +128,10 @@ jobs:
             fi
           done
           expected=$(ls assets/fonts/ttf/*.ttf | wc -l)
+          if [ "$expected" -lt 11 ]; then
+            echo "::error::expected at least 11 bundled TTFs, found $expected"
+            exit 1
+          fi
           found=$(fc-list | grep -c "$font_dir/" || true)
           if [ "$found" -lt "$expected" ]; then
             echo "::error::fontconfig sees $found/$expected bundled TTFs"

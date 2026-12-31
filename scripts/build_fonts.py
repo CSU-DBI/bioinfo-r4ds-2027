@@ -44,7 +44,8 @@ UNICODES = (
 )
 
 # Symbols the Google Fonts latin subsets omit: ≥ ≤ → ← ≈ √ ∑ ≠, primes,
-# super/subscripts (⁻ ₀ ₙ …), ± ×, set and relation operators. Must match the
+# super/subscripts (⁻ ₀ ₁ …; U+2099 ₙ is absent from the Source families and
+# falls back to the system font), ± ×, set and relation operators. Must match the
 # unicode-range blocks in styles/fonts.css.
 MATH_UNICODES = (
     "U+00B1,U+00B2-00B3,U+00B9,U+00D7,U+2032-2033,U+2070-207F,U+2080-209F,"

@@ -295,7 +295,13 @@ round(c(leaky = mean(acc_leak), clean = mean(acc_clean)), 3)
 - 特异度（specificity）$= TN/(TN+FP)$，真实阴性中被正确放过的比例；
 - 阳性预测值（positive predictive value，PPV）$= TP/(TP+FP)$，判为阳性者中真正阳性的比例。
 
-阈值从低到高扫一遍，每个阈值都有一对灵敏度与特异度。以 $1-\text{特异度}$ 为横轴、灵敏度为纵轴连成曲线，就是受试者工作特征曲线（receiver operating characteristic curve，ROC）。曲线下的面积（area under the curve，AUC）含义是：随机抽一个阳性与一个阴性，模型给阳性打分更高的概率。用秩算：$\text{AUC}=\left(\sum_{i\in\text{阳性}}\text{rank}_i - n_1(n_1+1)/2\right)/(n_1 n_0)$。AUC 0.5 相当于瞎猜，1 是完全分得开。
+阈值从低到高扫一遍，每个阈值都有一对灵敏度与特异度。以 $1-\text{特异度}$ 为横轴、灵敏度为纵轴连成曲线，就是受试者工作特征曲线（receiver operating characteristic curve，ROC）。曲线下的面积（area under the curve，AUC）含义是：随机抽一个阳性与一个阴性，模型给阳性打分更高的概率。用秩算：
+
+$$
+\text{AUC}=\left(\sum_{i\in\text{阳性}}\text{rank}_i - n_1(n_1+1)/2\right)/(n_1 n_0)
+$$
+
+AUC 0.5 相当于瞎猜，1 是完全分得开。
 
 回归问题用误差尺度：均方根误差（root mean squared error，RMSE）$=\sqrt{\frac{1}{n}\sum(y_i-\hat y_i)^2}$，平均绝对误差（mean absolute error，MAE）$=\frac{1}{n}\sum|y_i-\hat y_i|$。RMSE 与 $y$ 同量纲，对大误差罚得重；MAE 稳健些。
 

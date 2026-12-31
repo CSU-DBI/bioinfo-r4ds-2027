@@ -280,7 +280,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 第 1 张的转换：`pain_long <- pain |> pivot_longer(cols = c(pain_before, pain_after), names_to = "time", values_to = "pain")`。转完 `time` 的取值是 `pain_before` 与 `pain_after`；x 轴顺序用 `factor(time, levels = c("pain_before", "pain_after"))` 固定。
+- 第 1 步的转换：`pain_long <- pain |> pivot_longer(cols = c(pain_before, pain_after), names_to = "time", values_to = "pain")`。转完 `time` 的取值是 `pain_before` 与 `pain_after`；x 轴顺序用 `factor(time, levels = c("pain_before", "pain_after"))` 固定。
 - 折线：`ggplot(pain_long, aes(time, pain, group = patient_id)) + geom_line(colour = "#4a5899") + geom_point(colour = "#4a5899")`。不写 `group` 会连成一条折线。
 - 平均变化：`mean(pain$pain_before - pain$pain_after)`；也可以在长表上按 `time` 分组 `summarise(mean(pain))` 再相减。
 - 箱线图：`ggplot(trial, aes(arm, sbp_drop, fill = arm)) + geom_boxplot(alpha = 0.5, outlier.shape = NA) + geom_jitter(width = 0.12, size = 1.5) + scale_fill_manual(values = c(placebo = "#4a5899", drug = "#8a1c2b")) + theme(legend.position = "none")`。

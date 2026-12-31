@@ -153,9 +153,19 @@ def main() -> int:
         if missing:
             return fail(f"missing book artifacts: {missing}")
         with zipfile.ZipFile(EPUB) as zf:
-            embedded = [n for n in zf.namelist() if n.startswith("EPUB/fonts/") and n.endswith(".ttf")]
+            embedded = {
+                n: zf.read(n)
+                for n in zf.namelist()
+                if n.startswith("EPUB/fonts/") and n.endswith(".ttf")
+            }
         if len(embedded) != len(FONT_FACES):
             return fail(f"EPUB embeds {len(embedded)} fonts, expected {len(FONT_FACES)}")
+        for file_name, *_ in FONT_FACES:
+            data = embedded.get(f"EPUB/fonts/{file_name}")
+            if data is None:
+                return fail(f"EPUB is missing embedded font {file_name}")
+            if data != (FONT_DIR / file_name).read_bytes():
+                return fail(f"EPUB font {file_name} differs from assets/fonts/ttf")
         print("collect_book: OK (book site + PDF + EPUB with embedded fonts)")
         return 0
 

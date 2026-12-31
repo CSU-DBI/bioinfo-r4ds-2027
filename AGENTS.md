@@ -189,8 +189,10 @@ bioinfo-r4ds-2027/
 ├── assets/
 │   ├── slides/reference.pptx    # PPTX 母版（统一设计）
 │   ├── figures/                 # 图片 + CREDITS.md
+│   ├── fonts/                   # 自托管 WOFF2 / TTF 子集、OFL 许可与 README
+│   ├── includes/                # motion.html / giscus.html / busuanzi.html 注入片段
 │   └── img/                     # 标识、教师照片、社交分享图
-├── styles/                      # course.scss / course-dark.scss / components.css
+├── styles/                      # course.scss / course-dark.scss / components.css / fonts.css / book.scss
 ├── templates/                   # lecture/slides/assignment 模板
 ├── scripts/                     # 校验与辅助脚本（Python）
 ├── docs/
@@ -286,7 +288,7 @@ make clean              # 清理 _site 与临时产物
 - **jobs**：
   1. `qa-static`：checkout → setup-python（3.13，`cache: pip`，`pip install -r scripts/requirements.txt`）→ `gen_nav.py --check` + `check_deps.py` + `validate_curriculum.py` + `validate_content.py`（快速失败）
   2. `deps`：setup-r（固定 `4.5.2`）→ 预装 BiocParallel（release 版；1.44.0 的 bundled boost 在 CI 编译器上编译失败）→ `setup-r-dependencies`（依据 `DESCRIPTION` 全量安装，Linux 无 Bioc 二进制、pak 源码编译整棵树需 40–60 分钟）→ 显式 `actions/cache` 持久化 R 库
-  3. `render`（needs: qa-static, deps）：恢复 R 库缓存（`setup-r-dependencies` 内部缓存跨 job 不可靠，故改为显式缓存）→ setup-quarto `1.11.10` → 安装中文字体（`fonts-noto-cjk` + `fc-cache -f`）→ setup-python → `quarto check knitr` → `make render`（网站 + PPTX + 书籍）→ `make check-build` → 上传 `_site` artifact
+  3. `render`（needs: qa-static, deps）：恢复 R 库缓存（`setup-r-dependencies` 内部缓存跨 job 不可靠，故改为显式缓存）→ setup-quarto `1.11.10` → 安装中文字体（`fonts-noto-cjk`；随库 TTF 复制到 `~/.local/share/fonts`，逐字族断言后 `fc-cache -f`）→ setup-python → `quarto check knitr` → `make render`（网站 + PPTX + 书籍）→ `make check-build` → 上传 `_site` artifact
   4. `link-check`：下载 `site` artifact 到 `_site`，lychee `--offline --root-dir _site _site` 只查站内链接（必须全部通过）；**外链另设 `schedule` 非阻断 job**（去掉 `--offline`，`lychee.toml` 逐条注明理由的 exclude/allowlist）
   5. `deploy`：仅 main 且前序全部通过 → `actions/configure-pages@v6` + `actions/upload-pages-artifact@v5` + `actions/deploy-pages@v5`（job 级 `concurrency: {group: pages, cancel-in-progress: false}`、`environment: github-pages`、`permissions: pages write, id-token write`）
 - **runner**：钉 `ubuntu-24.04`（26.04 的 GCC 15 使 BiocParallel 源码编译失败）；第三方 action 以完整 40 位 commit SHA 锁定（短 SHA 不被 GitHub 接受），Dependabot 每周自动升级。

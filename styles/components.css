@@ -118,6 +118,7 @@ code:not(.sourceCode) {
   color: color-mix(in srgb, var(--r4ds-teal) 75%, var(--r4ds-ink));
   font-family: var(--r4ds-font-mono);
   font-size: 0.86em;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 /* 代码块：细线框 + 左侧青条 + 纸面微染，紧凑内边距 */
@@ -159,6 +160,29 @@ pre.sourceCode { font-family: var(--r4ds-font-mono); }
 }
 
 /* 表格：学术期刊三线表（粗顶线 + 表头下细线 + 粗底线，无竖线无斑马） */
+/* 长链接在窄屏折行，不撑破正文列 */
+#quarto-document-content a { overflow-wrap: anywhere; }
+/* 宽表在窄屏内横向滚动，表格本身不撑破正文列 */
+#quarto-document-content .quarto-float-tbl > div {
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* 窄屏下其余宽表（章节正文与代码输出的 kable 表）同样改为表内横向滚动 */
+@media (max-width: 768px) {
+  #quarto-document-content :is(section, .cell-output-display) > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+/* 独立显示的宽公式同样在自身容器内滚动（MathJax CHTML 为 flex，min-width 随公式宽度增长） */
+#quarto-document-content .math.display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 0.15rem;
+}
 #quarto-document-content table {
   font-size: 0.88rem;
   border-collapse: collapse;

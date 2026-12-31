@@ -20,7 +20,7 @@
 
 | 路径 | 内容 | 谁在用 |
 |---|---|---|
-| `woff2/` | 24 个 WOFF2 子集：18 个拉丁/希腊子集（Source Sans 3 / Source Serif 4 / JetBrains Mono × {latin, latin-ext, greek} × {normal, italic}，约 0.9 MB）+ 6 个数学符号子集（≥ ≤ → ← ≈ √ ∑ ≠、上下标，约 56 KB） | 网站与 HTML 书（`styles/fonts.css` 的 `@font-face`） |
+| `woff2/` | 24 个 WOFF2 子集：18 个拉丁/希腊子集（Source Sans 3 / Source Serif 4 / JetBrains Mono × {latin, latin-ext, greek} × {normal, italic}，约 1.17 MB）+ 6 个数学符号子集（≥ ≤ → ← ≈ √ ∑ ≠、上下标，约 59 KB） | 网站与 HTML 书（`styles/fonts.css` 的 `@font-face`） |
 | `ttf/` | 11 个静态 TTF 子集（约 1.1 MB，含 Source Serif 4 BoldItalic），由 `scripts/build_fonts.py` 从 Google Fonts 可变字体实例化并裁到 Latin/Greek/数学符号 | Typst PDF（CI 安装到 `~/.local/share/fonts`；本地由 `make book` 通过 `TYPST_FONT_PATHS` 指向本目录）；`scripts/collect_book.py` 归档 EPUB 时把这 11 个文件内嵌进包 |
 | `licenses/` | 三个字族的 OFL 1.1 许可原文 | 随字体资产分发 |
 
@@ -36,6 +36,8 @@ python3 scripts/build_fonts.py --src /path/to/variable-ttf-dir
 ```
 
 脚本先检查六个源文件是否齐全再动手，任何缺失都会在写文件前报错退出。
+
+**已知缺口**：三个 Source 字族都没有 `ₙ`（U+2099），网页与 PDF 里这个符号退回系统字体；衬线与等宽的数学子集不含 `⁻`（U+207B），它们出现在衬线或等宽语境时由系统字体补位。正文无衬线子集已含 `⁻`。
 
 ## 维护约定
 

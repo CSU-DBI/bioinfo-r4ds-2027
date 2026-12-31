@@ -288,9 +288,9 @@ ggplot(tracks) +
 
 数据用 `data/chip_peaks.csv` 与 `data/gene_model.csv`。讲义示例的启动子窗口是 2000 与 200、远端阈值 3000，这次都换掉：启动子取 upstream = 1500、downstream = 500，远端阈值取 2000 bp，注释表要按新参数重算。
 
-1. **构建与核对（6′）**：从两张表各建一个 GRanges，peak 带上 `peak_id` 与 `score` 两列；给两个对象设置同一个 genome 标签，打印 `seqlevels()`、`table(strand(gr))` 与 `sum(width(gr))`，确认染色体命名一致、链计数正确。
-2. **区间运算（10′）**：用 `promoters(gmodel, upstream = 1500, downstream = 500)` 生成窗口；用 `findOverlaps()` 与 `countOverlaps()`（均 `ignore.strand = TRUE`）统计启动子内的 peak 与基因；用 `subsetByOverlaps()` 取出这些 peak；用 `distanceToNearest()` 列出每个 peak 的最近基因与距离。
-3. **注释表（9′）**：拼出一张 10 行的数据框，列为 `peak`、`nearest_gene`、`distance`、`in_promoter`；把 `distance > 2000` 的 peak 标为远端候选；用一句话写明两个对象的 genome 标签与 seqlevels 做了哪些核对。
+**第 1 步 · 构建与核对** 从两张表各建一个 GRanges，peak 带上 `peak_id` 与 `score` 两列；给两个对象设置同一个 genome 标签，打印 `seqlevels()`、`table(strand(gr))` 与 `sum(width(gr))`，确认染色体命名一致、链计数正确。
+**第 2 步 · 区间运算** 用 `promoters(gmodel, upstream = 1500, downstream = 500)` 生成窗口；用 `findOverlaps()` 与 `countOverlaps()`（均 `ignore.strand = TRUE`）统计启动子内的 peak 与基因；用 `subsetByOverlaps()` 取出这些 peak；用 `distanceToNearest()` 列出每个 peak 的最近基因与距离。
+**第 3 步 · 注释表** 拼出一张 10 行的数据框，列为 `peak`、`nearest_gene`、`distance`、`in_promoter`；把 `distance > 2000` 的 peak 标为远端候选；用一句话写明两个对象的 genome 标签与 seqlevels 做了哪些核对。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

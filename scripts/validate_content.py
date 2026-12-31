@@ -176,7 +176,8 @@ def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
     30-minute practice carries exactly one in-class task (plus an optional 5-minute
     micro-practice); 45-minute practice allows up to three tasks. Sub-steps inside a
     task are written as `**第 N 步 · ...**` and do not count as tasks; a `**题 N**`
-    label reads as a separate exercise and is rejected.
+    label reads as a separate exercise and is rejected. In 30-minute practice the
+    numbered step labels must start with 第 N 步 and carry no minute splits.
     """
     if sess.get("exception"):
         return
@@ -190,7 +191,14 @@ def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
     if non_step:
         fail(f"{where}: sub-step labels must use 第 N 步: {non_step}")
     if practice_min <= 30:
-        timed_steps = re.findall(r"\*\*第\s*\d+\s*步[^*\n]*′[^*\n]*\*\*", practice)
+        numbered_labels = re.findall(r"^\s*\d+\.\s*\*\*([^*\n]+)\*\*", practice, re.MULTILINE)
+        bad_numbered = [s for s in numbered_labels if not re.match(r"第\s*\d+\s*步", s)]
+        if bad_numbered:
+            fail(f"{where}: 30-min practice numbered sub-steps must start with 第 N 步: {bad_numbered}")
+        timed_steps = [
+            s for s in re.findall(r"\*\*([^*\n]+)\*\*", practice)
+            if "′" in s and not s.startswith(("当堂任务", "微实践"))
+        ]
         if timed_steps:
             fail(f"{where}: 30-min practice sub-steps should not carry minute splits: {timed_steps}")
     if not 1 <= len(tasks) <= max_tasks:
