@@ -215,7 +215,7 @@ c(mean = mean(pois), var = var(pois), ratio = var(pois) / mean(pois))
 ## 示例：正态样本与指数样本
 
 ```{r}
-#| label: fig-slide-l07-qq
+#| label: fig-slides-l07-qq
 #| echo: false
 #| fig-alt: "两联 Q-Q 图：正态样本的点贴近参考直线，指数样本的点呈上凹弧线、右端翘到参考线上方"
 #| fig-width: 7.5

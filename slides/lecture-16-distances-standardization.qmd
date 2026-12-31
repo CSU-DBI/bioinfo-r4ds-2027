@@ -106,7 +106,7 @@ c(euclid = sqrt(sum((s1 - s2)^2)),
 ## 方差占比：gene1 一票占四成
 
 ```{r}
-#| label: fig-s16-shares
+#| label: fig-slides-l16-shares
 #| echo: false
 #| fig-alt: "六个基因的方差占比条形图：gene1 40.8%，gene2 23.1%，gene3 25.6%，gene4 7.0%，gene5 2.4%，gene6 1.1%"
 #| fig-width: 6
@@ -189,7 +189,7 @@ ggplot(data.frame(gene = names(s), share = s),
 ## 热图：按聚类排序看对角块
 
 ```{r}
-#| label: fig-s16-heatmap
+#| label: fig-slides-l16-heatmap
 #| echo: false
 #| fig-alt: "标准化欧氏距离热图，20×20，按 complete 层次聚类排序：沿对角线两个 10 样本的浅色方块对应 A 与 B 亚型，块间颜色更深"
 #| fig-width: 4.8

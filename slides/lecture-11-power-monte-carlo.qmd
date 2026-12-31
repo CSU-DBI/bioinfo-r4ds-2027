@@ -136,7 +136,7 @@ c(power = p_hat, se = sqrt(p_hat * (1 - p_hat) / reps))
 ## 从功效曲线读出预算
 
 ```{r}
-#| label: fig-l11-slide-curve
+#| label: fig-slides-l11-curve
 #| echo: false
 #| fig-width: 6.4
 #| fig-height: 2.8
