@@ -141,7 +141,8 @@ data.frame(
   mean = round(sapply(sims, mean), 3),
   sd = round(sapply(sims, sd), 3),
   skewness = round(sapply(sims, skewness), 3),
-  p_zero = round(sapply(sims, function(x) mean(x == 0)), 3)
+  p_zero = round(sapply(sims, function(x) mean(x == 0)), 3),
+  row.names = NULL
 )
 ```
 
@@ -272,7 +273,7 @@ round(t(stats), 2)
 
 #### 边界：什么时候该怀疑过度离散
 
-过度离散来自真实的生物学或技术差异，它本身是数据携带的信息。动手建模前要先检查设计：批次比例失衡、处理与个体混杂，也会让同处理重复的方差变大；这种情况下把批次或个体放进模型比换分布更要紧，S15 与 S20 会讲混杂的识别。
+过度离散来自真实的生物学或技术差异，它本身是数据携带的信息。动手建模前要先检查设计：批次比例失衡、处理与个体混杂，也会让同处理重复的方差变大；这种情况下把批次或个体放进模型比换分布更要紧，S14 与 S20 会讲混杂的识别。
 
 样本量小时，方差/均值比本身波动很大。6 个 Poisson(5) 的样本偶尔也能算出方差 10，比值 2 不一定说明过度离散。正式判断需要足够的重复、同质的分组，以及跨基因的均值—方差趋势；DESeq2 和 edgeR 在成千上万个基因之间共享离散度信息，正是为了在小样本下把 $\theta$ 估稳（S23）。
 
@@ -356,16 +357,16 @@ ggplot(se_tab, aes(n, se, colour = source, shape = source, linetype = source)) +
 
 打开 RStudio 项目，新建脚本 `sim-l07.R`。讲义示例用的均匀分布与模拟正态样本，这次换成 `data/pheno_clean.csv` 里 24 位受试者的数据（SBP 与 HbA1c）和两组计数模拟。三步各自带种子。
 
-**题 1 · CLT 收敛实验（10′）**
+**第 1 步 · CLT 收敛实验**
 读入 `data/pheno_clean.csv`，把 `SBP` 这一列当作总体（24 个值，均值 121.3，标准差 11.8）。设 `set.seed(707)`，对 n = 3、10、30 各做 3000 次有放回抽样，每次算样本均值。画三张并排直方图，每张加一条总体均值竖线；把三组均值的标准差与理论标准误 `sd(SBP)/√n` 列成一张小表，写一句观察。
 
-**题 2 · 过度离散诊断（8′）**
+**第 2 步 · 过度离散诊断**
 设 `set.seed(708)`，分别从 Poisson(5) 与 NB(μ = 5, θ = 0.5) 各抽 2000 个数。报告两组的均值、方差和「方差/均值」比值，与理论比值 1 和 1 + 5/0.5 = 11 对照。
 
-**题 3 · Q-Q 体检（7′）**
+**第 3 步 · Q-Q 体检**
 取 `HbA1c` 列去掉缺失（n = 21），用 `qqnorm()` 与 `qqline()` 画正态 Q-Q 图。判读形态（整体是否沿直线、哪一端偏离），写出「正态近似是否合理」的结论，并补一句这对后续用均值加减标准差描述数据的含义。
 
-**交付**：`sim-l07.R`，包含三题代码、图（三张或拼成一张）与一段不少于 3 句的结论（每题一句发现，加一句对后续分析的影响）。
+**交付**：`sim-l07.R`，包含三步代码、图（三张或拼成一张）与一段不少于 3 句的结论（每步一句发现，加一句对后续分析的影响）。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
@@ -381,15 +382,15 @@ ggplot(se_tab, aes(n, se, colour = source, shape = source, linetype = source)) +
 **验收标准**
 
 - [ ] 脚本从头运行不报错，所有路径为相对路径，两段模拟分别设了种子 707 与 708；
-- [ ] 题 1 三组均值的标准差分别为 `r {set.seed(707); s <- read.csv("data/pheno_clean.csv")$SBP; v <- sapply(c(3, 10, 30), function(n) sd(replicate(3000, mean(sample(s, n, replace = TRUE))))); paste(sprintf("%.2f", v), collapse = "、")}`，理论值为 `r {paste(sprintf("%.2f", sd(read.csv("data/pheno_clean.csv")$SBP) / sqrt(c(3, 10, 30))), collapse = "、")}`，两者一一接近；三张直方图随 n 增大变窄、变对称，均值竖线都在 121.3 附近；
-- [ ] 题 2 Poisson 的方差/均值比 = `r {set.seed(708); x <- rpois(2000, 5); y <- rnbinom(2000, mu = 5, size = 0.5); paste(sprintf("%.2f", c(var(x) / mean(x), var(y) / mean(y))), collapse = " 与 ")}`（理论分别是 1 与 11，后者 ±3 内可接受）；
-- [ ] 题 3 Q-Q 图有 21 个点，结论提到整体沿直线与右端轻度偏离，并说明对后续分析的影响；
+- [ ] 第 1 步三组均值的标准差分别为 `r {set.seed(707); s <- read.csv("data/pheno_clean.csv")$SBP; v <- sapply(c(3, 10, 30), function(n) sd(replicate(3000, mean(sample(s, n, replace = TRUE))))); paste(sprintf("%.2f", v), collapse = "、")}`，理论值为 `r {paste(sprintf("%.2f", sd(read.csv("data/pheno_clean.csv")$SBP) / sqrt(c(3, 10, 30))), collapse = "、")}`，两者一一接近；三张直方图随 n 增大变窄、变对称，均值竖线都在 121.3 附近；
+- [ ] 第 2 步 Poisson 的方差/均值比 = `r {set.seed(708); x <- rpois(2000, 5); y <- rnbinom(2000, mu = 5, size = 0.5); paste(sprintf("%.2f", c(var(x) / mean(x), var(y) / mean(y))), collapse = " 与 ")}`（理论分别是 1 与 11，后者 ±3 内可接受）；
+- [ ] 第 3 步 Q-Q 图有 21 个点，结论提到整体沿直线与右端轻度偏离，并说明对后续分析的影响；
 - [ ] 结论段至少 3 句完整的话；
 - [ ] 微实践答案：`pnorm(2, lower.tail = FALSE)` = `r round(pnorm(2, lower.tail = FALSE), 4)`，约 2.3%。
 
 **自检清单**：三组直方图的宽度变化和 1/√n 对得上吗？变窄的同时中心移动了吗？方差/均值比 12.28 时，Poisson 的区间会窄多少？Q-Q 图的结论我写的是图形证据还是主观印象？
 
-**当堂交付物**：`sim-l07.R`（三题代码 + 模拟图 + 结论段）。
+**当堂交付物**：`sim-l07.R`（三步代码 + 模拟图 + 结论段）。
 
 **提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::

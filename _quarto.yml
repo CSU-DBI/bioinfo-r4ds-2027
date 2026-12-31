@@ -7,6 +7,8 @@ project:
   output-dir: _site
   execute-dir: project
   post-render: scripts/postrender.py
+  resources:
+    - assets/fonts
   render:
     - "**/*.qmd"
     - "**/*.md"
@@ -168,7 +170,9 @@ format:
     theme:
       light: [cosmo, styles/course.scss]
       dark: [darkly, styles/course.scss, styles/course-dark.scss]
-    css: styles/components.css
+    css:
+      - styles/fonts.css
+      - styles/components.css
     toc: true
     toc-location: right
     toc-depth: 2
@@ -182,3 +186,4 @@ format:
     include-after-body:
       - assets/includes/busuanzi.html
       - assets/includes/giscus.html
+      - assets/includes/motion.html

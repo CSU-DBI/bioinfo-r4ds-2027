@@ -10,10 +10,11 @@
 #let muted = luma(105)
 #let hair = luma(185)
 
-// 字体候选按平台：Linux CI 用 Noto CJK，macOS 用苹方 / 宋体 / Menlo
-#let font-sans = ("Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB")
-#let font-serif = ("Noto Serif CJK SC", "Songti SC")
-#let font-mono = ("JetBrains Mono", "Menlo", "DejaVu Sans Mono")
+// 拉丁优先：Source 字族（assets/fonts/ttf，CI 与本地渲染前安装）负责拉丁与希腊字母；
+// 汉字与全角标点回退到 Noto CJK（Linux CI）→ 苹方 / 宋体（macOS）。
+#let font-sans = ("Source Sans 3", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB")
+#let font-serif = ("Source Serif 4", "Noto Serif CJK SC", "Songti SC")
+#let font-mono = ("JetBrains Mono", "Noto Sans Mono CJK SC", "Menlo", "DejaVu Sans Mono")
 
 // —— 文档级状态：目录、书眉、页码偏移 ——
 #let r4ds-part-recs = state("r4ds-part-recs", ())
@@ -23,6 +24,15 @@
 #let r4ds-front = state("r4ds-front", false)
 
 // —— 模块分隔页 ——
+// 每个分卷页带一句模块导语与讲次范围，避免整页只有标题而显得空白。
+#let part-intros = (
+  ("模块 M1", "从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。", "第 01–04 讲"),
+  ("模块 M2", "统计推断的主干：EDA、概率分布、估计与检验、多重检验与功效——用模拟建立直觉，用真实数据落地。", "第 05–11 讲"),
+  ("模块 M3", "以线性模型为核心：从矩阵代数与设计矩阵，到回归、诊断、距离、PCA 与聚类。", "第 12–18 讲"),
+  ("模块 M4", "Bioconductor 数据结构与高通量统计：实验设计与批次、经验贝叶斯、差异表达、区间注释、富集与生存分析。", "第 19–28 讲"),
+  ("模块 M5", "机器学习基础与组学分类，以及贯穿课程的综合项目：工作坊、中期检查、汇报与互评。", "第 29–32 讲"),
+  ("附录", "术语表与考核说明：全课程术语的中英对照与主讲授讲次，以及课堂表现、平时作业、大作业与期末考试的计分规则。", "附录 A–B"),
+)
 #let part(title) = {
   page(header: none, footer: none, numbering: none)[
     #set par(justify: false, first-line-indent: 0em)
@@ -30,10 +40,20 @@
       let pg = here().page()
       r4ds-part-recs.update(r => r + (((title: title, page: pg)),))
     }
-    #v(62mm)
+    #v(56mm)
     #line(length: 30mm, stroke: 2.5pt + crimson)
     #v(6mm)
     #text(size: 24pt, weight: "bold", font: font-serif, fill: ink, title)
+    #context {
+      let key = if type(title) == str { title } else { repr(title) }
+      let hit = part-intros.find(e => key.contains(e.at(0)))
+      if hit != none {
+        v(9mm)
+        block(width: 116mm, text(size: 11pt, font: font-sans, fill: ink, hit.at(1)))
+        v(5mm)
+        text(size: 9.5pt, font: font-mono, fill: muted, tracking: 0.06em, hit.at(2))
+      }
+    }
   ]
 }
 

@@ -9,7 +9,7 @@ sessions:
     module: 1
     syllabus_item: 1
     time: { lecture: 60, practice: 30, formal_lab: 0 }
-    deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+    deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
     lo: [LO1-1, LO1-2, LO1-3]
     keywords: [R, RStudio, vector, reproducible-report]
   - session: 2

@@ -300,37 +300,37 @@ ggplot() +
 
 **当堂任务（25′）· 突变与表达的分布实验室**
 
-打开 RStudio 项目，新建脚本 `practice-l06.R`。本任务只用固定种子的模拟向量，不读外部数据。讲义示例用了 24 人、λ = 20、N(170, 8²)，任务换成 100 个位点、λ = 5 与 BMI，三小题都与讲义同构。
+打开 RStudio 项目，新建脚本 `practice-l06.R`。本任务只用固定种子的模拟向量，不读外部数据。讲义示例用了 24 人、λ = 20、N(170, 8²)，任务换成 100 个位点、λ = 5 与 BMI，三步都与讲义同构。
 
-**题 1 · 二项：100 个位点的突变数** 先写 `set.seed(2027)`。设 100 个位点、每个位点的突变概率为 0.1，用 `mut <- rbinom(5000, size = 100, prob = 0.1)` 模拟 5000 次实验。计算 `mean(mut)` 与 `var(mut)`，和理论均值 10、方差 9 对照；用 `mean(mut >= 15)` 求模拟的 $P(X \ge 15)$，再和 `1 - pbinom(14, 100, 0.1)` 对照。画一张直方图，叠加 `dbinom(0:40, 100, 0.1)` 的理论 PMF。
+**第 1 步 · 二项：100 个位点的突变数** 先写 `set.seed(2027)`。设 100 个位点、每个位点的突变概率为 0.1，用 `mut <- rbinom(5000, size = 100, prob = 0.1)` 模拟 5000 次实验。计算 `mean(mut)` 与 `var(mut)`，和理论均值 10、方差 9 对照；用 `mean(mut >= 15)` 求模拟的 $P(X \ge 15)$，再和 `1 - pbinom(14, 100, 0.1)` 对照。画一张直方图，叠加 `dbinom(0:40, 100, 0.1)` 的理论 PMF。
 
-**题 2 · Poisson 与负二项：均值同为 5 的两种计数** 每小题抽样前重设 `set.seed(2027)`。分别模拟 `sim_pois <- rpois(2000, lambda = 5)` 与 `sim_nb <- rnbinom(2000, mu = 5, size = 0.5)`，输出每组的 `mean()` 与 `var()`。Poisson 的方差应贴着均值 5；用公式 `5 + 5^2 / 0.5` 算出负二项的理论方差，看看模拟值落在它附近多远。把两组的频数表并排打印，指出负二项多出来的 0 与右侧长尾。
+**第 2 步 · Poisson 与负二项：均值同为 5 的两种计数** 每一步抽样前重设 `set.seed(2027)`。分别模拟 `sim_pois <- rpois(2000, lambda = 5)` 与 `sim_nb <- rnbinom(2000, mu = 5, size = 0.5)`，输出每组的 `mean()` 与 `var()`。Poisson 的方差应贴着均值 5；用公式 `5 + 5^2 / 0.5` 算出负二项的理论方差，看看模拟值落在它附近多远。把两组的频数表并排打印，指出负二项多出来的 0 与右侧长尾。
 
-**题 3 · 正态：BMI 的理论概率与模拟频率** 设 BMI 服从 $N(24, 3^2)$。用 `pnorm` 算 $P(\text{BMI} > 30)$；用 `set.seed(2027)` 模拟 1000 人的 BMI（`rnorm(1000, mean = 24, sd = 3)`），用 `mean(bmi > 30)` 得到模拟频率，与理论值比较；再用 `qnorm` 求覆盖 95% 人群的上限。
+**第 3 步 · 正态：BMI 的理论概率与模拟频率** 设 BMI 服从 $N(24, 3^2)$。用 `pnorm` 算 $P(\text{BMI} > 30)$；用 `set.seed(2027)` 模拟 1000 人的 BMI（`rnorm(1000, mean = 24, sd = 3)`），用 `mean(bmi > 30)` 得到模拟频率，与理论值比较；再用 `qnorm` 求覆盖 95% 人群的上限。
 
-**作图与注释** 题 1 的分布图（模拟直方图 + 理论 PMF）是当堂交付物的一部分；每个计算旁边用一句 `#` 注释写清它回答什么生物医学问题。
+**作图与注释** 第 1 步的分布图（模拟直方图 + 理论 PMF）是当堂交付物的一部分；每个计算旁边用一句 `#` 注释写清它回答什么生物医学问题。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
-- 题 1 的直方图：`hist(mut, breaks = seq(-0.5, max(mut) + 0.5, 1), freq = FALSE)`，再用 `lines(0:40, dbinom(0:40, 100, 0.1), type = "h")` 或 `points(...)` 叠上理论 PMF；用 ggplot2 的话，`geom_histogram(aes(y = after_stat(density)), binwidth = 1, boundary = -0.5)` 配 `geom_line()`。
+- 第 1 步的直方图：`hist(mut, breaks = seq(-0.5, max(mut) + 0.5, 1), freq = FALSE)`，再用 `lines(0:40, dbinom(0:40, 100, 0.1), type = "h")` 或 `points(...)` 叠上理论 PMF；用 ggplot2 的话，`geom_histogram(aes(y = after_stat(density)), binwidth = 1, boundary = -0.5)` 配 `geom_line()`。
 - 尾部概率：$P(X \ge 15)$ 是 `mean(mut >= 15)` 与 `1 - pbinom(14, 100, 0.1)`，不要写成 `1 - dbinom(15, ...)`。
-- 种子要在每个小题的抽样前重设（`set.seed(2027)`），否则自己跑出的数字对不上验收值。
+- 种子要在每一步的抽样前重设（`set.seed(2027)`），否则自己跑出的数字对不上验收值。
 - `rnbinom` 的 `size` 就是 θ。用均值参数化时必须写 `mu = 5, size = 0.5`；忘了写 `mu =` 会被当成另一种参数化。
-- 题 3 的 95% 上限：`qnorm(0.95, mean = 24, sd = 3)`；`pnorm(30, 24, 3)` 给的是「不超过 30」，BMI > 30 要用 1 减。
+- 第 3 步的 95% 上限：`qnorm(0.95, mean = 24, sd = 3)`；`pnorm(30, 24, 3)` 给的是「不超过 30」，BMI > 30 要用 1 减。
 
 </details>
 
 **验收标准**
 
 - [ ] `practice-l06.R` 从头运行不报错，所有随机抽样之前都有 `set.seed(2027)`；
-- [ ] 题 1：模拟均值 = `r {set.seed(2027); round(mean(rbinom(5000, 100, 0.1)), 2)}`，模拟方差 = `r {set.seed(2027); round(var(rbinom(5000, 100, 0.1)), 2)}`；模拟的 $P(X \ge 15)$ = `r {set.seed(2027); round(mean(rbinom(5000, 100, 0.1) >= 15), 4)}`，理论值 = `r round(1 - pbinom(14, 100, 0.1), 4)`；
-- [ ] 题 2：Poisson 方差 = `r {set.seed(2027); round(var(rpois(2000, 5)), 2)}`，负二项方差 = `r {set.seed(2027); round(var(rnbinom(2000, mu = 5, size = 0.5)), 1)}`，理论方差 55；
-- [ ] 题 3：理论 $P(\text{BMI} > 30)$ = `r round(1 - pnorm(30, 24, 3), 4)`，1000 人模拟频率 = `r {set.seed(2027); round(mean(rnorm(1000, 24, 3) > 30), 3)}`，95% 上限 = `r round(qnorm(0.95, 24, 3), 1)`；
+- [ ] 第 1 步：模拟均值 = `r {set.seed(2027); round(mean(rbinom(5000, 100, 0.1)), 2)}`，模拟方差 = `r {set.seed(2027); round(var(rbinom(5000, 100, 0.1)), 2)}`；模拟的 $P(X \ge 15)$ = `r {set.seed(2027); round(mean(rbinom(5000, 100, 0.1) >= 15), 4)}`，理论值 = `r round(1 - pbinom(14, 100, 0.1), 4)`；
+- [ ] 第 2 步：Poisson 方差 = `r {set.seed(2027); round(var(rpois(2000, 5)), 2)}`，负二项方差 = `r {set.seed(2027); round(var(rnbinom(2000, mu = 5, size = 0.5)), 1)}`，理论方差 55；
+- [ ] 第 3 步：理论 $P(\text{BMI} > 30)$ = `r round(1 - pnorm(30, 24, 3), 4)`，1000 人模拟频率 = `r {set.seed(2027); round(mean(rnorm(1000, 24, 3) > 30), 3)}`，95% 上限 = `r round(qnorm(0.95, 24, 3), 1)`；
 - [ ] 分布图同时画出模拟直方图与理论 PMF，坐标轴有中文标签，图能与讲义图区分开；
 - [ ] 每个计算旁边有一句注释，说明它回答了什么问题。
 
-**自检清单**：`1 - pbinom(14, ...)` 写对了吗，有没有误写成 `1 - dbinom(15, ...)`？每个小题抽样前都重设了种子吗？`rnbinom` 的 `mu = 5, size = 0.5` 写对了吗？直方图的柱宽与整数刻度对上了吗？
+**自检清单**：`1 - pbinom(14, ...)` 写对了吗，有没有误写成 `1 - dbinom(15, ...)`？每一步抽样前都重设了种子吗？`rnbinom` 的 `mu = 5, size = 0.5` 写对了吗？直方图的柱宽与整数刻度对上了吗？
 
 **当堂交付物**：`practice-l06.R`（模拟脚本 + 1 幅分布图 + 注释）。
 

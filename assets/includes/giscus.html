@@ -18,7 +18,9 @@
   section.innerHTML =
     '<h2 class="giscus-title">讨论与提问</h2>' +
     '<p class="giscus-hint">读到这里有疑问？在下方留下评论（需 GitHub 账号登录），教师与助教会回复。</p>' +
-    '<div class="giscus"></div>';
+    '<div class="giscus"></div>' +
+    '<p class="giscus-fallback">评论框没有出现时（例如网络拦截了 giscus.app），可直接到 ' +
+    '<a href="https://github.com/CSU-DBI/bioinfo-r4ds-2027/discussions" rel="noopener">GitHub Discussions</a> 查看或发起讨论。</p>';
   main.appendChild(section);
 
   function currentTheme() {
@@ -32,8 +34,8 @@
   var attrs = {
     "data-repo": "CSU-DBI/bioinfo-r4ds-2027",
     "data-repo-id": "R_kgDOWkwrIg",
-    "data-category": "Announcements",
-    "data-category-id": "DIC_kwDOWkwrIs4DOvGU",
+    "data-category": "General",
+    "data-category-id": "DIC_kwDOWkwrIs4DOvGV",
     "data-mapping": "pathname",
     "data-strict": "0",
     "data-reactions-enabled": "1",

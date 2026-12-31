@@ -24,6 +24,7 @@ import re
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.util import Inches, Pt
 
 FOOTER_NAME = "r4ds-footer"
@@ -31,6 +32,7 @@ COURSE_TAG = "R语言数据分析"
 FOOTER_COLOR = (0x7F, 0x7F, 0x7F)
 ZIP_NAME = "r4ds-2027-slides.zip"
 LOGO_MEDIA = "ppt/media/csu_logo.png"
+CODE_FONT_FIXES = {"Courier": "Consolas", "Courier New": "Consolas"}
 
 
 def lecture_tag(deck: Path) -> str:
@@ -63,10 +65,42 @@ def add_footer(prs, slide, tag: str, idx: int, total: int) -> None:
         run.font.color.rgb = RGBColor(*FOOTER_COLOR)
 
 
+def iter_text_frames(shapes):
+    """Yield every text frame under `shapes`, descending into groups and tables."""
+    for shape in shapes:
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from iter_text_frames(shape.shapes)
+        elif getattr(shape, "has_table", False) and shape.has_table:
+            for row in shape.table.rows:
+                for cell in row.cells:
+                    yield cell.text_frame
+        elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+            yield shape.text_frame
+
+
+def normalize_code_fonts(prs) -> int:
+    """pandoc 的高亮样式写出 Courier；模板与讲义统一用 Consolas。
+    逐个 run 改名（保留加粗/斜体/颜色），返回改动次数。"""
+    changed = 0
+    for slide in prs.slides:
+        frames = list(iter_text_frames(slide.shapes))
+        if slide.has_notes_slide:
+            frames.append(slide.notes_slide.notes_text_frame)
+        for tf in frames:
+            for para in tf.paragraphs:
+                for run in para.runs:
+                    target = CODE_FONT_FIXES.get(run.font.name or "")
+                    if target:
+                        run.font.name = target
+                        changed += 1
+    return changed
+
+
 def annotate_deck(deck: Path) -> int:
     """Inject footers into one deck; returns number of slides touched."""
     prs = Presentation(str(deck))
     total = len(prs.slides)
+    normalize_code_fonts(prs)
     touched = 0
     for i, slide in enumerate(prs.slides, start=1):
         if any(sh.name == FOOTER_NAME for sh in slide.shapes):

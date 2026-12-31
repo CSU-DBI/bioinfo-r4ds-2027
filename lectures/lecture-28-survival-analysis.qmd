@@ -291,11 +291,11 @@ prac_zph <- cox.zph(cox_p)$table["GLOBAL", "p"]
 
 打开 RStudio 项目，新建 `results-l28.qmd`。数据用 `survival::lung`。讲义示例按性别分组，这次换成体能评分 `ph.ecog`：先去掉 `ph.ecog` 缺失的 1 例，剩下 227 例；按 `ecog_high <- ph.ecog >= 1` 分成 0 分与 1 分及以上两组。
 
-**第 1 步 · KM 与 log-rank（10′）** 用 `survfit(Surv(time, event) ~ ecog_high, data = lung_p)` 拟合，写出两组的中位生存期与 1 年生存率；用 `survdiff()` 做 log-rank，记下 $\chi^2$ 与 $p$ 值。再用 ggplot2 从 `summary(fit)` 的 data.frame 画 KM 图，两组用线型加颜色区分，标出删失位置，给图写 `#| fig-alt`。
+**第 1 步 · KM 与 log-rank** 用 `survfit(Surv(time, event) ~ ecog_high, data = lung_p)` 拟合，写出两组的中位生存期与 1 年生存率；用 `survdiff()` 做 log-rank，记下 $\chi^2$ 与 $p$ 值。再用 ggplot2 从 `summary(fit)` 的 data.frame 画 KM 图，两组用线型加颜色区分，标出删失位置，给图写 `#| fig-alt`。
 
-**第 2 步 · Cox 与 PH（8′）** 拟合 `coxph(Surv(time, event) ~ ecog_high + age, data = lung_p)`，写下 `ecog_high` 的 HR、95% 置信区间与 $p$ 值；运行 `cox.zph()`，写出 GLOBAL $p$ 值，并判断 PH 假设有没有被违背。
+**第 2 步 · Cox 与 PH** 拟合 `coxph(Surv(time, event) ~ ecog_high + age, data = lung_p)`，写下 `ecog_high` 的 HR、95% 置信区间与 $p$ 值；运行 `cox.zph()`，写出 GLOBAL $p$ 值，并判断 PH 假设有没有被违背。
 
-**第 3 步 · HR 解读段（7′）** 在报告里写 3–5 句完整的话：HR 三件套（写清比较方向）、PH 检验的结论与一句局限，再回应一句「如果这个分组的切点是扫出来的，结论还站得住吗」。
+**第 3 步 · HR 解读段** 在报告里写 3–5 句完整的话：HR 三件套（写清比较方向）、PH 检验的结论与一句局限，再回应一句「如果这个分组的切点是扫出来的，结论还站得住吗」。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

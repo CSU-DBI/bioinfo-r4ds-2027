@@ -142,6 +142,7 @@ def check_lecture(path: Path, sess: dict) -> None:
         further = section(prose, "延伸阅读")
         if further and not re.search(r"必读|选读|中文替代", further):
             fail(f"{where}: further reading lacks 必读/选读/中文替代 labels")
+        check_practice_tasks(where, section(prose, "课堂实践"), sess)
 
     # code-level checks run on the raw body (draft or not)
     in_fence = False
@@ -169,9 +170,33 @@ def check_lecture(path: Path, sess: dict) -> None:
             fail(f"{where}: citation @key {key!r} not in references.bib")
 
 
+def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
+    """Task count must fit the practice budget (content-rebuild.md §2.7).
+
+    30-minute practice carries exactly one in-class task (plus an optional 5-minute
+    micro-practice); 45-minute practice allows up to three tasks. Sub-steps inside a
+    task are written as `**第 N 步 · ...**` and do not count as tasks; a `**题 N**`
+    label reads as a separate exercise and is rejected.
+    """
+    if sess.get("exception"):
+        return
+    practice_min = int(sess["time"]["practice"])
+    max_tasks = 1 if practice_min <= 30 else 3
+    tasks = re.findall(r"^\*\*当堂任务[^*\n]*\*\*", practice, re.MULTILINE)
+    loose = re.findall(r"\*\*题\s*\d", practice)
+    if loose:
+        fail(f"{where}: practice labels subtasks as 题 N (use 第 N 步 inside the single task): {loose}")
+    if not 1 <= len(tasks) <= max_tasks:
+        fail(f"{where}: {len(tasks)} timed practice tasks for {practice_min} min practice (allowed 1-{max_tasks})")
+
+
 def section(prose: str, title: str) -> str:
     m = re.search(rf"^## {title}\s*\n(.*?)(?=^## |\Z)", prose, re.MULTILINE | re.DOTALL)
     return m.group(1) if m else ""
+
+
+CODE_FENCE_RE = re.compile(r"^```r\n(.*?)^```", re.MULTILINE | re.DOTALL)
+LIST_ITEM_RE = re.compile(r"^\s*(?:[-*]|\d+\.)\s+")
 
 
 def check_slide(path: Path, sess: dict) -> None:
@@ -182,6 +207,23 @@ def check_slide(path: Path, sess: dict) -> None:
         fail(f"{where}: frontmatter session != schedule")
     if not meta.get("draft") and PLACEHOLDER_RE.search(text):
         fail(f"{where}: placeholder text")
+    if meta.get("draft"):
+        return
+    # Density rules (AGENTS.md 2.6): code <= 12 lines, <= 5 list bullets per slide.
+    for block in CODE_FENCE_RE.findall(text):
+        n_lines = len([line for line in block.splitlines() if line.strip()])
+        if n_lines > 12:
+            head = block.strip().splitlines()[0][:40]
+            fail(f"{where}: code block has {n_lines} lines (max 12): {head!r}")
+    for page in re.split(r"\n(?=#{1,2} )", text):
+        if not page.startswith("## "):
+            continue
+        head = page.splitlines()[0]
+        body = re.sub(r"::: notes.*?:::", "", page, flags=re.DOTALL)
+        body = re.sub(r"```.*?```", "", body, flags=re.DOTALL)
+        bullets = [line for line in body.splitlines()[1:] if LIST_ITEM_RE.match(line)]
+        if len(bullets) > 5:
+            fail(f"{where}: slide {head!r} has {len(bullets)} bullets (max 5)")
 
 
 def main() -> int:

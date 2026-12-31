@@ -272,7 +272,7 @@ Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)
 4. 在脚本末尾用 `#` 写一句反思
 
 ::: notes
-计时 25 分钟，题干细节看讲义。提问：第 3 题里 counts > 阈值 的结果夹着一个 NA，你打算怎么办？巡视重点：na.rm 用了吗，which.max 配了 genes 吗，代码是不是还留在控制台。
+计时 25 分钟，题干细节看讲义。提问：第 3 步里 counts > 阈值 的结果夹着一个 NA，你打算怎么办？巡视重点：na.rm 用了吗，which.max 配了 genes 吗，代码是不是还留在控制台。
 :::
 
 ## 验收标准与提示
@@ -285,7 +285,7 @@ Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)
 - 微实践 5′：`c(412, "412")` 是什么类型？
 
 ::: notes
-先让学生自查再对答案。微实践答案：character，c() 强制同类型，数值被转成 "412"。提醒：直接写 genes[counts > 阈值] 会多出一个 NA，这是本题最容易失分的地方。
+先让学生自查再对答案。微实践答案：character，c() 强制同类型，数值被转成 "412"。提醒：直接写 genes[counts > 阈值] 会多出一个 NA，这是这一步最容易失分的地方。
 :::
 
 ## 五句话带走

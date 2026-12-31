@@ -530,6 +530,14 @@ main#quarto-document-content:has(> .hero) > #title-block-header { display: none;
   gap: 1rem;
   margin: 1.2rem 0;
 }
+
+/* 信息核实日期（teachers.qmd 由 _data/teachers.yml 渲染） */
+.teachers-verified {
+  margin: 1.25rem 0 0;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent);
+}
+
 .teacher-card {
   display: flex;
   gap: 0.95rem;
@@ -783,6 +791,142 @@ footer.footer {
   border-top: 1px solid var(--r4ds-rule, #dee2e6);
 }
 .giscus-section .giscus-title { font-size: 1.25rem; margin-bottom: 0.35rem; }
-.giscus-section .giscus-hint { color: var(--r4ds-muted, #6c757d); font-size: 0.92rem; margin-bottom: 1rem; }
+.giscus-section .giscus-hint { color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent); font-size: 0.92rem; margin-bottom: 1rem; }
+.giscus-section .giscus-fallback { margin: 0.9rem 0 0; color: color-mix(in srgb, var(--r4ds-ink) 62%, transparent); font-size: 0.84rem; }
 /* 访问统计在脚本成功返回前保持隐藏（busuanzi 成功后会写入 display:inline） */
 .nav-footer-center [id^="busuanzi_container_"] { display: none; }
+
+
+/* ---------- 10. 动效层（由 assets/includes/motion.html 驱动，仅网站页面加载） ---------- */
+/* 原则：只做克制的编排（进场、滚动显隐、进度与导航反馈），不改变版式与配色；
+   所有隐藏态都依赖 JS 预先加上类名，禁用脚本或开启「减少动态效果」时内容照常可见。 */
+
+/* 顶部阅读进度条 */
+.r4ds-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 1080;
+  background: var(--r4ds-crimson);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.r4ds-progress.is-active { opacity: 1; }
+
+/* 返回顶部按钮：语义化 <button>，键盘可聚焦 */
+.r4ds-top {
+  position: fixed;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 1050;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--r4ds-rule-strong);
+  border-radius: 2px;
+  background: var(--r4ds-surface);
+  color: var(--r4ds-ink);
+  font: 600 0.95rem/1 var(--r4ds-font-mono);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s,
+    background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.r4ds-top.is-visible { opacity: 1; visibility: visible; transform: none; }
+.r4ds-top:hover {
+  background: var(--r4ds-ink);
+  border-color: var(--r4ds-ink);
+  color: var(--r4ds-paper);
+}
+
+/* 导航栏滚动后出现投影，与下方正文分层 */
+#quarto-header .navbar { transition: box-shadow 0.2s ease; }
+#quarto-header .navbar.is-scrolled {
+  box-shadow: 0 8px 20px -16px rgba(var(--r4ds-shadow-rgb), 0.55);
+}
+
+/* 刊头角标：右上 / 左下十字准星（装饰记号，屏幕阅读器忽略） */
+@media (min-width: 992px) {
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    color: color-mix(in srgb, var(--r4ds-ink) 34%, transparent);
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  }
+  .hero::before { top: -8px; right: -8px; }
+  .hero::after { bottom: -8px; left: -8px; }
+}
+
+/* 刊头入场：逐项延迟上浮（无 JS 时不加 r4ds-hero-item，内容保持可见） */
+.hero .r4ds-hero-item {
+  transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--r4ds-delay, 0ms);
+}
+.hero:not(.r4ds-hero-ready) .r4ds-hero-item {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* 滚动显隐：进入视口前上浮 14px 并透明，进入视口后复位 */
+.r4ds-reveal {
+  transition: opacity 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--r4ds-delay, 0ms);
+}
+.r4ds-reveal:not(.r4ds-in) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* 主按钮 hover 反白（黑↔白），次按钮轻抬 1px */
+@media (hover: hover) {
+  .hero-cta .btn { transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease; }
+  .hero-cta .btn-primary:hover {
+    background: var(--r4ds-ink);
+    border-color: var(--r4ds-ink);
+    color: var(--r4ds-paper);
+  }
+  .hero-cta .btn-outline-secondary:hover { transform: translateY(-1px); }
+}
+
+/* 减少动态效果：强制内容可见（JS 也不会添加隐藏类，这里是双保险） */
+@media (prefers-reduced-motion: reduce) {
+  .r4ds-reveal,
+  .r4ds-reveal:not(.r4ds-in),
+  .hero .r4ds-hero-item,
+  .hero:not(.r4ds-hero-ready) .r4ds-hero-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .r4ds-top { transition: none; }
+}
+
+@media print {
+  .r4ds-progress,
+  .r4ds-top { display: none !important; }
+  .r4ds-reveal,
+  .r4ds-reveal:not(.r4ds-in),
+  .hero .r4ds-hero-item,
+  .hero:not(.r4ds-hero-ready) .r4ds-hero-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .hero::before,
+  .hero::after { display: none !important; }
+}

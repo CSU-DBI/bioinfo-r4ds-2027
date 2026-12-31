@@ -13,7 +13,9 @@ description: "四位主讲教师的职称、研究方向与课程分工；本页
 #| results: asis
 #| echo: false
 suppressPackageStartupMessages(library(yaml))
-teachers <- read_yaml("_data/teachers.yml")$teachers
+info <- read_yaml("_data/teachers.yml")
+teachers <- info$teachers
+verified <- if (is.null(info$last_verified)) "未标注" else info$last_verified
 
 card <- function(t) {
   photo <- if (!is.null(t$photo) && file.exists(t$photo)) {
@@ -35,6 +37,7 @@ card <- function(t) {
   )
 }
 cat(paste0('<div class="teacher-grid">', paste(vapply(teachers, card, character(1)), collapse = ""), "</div>"))
+cat(sprintf('<p class="teachers-verified">本页信息核实于 %s（%s）；来源见下方「图片与信息来源」，如有变动以教师本人确认为准。</p>', verified, if (is.null(info$verified_by)) "教师团队" else info$verified_by))
 ```
 
 ## 分工与联系

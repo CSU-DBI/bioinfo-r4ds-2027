@@ -20,12 +20,15 @@
   --r4ds-shadow-rgb: 30, 30, 28;
 
   /* 字体栈：正文无衬线（苹方/雅黑），标题衬线（宋体族），元信息等宽 */
-  --r4ds-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Source Han Sans SC", -apple-system, "Segoe UI", sans-serif;
-  --r4ds-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC",
-    STSong, "SimSun", serif;
-  --r4ds-font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Menlo,
-    Consolas, "Liberation Mono", monospace;
+  /* 拉丁优先：自托管 Source 字族（styles/fonts.css）负责拉丁与希腊字母，
+     汉字落到系统 CJK 字体（Noto SC → 苹方 → 微软雅黑 / 宋体）。 */
+  --r4ds-font-sans: "Source Sans 3", "Noto Sans SC", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
+    "Noto Sans CJK SC", -apple-system, "Segoe UI", sans-serif;
+  --r4ds-font-serif: "Source Serif 4", "Noto Serif SC", "Source Han Serif SC",
+    "Songti SC", STSong, "Noto Serif CJK SC", "SimSun", serif;
+  --r4ds-font-mono: "JetBrains Mono", "Noto Sans Mono CJK SC", "SF Mono",
+    "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
 
   --bs-body-bg: var(--r4ds-paper);
   --bs-body-font-family: var(--r4ds-font-sans);

@@ -9,7 +9,7 @@ time:
   lecture: 60
   practice: 30
   formal_lab: 0
-deliverable: "可运行的 R 脚本（3 题）+ 1 句反思"
+deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
 lo: [LO1-1, LO1-2, LO1-3]
 keywords: [R, RStudio, vector, reproducible-report]
 ---
@@ -324,13 +324,13 @@ ggplot(d, aes(gene_symbol, count)) +
 
 **当堂任务（25′）· 基因表达向量三连**
 
-打开 RStudio 项目，新建脚本 `practice-l01.R`。用 `data/gene_expression.csv`（12 个基因 × 1 个样本，含 1 个缺失）完成三题，最后写一句反思。讲义示例是 6 个基因的行内向量，这次换成从 CSV 读入的 12 个基因。
+打开 RStudio 项目，新建脚本 `practice-l01.R`。用 `data/gene_expression.csv`（12 个基因 × 1 个样本，含 1 个缺失）完成三步，最后写一句反思。讲义示例是 6 个基因的行内向量，这次换成从 CSV 读入的 12 个基因。
 
-**题 1 · 读入与构造** 用 `read.csv("data/gene_expression.csv")` 读入数据框，把计数列存成向量 `counts`，基因名列存成向量 `genes`。打印 `length(counts)` 与 `sum(is.na(counts))`。
+**第 1 步 · 读入与构造** 用 `read.csv("data/gene_expression.csv")` 读入数据框，把计数列存成向量 `counts`，基因名列存成向量 `genes`。打印 `length(counts)` 与 `sum(is.na(counts))`。
 
-**题 2 · 汇总与定位** 用汇总函数回答：均值是多少（忽略缺失）？中位数是多少？哪个基因表达最高（输出基因名，不是位置）？缺失值有几个？
+**第 2 步 · 汇总与定位** 用汇总函数回答：均值是多少（忽略缺失）？中位数是多少？哪个基因表达最高（输出基因名，不是位置）？缺失值有几个？
 
-**题 3 · 筛选与命名** 用 `names(counts) <- genes` 给计数向量挂上名牌，确认 `counts["CFH"]` 能取到值。再以题 2 算出的中位数为阈值，筛出计数大于阈值的基因名。想一想 `counts > 阈值` 里的那个 NA 该怎么处理。
+**第 3 步 · 筛选与命名** 用 `names(counts) <- genes` 给计数向量挂上名牌，确认 `counts["CFH"]` 能取到值。再以第 2 步算出的中位数为阈值，筛出计数大于阈值的基因名。想一想 `counts > 阈值` 里的那个 NA 该怎么处理。
 
 **反思** 在脚本最后用 `#` 写一句完整的话：今天最出乎你意料的一个 R 行为是什么。
 
@@ -357,7 +357,7 @@ ggplot(d, aes(gene_symbol, count)) +
 
 **自检清单**：代码是否都写进了脚本？是否只用了相对路径？对象名别人能看懂吗？运行时出现过警告吗，能不能解释它？
 
-**当堂交付物**：`practice-l01.R`（3 题代码 + 1 句反思）。
+**当堂交付物**：`practice-l01.R`（3 步代码 + 1 句反思）。
 
 **提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::

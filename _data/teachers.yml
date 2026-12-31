@@ -12,6 +12,10 @@
 #   张伟 https://faculty.csu.edu.cn/zhangwei1234 （简介/照片；负责人 2026-12-30 提供链接）
 #   刘可夫 无教师主页（负责人 2026-12-30 确认）；职称取自学院官网名册，头像与研究方向取自 GitHub @liukf10
 
+# 信息核实记录：负责人确认后更新该日期（页面底部自动显示）
+last_verified: "2026-12-30"
+verified_by: "课程负责人"
+
 teachers:
   - id: wang-shixiang
     name: 王诗翔

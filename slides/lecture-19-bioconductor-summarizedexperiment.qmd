@@ -117,7 +117,7 @@ library(SummarizedExperiment)
 把 SE 比成带插槽的工具箱，四格按行列对齐。访问函数是 assay()、rowData()、colData()、metadata()。提问：`se@assays` 也合法，为什么课件总写 `assay(se)`？——访问函数是公共接口，`@` 依赖内部实现。细节与图在讲义概念二。
 :::
 
-## 示例：从 CSV 建 SE
+## 示例：从 CSV 建 SE（一）读入与转置
 
 ```r
 d <- read.csv("data/expr_distance.csv")
@@ -125,6 +125,15 @@ mat <- t(as.matrix(d[, paste0("gene", 1:6)]))   # genes x samples
 colnames(mat) <- d$sample_id
 rownames(mat) <- paste0("gene", 1:6)
 row_med <- apply(mat, 1, median)
+```
+
+::: notes
+提问：为什么先 t()？——assay 要求行是特征、列是样本。让学生先猜 dim(mat) 再跑。row_med 给每个基因算行中位数，下一步拿它生成 is_high 列。
+:::
+
+## 示例：从 CSV 建 SE（二）组装对象
+
+```r
 se <- SummarizedExperiment(
   assays = list(counts = mat),
   colData = DataFrame(subtype = d$subtype, row.names = d$sample_id),
@@ -136,7 +145,7 @@ se <- SummarizedExperiment(
 ```
 
 ::: notes
-运行后 dim(se) 是 6 20，rowData 里 is_high 前三个为 TRUE（gene1–gene3 的行中位数 173.8、127.4、87.2 高于六个中位数的中位数 49.2）。提问：为什么先 t()？——assay 要求行是特征、列是样本。让学生先猜 dim 再跑。
+运行后 dim(se) 是 6 20，rowData 里 is_high 前三个为 TRUE（gene1–gene3 的行中位数 173.8、127.4、87.2 高于六个中位数的中位数 49.2）。强调三个槽的行名或列名与矩阵对齐，metadata 只放实验级说明。
 :::
 
 ## 当堂检测：方向与槽

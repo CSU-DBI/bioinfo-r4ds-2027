@@ -2,6 +2,8 @@ project:
   type: book
   output-dir: _book
   execute-dir: project
+  resources:
+    - assets/fonts
   render:
     - index.qmd
     - chapters/lecture-*.qmd
@@ -98,7 +100,9 @@ format:
     theme:
       light: [cosmo, styles/course.scss, styles/book.scss]
       dark: [darkly, styles/course.scss, styles/course-dark.scss, styles/book.scss]
-    css: styles/components.css
+    css:
+      - styles/fonts.css
+      - styles/components.css
     toc: true
     toc-depth: 2
     toc-expand: true         # 右侧目录默认展开

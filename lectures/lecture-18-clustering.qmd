@@ -334,11 +334,11 @@ ggplot(curve_data, aes(k, value, shape = metric)) +
 
 使用 `data/expr_distance.csv`（20 个样本 × 6 个基因；`subtype` 只用于事后核对）。讲义示例用的是 complete 连接、k 候选 1–6；本次换成 average 连接，k 候选扩到 1–8，稳定性检验删去 3 个样本，所有随机种子统一用 2027。把结果写进 `results-l18.qmd`。
 
-**第 1 步 · 层次聚类（8′）** 用 `Ms <- scale(as.matrix(d[, 3:8]))` 得到标准化矩阵，`hclust(dist(Ms), method = "average")` 画树状图，`cutree(hc, k = 2)` 剪出两簇。写出两簇的样本数，再用 `table(d$subtype, 簇编号)` 核对并计算一致率（允许标签互换）。
+**第 1 步 · 层次聚类** 用 `Ms <- scale(as.matrix(d[, 3:8]))` 得到标准化矩阵，`hclust(dist(Ms), method = "average")` 画树状图，`cutree(hc, k = 2)` 剪出两簇。写出两簇的样本数，再用 `table(d$subtype, 簇编号)` 核对并计算一致率（允许标签互换）。
 
-**第 2 步 · k-means 与 k 选择（10′）** `set.seed(2027)` 后跑 `kmeans(Ms, centers = 2, nstart = 20)`，记录 `tot.withinss` 与簇大小。对 k = 1–8 重复，算每个 k 的 WSS 与平均轮廓系数（讲义概念三的 `sil_width()` 可以直接复制到脚本里），画一张以 k 为横轴的曲线图。写 2 到 3 句：为什么选 k = 2，至少引用 WSS 降幅与轮廓系数两个数字。
+**第 2 步 · k-means 与 k 选择** `set.seed(2027)` 后跑 `kmeans(Ms, centers = 2, nstart = 20)`，记录 `tot.withinss` 与簇大小。对 k = 1–8 重复，算每个 k 的 WSS 与平均轮廓系数（讲义概念三的 `sil_width()` 可以直接复制到脚本里），画一张以 k 为横轴的曲线图。写 2 到 3 句：为什么选 k = 2，至少引用 WSS 降幅与轮廓系数两个数字。
 
-**第 3 步 · 稳定性与边界（7′）** 用 `set.seed(2027); drop <- sample(20, 3); keep <- setdiff(1:20, drop)` 指定删去的 3 个样本，对保留的样本重跑 average 层次聚类，计算与全数据划分的一致率。再写 3 到 4 句：划分是什么样、稳定性结果如何、为什么这还不能叫「证明亚型」、还缺哪一类验证。
+**第 3 步 · 稳定性与边界** 用 `set.seed(2027); drop <- sample(20, 3); keep <- setdiff(1:20, drop)` 指定删去的 3 个样本，对保留的样本重跑 average 层次聚类，计算与全数据划分的一致率。再写 3 到 4 句：划分是什么样、稳定性结果如何、为什么这还不能叫「证明亚型」、还缺哪一类验证。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

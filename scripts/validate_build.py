@@ -71,7 +71,45 @@ def check_pptx(path: Path) -> None:
         notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
         if not notes.strip():
             fail(f"{path.name}: slide {i} ({layout}) missing speaker notes")
+        check_slide_layout(path, slide, i)
     checked["pptx"] += 1
+
+
+def check_slide_layout(path: Path, slide, index: int) -> None:
+    """AGENTS.md 2.6 density rules, verified on the rendered deck:
+    <= 5 body paragraphs per text shape and no leftover Courier code font."""
+    from pptx.enum.shapes import MSO_SHAPE_TYPE
+
+    def walk(shapes):
+        for shape in shapes:
+            if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+                yield from walk(shape.shapes)
+            elif getattr(shape, "has_table", False) and shape.has_table:
+                for row in shape.table.rows:
+                    for cell in row.cells:
+                        yield cell.text_frame
+            elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+                yield shape.text_frame
+
+    title_id = slide.shapes.title.shape_id if slide.shapes.title is not None else None
+    for shape in slide.shapes:
+        if shape.shape_id == title_id or shape.name == "r4ds-footer":
+            continue
+        frames = []
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            frames = list(walk(shape.shapes))
+        elif getattr(shape, "has_table", False) and shape.has_table:
+            frames = list(walk([shape]))
+        elif getattr(shape, "has_text_frame", False) and shape.has_text_frame:
+            frames = [shape.text_frame]
+        for tf in frames:
+            paras = [p for p in tf.paragraphs if p.text.strip()]
+            if len(paras) > 5:
+                fail(f"{path.name}: slide {index} shape {shape.name!r} has {len(paras)} paragraphs (max 5)")
+            for para in paras:
+                for run in para.runs:
+                    if run.font.name in {"Courier", "Courier New"}:
+                        fail(f"{path.name}: slide {index} still uses {run.font.name} (expected Consolas)")
 
 
 def check_lecture_html(path: Path, pptx_name: str) -> None:

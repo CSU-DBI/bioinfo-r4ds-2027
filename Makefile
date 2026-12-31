@@ -16,8 +16,8 @@ render: ## 全量构建：网站 + PPTX → 书籍（HTML/PDF/EPUB）→ 产物�
 	$(MAKE) book
 	$(MAKE) collect
 
-book: ## 渲染书籍项目（book/_book：HTML + PDF + EPUB）
-	cd book && $(Q) render
+book: ## 渲染书籍项目（book/_book：HTML + PDF + EPUB；Typst 用仓库内 Latin 字体）
+	cd book && TYPST_FONT_PATHS="$(CURDIR)/assets/fonts/ttf" $(Q) render
 
 collect: ## 把书籍产物归档为 _site/downloads/r4ds-2027-book.*
 	$(PY) scripts/collect_book.py

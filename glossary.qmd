@@ -1,12 +1,12 @@
 ---
 title: "术语表"
-subtitle: "中英对照术语 + 一句话解释 + 首次出现讲次"
-description: "课程术语表：中文（English）、一句话解释、首次出现的讲次"
+subtitle: "中英对照术语 + 一句话解释 + 主讲授讲次"
+description: "课程术语表：中文（English）、一句话解释、主讲授的讲次"
 ---
 
-本表按讲次顺序累积；讲义中术语首次出现时写成「中文（English，可选缩写）」形式；本表把全课程的术语集中在一起，按讲次标注首次出现位置。
+本表按讲次顺序排列；讲义中术语首次出现时写成「中文（English，可选缩写）」形式；最后一列标注该术语正式讲授的讲次——前面讲次里顺带提到的不算，以免和教学进度对不上。
 
-| 术语 | 一句话解释 | 首次出现 |
+| 术语 | 一句话解释 | 主讲授 |
 |---|---|---|
 | 基因表达（gene expression） | 基因被转录成 RNA 的量；测序数据里用 read count 来量它 | S01 |
 | RNA 测序（RNA-seq） | 对样本中的 RNA 做高通量测序的技术；产出 reads | S01 |
@@ -22,8 +22,8 @@ description: "课程术语表：中文（English）、一句话解释、首次�
 | 中心极限定理（central limit theorem, CLT） | 独立同分布样本均值在 n 足够大时近似正态 | S07 |
 | 标准误（standard error） | 样本均值抽样分布的标准差 σ/√n，衡量估计的不确定性 | S07 |
 | p 值（p-value） | 在原假设下，观察到至少这么极端结果的概率 | S08 |
+| 效应量（effect size） | 差异或关联的实际大小（如均值差、Cohen d、HR），与 p 值互补 | S08 |
 | t 检验（t-test） | 用 t 统计量比较均值与假设值（或两组均值）的检验；配对与两样本是两种设计 | S09 |
-| 效应量（effect size） | 差异或关联的实际大小（如均值差、Cohen d、HR），与 p 值互补 | S09 |
 | 错误发现率（false discovery rate，FDR） | 多重检验中控制「报告的显著结果中假阳性的期望比例」 | S10 |
 | 统计功效（statistical power） | 真实效应存在时检验能把它检出的概率（1 − 第二类错误） | S11 |
 | 设计矩阵（design matrix） | 把模型公式展开成数值矩阵，列对应待估参数 | S12 |
@@ -32,10 +32,10 @@ description: "课程术语表：中文（English）、一句话解释、首次�
 | 协变量（covariate） | 模型中纳入的控制变量，用于分离混杂或提高精度 | S14 |
 | 欧氏距离（Euclidean distance） | 两点坐标差的平方和开方；使用前须统一量纲（标准化） | S16 |
 | 主成分分析（principal component analysis, PCA） | 把相关变量投影到方差最大的正交方向上，用于降维与质控 | S17 |
-| 批次效应（batch effect） | 非生物学差异（处理日期、试剂批次）带来的系统性偏移 | S17（S21 正式讲授） |
 | 主成分（principal component，PC） | 原变量的线性组合，按解释方差从大到小排列 | S17 |
 | 层次聚类（hierarchical clustering） | 逐层合并（或拆分）样本形成树状结构的无监督方法 | S18 |
 | SummarizedExperiment | Bioconductor 中「表达矩阵 + 行注释 + 列注释」同步管理的标准容器 | S19 |
+| 批次效应（batch effect） | 非生物学差异（处理日期、试剂批次）带来的系统性偏移 | S21 |
 | 经验贝叶斯（empirical Bayes） | 从数据全体估计先验分布，再用于稳定个体估计（如 limma 收缩方差） | S22 |
 | 离散度（dispersion） | 负二项模型中方差超出均值的程度，随均值变化 | S23 |
 | voom | 把 RNA-seq 计数转换为均值–方差加权的 log-CPM，供 limma 使用 | S24 |
@@ -48,4 +48,4 @@ description: "课程术语表：中文（English）、一句话解释、首次�
 | 数据泄漏（data leakage） | 预处理或特征选择用到了测试集信息，导致虚高的评估结果 | S29 |
 | 正则化（regularization） | 在拟合目标中加入惩罚项限制模型复杂度，抑制过拟合 | S30 |
 
-: 课程术语表：中英对照、一句话解释与首次出现讲次 {#tbl-glossary-terms}
+: 课程术语表：中英对照、一句话解释与主讲授讲次 {#tbl-glossary-terms}

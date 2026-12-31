@@ -318,11 +318,11 @@ ggplot(top10, aes(Count, Term)) +
 
 打开 RStudio 项目，新建 `results-l27.qmd`。输入仍是 `data/deg_limma.csv`，这次只取上调基因（`adj.P.Val < 0.05 & logFC > 0`），背景仍用全表 15,050 个基因经同一转换得到的唯一 Entrez。讲义示例用的是全部 5,007 个显著基因，这次换成了其中的上调子集。
 
-**第 1 步 · 筛选与转换（7′）** 取上调基因名，用 `bitr()` 转成 Entrez；对全表 15,050 个基因做同一转换得到背景。把输入数、映射 Ensembl 数、唯一 Entrez 数与未映射数写进报告。
+**第 1 步 · 筛选与转换** 取上调基因名，用 `bitr()` 转成 Entrez；对全表 15,050 个基因做同一转换得到背景。把输入数、映射 Ensembl 数、唯一 Entrez 数与未映射数写进报告。
 
-**第 2 步 · 富集与作图（10′）** 用 `enrichGO(gene, universe, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH")` 做 ORA，记录显著条目数。用 `dotplot(ego_up, showCategory = 10)` 或自定义 `ggplot2` 条形图画前 10 条目，图写 `#| fig-alt`（对象 + 结论）。
+**第 2 步 · 富集与作图** 用 `enrichGO(gene, universe, OrgDb = org.Hs.eg.db, ont = "BP", pAdjustMethod = "BH")` 做 ORA，记录显著条目数。用 `dotplot(ego_up, showCategory = 10)` 或自定义 `ggplot2` 条形图画前 10 条目，图写 `#| fig-alt`（对象 + 结论）。
 
-**第 3 步 · 解读（8′）** 挑 2 个条目写「GeneRatio、Count、p.adjust」三件套解读；找出一对冗余条目，写出它们的共享基因数或祖先关系；用两句话说明只取上调基因的理由，以及结果与全清单相比有什么不同。
+**第 3 步 · 解读** 挑 2 个条目写「GeneRatio、Count、p.adjust」三件套解读；找出一对冗余条目，写出它们的共享基因数或祖先关系；用两句话说明只取上调基因的理由，以及结果与全清单相比有什么不同。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

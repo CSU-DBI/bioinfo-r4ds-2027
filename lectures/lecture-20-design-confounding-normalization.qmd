@@ -268,11 +268,11 @@ ggplot(pca_df, aes(PC1, PC2, colour = dex, shape = cell)) +
 
 新建 Quarto 文档 `results-l20.qmd`，用 `airway` 数据（SummarizedExperiment，63,677 基因 × 8 样本）走一遍质控。讲义示例的过滤规则是「CPM > 1 在至少 2 个样本」，课堂按更标准的口径：**CPM > 1 在至少 4 个样本**（每组 4 个样本）。
 
-**第 1 步 · 设计核查（5′）** 用 `table(colData(se)$cell, colData(se)$dex)` 打出交叉表，数一数供体数、样本对数和独立单元，用一句话写进文档。
+**第 1 步 · 设计核查** 用 `table(colData(se)$cell, colData(se)$dex)` 打出交叉表，数一数供体数、样本对数和独立单元，用一句话写进文档。
 
-**第 2 步 · 过滤与标准化（10′）** 从 `assay(se)` 取计数矩阵，按上面的规则过滤并记录过滤前后的基因数；用 `colSums(counts) / 1e6` 记录每个样本的文库大小（百万 reads）；用 `cpm(counts[keep, ], log = TRUE, prior.count = 1)` 计算 logCPM，记录每个样本的 logCPM 中位数。
+**第 2 步 · 过滤与标准化** 从 `assay(se)` 取计数矩阵，按上面的规则过滤并记录过滤前后的基因数；用 `colSums(counts) / 1e6` 记录每个样本的文库大小（百万 reads）；用 `cpm(counts[keep, ], log = TRUE, prior.count = 1)` 计算 logCPM，记录每个样本的 logCPM 中位数。
 
-**第 3 步 · 质控记录表与 PCA（10′）** 整理一张 8 行 × 5 列的表（样本 ID、dex、cell、文库大小（百万）、logCPM 中位数）；再做 `prcomp(t(logcpm), scale. = TRUE)`，写一句 PCA 判断：PC1 解释了多大比例的方差，它对应 dex 还是 cell，PC2 对应谁。
+**第 3 步 · 质控记录表与 PCA** 整理一张 8 行 × 5 列的表（样本 ID、dex、cell、文库大小（百万）、logCPM 中位数）；再做 `prcomp(t(logcpm), scale. = TRUE)`，写一句 PCA 判断：PC1 解释了多大比例的方差，它对应 dex 还是 cell，PC2 对应谁。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>

@@ -118,7 +118,7 @@ round(colMeans(M[d$batch == "batch2", ]) - colMeans(M[d$batch == "batch1", ]), 2
 
 `lm(y ~ condition + batch, data = d)`
 
-模型里的 condition 系数就是「在同一批次内比较 treated 与 control」得到的条件效应，batch 系数吸收批次带来的平均偏移。S14 讲混杂调整时的做法原样适用，只是那时候的混杂变量是年龄或性别，现在的变量叫 batch。S24 的 limma 差异表达走的就是这条路：`voom()` 之后把设计公式交给 `lmFit()`——airway 的配对设计写 `~ cell + dex`，有批次时再加 `batch`——不修改表达值，照样给出每个基因的系数、标准误与 p 值。
+模型里的 condition 系数就是「在同一批次内比较 treated 与 control」得到的条件效应，batch 系数吸收批次带来的平均偏移。S14 讲混杂调整时的做法原样适用，只是那时候的混杂变量是年龄或性别，现在的变量叫 batch。S24 的 limma 差异表达走的就是这条路：`voom()` 之后把设计公式交给 `lmFit()`：airway 的配对设计写 `~ cell + dex`，有批次时再加 `batch`。它不修改表达值，照样给出每个基因的系数、标准误与 p 值。
 
 #### 直觉：在同一把尺子内部比较
 
