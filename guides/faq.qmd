@@ -6,7 +6,7 @@ description: "先查这里，再问课程邮箱"
 
 ## 环境
 
-**Q：安装器报「R 4.5 需要 macOS 12+」，我的系统更旧。** 用[云端备用方案](setup.qmd#云端备用方案)（Posit Cloud 免费档），课堂实践都能完成，只是大包安装慢一些。
+**Q：安装器提示系统版本不够（课程锁定的 R 4.5.2 要求 macOS 11 及以上）。** 用[云端备用方案](setup.qmd#云端备用方案)（Posit Cloud 免费档），课堂实践都能完成，只是大包安装慢一些。
 
 **Q：install.packages 特别慢或超时。** 换清华镜像：`options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))`，或 RStudio 全局设置 → Primary CRAN Repository 里选 TUNA。
 

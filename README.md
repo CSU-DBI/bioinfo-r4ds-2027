@@ -28,7 +28,7 @@ make book           # 仅渲染书籍（book/_book）
 make nav            # 从 _data/schedule.yml 重新生成讲义侧栏
 ```
 
-首次使用需 R ≥ 4.5（依赖见 `DESCRIPTION`）、Quarto ≥ 1.9、Python 3.13（`scripts/requirements.txt`）。
+首次使用需 R 4.5.2（课程锁定版本，配套 Bioconductor 3.22；依赖见 `DESCRIPTION`）、Quarto 1.11（CI 使用 1.11.10）、Python 3.13（`scripts/requirements.txt`）。学生装环境的步骤见[第 0 讲 · 环境验收](https://csu-dbi.github.io/bioinfo-r4ds-2027/guides/setup)。
 
 ## 自动化管线
 
