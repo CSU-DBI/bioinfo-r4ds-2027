@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
-  <title>中心极限定理：右偏总体反复抽样后样本均值近似正态</title>
-  <desc>左栏是右偏的总体分布；中栏表示每次抽 n 个观测并计算样本均值，重复 5000 次；右栏显示样本均值的分布近似钟形，宽度为标准误 σ/√n。下方给出 x̄ 近似 N(μ, σ²/n)、SE = σ/√n，以及独立、方差有限、n 相对偏度足够大三个条件。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="l07t l07d">
+  <title id="l07t">中心极限定理：右偏总体反复抽样后样本均值近似正态</title>
+  <desc id="l07d">左栏是右偏的总体分布；中栏表示每次抽 n 个观测并计算样本均值，重复 5000 次；右栏显示样本均值的分布近似钟形，宽度为标准误 σ/√n。下方给出 x̄ 近似 N(μ, σ²/n)、SE = σ/√n，以及独立、方差有限、n 相对偏度足够大三个条件。</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 Z" fill="#22272b"/>
