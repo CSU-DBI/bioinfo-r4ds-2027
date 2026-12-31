@@ -217,7 +217,7 @@ ggplot(pheno, aes(x = Age, y = BMI)) +
 
 在 RStudio 的 Plots 面板里看到图，那是临时预览，关掉就没了。要把图存成文件交给别人，用 `ggsave(filename, plot, width, height, dpi)`：文件名后缀决定格式（`.png`、`.pdf`、`.svg`），`width` 与 `height` 以英寸计，`dpi` 是分辨率，200 够用于投影和打印。课程讲义里的图由 Quarto 负责保存，代码块选项 `#| fig-width`、`#| fig-height` 控制尺寸，`#| label: fig-l04-…` 给图编号，正文用 `@fig-l04-…` 引用。
 
-替代文本（alternative text，alt text）写给看不见图的人听：屏幕阅读器会读出来，图加载失败时浏览器会显示它。Quarto 里用代码块选项 `#| fig-alt:` 写。图注（caption）是印在图上方的说明文字，所有人都看得见；静态图片用 `![图注文字](路径){#fig-l04-…}` 的方括号内容充当图注。两者的写法要求一致：写清「对象 + 结论」，即这是一幅什么图，它说明了什么。
+替代文本（alternative text，alt text）写给看不见图的人听：屏幕阅读器会读出来，图加载失败时浏览器会显示它。Quarto 里用代码块选项 `#| fig-alt:` 写。图注（caption）是印在图下方的说明文字（Quarto 默认把图注放在图下），所有人都看得见；静态图片用 `![图注文字](路径){#fig-l04-…}` 的方括号内容充当图注。两者的写法要求一致：写清「对象 + 结论」，即这是一幅什么图，它说明了什么。
 
 #### 示例：把图存成 PNG
 

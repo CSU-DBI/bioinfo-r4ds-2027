@@ -7,7 +7,8 @@
 | `pheno_clean.csv` | S04 起复用的 S03 清洗快照（口径见脚本注释） | 由 `pheno_raw.csv` 清洗生成 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_pheno_clean.R` |
 | `vitals_wide.csv` | S04：pivot 长宽转换 + ggplot2 图形语法 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_vitals_wide.R` |
 | `gene_expression.csv` | S01：向量、索引与 NA 的课堂实践 | 合成数据（基因 ID/符号沿用人类参考基因惯用示例，数值为教学设定） | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-28 | `data-raw/make_gene_expression.R` |
-| `drug_trial.csv` / `pain_paired.csv` | S09：独立两样本与配对设计的 t/Wilcoxon 检验 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_trial_data.R` |
+| `drug_trial.csv` / `pain_paired.csv` | S09 讲义示例：独立两样本与配对设计的 t/Wilcoxon 检验 | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_trial_data.R` |
+| `drug_trial_practice.csv` / `pain_paired_practice.csv` | S09 当堂任务：与示例同构、参数与种子不同的变体（24 人两独立组 + 12 人配对） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2027-01-01 | `data-raw/make_trial_data.R` |
 | `expression_age.csv` | S13：简单线性回归（表达量 ~ 年龄） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_expression_age.R` |
 | `confounding_demo.csv` | S14：混杂调整、哑变量、交互与 VIF（真实模型含 sex×treatment 交互 + 轻度年龄混杂） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_confounding_demo.R` |
 | `diag_sick.csv` | S15：模型诊断教学集（异方差 + 右偏 + 高影响点，真值已知） | 合成数据 | 随课程内容 CC BY-NC-SA 4.0 | 2026-12-29 | `data-raw/make_diag_sick.R` |

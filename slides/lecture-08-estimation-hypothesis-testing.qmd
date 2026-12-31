@@ -157,11 +157,12 @@ library(ggplot2)
 set.seed(2027)
 ci20 <- t(replicate(20, {x <- rnorm(24, 24, 3)
   mean(x) + c(-1, 1) * 1.96 * 3 / sqrt(24)}))
-df <- data.frame(id = 20:1, lo = ci20[, 1], hi = ci20[, 2])
+df <- data.frame(id = 1:20, lo = ci20[, 1], hi = ci20[, 2])
 df$status <- ifelse(df$lo <= 24 & df$hi >= 24, "covers", "misses")
 ggplot(df, aes(y = id, colour = status, linetype = status)) +
   geom_vline(xintercept = 24) +
   geom_segment(aes(x = lo, xend = hi, yend = id)) +
+  scale_y_reverse() +
   labs(x = "SBP (mmHg)", y = "simulation") + theme_minimal()
 ```
 
@@ -228,11 +229,13 @@ set.seed(2027)
 ctrl <- rnorm(20000, mean = 121, sd = 12)
 trt  <- rnorm(20000, mean = 121.5, sd = 12)
 res <- t.test(trt, ctrl, var.equal = TRUE)
-c(diff = mean(trt) - mean(ctrl), p = res$p.value,
-  cohen_d = (mean(trt) - mean(ctrl)) / sd(ctrl))
+s_pooled <- sqrt((var(ctrl) + var(trt)) / 2)
+c(diff = mean(trt) - mean(ctrl), lo = res$conf.int[1],
+  hi = res$conf.int[2], p = res$p.value,
+  cohen_d = (mean(trt) - mean(ctrl)) / s_pooled)
 ```
 
-- 输出：diff 0.41850｜p 0.000539｜d 0.03460
+- 输出：diff 0.41850｜95% CI 0.18 到 0.66｜p 0.000539｜d 0.03461
 - 统计显著，但 0.4 mmHg 没有临床意义
 
 ::: notes

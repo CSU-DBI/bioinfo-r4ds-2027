@@ -358,10 +358,10 @@ ggplot(se_tab, aes(n, se, colour = source, shape = source, linetype = source)) +
 打开 RStudio 项目，新建脚本 `sim-l07.R`。讲义示例用的均匀分布与模拟正态样本，这次换成 `data/pheno_clean.csv` 里 24 位受试者的数据（SBP 与 HbA1c）和两组计数模拟。三步各自带种子。
 
 **第 1 步 · CLT 收敛实验**
-读入 `data/pheno_clean.csv`，把 `SBP` 这一列当作总体（24 个值，均值 121.3，标准差 11.8）。设 `set.seed(707)`，对 n = 3、10、30 各做 3000 次有放回抽样，每次算样本均值。画三张并排直方图，每张加一条总体均值竖线；把三组均值的标准差与理论标准误 `sd(SBP)/√n` 列成一张小表，写一句观察。
+读入 `data/pheno_clean.csv`，把 `SBP` 这一列当作总体（24 个值，均值 121.3，总体标准差 11.6）。设 `set.seed(707)`，对 n = 3、10、30 各做 3000 次有放回抽样，每次算样本均值。画三张并排直方图，每张加一条总体均值竖线；把三组均值的标准差与理论标准误 σ/√n 列成一张小表，写一句观察。σ 是这 24 个值的总体标准差，平方和要除以 24，不是 `sd()` 的 23。
 
 **第 2 步 · 过度离散诊断**
-设 `set.seed(708)`，分别从 Poisson(5) 与 NB(μ = 5, θ = 0.5) 各抽 2000 个数。报告两组的均值、方差和「方差/均值」比值，与理论比值 1 和 1 + 5/0.5 = 11 对照。
+设 `set.seed(717)`，分别从 Poisson(8) 与 NB(μ = 8, θ = 2) 各抽 2000 个数。报告两组的均值、方差和「方差/均值」比值，与理论比值 1 和 1 + 8/2 = 5 对照。
 
 **第 3 步 · Q-Q 体检**
 取 `HbA1c` 列去掉缺失（n = 21），用 `qqnorm()` 与 `qqline()` 画正态 Q-Q 图。判读形态（整体是否沿直线、哪一端偏离），写出「正态近似是否合理」的结论，并补一句这对后续用均值加减标准差描述数据的含义。
@@ -372,18 +372,18 @@ ggplot(se_tab, aes(n, se, colour = source, shape = source, linetype = source)) +
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
 - 有放回抽样：`sample(sbp, n, replace = TRUE)`，外面套 `replicate(3000, mean(...))`。`set.seed(707)` 写在第一组模拟之前一次就够，三组按 n = 3、10、30 的顺序跑。
-- 理论标准误：`sd(sbp) / sqrt(c(3, 10, 30))`；实测标准差用 `sapply(list(m3, m10, m30), sd)`。
+- 理论标准误：`sigma <- sqrt(mean((sbp - mean(sbp))^2))`，再 `sigma / sqrt(c(3, 10, 30))`；实测标准差用 `sapply(list(m3, m10, m30), sd)`。这里 24 个值是总体，分母用 24；直接用 `sd()` 会把理论值系统性抬高约 2%。
 - 直方图：`hist(m3, breaks = 30, main = "n = 3", xlab = "样本均值")` 后加 `abline(v = mean(sbp), col = "#8a1c2b")`；三张图可以用 `par(mfrow = c(1, 3))` 拼在一起。
-- 比值：`var(x) / mean(x)`。NB 的 2000 个抽样用 `rnbinom(2000, mu = 5, size = 0.5)`，`size` 就是 θ。
+- 比值：`var(x) / mean(x)`。NB 的 2000 个抽样用 `rnbinom(2000, mu = 8, size = 2)`，`size` 就是 θ。
 - Q-Q：`h <- pheno$HbA1c[!is.na(pheno$HbA1c)]`，再 `qqnorm(h); qqline(h)`。看中段是否贴线、右端最高的一两个点（6.5 与 7.0）是否翘起。
 
 </details>
 
 **验收标准**
 
-- [ ] 脚本从头运行不报错，所有路径为相对路径，两段模拟分别设了种子 707 与 708；
-- [ ] 第 1 步三组均值的标准差分别为 `r {set.seed(707); s <- read.csv("data/pheno_clean.csv")$SBP; v <- sapply(c(3, 10, 30), function(n) sd(replicate(3000, mean(sample(s, n, replace = TRUE))))); paste(sprintf("%.2f", v), collapse = "、")}`，理论值为 `r {paste(sprintf("%.2f", sd(read.csv("data/pheno_clean.csv")$SBP) / sqrt(c(3, 10, 30))), collapse = "、")}`，两者一一接近；三张直方图随 n 增大变窄、变对称，均值竖线都在 121.3 附近；
-- [ ] 第 2 步 Poisson 的方差/均值比 = `r {set.seed(708); x <- rpois(2000, 5); y <- rnbinom(2000, mu = 5, size = 0.5); paste(sprintf("%.2f", c(var(x) / mean(x), var(y) / mean(y))), collapse = " 与 ")}`（理论分别是 1 与 11，后者 ±3 内可接受）；
+- [ ] 脚本从头运行不报错，所有路径为相对路径，两段模拟分别设了种子 707 与 717；
+- [ ] 第 1 步三组均值的标准差分别为 `r {set.seed(707); s <- read.csv("data/pheno_clean.csv")$SBP; v <- sapply(c(3, 10, 30), function(n) sd(replicate(3000, mean(sample(s, n, replace = TRUE))))); paste(sprintf("%.2f", v), collapse = "、")}`，理论值为 `r {s <- read.csv("data/pheno_clean.csv")$SBP; paste(sprintf("%.2f", sqrt(mean((s - mean(s))^2)) / sqrt(c(3, 10, 30))), collapse = "、")}`，两者几乎重合；三张直方图随 n 增大变窄、变对称，均值竖线都在 121.3 附近；
+- [ ] 第 2 步 Poisson 的方差/均值比 = `r {set.seed(717); x <- rpois(2000, 8); y <- rnbinom(2000, mu = 8, size = 2); paste(sprintf("%.2f", c(var(x) / mean(x), var(y) / mean(y))), collapse = " 与 ")}`（理论分别是 1 与 5，后者 ±1.5 内可接受）；
 - [ ] 第 3 步 Q-Q 图有 21 个点，结论提到整体沿直线与右端轻度偏离，并说明对后续分析的影响；
 - [ ] 结论段至少 3 句完整的话；
 - [ ] 微实践答案：`pnorm(2, lower.tail = FALSE)` = `r round(pnorm(2, lower.tail = FALSE), 4)`，约 2.3%。
@@ -406,7 +406,7 @@ ggplot(se_tab, aes(n, se, colour = source, shape = source, linetype = source)) +
 
 1. 中心极限定理指出，独立同分布且方差有限时，样本均值的分布随 n 增大近似 N(μ, σ²/n)，标准误 σ/√n 决定估计的精度。
 2. 正态分布经标准化变成 z 分数后共用标准正态分布，R 里用 `pnorm()` 直接算区间概率；标准化改变位置和刻度，改变不了分布形状。
-3. 需要多大的 n 取决于总体偏度：二项分布的 np 与 n(1−p) 至少要达到 10 左右，Poisson 的 λ 小时偏度接近 1，正态近似在边界和尾部不可靠。
+3. 需要多大的 n 取决于总体偏度：二项分布的 np 与 n(1−p) 至少要达到 10 左右，Poisson 的偏度等于 1/√λ，λ 小时偏度大，正态近似在边界和尾部不可靠。
 4. 计数数据的方差大于均值称为过度离散，负二项分布用参数 θ 把方差写成 μ + μ²/θ，同质组内的方差/均值比是快速诊断指标。
 5. Q-Q 图把样本分位数与理论分位数配对，看整体形态判断偏度与尾部；分布是有用的近似，判断标准是近似误差会不会影响结论。
 

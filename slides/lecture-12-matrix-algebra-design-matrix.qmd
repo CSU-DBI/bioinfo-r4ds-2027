@@ -62,7 +62,7 @@ dim(t(A) %*% A)              # 3 3
 | 写法 | 含义 | 形状 |
 |---|---|---|
 | `A %*% B` | 行乘列求和 | m×k 乘 k×n 得 m×n |
-| `A * B` | 逐元素乘或回收 | 对应格相乘 |
+| `A * B` | 逐元素乘，维度不同会报错 | 对应格相乘 |
 | `t(A)` / `crossprod(A)` | 转置 / AᵀA | k×m / k×k |
 
 ::: notes
@@ -229,7 +229,7 @@ n <- 24
 x <- seq(0, 10, length.out = n)
 y <- 1.2 + 0.9 * x + rnorm(n, 0, 1.5)
 X <- cbind(1, x)
-beta_solve <- solve(crossprod(X), crossprod(X, y))
+beta_solve <- drop(solve(crossprod(X), crossprod(X, y)))   # 2x1 matrix to vector
 beta_lm <- unname(coef(lm(y ~ x)))
 round(rbind(solve = beta_solve, lm = beta_lm), 3)
 max(abs(beta_solve - beta_lm))

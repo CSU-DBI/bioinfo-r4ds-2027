@@ -179,10 +179,10 @@ pheno_clean |>
 
 **Q2** 不写 `na.rm = TRUE`，control 组 `mean(HbA1c)` 返回什么？
 
-**Q3** `summarise()` 之后为什么要 `ungroup()`？
+**Q3** `group_by(Group, Smoking) |> summarise(n = n())` 的结果还带分组吗？
 
 ::: notes
-答案：Q1 是 24 行，`n` 是每组总人数贴在每一行；Q2 返回 NA，control 组有 2 个 HbA1c 缺失；Q3 分组标记会带入下一步，后续 mutate 会按组算。追问：想把分组只借一步，怎么写？——`summarise(..., .by = Group)`。
+答案：Q1 是 24 行，`n` 是每组总人数贴在每一行；Q2 返回 NA，control 组有 2 个 HbA1c 缺失；Q3 仍按 Group 带着标记（dplyr 会提示），后面 `mutate(total = sum(n))` 得到每组各 12，不是 24；只按 Group 一列分组时 `summarise()` 后已经不带标记。追问：想把分组只借一步，怎么写？——`summarise(..., .by = Group)`。
 :::
 
 # 概念 4 · 多表连接

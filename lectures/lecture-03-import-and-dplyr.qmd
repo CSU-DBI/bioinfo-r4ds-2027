@@ -101,7 +101,7 @@ source("R/fonts.R")
 
 ```{r}
 #| label: l03-readr-spec
-library(readr)
+suppressPackageStartupMessages(library(readr))
 pheno_raw <- read_csv("data/pheno_raw.csv")
 
 table(pheno_raw$Smoking, useNA = "always")
@@ -164,7 +164,7 @@ dplyr 给了另一种写法：每个动作一个动词函数，动词之间用�
 
 ```{r}
 #| label: l03-verbs
-library(dplyr)
+suppressPackageStartupMessages(library(dplyr))
 pheno_raw |>
   mutate(hba1c_high = HbA1c > 5.5) |>
   count(hba1c_high)
@@ -228,7 +228,7 @@ pheno_clean |> write_csv("data/pheno_clean.csv")
 
 #### 定义：聚合函数与分组标记
 
-`n()` 数这一组有几行，不需要参数；`sum(!is.na(x))` 数非缺失的个数；`mean(x, na.rm = TRUE)`、`median(x, na.rm = TRUE)`、`sd(x, na.rm = TRUE)` 分别算均值、中位数、标准差；`sum(is.na(x))` 数缺失。`summarise()` 的结果是一个带分组标记的 tibble，标记意味着接下来的 `mutate()`、`filter()` 仍会按组执行，直到写了 `ungroup()` 才去掉。
+`n()` 数这一组有几行，不需要参数；`sum(!is.na(x))` 数非缺失的个数；`mean(x, na.rm = TRUE)`、`median(x, na.rm = TRUE)`、`sd(x, na.rm = TRUE)` 分别算均值、中位数、标准差；`sum(is.na(x))` 数缺失。`summarise()` 会去掉最后一层分组：只按 `Group` 一列分组时，结果已经是普通 tibble，后面的 `mutate()` 对整张表执行；按 `group_by(Group, Smoking)` 两列分组时，结果仍按 `Group` 带着标记，dplyr 会提示输出仍按 Group 分组，接下来的 `mutate()`、`filter()` 依旧按组执行，直到写了 `ungroup()`（或 `summarise(..., .groups = "drop")`）才去掉。
 
 dplyr 1.1 以后多了 `.by` 参数：`summarise(n = n(), .by = Group)` 只在这一步临时分组，结果不带标记。`count(Group)` 是它的更短写法，只数个数时用。
 
@@ -254,7 +254,7 @@ pheno_clean |>
 
 #### 边界：na.rm、ungroup 与一个异常值
 
-分组标记会跟着结果走。`group_by(Group) |> summarise(n = n())` 收成 2 行；`group_by(Group) |> mutate(n = n())` 却是 24 行，`n` 是每组的总人数贴在每一行上。两种写法讲得通，混在一起就会算错。示例的末尾写了 `ungroup()`，后面还要再汇总时，去掉标记的普通 tibble 最不容易出错。
+分组标记跟着结果走。`group_by(Group) |> mutate(n = n())` 还是 24 行，`n` 是每组的总人数贴在每一行上，标记也留在结果里，后面的操作仍按组执行；`summarise()` 则会去掉最后一层分组，示例只按 `Group` 一列分组，收成 2 行时已经不带标记。示例末尾那句 `ungroup()` 在这里并不是必需的，留着是一种习惯：分组列一多，比如先按 `Group` 再按 `Smoking`，`summarise()` 之后结果仍按 `Group` 分组，后面要再汇总时，先去掉标记的普通 tibble 最不容易出错。
 
 `n()` 永远数行数，缺失也数；想数有值的人，写 `sum(!is.na(x))`。
 
@@ -360,7 +360,7 @@ sum(imputed$was_imputed)
 #| fig-cap: "24 人表型表的缺伤计数横向堆叠条形图：HbA1c 缺失 3 个；Smoking 缺失 2 个、带首尾空格 4 个；Age 缺失 1 个；BMI 异常值 1 个（96.7）；其余三列无缺失"
 #| fig-width: 8
 #| fig-height: 4.4
-library(ggplot2)
+suppressPackageStartupMessages(library(ggplot2))
 raw_text <- readr::read_csv("data/pheno_raw.csv", trim_ws = FALSE, show_col_types = FALSE)
 issues <- data.frame(
   column = c("HbA1c", "Smoking", "Smoking", "Age", "BMI"),
@@ -445,7 +445,7 @@ followup <- data.frame(
 
 1. **误区：`read_csv()` 读进来就对了，不用看列类型。** 为什么错：readr 按前 1000 行猜测类型，猜错不报错，只会安静地把一列读成字符；默认的 `trim_ws` 还会抹掉录入留下的首尾空格。本讲数据里 `read.csv()` 读出的 Smoking 有 4 个带空格的 `"current "` 和 2 个空字符串，与 readr 的结果并不相同（依据：概念一的实测输出）。正确理解：新表第一次读入先看 column specification 与缺失个数，可疑的列用 `col_types` 显式指定。诊断题：一列 Fasting_glucose 前 999 行是数值、第 1000 行是 `"<0.5"`，`read_csv()` 会把这列读成什么？你从哪里能发现？
 2. **误区：`filter()` 会自动处理 NA，缺失的行该留该丢它会给个提示。** 为什么错：`HbA1c > 5.5` 对 3 个缺失给出 `NA`，`filter()` 只保留 `TRUE`，3 行无声无息地消失。`pheno_raw |> filter(HbA1c > 5.5)` 返回 9 行，24 行里另外 15 行是 12 个 FALSE 加 3 个 NA（依据：概念二示例的 `count()` 输出）。正确理解：筛前先数清楚，需要留下缺失就显式写 `| is.na(x)`。诊断题：`pheno_raw |> filter(Age > 45)` 返回几行？与 `filter(Age > 45 | is.na(Age))` 差多少？
-3. **误区：分组汇总完就结束了，结果带不带分组标记无所谓。** 为什么错：`group_by(Group) |> summarise(n = n())` 的结果仍是 grouped tibble，紧接着 `mutate(total = sum(n))` 会在每组内求和，不会对全体求和，数字看着合理，含义已经变了（依据：@wickham2023r4ds 对分组与 `ungroup()` 的说明）。正确理解：`summarise()` 之后写 `ungroup()`，或用 `.by = Group` 做一次性分组。诊断题：`pheno_clean |> group_by(Group) |> summarise(n = n()) |> mutate(total = sum(n))` 里 total 是多少？去掉分组标记后又变成多少？
+3. **误区：分组汇总完就结束了，结果带不带分组标记无所谓。** 为什么错：`summarise()` 只去掉最后一层分组，`group_by(Group, Smoking) |> summarise(n = n())` 的结果仍按 `Group` 带着标记，紧接着 `mutate(total = sum(n))` 得到的是每组各 12，不是全体 24，数字看着合理，含义已经变了（依据：dplyr 文档对 `.groups` 参数与 `ungroup()` 的说明，@wickham2023r4ds 对分组与 `ungroup()` 也有讨论）。正确理解：只按一列分组时 `summarise()` 的结果已经不带标记；多列分组时写 `.groups = "drop"` 或 `ungroup()`，或用 `.by = c(Group, Smoking)` 做一次性分组。诊断题：`pheno_clean |> group_by(Group, Smoking) |> summarise(n = n()) |> mutate(total = sum(n))` 里 total 是多少？加上 `.groups = "drop"` 后又变成多少？
 4. **误区：缺失先删了再说，或者用均值填上就行。** 为什么错：本表 HbA1c 缺 3 个，删掉后 control 从 12 人变 10 人、treatment 从 12 人变 11 人，两组不再平衡；中位数插补后标准差从 0.57 降到 0.53，均值 5.54 几乎看不出变化，方差却被低估（依据：概念五示例实测）。正确理解：先按组报告缺失数与比例，再按机制与样本量选策略，插补留 `was_imputed` 标记并在脚本里写明理由。诊断题：如果缺失的 3 个 HbA1c 全在 treatment 组，删除后两组各剩多少人？Table 1 还能说两组可比吗？
 
 ## 小结

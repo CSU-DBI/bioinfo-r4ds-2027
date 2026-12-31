@@ -79,7 +79,7 @@ $$ \min_{\beta_0,\beta} \; -\frac{1}{n}\sum_{i=1}^{n}\left[y_i \log p_i + (1-y_i
 
 ```{r}
 #| label: l30-glmnet
-library(glmnet)
+suppressPackageStartupMessages(library(glmnet))
 d <- read.csv("data/omics_ml.csv")
 d$label <- factor(d$label, levels = c("control", "case"))   # 第二个水平是事件
 set.seed(2027)
@@ -136,7 +136,7 @@ logistic 回归加上惩罚项以后，判别分数仍是 30 个基因的加权�
 
 ```{r}
 #| label: l30-rf
-library(randomForest)
+suppressPackageStartupMessages(library(randomForest))
 set.seed(2027)
 rf_raw <- randomForest(x = tr[, 1:30], y = tr$label, ntree = 500)
 rf_raw
@@ -150,7 +150,7 @@ rf_raw
 #| fig-cap: "随机森林变量重要性（MeanDecreaseGini 前 10）条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后是噪声基因 noise9 1.50 与 noise6 1.43；三个真信号排在前三，但 gene2 只比 noise9 高 0.26"
 #| fig-width: 8
 #| fig-height: 4.4
-library(ggplot2)
+suppressPackageStartupMessages(library(ggplot2))
 imp <- importance(rf_raw, type = 2)[, 1]
 imp_tbl <- data.frame(gene = names(imp), gini = as.numeric(imp))
 imp_tbl <- imp_tbl[order(imp_tbl$gini, decreasing = TRUE), ][1:10, ]
@@ -182,7 +182,7 @@ caret 把建模拆成三件事：怎样重采样（`trainControl`）、用什么
 
 ```{r}
 #| label: l30-caret
-library(caret)
+suppressPackageStartupMessages(library(caret))
 set.seed(2027)
 folds <- createFolds(tr$label, k = 5, returnTrain = TRUE)
 ctrl <- trainControl(method = "cv", number = 5, index = folds,
@@ -271,7 +271,7 @@ c(glm_cv_sd = sd(fit_glm$resample$ROC), rf_cv_sd = sd(fit_rf$resample$ROC))
 #| fig-cap: "LASSO 的 10 折交叉验证偏差随 log(lambda) 变化的 U 形曲线：log lambda 约 -10 时偏差 5.66，降到 lambda.min = 0.0535 的 1.245（12 个非零系数），再升高到空模型的 1.386 附近；虚线为 lambda.min，点线为 lambda.1se = 0.149（1 个非零系数，偏差 1.329）"
 #| fig-width: 8
 #| fig-height: 4.6
-library(ggplot2)
+suppressPackageStartupMessages(library(ggplot2))
 set.seed(2027)
 cvplot <- cv.glmnet(x_tr, tr$label, family = "binomial", alpha = 1)
 cv_tbl <- data.frame(log_lambda = log(cvplot$lambda), cvm = cvplot$cvm,

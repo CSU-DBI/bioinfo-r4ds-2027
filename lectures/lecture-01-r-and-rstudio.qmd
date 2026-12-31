@@ -390,7 +390,7 @@ ggplot(d, aes(gene_symbol, count)) +
 
 1. 返回 `5 NA 10`，第 2 个位置的比较结果是 NA，被一起取了出来；用 `x[which(x > 3)]` 或 `x[x > 3 & !is.na(x)]` 得到 `5 10`。
 2. 结果是 `NA`，`sum()` 遇到 NA 就返回 NA；`sum(c(TRUE, FALSE, NA, TRUE), na.rm = TRUE)` 得到 2。
-3. 输出 `11 22 31`，并附警告「长的对象长度不是短的对象长度的整倍数」（英文：longer object length is not a multiple of shorter object length）。30 与 1 配对，10 与 2 配对。
+3. 输出 `11 22 31`，并附警告「长的对象长度不是短的对象长度的整倍数」（英文：longer object length is not a multiple of shorter object length）。短向量被回收成 1、2、1：10 与 1、20 与 2、30 与回收的 1 各自相加。
 4. `count_actb <- 812`，`class(count_actb)` 返回 `"numeric"`（`typeof()` 是 `"double"`）。
 5. 把代码写进脚本并保存到项目里，下次打开项目从脚本重跑；开工先用 Session → Restart R，从空环境验证一遍。
 
