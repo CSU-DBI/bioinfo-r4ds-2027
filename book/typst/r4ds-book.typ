@@ -121,7 +121,7 @@
   show list: set par(first-line-indent: 0em)
   show enum: set par(first-line-indent: 0em)
   show figure.caption: set par(first-line-indent: 0em)
-  show table.cell: set par(first-line-indent: 0em)
+  show table.cell: set par(first-line-indent: 0em, justify: false) // 表格单元不两端对齐，避免窄列被拉成「加 权 与」
   show footnote.entry: set par(first-line-indent: 0em)
 
   // —— 标题层级 ——

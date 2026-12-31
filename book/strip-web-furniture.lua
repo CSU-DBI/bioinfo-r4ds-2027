@@ -123,35 +123,34 @@ function Link(el)
   return rewrite_link(el)
 end
 
--- 统计单元格的显示宽度（CJK 字符按 2 计）
+-- 统计单元格的显示宽度（单位：半个汉字宽；CJK 字符按 2 计，ASCII 按 1.15 计——拉丁字母平均比半角宽）
 local function display_width(s)
   if s == nil then return 0 end
   local ok, w = pcall(function()
     local n = 0
     for _, cp in utf8.codes(s) do
-      n = n + ((cp >= 0x2E80) and 2 or 1)
+      n = n + ((cp >= 0x2E80) and 2 or 1.15)
     end
     return n
   end)
   return ok and w or #s
 end
 
--- Pandoc 对短 pipe 表（整行 < 72 字符）会丢掉列宽，typst 里退化为拥挤的自动列宽。
--- 只对 Typst 输出：按各列最大内容宽度按比例补列宽（下限约 4 个汉字，上限 56）。
+-- Typst 表格列宽统一按内容重算：短 pipe 表（整行 < 72 字符）pandoc 不给列宽，
+-- 长 pipe 表 pandoc 按分隔行虚线的个数定宽（`|---|:---:|---|` 会让「时长」列占 45%），
+-- 两者都不可靠。只对 Typst 输出：先量各列自然宽度，再按版心做「水填充」——
+-- 自然宽度放得下的列按自然宽度给（短列不被挤到折行），其余列按比例分剩余宽度。
 local function fix_typst_table_widths(tbl)
   local ncol = #tbl.colspecs
-  for _, cs in ipairs(tbl.colspecs) do
-    if cs[2] ~= nil and cs[2] ~= 0 then return tbl end -- 已有列宽，保持
-  end
-  local weights = {}
-  for i = 1, ncol do weights[i] = 8 end
+  local natural = {}
+  for i = 1, ncol do natural[i] = 4 end
   local function scan_rows(rows)
     if not rows then return end
     for _, row in ipairs(rows) do
       for i, cell in ipairs(row.cells) do
         if i <= ncol then
           local w = display_width(pandoc.utils.stringify(cell.contents))
-          if w > weights[i] then weights[i] = math.min(w, 56) end
+          if w > natural[i] then natural[i] = math.min(w, 56) end
         end
       end
     end
@@ -162,11 +161,39 @@ local function fix_typst_table_widths(tbl)
     scan_rows(body.body)
   end
   scan_rows(tbl.foot and tbl.foot.rows)
-  local total = 0
-  for i = 1, ncol do total = total + weights[i] end
+  -- 自然宽度换算为 pt：半个汉字宽 5.25pt（正文 10.5pt），每列内边距共 10pt；版心 164mm = 465pt
+  local budget = 465
+  for i = 1, ncol do natural[i] = natural[i] * 5.25 + 15 end -- 内边距 10pt + 5pt 余量（字形宽度估算略偏小）
+  local widths, remaining, todo = {}, budget, {}
+  for i = 1, ncol do todo[i] = i end
+  while #todo > 0 do
+    local fixed_any = true
+    while fixed_any and #todo > 0 do
+      fixed_any = false
+      local share = remaining / #todo
+      for k = #todo, 1, -1 do
+        local i = todo[k]
+        if natural[i] <= share then
+          widths[i] = natural[i]
+          remaining = remaining - natural[i]
+          table.remove(todo, k)
+          fixed_any = true
+        end
+      end
+    end
+    if #todo == 0 then break end
+    local sum = 0
+    for _, i in ipairs(todo) do sum = sum + natural[i] end
+    for _, i in ipairs(todo) do widths[i] = remaining * natural[i] / sum end
+    remaining, todo = 0, {}
+  end
+  if remaining > 0 then -- 所有列都放得下自然宽度：余量按比例摊给各列
+    local sum = 0
+    for i = 1, ncol do sum = sum + widths[i] end
+    for i = 1, ncol do widths[i] = widths[i] + remaining * widths[i] / sum end
+  end
   for i = 1, ncol do
-    local w = weights[i] / total
-    tbl.colspecs[i] = { tbl.colspecs[i][1], w }
+    tbl.colspecs[i] = { tbl.colspecs[i][1], widths[i] / budget }
   end
   return tbl
 end
