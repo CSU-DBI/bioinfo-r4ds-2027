@@ -95,6 +95,7 @@ R 里用 `hclust(d, method = "complete")` 读入 `dist` 对象，依次支持 `"
 ```{r}
 #| label: fig-l18-dendrogram
 #| fig-alt: "标准化欧氏距离、complete 连接的树状图：20 个样本在高度 2.64 以上分成两大枝，最高合并高度 6.02；琥珀色虚线在高度 4 处横切得到两簇，与 A/B 亚型各 10 个样本完全一致"
+#| fig-cap: "标准化欧氏距离、complete 连接的树状图：20 个样本在高度 2.64 以上分成两大枝，最高合并高度 6.02；琥珀色虚线在高度 4 处横切得到两簇，与 A/B 亚型各 10 个样本完全一致"
 #| fig-width: 8
 #| fig-height: 5
 d <- read.csv("data/expr_distance.csv")
@@ -262,7 +263,7 @@ c(seed = agree(km_a, km_b), shuffle = agree(km_a, km_sh), drop2 = agree(km_a[kee
 
 随机矩阵能聚出两簇，轮廓系数也有 0.154，这样的簇谈不上与临床结局关联，更找不到机制。稳定是必要条件，不是充分条件。本讲没有临床结局，也没有独立队列，所以即使一致率 100%，能说的只是「这份数据的表达谱分成两组，与已知亚型标签一致」；写成「发现了两个新亚型」就越过了证据。@fig-l18-evidence-gates 把这条边界画成三道关口：稳定性、外部关联、机制可解释，任何一关未过，结论停在探索性发现。
 
-![从聚类结果到亚型主张的三道关口：稳定性、外部关联与机制可解释。本数据的划分换 seed、打乱行序、删样本后一致率 100%，但外部关联与机制两关在本讲未做，结论只能停在探索性发现](../assets/figures/l18-evidence-gates.svg){#fig-l18-evidence-gates width=92%}
+![从聚类结果到亚型主张的三道关口：稳定性、外部关联与机制可解释。本数据的划分换 seed、打乱行序、删样本后一致率 100%，但外部关联与机制两关在本讲未做，结论只能停在探索性发现](../assets/figures/l18-evidence-gates.svg){#fig-l18-evidence-gates width=92% fig-alt="从聚类结果到亚型主张的三道关口：稳定性、外部关联与机制可解释。本数据的划分换 seed、打乱行序、删样本后一致率 100%，但外部关联与机制两关在本讲未做，结论只能停在探索性发现"}
 
 ### 概念五 · 聚类热图：把簇与基因模式放在同一张图
 
@@ -275,6 +276,7 @@ c(seed = agree(km_a, km_b), shuffle = agree(km_a, km_sh), drop2 = agree(km_a[kee
 ```{r}
 #| label: fig-l18-heatmap
 #| fig-alt: "20 个样本 × 6 个基因的聚类热图（列按基因做 z 分数，complete 连接）：左侧行树分成两个 10 样本簇，对应 A/B 亚型；顶部列树把 gene4–gene6 与 gene1–gene3 分成两组，颜色从青绿经浅底到绯红表示相对表达由低到高"
+#| fig-cap: "20 个样本 × 6 个基因的聚类热图（列按基因做 z 分数，complete 连接）：左侧行树分成两个 10 样本簇，对应 A/B 亚型；顶部列树把 gene4–gene6 与 gene1–gene3 分成两组，颜色从青绿经浅底到绯红表示相对表达由低到高"
 #| fig-width: 8
 #| fig-height: 6
 heatmap(M, scale = "column", margins = c(6, 4),
@@ -292,6 +294,7 @@ heatmap(M, scale = "column", margins = c(6, 4),
 ```{r}
 #| label: fig-l18-k-selection
 #| fig-alt: "两幅并排折线图：左图簇内平方和 WSS 在 k=1 到 2 从 114.0 骤降到 18.8 后趋缓，肘部在 k=2；右图平均轮廓系数在 k=2 达到最高 0.697，k=3 降到 0.428，之后在 0.21 到 0.23 之间，两个指标同时指向 k=2"
+#| fig-cap: "两幅并排折线图：左图簇内平方和 WSS 在 k=1 到 2 从 114.0 骤降到 18.8 后趋缓，肘部在 k=2；右图平均轮廓系数在 k=2 达到最高 0.697，k=3 降到 0.428，之后在 0.21 到 0.23 之间，两个指标同时指向 k=2"
 #| fig-width: 8
 #| fig-height: 3.8
 library(ggplot2)

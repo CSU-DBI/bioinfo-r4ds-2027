@@ -147,6 +147,7 @@ rf_raw
 ```{r}
 #| label: fig-l30-varimp
 #| fig-alt: "随机森林变量重要性（MeanDecreaseGini 前 10）条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后是噪声基因 noise9 1.50 与 noise6 1.43；三个真信号排在前三，但 gene2 只比 noise9 高 0.26"
+#| fig-cap: "随机森林变量重要性（MeanDecreaseGini 前 10）条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后是噪声基因 noise9 1.50 与 noise6 1.43；三个真信号排在前三，但 gene2 只比 noise9 高 0.26"
 #| fig-width: 8
 #| fig-height: 4.4
 library(ggplot2)
@@ -225,6 +226,8 @@ caret 的 5 折交叉验证里，glmnet 的 ROC 是 0.806，随机森林是 0.73
 | 特异度（specificity） | TN / (TN + FP) | 真正的 control 里判对多少 |
 | AUC（ROC 曲线下面积） | 正例得分高于负例得分的概率 | 不指定阈值时把 case 排在前面的能力 |
 
+: 分类模型的常用评价指标 {#tbl-l30-metrics}
+
 AUC 可以用秩来算：把全部样本按预测概率从小到大排名 $r_i$，$n_1$ 个 case 的秩和减去 $n_1(n_1+1)/2$，再除以 $n_1 n_0$。这正是 Mann–Whitney 检验的统计量；AUC 等于 0.5 相当于随机猜，等于 1 表示完美排序。把指标算齐以后，一份规范报告要写清五件事：评估口径（划分、折数、调参规则）、两模型的交叉验证与测试指标（附标准差或置信区间）、重要变量与真值的对照、局限（样本量、单一划分）、下一步（更多数据、重复划分或嵌套交叉验证）。
 
 #### 示例：两个模型的性能表
@@ -256,7 +259,7 @@ c(glm_cv_sd = sd(fit_glm$resample$ROC), rf_cv_sd = sd(fit_rf$resample$ROC))
 - 20 个样本的测试准确率只能分辨很大的差别。要在 0.65 附近分辨 0.1 的差距，两组各需要三百多例（两比例检验的粗算），组学队列里往往做不到；能做的替代是重复划分、报告置信区间、语气克制。
 - 如果样本不独立，比如同一名供体有多份组织、或者不同批次混在一起，随机切分会让同一供体的样本同时落在训练集和测试集，准确率虚高。切分时按供体或批次分组，比多换几个随机种子有用。
 
-![第 30 讲概念图：80 例数据按 3:1 分为训练集 60 例（内部 5 折交叉验证）与测试集 20 例；实测 5 折 CV ROC 为 glmnet 0.806、rf 0.739，而测试集 AUC 为 glmnet 0.54、rf 0.71（准确率 0.50 对 0.65），5 折 ROC 的 SD 为 0.136 与 0.149、n = 20 的 95% 置信区间重叠，排名相反但差距都在噪声带内](../assets/figures/l30-evaluation-workflow.svg){#fig-l30-eval-workflow width=92%}
+![第 30 讲概念图：80 例数据按 3:1 分为训练集 60 例（内部 5 折交叉验证）与测试集 20 例；实测 5 折 CV ROC 为 glmnet 0.806、rf 0.739，而测试集 AUC 为 glmnet 0.54、rf 0.71（准确率 0.50 对 0.65），5 折 ROC 的 SD 为 0.136 与 0.149、n = 20 的 95% 置信区间重叠，排名相反但差距都在噪声带内](../assets/figures/l30-evaluation-workflow.svg){#fig-l30-eval-workflow width=92% fig-alt="第 30 讲概念图：80 例数据按 3:1 分为训练集 60 例（内部 5 折交叉验证）与测试集 20 例；实测 5 折 CV ROC 为 glmnet 0.806、rf 0.739，而测试集 AUC 为 glmnet 0.54、rf 0.71（准确率 0.50 对 0.65），5 折 ROC 的 SD 为 0.136 与 0.149、n = 20 的 95% 置信区间重叠，排名相反但差距都在噪声带内"}
 
 见 @fig-l30-eval-workflow：左半边是 60/20 的划分与 5 折流程，右半边把交叉验证与测试集的两次排名反转放在一起，标出各自的噪声带。
 
@@ -265,6 +268,7 @@ c(glm_cv_sd = sd(fit_glm$resample$ROC), rf_cv_sd = sd(fit_rf$resample$ROC))
 ```{r}
 #| label: fig-l30-cv-curve
 #| fig-alt: "LASSO 的 10 折交叉验证偏差随 log(lambda) 变化的 U 形曲线：log lambda 约 -10 时偏差 5.66，降到 lambda.min = 0.0535 的 1.245（12 个非零系数），再升高到空模型的 1.386 附近；虚线为 lambda.min，点线为 lambda.1se = 0.149（1 个非零系数，偏差 1.329）"
+#| fig-cap: "LASSO 的 10 折交叉验证偏差随 log(lambda) 变化的 U 形曲线：log lambda 约 -10 时偏差 5.66，降到 lambda.min = 0.0535 的 1.245（12 个非零系数），再升高到空模型的 1.386 附近；虚线为 lambda.min，点线为 lambda.1se = 0.149（1 个非零系数，偏差 1.329）"
 #| fig-width: 8
 #| fig-height: 4.6
 library(ggplot2)

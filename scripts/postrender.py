@@ -46,11 +46,11 @@ def lecture_tag(deck: Path) -> str:
 def add_footer(prs, slide, tag: str, idx: int, total: int) -> None:
     """Add course tag (bottom-left) and page number (bottom-right) as textboxes."""
     sw, sh = prs.slide_width, prs.slide_height
-    for text, left, alignment in (
-        (tag, Inches(0.35), "l"),
-        (f"{idx} / {total}", sw - Inches(1.15), "r"),
+    for text, left, width, alignment in (
+        (tag, Inches(0.35), Inches(2.6), "l"),   # 「R语言数据分析 · 第 NN 讲」需 >2 in，窄框会折行
+        (f"{idx} / {total}", sw - Inches(1.15), Inches(1.05), "r"),
     ):
-        box = slide.shapes.add_textbox(left, sh - Inches(0.32), Inches(1.05), Inches(0.25))
+        box = slide.shapes.add_textbox(left, sh - Inches(0.32), width, Inches(0.25))
         box.name = FOOTER_NAME
         tf = box.text_frame
         tf.word_wrap = False
@@ -183,7 +183,7 @@ def write_llms_txt() -> None:
         lines.append(f"- [{name}]({base}{href})")
     lines += ["", "## 书籍", "",
               f"- [在线书籍（HTML 全文，带目录与检索）]({base}/book/index.html)",
-              f"- [书籍版 PDF（32 讲全文，214 页）]({base}/downloads/r4ds-2027-book.pdf)",
+              f"- [书籍版 PDF（32 讲全文）]({base}/downloads/r4ds-2027-book.pdf)",
               f"- [书籍版 EPUB]({base}/downloads/r4ds-2027-book.epub)",
               f"- [全部课件打包]({base}/downloads/r4ds-2027-slides.zip)"]
     (Path("_site") / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

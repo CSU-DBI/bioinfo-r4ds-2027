@@ -83,6 +83,8 @@ S24 的 limma 分析交给我们一张表：`data/deg_limma.csv`，15,050 个基
 | n | 清单中参与检验的基因数（有 BP 注释） | 4,168 |
 | k | 清单中属于该条目的基因数 | 223 |
 
+: 超几何检验的四个量与本讲 top 条目取值 {#tbl-l27-hyper}
+
 零假设是：这 n 个基因是从 N 个基因里随机抽出来的，清单对任何条目都没有偏好。在这个假设下，命中数 X 服从超几何分布，观测到 k 个或更多成员的概率是：
 
 $$P(X \ge k) = \sum_{i=k}^{\min(M,\,n)} \frac{\binom{M}{i}\binom{N-M}{n-i}}{\binom{N}{n}}$$ {#eq-l27-hypergeom}
@@ -139,6 +141,8 @@ phyper(k - 1, M, 13492 - M, n, lower.tail = FALSE)       # 背景换成 13,492 �
 | p.adjust | BH 校正后的 p 值 | 2.99 × 10⁻¹⁴ |
 | Count | 清单中命中该条目的基因数 k | 223 |
 | geneID | 命中基因的 Entrez ID，斜杠分隔 | 223 个 |
+
+: `enrichResult` 常用列及其含义 {#tbl-l27-columns}
 
 `GeneRatio` 和 `BgRatio` 的两个分母最容易说错。清单有 5,007 个 Ensembl、4,694 个唯一 Entrez，但 GeneRatio 的分母是 4,168，因为只有这么多基因有 GO BP 注释；背景有 13,492 个唯一 Entrez，BgRatio 的分母却是 11,500。把分母念成 5,007 或 13,492，别人就无法复核你的数。
 
@@ -217,7 +221,7 @@ GSEA 的输入有两样。一份是全部基因的排序统计量，通常用 li
 
 @fig-l27-ora-gsea 把两条路线画在一起：同一份 15,050 个基因，左边 ORA 先切阈值再算超几何，右边 GSEA 不切阈值，沿整张排序清单累加。
 
-![ORA 与 GSEA 对比：同一份 15,050 个基因，ORA 先按 adj.P.Val < 0.05 切成 5,007 个显著基因再做超几何检验（N = 11,500、M = 389、n = 4,168、k = 223，p = 6.5 × 10⁻¹⁸）；GSEA 用全部基因按 t 排序，沿排序累加得到 ES/NES，本例 top 条目成员 128 上调、94 下调，方向相抵](../assets/figures/l27-ora-gsea.svg){#fig-l27-ora-gsea width=92%}
+![ORA 与 GSEA 对比：同一份 15,050 个基因，ORA 先按 adj.P.Val < 0.05 切成 5,007 个显著基因再做超几何检验（N = 11,500、M = 389、n = 4,168、k = 223，p = 6.5 × 10⁻¹⁸）；GSEA 用全部基因按 t 排序，沿排序累加得到 ES/NES，本例 top 条目成员 128 上调、94 下调，方向相抵](../assets/figures/l27-ora-gsea.svg){#fig-l27-ora-gsea width=92% fig-alt="ORA 与 GSEA 对比：同一份 15,050 个基因，ORA 先按 adj.P.Val < 0.05 切成 5,007 个显著基因再做超几何检验（N = 11,500、M = 389、n = 4,168、k = 223，p = 6.5 × 10⁻¹⁸）；GSEA 用全部基因按 t 排序，沿排序累加得到 ES/NES，本例 top 条目成员 128 上调、94 下调，方向相抵"}
 
 两种方法的分工可以列成一张表：
 
@@ -227,6 +231,8 @@ GSEA 的输入有两样。一份是全部基因的排序统计量，通常用 li
 | 检验 | 超几何分布，与背景比较 | 沿排序累加，置换检验得 NES 与 FDR |
 | 回答 | 清单里条目成员是否超额 | 条目成员是否集中在排序的高端或低端 |
 | 盲区 | 临界基因、方向、效应大小 | 单个超强基因被平均；依赖可信的排序 |
+
+: ORA 与 GSEA 的输入、检验与盲区对比 {#tbl-l27-ora-gsea}
 
 #### 示例：同一个条目在排序清单上的位置
 
@@ -285,6 +291,7 @@ c(前两条目共享 = length(intersect(g_first, g_second)),
 ```{r}
 #| label: fig-l27-top-terms
 #| fig-alt: "GO BP 富集前 10 条目的横向条形图：横轴为 Count，条形颜色为 -log10(p.adjust)，条形末端标注 GeneRatio；循环系统过程 223 个基因（223/4168，p.adjust 2.99×10⁻¹⁴）居首，其后为血液循环、血管形态发生、血管生成等血管与肌肉相关条目"
+#| fig-cap: "GO BP 富集前 10 条目的横向条形图：横轴为 Count，条形颜色为 -log10(p.adjust)，条形末端标注 GeneRatio；循环系统过程 223 个基因（223/4168，p.adjust 2.99×10⁻¹⁴）居首，其后为血液循环、血管形态发生、血管生成等血管与肌肉相关条目"
 #| fig-width: 8.4
 #| fig-height: 5.2
 library(ggplot2)

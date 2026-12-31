@@ -63,7 +63,7 @@ source("R/fonts.R")
 
 本讲的五个概念沿一条流水线排开（@fig-l20-qc-pipeline）：从 4 位供体的 8 个配对样本出发，先认清谁才是独立重复，再检查设计里有没有混杂，随后滤掉低表达基因、把样本放到同一把尺上，最后用 PCA 给整条流水线出一张体检单。
 
-![从 airway 的 8 个样本到质控 PCA 的流水线：上部为 4 位供体各一对 trt/untrt 样本；下部依次为原始计数 63,677 个基因、过滤 CPM 大于 1 至少 2 个样本后剩 15,050 个（23.6%，保留 99.8% 读数）、按文库大小（15.16–30.82 百万 reads，最大最小比 2.03）算 CPM 再取 logCPM、PCA 质控得到 PC1 32.3% 对齐处理与 PC2 20.0% 对齐供体](../assets/figures/l20-qc-pipeline.svg){#fig-l20-qc-pipeline width=92%}
+![从 airway 的 8 个样本到质控 PCA 的流水线：上部为 4 位供体各一对 trt/untrt 样本；下部依次为原始计数 63,677 个基因、过滤 CPM 大于 1 至少 2 个样本后剩 15,050 个（23.6%，保留 99.8% 读数）、按文库大小（15.16–30.82 百万 reads，最大最小比 2.03）算 CPM 再取 logCPM、PCA 质控得到 PC1 32.3% 对齐处理与 PC2 20.0% 对齐供体](../assets/figures/l20-qc-pipeline.svg){#fig-l20-qc-pipeline width=92% fig-alt="从 airway 的 8 个样本到质控 PCA 的流水线：上部为 4 位供体各一对 trt/untrt 样本；下部依次为原始计数 63,677 个基因、过滤 CPM 大于 1 至少 2 个样本后剩 15,050 个（23.6%，保留 99.8% 读数）、按文库大小（15.16–30.82 百万 reads，最大最小比 2.03）算 CPM 再取 logCPM、PCA 质控得到 PC1 32.3% 对齐处理与 PC2 20.0% 对齐供体"}
 
 ### 概念一 · 生物学重复与技术重复：谁才是 n
 
@@ -234,6 +234,7 @@ PCA 图上的分离本身没有 p 值，它只告诉你方差排在哪里。常�
 ```{r}
 #| label: fig-l20-pca
 #| fig-alt: "airway 过滤与 logCPM 后的 PCA 得分图：8 个样本沿 PC1 按 dex 分成左右两组，沿 PC2 按供体分布；PC1 解释 32.3 个百分点，PC2 解释 20.0 个百分点；trt 为绯红点、untrt 为青绿点，四种形状区分 4 位供体，图上方直接标注 trt 与 untrt"
+#| fig-cap: "airway 过滤与 logCPM 后的 PCA 得分图：8 个样本沿 PC1 按 dex 分成左右两组，沿 PC2 按供体分布；PC1 解释 32.3 个百分点，PC2 解释 20.0 个百分点；trt 为绯红点、untrt 为青绿点，四种形状区分 4 位供体，图上方直接标注 trt 与 untrt"
 #| fig-width: 8
 #| fig-height: 4.6
 library(ggplot2)

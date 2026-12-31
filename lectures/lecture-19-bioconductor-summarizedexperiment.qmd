@@ -122,7 +122,7 @@ SummarizedExperiment 对这类问题的回答是：把矩阵和两张注释表�
 
 取东西有配套的把手：`assay()` 拿矩阵，`rowData()` 拿行注释，`colData()` 拿列注释，`metadata()` 拿说明。SE 是一个 S4 对象，S4 是 R 里带正式类定义与类型检查的面向对象系统，槽（slot）就是类的命名字段。`@` 能直接伸进槽里取东西，`se@assays`、`se@colData` 都合法，但日常操作应当用访问函数，它们更稳，也会做校验。@fig-l19-se-slots 把四个槽与子集后的联动画在一张图里。
 
-![SummarizedExperiment 四个槽与同步子集示意：左侧完整对象里 assays 为 6 个基因 × 20 个样本，rowData 6 行、colData 20 行随行列对齐；一次 se[is_high, B 亚型] 子集后，矩阵、rowData、colData 一起缩为 3 个基因与 10 个样本](../assets/figures/l19-se-slots.svg){#fig-l19-se-slots width=92%}
+![SummarizedExperiment 四个槽与同步子集示意：左侧完整对象里 assays 为 6 个基因 × 20 个样本，rowData 6 行、colData 20 行随行列对齐；一次 se[is_high, B 亚型] 子集后，矩阵、rowData、colData 一起缩为 3 个基因与 10 个样本](../assets/figures/l19-se-slots.svg){#fig-l19-se-slots width=92% fig-alt="SummarizedExperiment 四个槽与同步子集示意：左侧完整对象里 assays 为 6 个基因 × 20 个样本，rowData 6 行、colData 20 行随行列对齐；一次 se[is_high, B 亚型] 子集后，矩阵、rowData、colData 一起缩为 3 个基因与 10 个样本"}
 
 #### 定义：构造函数、四个槽与对齐规则
 
@@ -247,6 +247,7 @@ round(mean(assay(se)["gene4", se$subtype == "B"]), 1)
 ```{r}
 #| label: fig-l19-subtype-gene
 #| fig-alt: "6 个基因在 20 个样本中的表达分布（对数纵轴，按 subtype 分组着色并区分点形）：gene1、gene2、gene3 在 A 亚型更高（均值 178.8、133.1、91.8 对 165.8、122.8、80.5），gene4、gene5、gene6 在 B 亚型更高（均值 14.3、8.7、5.5 对 7.9、5.0、3.1）"
+#| fig-cap: "6 个基因在 20 个样本中的表达分布（对数纵轴，按 subtype 分组着色并区分点形）：gene1、gene2、gene3 在 A 亚型更高（均值 178.8、133.1、91.8 对 165.8、122.8、80.5），gene4、gene5、gene6 在 B 亚型更高（均值 14.3、8.7、5.5 对 7.9、5.0、3.1）"
 #| fig-width: 8.4
 #| fig-height: 4.4
 library(ggplot2)

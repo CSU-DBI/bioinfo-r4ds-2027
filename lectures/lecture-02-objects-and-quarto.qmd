@@ -81,13 +81,15 @@ source("R/fonts.R")
 | `info[info$treatment == "dexamethasone", ]` | 满足条件的行，全部 5 列 | `data.frame`，5 行 × 5 列 |
 | `info[, "lib_size"]` | 单列，默认降维 | `integer`，长度 10 |
 
+: 数据框索引写法与返回类型（本讲 `info` 数据） {#tbl-l02-indexing}
+
 单中括号 `[` 取子集时尽量保留数据框结构，只写一个参数（如 `df["col"]` 或 `df[1]`）时按列选，返回的仍是数据框。双中括号 `[[` 与美元符号 `$` 只取一列，返回列向量；`[[` 可以接一个存了列名的变量或表达式，`$` 后面的名字必须直接写在代码里。用 `df[i, j]` 取单列时，R 默认把只有一列的结果降成向量，这由 `drop` 参数控制，写 `drop = FALSE` 就保留数据框。
 
 这里 `lib_size` 的类型显示为 `integer`，因为 `read.csv()` 看到这一列全是整数，就按整数存储；上一讲的 `617` 是带小数点的双精度数，所以类型是 `numeric`。`class()` 会告诉你取回来的是数据框还是向量，以及向量里装的是整数还是小数。
 
 @fig-l02-df-indexing 把一张数据框和三种取法放在一起：左边是 `sample_info.csv` 的前五行，右边三张卡片分别是取单列保留数据框、取出列向量、按条件取行。注意卡片里标出的返回类型，写下一步代码之前先看一眼它。
 
-![一张 10×5 的数据框与三种取法：`info["lib_size"]` 返回 10×1 的数据框，`info[["lib_size"]]` 与 `info$lib_size` 返回 length 10 的 integer 向量，按 treatment 筛选行返回 5×5 的数据框](../assets/figures/l02-df-indexing.svg){#fig-l02-df-indexing width=92%}
+![一张 10×5 的数据框与三种取法：`info["lib_size"]` 返回 10×1 的数据框，`info[["lib_size"]]` 与 `info$lib_size` 返回 length 10 的 integer 向量，按 treatment 筛选行返回 5×5 的数据框](../assets/figures/l02-df-indexing.svg){#fig-l02-df-indexing width=92% fig-alt='一张 10×5 的数据框与三种取法：info["lib_size"] 返回 10×1 的数据框，info[["lib_size"]] 与 info$lib_size 返回 length 10 的 integer 向量，按 treatment 筛选行返回 5×5 的数据框'}
 
 #### 示例：在 10 个样本上走一遍取数
 
@@ -256,6 +258,7 @@ c(1, 2) + c(10, 20, 30)              # 不成倍：警告
 ```{r}
 #| label: fig-l02-libsize
 #| fig-alt: "10 个 RNA-seq 样本文库大小的点图（单位百万 reads），按处理分两组：control 与 dexamethasone 各 5 个样本，取值在 20.46 到 22.44 百万之间，两组分布大幅重叠；全表均值 21.30 百万以虚线标出；SRR1039513 与 SRR1039534 的质量分为 NA，SRR1039516 的质量分为 7.9，均在图中标注"
+#| fig-cap: "10 个 RNA-seq 样本文库大小的点图（单位百万 reads），按处理分两组：control 与 dexamethasone 各 5 个样本，取值在 20.46 到 22.44 百万之间，两组分布大幅重叠；全表均值 21.30 百万以虚线标出；SRR1039513 与 SRR1039534 的质量分为 NA，SRR1039516 的质量分为 7.9，均在图中标注"
 #| fig-width: 8
 #| fig-height: 4.6
 library(ggplot2)

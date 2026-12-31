@@ -76,9 +76,9 @@ peak01 在 chr1 上，`data/chip_peaks.csv` 里记的是 start = 1000、width = 
 
 把 DNA 想成一排紧挨着的格子，每格一个碱基。1-based closed 的编号写在格子上，第一格编号 1，区间 [start, end] 把两端的格子都算进去，宽度就是格子数。0-based half-open 的编号写在格子的边线上，第一条边线编号 0，区间 [start, end) 从第 start 条边线走到第 end 条边线，含左不含右，宽度是跨过的格子数。
 
-看一段 5 个碱基的片段：格子编号 1000 到 1004，边线编号 999 到 1004。格子编号比它左边那条边线大 1，右边线的编号与最后一格的编号相同。图 @fig-l26-coordinate-systems 把两套读数画在同一段 DNA 上。
+看一段 5 个碱基的片段：格子编号 1000 到 1004，边线编号 999 到 1004。格子编号比它左边那条边线大 1，右边线的编号与最后一格的编号相同。@fig-l26-coordinate-systems 把两套读数画在同一段 DNA 上。
 
-![同一段 5 个碱基的 DNA（1-based 位置 1000–1004）在两套坐标下的读数：GRanges 的 start 为 1000、end 为 1004、宽度 5；BED 的 start 为 999、end 为 1004（不含）、宽度 5。两边 end 相同、start 差 1；下方用 peak01 说明 GRanges chr1 1000–1249 与 BED chr1 999 1249 等价](../assets/figures/l26-coordinate-systems.svg){#fig-l26-coordinate-systems width=92%}
+![同一段 5 个碱基的 DNA（1-based 位置 1000–1004）在两套坐标下的读数：GRanges 的 start 为 1000、end 为 1004、宽度 5；BED 的 start 为 999、end 为 1004（不含）、宽度 5。两边 end 相同、start 差 1；下方用 peak01 说明 GRanges chr1 1000–1249 与 BED chr1 999 1249 等价](../assets/figures/l26-coordinate-systems.svg){#fig-l26-coordinate-systems width=92% fig-alt="同一段 5 个碱基的 DNA（1-based 位置 1000–1004）在两套坐标下的读数：GRanges 的 start 为 1000、end 为 1004、宽度 5；BED 的 start 为 999、end 为 1004（不含）、宽度 5。两边 end 相同、start 差 1；下方用 peak01 说明 GRanges chr1 1000–1249 与 BED chr1 999 1249 等价"}
 
 #### 定义：两套约定与换算
 
@@ -87,7 +87,7 @@ peak01 在 chr1 上，`data/chip_peaks.csv` 里记的是 start = 1000、width = 
 - **1-based closed**（GRanges、GFF 等使用）：包含第 s 与第 e 个碱基，宽度 w = e − s + 1。
 - **0-based half-open**（BED、UCSC 基因组浏览器等使用）：起点 s0 是 0-based 的边线编号，终点 e0 是排他的边线编号，宽度 w = e0 − s0。
 
-两套写法之间只有起点差 1：s = s0 + 1，e = e0；反过来 s0 = s − 1，e0 = e。换算口诀是 BED 转 GRanges 时 start 加 1、end 不动，GRanges 转 BED 时 start 减 1、end 不动；两种写法算出的宽度一样，公式不同。图 @fig-l26-coordinate-systems 底部的 peak01 就是这条规则：GRanges 的 1000–1249 对应 BED 的 999 和 1249，两边宽度都是 250。
+两套写法之间只有起点差 1：s = s0 + 1，e = e0；反过来 s0 = s − 1，e0 = e。换算口诀是 BED 转 GRanges 时 start 加 1、end 不动，GRanges 转 BED 时 start 减 1、end 不动；两种写法算出的宽度一样，公式不同。@fig-l26-coordinate-systems 底部的 peak01 就是这条规则：GRanges 的 1000–1249 对应 BED 的 999 和 1249，两边宽度都是 250。
 
 R 里构造 GRanges 的写法是 `GRanges(seqnames, IRanges(start, width), strand, 附加列)`，也可以用 `IRanges(start, end)` 直接给终点。`IRanges()` 的第二个位置参数是 `end`，不是 `width`，传宽度时必须写出 `width =`。下一段示例里如果漏掉这个参数名，就会看到一条关于 end 与 start 的报错。
 
@@ -244,6 +244,7 @@ sum(annot$distance > 3000)
 ```{r}
 #| label: fig-l26-chr1-annotation
 #| fig-alt: "chr1 上的三轨区间图：基因模型 GENE1、GENE2、GENE3（实线），各自的启动子窗口（虚线，GENE1 为 −1200–999，GENE2 为 5001–7200，GENE3 为 15801–18000），以及 3 个 ChIP peak。peak01 起点 1000 紧挨 GENE1 启动子终点 999 而不重叠，peak02 落在 GENE2 启动子窗口内，peak03 距最近基因 GENE2 3799 bp"
+#| fig-cap: "chr1 上的三轨区间图：基因模型 GENE1、GENE2、GENE3（实线），各自的启动子窗口（虚线，GENE1 为 −1200–999，GENE2 为 5001–7200，GENE3 为 15801–18000），以及 3 个 ChIP peak。peak01 起点 1000 紧挨 GENE1 启动子终点 999 而不重叠，peak02 落在 GENE2 启动子窗口内，peak03 距最近基因 GENE2 3799 bp"
 #| fig-width: 9
 #| fig-height: 4.2
 library(ggplot2)
@@ -275,7 +276,7 @@ ggplot(tracks) +
         panel.grid.minor = element_blank())
 ```
 
-图 @fig-l26-chr1-annotation 把 chr1 上的三个基因组装进三条轨道，横轴是 bp 坐标。基因模型用实线，启动子窗口用虚线，两者用不同的线型和文字标签区分，不靠颜色单独编码。读图时先找 peak01：它从 1000 开始，GENE1 的启动子窗口在 999 结束，两条轨道看上去几乎相接，`findOverlaps()` 却判为不重叠。peak02 的线段与 GENE2 的启动子虚线有一段重合，落在窗口内。peak03 孤零零在 9000 附近，离最近的 GENE2 还有 3799 bp。全基因组 10 个 peak 里 8 个在启动子内，图上这三个 peak 恰好覆盖了「在启动子内」「边界相邻但不在」「远端」三种情形，后两种就是注释表里 `in_promoter` 为 FALSE 的那两行。
+@fig-l26-chr1-annotation 把 chr1 上的三个基因组装进三条轨道，横轴是 bp 坐标。基因模型用实线，启动子窗口用虚线，两者用不同的线型和文字标签区分，不靠颜色单独编码。读图时先找 peak01：它从 1000 开始，GENE1 的启动子窗口在 999 结束，两条轨道看上去几乎相接，`findOverlaps()` 却判为不重叠。peak02 的线段与 GENE2 的启动子虚线有一段重合，落在窗口内。peak03 孤零零在 9000 附近，离最近的 GENE2 还有 3799 bp。全基因组 10 个 peak 里 8 个在启动子内，图上这三个 peak 恰好覆盖了「在启动子内」「边界相邻但不在」「远端」三种情形，后两种就是注释表里 `in_promoter` 为 FALSE 的那两行。
 
 ## 课堂实践
 

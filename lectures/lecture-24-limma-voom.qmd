@@ -83,6 +83,8 @@ S20 只做过滤与 CPM 标准化，S21 只讨论设计公式，S22 用模拟数
 | 方差收缩 | `eBayes(fit)` | MArrayLM | `s2.post`、`df.prior`、`s2.prior`、`t`、`p.value` | `df.prior` 5.56 |
 | 排序结果 | `topTable(fit, coef = "dextrt", number = Inf)` | data.frame | 六列结果 | 15,050 行 |
 
+: limma-voom 流水线各步骤的函数、返回对象与实测值 {#tbl-l24-chain}
+
 `voom` 是这个链条里唯一新出现的转换，它做两件事 [@law2014voom]。先按 TMM 因子校正后的文库大小把计数换算成 logCPM，存进 `E`，本讲 15,050 × 8 个值的范围是 −5.91 到 14.33。再用全部基因拟合一条「平均表达越低、方差越大」的趋势，对每个观测预测它的方差，权重取预测方差的倒数，存进 `weights`。低计数观测的预测方差大，权重就小；高表达、稳定的观测权重接近上限。权重矩阵随后交给 `lmFit` 做加权最小二乘，这一步正是 S23 选型里说的「把计数的异方差交给权重」。
 
 #### 示例：一次跑完整条链路
@@ -112,7 +114,7 @@ c(genes_kept = sum(keep), significant = sum(tt$adj.P.Val < 0.05))
 
 对象类型也可以随时检查：`class(y)` 是 `"DGEList"`，`class(v)` 是 `"EList"`，`class(fit)` 是 `"MArrayLM"`。写课堂报告时，把这三行 `class()` 贴在链路代码旁边，读者一眼就能确认每一步确实产出了预期的对象。@fig-l24-pipeline 把六步的容器与实测数字画在一张图里，适合当作写报告时的自查清单。
 
-![limma-voom 六对象链路：63,677 个基因经 cpm > 1 至少 2 个样本过滤保留 15,050 个，TMM 因子 0.952–1.055，voom 给出 logCPM 与权重 1.4–99.9，lmFit 用 5 列设计矩阵残差 df = 3 拟合，eBayes 以 df.prior 5.56 收缩方差，topTable 输出 5,007 个 adj.P.Val < 0.05 的基因（上调 2,512、下调 2,495）](../assets/figures/l24-voom-pipeline.svg){#fig-l24-pipeline width=92%}
+![limma-voom 六对象链路：63,677 个基因经 cpm > 1 至少 2 个样本过滤保留 15,050 个，TMM 因子 0.952–1.055，voom 给出 logCPM 与权重 1.4–99.9，lmFit 用 5 列设计矩阵残差 df = 3 拟合，eBayes 以 df.prior 5.56 收缩方差，topTable 输出 5,007 个 adj.P.Val < 0.05 的基因（上调 2,512、下调 2,495）](../assets/figures/l24-voom-pipeline.svg){#fig-l24-pipeline width=92% fig-alt="limma-voom 六对象链路：63,677 个基因经 cpm > 1 至少 2 个样本过滤保留 15,050 个，TMM 因子 0.952–1.055，voom 给出 logCPM 与权重 1.4–99.9，lmFit 用 5 列设计矩阵残差 df = 3 拟合，eBayes 以 df.prior 5.56 收缩方差，topTable 输出 5,007 个 adj.P.Val < 0.05 的基因（上调 2,512、下调 2,495）"}
 
 #### 边界：顺序、输入与参考水平
 
@@ -185,6 +187,7 @@ limma 自带的 `plotMA(fit, coef = "dextrt")` 画的是同一件事，横纵坐
 ```{r}
 #| label: fig-l24-ma
 #| fig-alt: "airway 处理组对对照组的 MA 图：横轴平均 logCPM（AveExpr）从 -3.6 到 13.9，纵轴 logFC 从 -4.34 到 8.05。点云围绕 logFC = 0 的水平虚线对称，低表达左端比高表达右端更分散；5,007 个 adj.P.Val < 0.05 的基因用琥珀色三角标出，分布在 0 的两侧，上调 2,512 个、下调 2,495 个"
+#| fig-cap: "airway 处理组对对照组的 MA 图：横轴平均 logCPM（AveExpr）从 -3.6 到 13.9，纵轴 logFC 从 -4.34 到 8.05。点云围绕 logFC = 0 的水平虚线对称，低表达左端比高表达右端更分散；5,007 个 adj.P.Val < 0.05 的基因用琥珀色三角标出，分布在 0 的两侧，上调 2,512 个、下调 2,495 个"
 #| fig-width: 7.5
 #| fig-height: 4.6
 library(ggplot2)
@@ -244,6 +247,7 @@ c(df.residual = fit$df.residual[1], df.prior = round(fit$df.prior, 2),
 ```{r}
 #| label: fig-l24-volcano
 #| fig-alt: "火山图：横轴 logFC（trt vs untrt，范围 -4.34 到 8.05），纵轴 -log10(adj.P.Val)。5,007 个 adj.P.Val < 0.05 的基因用琥珀色三角标出，分布在 logFC 0 两侧；竖向虚线为 |logFC| = 1，只有 951 个显著基因越过虚线；不显著基因为青绿色圆点，集中在纵轴 1.3 以下，且 logFC 在 -1.69 到 1.23 之间"
+#| fig-cap: "火山图：横轴 logFC（trt vs untrt，范围 -4.34 到 8.05），纵轴 -log10(adj.P.Val)。5,007 个 adj.P.Val < 0.05 的基因用琥珀色三角标出，分布在 logFC 0 两侧；竖向虚线为 |logFC| = 1，只有 951 个显著基因越过虚线；不显著基因为青绿色圆点，集中在纵轴 1.3 以下，且 logFC 在 -1.69 到 1.23 之间"
 #| fig-width: 7.5
 #| fig-height: 4.6
 tt$sig <- factor(

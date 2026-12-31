@@ -127,13 +127,14 @@ ggplot2 的图从 `ggplot(data, mapping)` 开始。`data` 是一个数据框；`
 
 @fig-l04-grammar-of-graphics 把五层和它们各自负责的部分排在一起。左栏五张卡片从上到下是 data、mapping、geom、scale、facet，右栏是用 `data/pheno_clean.csv` 画出的分组 BMI 直方图，每一根柱子的高度、刻度、面板划分都能找到对应的那一层。
 
-![图形语法示意：以 pheno_clean 的 BMI 分组直方图为例，data、mapping、geom 三层给出最小可绘图，scale 与 facet 再加两层；右侧按真实计数画出两个面板（control 组 BMI 在 23–29 的三个 2 宽区间各 3 人，treatment 组 25–27 区间 6 人，P24 的 BMI 缺失未计入）](../assets/figures/l04-grammar-of-graphics.svg){#fig-l04-grammar-of-graphics width=92%}
+![图形语法示意：以 pheno_clean 的 BMI 分组直方图为例，data、mapping、geom 三层给出最小可绘图，scale 与 facet 再加两层；右侧按真实计数画出两个面板（control 组 BMI 在 23–29 的三个 2 宽区间各 3 人，treatment 组 25–27 区间 6 人，P24 的 BMI 缺失未计入）](../assets/figures/l04-grammar-of-graphics.svg){#fig-l04-grammar-of-graphics width=92% fig-alt="图形语法示意：以 pheno_clean 的 BMI 分组直方图为例，data、mapping、geom 三层给出最小可绘图，scale 与 facet 再加两层；右侧按真实计数画出两个面板（control 组 BMI 在 23–29 的三个 2 宽区间各 3 人，treatment 组 25–27 区间 6 人，P24 的 BMI 缺失未计入）"}
 
 #### 示例：四行代码画出两组 BMI 分布
 
 ```{r}
 #| label: fig-l04-bmi-hist
 #| fig-alt: "两组 BMI 的直方图，按处理组分面：control 组 12 人分布在 20.2 到 29.8，23–29 的三个 2 宽区间各 3 人；treatment 组 11 人有 6 人落在 25–27 区间；P24 的 BMI 缺失，没有画进图里"
+#| fig-cap: "两组 BMI 的直方图，按处理组分面：control 组 12 人分布在 20.2 到 29.8，23–29 的三个 2 宽区间各 3 人；treatment 组 11 人有 6 人落在 25–27 区间；P24 的 BMI 缺失，没有画进图里"
 #| fig-width: 8
 #| fig-height: 4.6
 library(ggplot2)
@@ -166,6 +167,8 @@ ggplot(pheno, aes(x = BMI)) +
 | 两个连续变量有没有关系 | `geom_point()` + `geom_smooth()` | `x`、`y`，`colour` 分组 | 年龄与 BMI |
 | 同一个体随时间怎么变 | `geom_line()` + `geom_point()` | `x` 时间，`y` 数值，`group` 个体 | 6 名受试者的血压 |
 
+: 按问题选几何对象与关键映射 {#tbl-l04-geoms}
+
 映射（mapping）回答的是「哪个变量在这张图里演什么角色」：x 轴、y 轴、颜色、填充、分组，每个角色挂一个变量或一个表达式。同一个变量可以同时演两个角色，比如箱线图里 `x` 和 `fill` 都放 `Group`，此时横轴的组名已经说明了组别，图例可以去掉。
 
 #### 示例：箱线图叠原始点，散点图看关系
@@ -173,6 +176,7 @@ ggplot(pheno, aes(x = BMI)) +
 ```{r}
 #| label: fig-l04-hba1c-box
 #| fig-alt: "两组 HbA1c 的箱线图叠加抖动后的原始数据点：control 组 10 个非缺失值中位数 5.1，treatment 组 11 个中位数 5.6，两组箱子大面积重叠，各有一个高值接近 7.0 与 6.5；P03、P09、P17 三人的 HbA1c 缺失未绘出"
+#| fig-cap: "两组 HbA1c 的箱线图叠加抖动后的原始数据点：control 组 10 个非缺失值中位数 5.1，treatment 组 11 个中位数 5.6，两组箱子大面积重叠，各有一个高值接近 7.0 与 6.5；P03、P09、P17 三人的 HbA1c 缺失未绘出"
 #| fig-width: 7.5
 #| fig-height: 4.4
 ggplot(pheno, aes(x = Group, y = HbA1c, fill = Group)) +
@@ -188,6 +192,7 @@ ggplot(pheno, aes(x = Group, y = HbA1c, fill = Group)) +
 ```{r}
 #| label: fig-l04-age-bmi
 #| fig-alt: "年龄与 BMI 的散点图按组着色，叠加一条线性拟合线与 95% 置信带：22 个完整观测的相关系数为 -0.05，拟合线几乎水平，置信带较宽；P21 的年龄与 P24 的 BMI 缺失，未绘出"
+#| fig-cap: "年龄与 BMI 的散点图按组着色，叠加一条线性拟合线与 95% 置信带：22 个完整观测的相关系数为 -0.05，拟合线几乎水平，置信带较宽；P21 的年龄与 P24 的 BMI 缺失，未绘出"
 #| fig-width: 7.5
 #| fig-height: 4.4
 ggplot(pheno, aes(x = Age, y = BMI)) +
@@ -239,6 +244,7 @@ ggsave("figures/l04-sbp-box.png", plot = p, width = 6, height = 4, dpi = 200)
 ```{r}
 #| label: fig-l04-vitals-lines
 #| fig-alt: "6 名受试者随访第 0 周与第 4 周的血压折线图，按收缩压与舒张压分面：收缩压 5 人下降，PT3 从 118 升到 120，PT5 降幅最大（137 到 127）；舒张压 6 人全部下降，降幅 1 到 6 mmHg"
+#| fig-cap: "6 名受试者随访第 0 周与第 4 周的血压折线图，按收缩压与舒张压分面：收缩压 5 人下降，PT3 从 118 升到 120，PT5 降幅最大（137 到 127）；舒张压 6 人全部下降，降幅 1 到 6 mmHg"
 #| fig-width: 8
 #| fig-height: 4.2
 ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +

@@ -125,9 +125,17 @@
   show footnote.entry: set par(first-line-indent: 0em)
 
   // —— 标题层级 ——
-  set heading(numbering: none)
+  // numbering 必须非 none：Quarto 的 typst 书籍扩展用 counter(heading) 作为公式/图的章号，
+  // 而 typst 只对设置了编号的标题递增该计数器。下面的 show 规则只取 it.body，不显示任何编号。
+  set heading(numbering: "1.")
 
   show heading.where(level: 1): it => {
+    let body = it.body
+    // 前言在 index.qmd 里写作 "# 前言 {.unnumbered}"（Quarto 识别不编号章节的写法），
+    // typst 书中会带上转义的 "#" 符号，这里去掉后再用于页眉、目录与标题
+    if "children" in body.fields() and body.children.len() >= 2 and body.children.at(0).fields().at("text", default: "") == "#" {
+      body = body.children.slice(2).join()
+    }
     pagebreak(weak: true)
     context {
       let pg = here().page()
@@ -135,14 +143,14 @@
         r4ds-body-offset.update(pg - 1)
         counter(page).update(1)
       }
-      r4ds-chapter-recs.update(r => r + (((title: it.body, page: pg)),))
+      r4ds-chapter-recs.update(r => r + (((title: body, page: pg)),))
     }
-    r4ds-current-chapter.update(it.body)
+    r4ds-current-chapter.update(body)
     v(6mm, weak: true)
     block(width: 100%, below: 7mm, {
       place(top + left, rect(width: 26mm, height: 2.6pt, fill: crimson))
       v(6mm)
-      text(size: 21pt, weight: "bold", font: font-serif, fill: ink, it.body)
+      text(size: 21pt, weight: "bold", font: font-serif, fill: ink, body)
       v(5mm)
       line(length: 100%, stroke: 0.5pt + hair)
     })
@@ -199,8 +207,14 @@
     it,
   )
 
-  // —— 图：无图注时不显示空图注 ——
+  // —— 图与表：无图注时不显示空图注；编号带章号（与 HTML 版「图 7.1」「表 7.1」一致）——
   show figure: set block(above: 12pt, below: 12pt)
+  show figure.where(kind: "quarto-float-fig"): set figure(
+    numbering: n => numbering("1.1", counter(heading).get().first(), n),
+  )
+  show figure.where(kind: "quarto-float-tbl"): set figure(
+    numbering: n => numbering("1.1", counter(heading).get().first(), n),
+  )
 
   // —— 页面：A4，页眉细线 + 书眉，页脚居中页码 ——
   set page(

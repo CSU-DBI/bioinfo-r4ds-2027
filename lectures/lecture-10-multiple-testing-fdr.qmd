@@ -124,7 +124,7 @@ $$t_i = \frac{i}{m}\alpha$$ {#eq-l10-bh-threshold}
 
 用 2×2 判决表把符号定清楚：H₀ 为真且未拒绝的是 TN，H₀ 为真但被拒绝的假阳性是 V；H₀ 为假但未拒绝的漏检是 FN，H₀ 为假且被拒绝的真发现是 S；报告总数 R = V + S。@fig-l10-fwer-vs-fdr 把这张表和两种错误率的定义放在一起。
 
-![FWER 与 FDR 的 2×2 判决表：H0 为真且被拒绝的 V 构成假阳性，被报告总数 R = V + S；FWER 是 P(V ≥ 1)，FDR 是 E[V / max(R, 1)]，右侧列出各自的控制方法，底部给出 2000 次模拟中未校正与 BH 校正的真实计数](../assets/figures/l10-fwer-vs-fdr.svg){#fig-l10-fwer-vs-fdr width=92%}
+![FWER 与 FDR 的 2×2 判决表：H0 为真且被拒绝的 V 构成假阳性，被报告总数 R = V + S；FWER 是 P(V ≥ 1)，FDR 是 E[V / max(R, 1)]，右侧列出各自的控制方法，底部给出 2000 次模拟中未校正与 BH 校正的真实计数](../assets/figures/l10-fwer-vs-fdr.svg){#fig-l10-fwer-vs-fdr width=92% fig-alt="FWER 与 FDR 的 2×2 判决表：H0 为真且被拒绝的 V 构成假阳性，被报告总数 R = V + S；FWER 是 P(V ≥ 1)，FDR 是 E[V / max(R, 1)]，右侧列出各自的控制方法，底部给出 2000 次模拟中未校正与 BH 校正的真实计数"}
 
 两个错误率的定义分别是：
 
@@ -197,6 +197,8 @@ BH 的规则上一节已推出：找满足 p₍ᵢ₎ ≤ (i/m)·α 的最大名
 | Bonferroni | FWER | p₍ᵢ₎ ≤ α/m | 无 |
 | Holm | FWER | 按排名依次比较 p₍ᵢ₎ ≤ α/(m − i + 1)，首次失败即停 | 无 |
 | BH | FDR | 找 k = max{i : p₍ᵢ₎ ≤ (i/m)α}，拒绝排名 ≤ k 的检验 | 独立或正相关（PRDS） |
+
+: Bonferroni、Holm 与 BH 三种校正方法对比 {#tbl-l10-methods}
 
 #### 定义：校正后 p 值
 
@@ -287,6 +289,7 @@ c(genes = m,
 ```{r}
 #| label: fig-l10-bh-cutoff
 #| fig-alt: "15050 个基因按原始 p 值从小到大排名的散点图（纵轴对数刻度）：虚线为 BH 阈值 i/m × 0.05，排名前 5007 个基因落在虚线下方（p 更小），第 5007 位 p 值为 0.0166 以菱形标出，第 5008 位起全部在虚线上方"
+#| fig-cap: "15050 个基因按原始 p 值从小到大排名的散点图（纵轴对数刻度）：虚线为 BH 阈值 i/m × 0.05，排名前 5007 个基因落在虚线下方（p 更小），第 5007 位 p 值为 0.0166 以菱形标出，第 5008 位起全部在虚线上方"
 #| fig-width: 8
 #| fig-height: 4.8
 library(ggplot2)
