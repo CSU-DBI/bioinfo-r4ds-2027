@@ -30,7 +30,7 @@ source("R/fonts.R")
 本讲起换成 Bioconductor 的 `airway` 数据集：4 位供体来源的人气道平滑肌细胞系，每位供体各留一份不加处理的对照（untrt）和一份加了地塞米松（dexamethasone，dex）的处理（trt），一共 8 个样本；每个样本测得 63,677 个基因的 RNA-seq 计数，装在 S19 见过的 SummarizedExperiment 里。`colData(se)` 中 `cell` 是供体编号，`dex` 是处理；`albut` 一列全为 untrt，本讲用不到。数据随 R 包 `airway` 分发，不需要另行下载。
 :::
 
-上一讲把 airway 装进了 SummarizedExperiment：63,677 行是基因，8 列是样本，`assay(se)` 是计数矩阵，`colData(se)` 记着每个样本的来路。今天第一次真正动这张矩阵。动手之前，有三个问题悬在头顶：这 8 个样本算几个独立单元？trt 与 untrt 的差别能不能都记在 dex 账上？6 万多个基因在比较之前要不要筛、要不要换算？
+上一讲认识了 SummarizedExperiment 这个容器，今天第一次用真实数据装它：airway 的 63,677 行是基因，8 列是样本，`assay(se)` 是计数矩阵，`colData(se)` 记着每个样本的来路。这也是你第一次真正动这样一张矩阵。动手之前，有三个问题悬在头顶：这 8 个样本算几个独立单元？trt 与 untrt 的差别能不能都记在 dex 账上？6 万多个基因在比较之前要不要筛、要不要换算？
 
 三个问题分别落在实验设计、混杂因素和预处理上。它们不引入新的统计模型，却决定后面 S24 的差异表达能不能站住脚。把技术重复当样本量、把配对的样本当独立，p 值会悄悄变样；拿文库大小悬殊的原始计数直接相减，比较的是两把刻度不同的尺子；带着上万个全零基因去检验，多重校正的负担会把真信号压下去。这些坑先填平，S21 的批次效应和 S24–S25 的差异表达才有着落。
 
@@ -88,8 +88,8 @@ airway 是另一种结构：4 位供体，每位供体各有一份 trt 与一份
 
 ```{r}
 #| label: l20-design
-library(airway)
-library(SummarizedExperiment)
+suppressPackageStartupMessages(library(airway))
+suppressPackageStartupMessages(library(SummarizedExperiment))
 data(airway)
 se <- airway
 dim(se)
@@ -149,7 +149,7 @@ round(coef(lm(y ~ batch_full + dex, data = cd)), 2)
 
 ```{r}
 #| label: l20-filter
-library(edgeR)
+suppressPackageStartupMessages(library(edgeR))
 counts <- assay(se)
 sum(rowSums(counts) == 0)
 cpm_counts <- cpm(counts)
@@ -185,7 +185,7 @@ CPM（counts per million，每百万 reads 的计数）。这一步除掉了样�
 
 $$\text{logCPM}_{gj} = \log_2\left(\text{CPM}_{gj} + \text{prior}\right)$$ {#eq-l20-logcpm}
 
-`edgeR::cpm(counts, log = TRUE, prior.count = 1)` 在取对数前给计数加了一个很小的先验（prior count），它按文库大小缩放，避免对 0 取对数。在 airway 这份矩阵里，先验折算到 CPM 尺度约 0.05，对中高表达的基因几乎没有影响。取 log2 的理由 S09 与 S24 还会遇到：计数与 CPM 的方差随均值增大，对数变换让方差趋于稳定，分布也更接近线性模型假设的对称形状。
+`edgeR::cpm(counts, log = TRUE, prior.count = 1)` 在取对数前给计数加了一个很小的先验（prior count），它按文库大小缩放，避免对 0 取对数。在 airway 这份矩阵里，先验折算到 CPM 尺度约 0.05，对中高表达的基因几乎没有影响。还有一处容易忽略：`cpm(counts[keep, ], ...)` 传进去的是过滤后的矩阵，`cpm()` 会按它重新计算每个样本的文库大小，而不是沿用过滤前的 `colSums(counts)`。本数据里两种算法只差 0.3%，后面 PCA 的方差占比也不受影响；报告里写清用的是哪一种，或者显式传 `lib.size = colSums(counts)`。取 log2 的理由 S09 与 S24 还会遇到：计数与 CPM 的方差随均值增大，对数变换让方差趋于稳定，分布也更接近线性模型假设的对称形状。
 
 #### 示例：314 的两种算法与每样本中位数
 
@@ -237,7 +237,7 @@ PCA 图上的分离本身没有 p 值，它只告诉你方差排在哪里。常�
 #| fig-cap: "airway 过滤与 logCPM 后的 PCA 得分图：8 个样本沿 PC1 按 dex 分成左右两组，沿 PC2 按供体分布；PC1 解释 32.3 个百分点，PC2 解释 20.0 个百分点；trt 为绯红点、untrt 为青绿点，四种形状区分 4 位供体，图上方直接标注 trt 与 untrt"
 #| fig-width: 8
 #| fig-height: 4.6
-library(ggplot2)
+suppressPackageStartupMessages(library(ggplot2))
 pca_df <- data.frame(PC1 = pca$x[, 1], PC2 = pca$x[, 2],
                      dex = cd$dex, cell = cd$cell)
 pct <- round(100 * pca$sdev^2 / sum(pca$sdev^2), 1)

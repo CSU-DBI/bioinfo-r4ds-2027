@@ -122,7 +122,7 @@ c(sig = sum(res$padj < 0.05, na.rm = TRUE),
 
 输出给了五个数：`sig` 是 3,993，`up` 2,196，`down` 1,797，`disp_median` 0.346，`padj_na` 45,659。上调与下调相加正好等于 `sig`，说明方向是从 log2FoldChange 的符号读出来的。`disp_median` 来自 63,677 个基因里非空的离散度估计。
 
-`padj_na` 的 45,659 更值得停下来看。63,677 个基因里，30,208 个在 8 个样本里总计数为 0，`dispersions(dds)` 里同样数量的 NA 就来自这些基因；有计数的 33,469 个基因之中，又有 15,451 个平均计数不到 5，被独立过滤（independent filtering）挡在多重校正之外。两笔加起来是 45,659，剩下 18,018 个基因进入 BH 校正，3,993 个显著基因是在这 18,018 个里数出来的。
+`padj_na` 的 45,659 更值得停下来看。63,677 个基因里，30,208 个在 8 个样本里总计数为 0，`dispersions(dds)` 里同样数量的 NA 就来自这些基因；有计数的 33,469 个基因之中，又有 15,451 个平均计数低于独立过滤（independent filtering）自动选定的阈值（本数据约为 4.5，`metadata(res)$filterThreshold` 可查），被挡在多重校正之外。两笔加起来是 45,659，剩下 18,018 个基因进入 BH 校正，3,993 个显著基因是在这 18,018 个里数出来的。
 
 #### 边界：原始计数、独立过滤与 alpha
 
@@ -183,7 +183,7 @@ round(max(abs(res_contrast$log2FoldChange - res$log2FoldChange), na.rm = TRUE), 
 
 #### 定义：lfcShrink 的参数与输出
 
-`lfcShrink(dds, coef = "dex_trt_vs_untrt", type = "apeglm")` 对指定的系数做收缩，需要安装 apeglm 包（本课程环境已备）。`coef` 必须是 `resultsNames(dds)` 里存在的名字；apeglm 只接受 `coef`，不接受 `contrast`，若问题只能用 contrast 表达，就要换用支持 contrast 的收缩方法，本课程不展开。
+`lfcShrink(dds, coef = "dex_trt_vs_untrt", type = "apeglm")` 用重尾先验对指定的系数做收缩（@zhu2019apeglm），需要安装 apeglm 包（本课程环境已备）。`coef` 必须是 `resultsNames(dds)` 里存在的名字；apeglm 只接受 `coef`，不接受 `contrast`，若问题只能用 contrast 表达，就要换用支持 contrast 的收缩方法，本课程不展开。
 
 输出是一张与 `results()` 同形状的表：`baseMean`、`log2FoldChange`、`lfcSE`、`pvalue`、`padj`。`log2FoldChange` 与 `lfcSE` 换成了收缩后的值，`pvalue` 与 `padj` 原样不动，它们来自收缩之前的 Wald 检验。两套 logFC 各司其职：筛选用 padj，排序、画图、展示用收缩后的 log2FoldChange，报告里注明用的是哪一套。另一个常被问到的参数是 `results()` 的 `lfcThreshold`：它检验「|log2FoldChange| 是否超过某个门槛」，给出的是另一个假设下的 p 值。本讲只用默认的 β = 0 检验；实践里若要用效应量门槛，把门槛写进方法与报告，别与 padj < 0.05 混着说。
 
@@ -202,7 +202,7 @@ i <- which(rownames(res_s) == "ENSG00000265702")
 c(before = round(res$log2FoldChange[i], 2), after = round(res_s$log2FoldChange[i], 2))
 ```
 
-五个汇总数：`sig_before` 与 `sig_after` 都是 3,993，`lfc1_before` 1,011，`lfc1_after` 816，`lfc_cor` 0.984。前两个相等说明 p 值没被改动；两个 |logFC| > 1 的计数之差说明收缩把一批显著但效应不大的基因移出了「倍数变化大」的行列；0.984 的相关系数说明整体次序没被推翻，变化集中在尾部。最后一行是那个低计数基因：收缩前 5.19，收缩后 0.24，一对比就能看出 5.19 有多不稳。高表达、证据充足的 ENSG00000152583 则从 4.57 到 4.56，几乎不动。
+五个汇总数：`sig_before` 与 `sig_after` 都是 3,993，`lfc1_before` 1,011，`lfc1_after` 816，`lfc_cor` 0.984。前两个相等说明 p 值没被改动；两个 |logFC| > 1 的计数之差说明收缩把一批显著但效应不大的基因移出了「倍数变化大」的行列；0.984 的相关系数只在 3,993 个显著基因内计算，说明显著基因内的整体次序没被推翻，变化集中在尾部。最后一行是那个低计数基因：收缩前 5.19，收缩后 0.24，一对比就能看出 5.19 有多不稳。高表达、证据充足的 ENSG00000152583 则从 4.57 到 4.56，几乎不动。
 
 ![lfcShrink 前后对照示意：左图是最大似然估计的 log2 倍数变化，低计数基因（琥珀色）散布在两侧远处，高计数基因（青绿色）集中在 0 附近；右图是 apeglm 收缩后的 log2FC，空心圆标出收缩前的位置，箭头指向收缩后的实心圆，低计数基因被拉向 0，高计数基因几乎不动。底部数字框：padj < 0.05 的基因收缩前后都是 3,993 个；显著且 |log2FC| > 1 的基因从 1,011 降到 816；ENSG00000265702 从 5.19 变为 0.24](../assets/figures/l25-lfc-shrink.svg){#fig-l25-lfc-shrink width=92% fig-alt="lfcShrink 前后对照示意：左图是最大似然估计的 log2 倍数变化，低计数基因（琥珀色）散布在两侧远处，高计数基因（青绿色）集中在 0 附近；右图是 apeglm 收缩后的 log2FC，空心圆标出收缩前的位置，箭头指向收缩后的实心圆，低计数基因被拉向 0，高计数基因几乎不动。底部数字框：padj < 0.05 的基因收缩前后都是 3,993 个；显著且 |log2FC| > 1 的基因从 1,011 降到 816；ENSG00000265702 从 5.19 变为 0.24"}
 

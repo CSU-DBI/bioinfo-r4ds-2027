@@ -217,7 +217,7 @@ ORA 的第一步是把连续的统计量切成 0 和 1：`adj.P.Val < 0.05` 的�
 
 #### 定义：排序清单、running sum 与 ES/NES
 
-GSEA 的输入有两样。一份是全部基因的排序统计量，通常用 limma 的调节 t 值或 logFC，长度是 15,050，每个基因一个数；另一份是基因集，比如某个 GO 条目的成员名单。算法沿排序清单从头走到尾，维护一条累积和（running sum）：遇到基因集成员就加上该基因统计量的绝对值（默认权重为 1），遇到非成员就减去一个固定量，使得走完整张表后总和回到零。累积和曲线偏离零的最大距离叫富集分数（enrichment score，ES）。ES 为正，说明成员集中在高表达端；为负，说明集中在低表达端。把 ES 按基因集大小和与表达的相关性标准化，再通过置换得到 p 值和错误发现率（false discovery rate，FDR），得到标准化富集分数（normalized enrichment score，NES）。对 ES 贡献最大的那批成员叫前沿子集（leading edge）。clusterProfiler 的 `gseGO()` 接口接受一个有名字的数值向量作排序统计量，本讲只要求理解接口与思想，不考参数细节。
+GSEA 的输入有两样。一份是全部基因的排序统计量，通常用 limma 的调节 t 值或 logFC，长度是 15,050，每个基因一个数；另一份是基因集，比如某个 GO 条目的成员名单。算法沿排序清单从头走到尾，维护一条累积和（running sum）：遇到基因集成员就加上该基因统计量的绝对值（加权指数 p 默认为 1，即按 |统计量| 加权，统计量越大的成员推得越猛；p = 0 才是等权），遇到非成员就减去一个固定量，使得走完整张表后总和回到零。累积和曲线偏离零的最大距离叫富集分数（enrichment score，ES）。ES 为正，说明成员集中在高表达端；为负，说明集中在低表达端。把 ES 按基因集大小和与表达的相关性标准化，再通过置换得到 p 值和错误发现率（false discovery rate，FDR），得到标准化富集分数（normalized enrichment score，NES）。对 ES 贡献最大的那批成员叫前沿子集（leading edge）。clusterProfiler 的 `gseGO()` 接口接受一个有名字的数值向量作排序统计量，本讲只要求理解接口与思想，不考参数细节。
 
 @fig-l27-ora-gsea 把两条路线画在一起：同一份 15,050 个基因，左边 ORA 先切阈值再算超几何，右边 GSEA 不切阈值，沿整张排序清单累加。
 
@@ -328,7 +328,7 @@ ggplot(top10, aes(Count, Term)) +
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
 - 筛选：`up <- rownames(deg)[deg$adj.P.Val < 0.05 & deg$logFC > 0]`，应有 2,512 个基因。
-- ID 转换沿用讲义：`bitr(up, fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)`；去重后 2,369 个唯一 Entrez，未映射 162 个。
+- ID 转换沿用讲义：`bitr(up, fromType = "ENSEMBL", toType = "ENTREZID", OrgDb = org.Hs.eg.db)`；去重后 2,369 个唯一 Entrez，未映射 162 个（数字对应课程环境 `org.Hs.eg.db` 3.22.0；注释包升级后映射会变，以自己运行的结果为准）。
 - `universe` 用讲义里的 `uni_map`，背景有 BP 注释的基因仍是 11,500 个。
 - `enrichGO` 首次调用约 10–20 秒，等到结果再打印；显著条目应有 375 个左右。
 - GeneRatio 的分母是 2,123（有 BP 注释的上调基因），不是 2,512；BgRatio 的分母仍是 11,500。

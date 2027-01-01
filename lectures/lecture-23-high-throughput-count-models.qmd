@@ -30,7 +30,7 @@ source("R/fonts.R")
 本讲会反复用到第 6 讲的 Poisson 分布、第 10 讲的多重检验校正、第 12 讲的设计矩阵、第 20 讲的文库大小与 CPM，以及第 22 讲的经验贝叶斯。哪个词读起来陌生，先翻回对应讲次看一眼，再往下读。
 :::
 
-先看一份真实数据。`airway` 来自一项 RNA 测序（RNA-seq）实验：四个人源的支气管平滑肌细胞系，每个细胞系分成两管，一管加地塞米松（dexamethasone，dex）处理，另一管不加。8 个样本测完，得到一张 63,677 行、8 列的计数表，格子里的数字是把读段（read）比对回基因后落在该基因上的条数。第 20 讲给这张表做过质控与标准化，第 22 讲学会了用经验贝叶斯把逐基因的方差估计稳住。现在要回答一个具体问题：地塞米松让哪些基因的表达发生了改变？
+先看一份真实数据。`airway` 来自一项 RNA 测序（RNA-seq）实验：四位供体的人气道平滑肌细胞系，每个细胞系分成两管，一管加地塞米松（dexamethasone，dex）处理，另一管不加。8 个样本测完，得到一张 63,677 行、8 列的计数表，格子里的数字是把读段（read）比对回基因后落在该基因上的条数。第 20 讲给这张表做过质控与标准化，第 22 讲学会了用经验贝叶斯把逐基因的方差估计稳住。现在要回答一个具体问题：地塞米松让哪些基因的表达发生了改变？
 
 回答这个问题需要一个检验。t 检验看起来现成，可计数不是正态的，样本只有 8 个，方差还随表达量变化。要选一个合适的模型，得先弄清三件事：计数有哪些不能忽略的特征，Poisson 与负二项分布（negative binomial，NB）差在哪里，差异表达的原假设（null hypothesis，H₀）怎么用设计矩阵（design matrix）写出来。本讲把这三件事讲清楚，再对照 limma-voom、DESeq2、edgeR 三套工具的方差建模方式。完整的上机流程留给第 24、25 讲：S24 用 limma-voom 走一遍 airway 的全链路，S25 用 DESeq2 与 edgeR 做实战。今天只做模型选择。
 
@@ -86,8 +86,8 @@ airway 的 8 个样本分属 4 个细胞系（N61311、N052611、N080611、N0610
 
 ```{r}
 #| label: l23-count-features
-library(airway)
-library(edgeR)
+suppressPackageStartupMessages(library(airway))
+suppressPackageStartupMessages(library(edgeR))
 data(airway)
 cts <- assay(airway)
 dim(cts)                               # 63,677 基因 × 8 样本
@@ -252,7 +252,7 @@ head(deg[order(deg$P.Value), ], 3)
 #| fig-cap: "airway 过滤后 15,050 个基因的均值–方差双对数散点图：点云全部位于 Poisson 虚线 Var = μ 的上方，按均值分箱的方差中位数线随均值上升的斜率明显大于 1，方差远超均值"
 #| fig-width: 8
 #| fig-height: 5
-library(ggplot2)
+suppressPackageStartupMessages(library(ggplot2))
 mv <- data.frame(mean = m, var = v)
 mv$bin <- cut(log10(mv$mean), breaks = 20)
 med <- data.frame(mean = tapply(mv$mean, mv$bin, median),

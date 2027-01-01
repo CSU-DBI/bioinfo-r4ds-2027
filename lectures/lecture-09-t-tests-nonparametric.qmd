@@ -97,7 +97,7 @@ p 值不衡量效应大小。样本足够大时，0.5 mmHg 的降幅也能得到
 
 p = 0.049 与 p = 0.051 之间没有实质断层，0.05 是人为约定的门槛。规范做法是写出具体 p 值（如 p = 4.2 × 10⁻⁶），让读者判断证据强弱。
 
-单侧还是双侧，要在看数据前定好；看到药物组更高再改成单侧，名义 α 会在另一方向翻倍。R 的 `t.test` 默认双侧。还有一条隐藏前提是独立性：24 位受试者彼此独立、随机分组，p 值的概率定义才成立；同一人的多次测量不满足这一条（概念三展开）。
+单侧还是双侧，要在看数据前定好；看到药物组更高再改成单侧，另一侧就不再设防，实际的第一类错误率会翻倍。R 的 `t.test` 默认双侧。还有一条隐藏前提是独立性：24 位受试者彼此独立、随机分组，p 值的概率定义才成立；同一人的多次测量不满足这一条（概念三展开）。
 
 ### 概念二 · 两类错误与 p 值的误读
 
@@ -204,7 +204,7 @@ t.test(paired$pain_after, paired$pain_before, paired = TRUE)
 
 Wilcoxon 检验只保留大小次序，把原始数值换成秩（rank）再检验。独立两样本用 Wilcoxon 秩和检验（Wilcoxon rank-sum test，又称 Mann–Whitney U 检验）：两组观测混在一起排秩，比较两组秩的和。配对数据用符号秩检验（Wilcoxon signed-rank test）：先算每对差值，取绝对值排秩，再按差值正负给秩带符号。它不要求数据近似正态。
 
-R 里的调用与 t 检验平行：`wilcox.test(sbp_drop ~ arm, data = trial)` 输出 W；`wilcox.test(paired$pain_after, paired$pain_before, paired = TRUE)` 输出 V。原假设是两组分布相同、位置没有移动。只有加上「两组分布形状相同」这一条，才能把它改写成「中位数差为 0」；报告时写「分布位置发生了移动」更稳妥。有并列值时 R 用正态近似并提示无法计算精确 p 值。
+R 里的调用与 t 检验平行：`wilcox.test(sbp_drop ~ arm, data = trial)` 输出 W；`wilcox.test(paired$pain_after, paired$pain_before, paired = TRUE)` 输出 V。原假设是两组分布相同，因而中位数相等、位置没有移动。只有加上「两组分布形状相同」这一条，拒绝之后才能读成「中位数有差异」；报告时写「分布位置发生了移动」更稳妥。有并列值时 R 用正态近似并提示无法计算精确 p 值。
 
 #### 示例：离群点下三种检验的对照
 
@@ -220,7 +220,7 @@ c(
 )
 ```
 
-三个 p 值依次是 4.20 × 10⁻⁶、1.19 × 10⁻⁶、9.67 × 10⁻⁵，全部小于 0.001。剔除 16.4 后 p 缩小到约 1/3.5，因为离群值同时抬高了均值差和标准误；结论方向没有变化，结果对该点不敏感。Wilcoxon 的 p 比两个 t 检验都大，因为它只用秩，12 个药物组观测的数值优势被压成排序信息，功效略低，但前提更少。
+三个 p 值依次是 4.20 × 10⁻⁶、1.19 × 10⁻⁶、9.67 × 10⁻⁵，全部小于 0.001。剔除 16.4 后 p 缩小到约 1/3.5：离群值同时抬高了均值差与标准误，但对标准误的抬升更多，均值差从 7.93 降到 7.17，标准误从 1.26 降到 1.06，t 反而从 6.27 升到 6.75；结论方向没有变化，结果对该点不敏感。Wilcoxon 的 p 比两个 t 检验都大，因为它只用秩，12 个药物组观测的数值优势被压成排序信息，功效略低，但前提更少。
 
 三个数字放在一起就是一份敏感性分析：主分析用 Welch t，剔除离群点再看一次，再用不依赖正态的秩检验核对。三者一致时报告更有分量；不一致就回头查数据与假设，不能挑一个最显著的去报告。
 
@@ -301,9 +301,9 @@ ggplot(trial, aes(arm, sbp_drop, fill = arm)) +
 
 **当堂任务（40′，正式上机）· 两份检验报告**
 
-打开 RStudio 项目，新建 Quarto 文档 `results-l09.qmd`。使用 `data/drug_trial.csv`（独立设计，24 人，含 16.4 的离群响应者）与 `data/pain_paired.csv`（配对设计，12 人），完成三份产出。
+打开 RStudio 项目，新建 Quarto 文档 `results-l09.qmd`。使用 `data/drug_trial_practice.csv`（独立设计，24 人，含 13.8 的离群响应者）与 `data/pain_paired_practice.csv`（配对设计，12 人），完成三份产出。这两份数据与讲义示例的结构相同、参数不同，示例里的数字不能照搬。
 
-**第 1 步 · 独立设计报告（15′）** 对 `sbp_drop ~ arm` 做 Welch t 检验，报告统计量、自由度、p 值、两组均值与均值差的 95% 置信区间。做一次敏感性分析：剔除 16.4 后重跑，把两个 p 值并列。再跑 Wilcoxon 秩和检验，手算 Cohen's d。写 3–4 句规范结论段。
+**第 1 步 · 独立设计报告（15′）** 对 `sbp_drop ~ arm` 做 Welch t 检验，报告统计量、自由度、p 值、两组均值与均值差的 95% 置信区间。做一次敏感性分析：剔除 13.8 后重跑，把两个 p 值并列。再跑 Wilcoxon 秩和检验，手算 Cohen's d。写 3–4 句规范结论段。
 
 **第 2 步 · 配对设计报告（15′）** 对 `pain_after` 与 `pain_before` 做配对 t 检验，报告 t、df、p、平均差值的 95% 置信区间。跑配对符号秩检验，用差值算配对版 d。再做「错用两样本 t」（`t.test(pain_after, pain_before)`）的对比，记录它的 p 与合并 SD 版 d，解释配对设计为什么更灵敏。
 
@@ -313,7 +313,7 @@ ggplot(trial, aes(arm, sbp_drop, fill = arm)) +
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
 - Welch t 与 CI：`fit <- t.test(sbp_drop ~ arm, data = trial)`，统计量 `fit$statistic`，自由度 `fit$parameter`，区间 `fit$conf.int`，不手抄屏幕。
-- 敏感性：`subset = sbp_drop < 15` 写进 `t.test()`，或先筛 `x1[x1 < 15]` 再与 `x2` 比较。
+- 敏感性：`subset = sbp_drop < 12` 写进 `t.test()`，或先筛 `x1[x1 < 12]` 再与 `x2` 比较（其余 23 人都低于 10）。
 - Wilcoxon：独立 `wilcox.test(sbp_drop ~ arm, data = trial)`；配对 `wilcox.test(paired$pain_after, paired$pain_before, paired = TRUE)`。有并列值会有警告，属正常。
 - 配对版 d：`diff_pain <- paired$pain_after - paired$pain_before; mean(diff_pain) / sd(diff_pain)`。
 - 错用两样本 t 的合并 SD 版 d：分母用 `sqrt((11 * var(after) + 11 * var(before)) / 22)`。
@@ -324,10 +324,10 @@ ggplot(trial, aes(arm, sbp_drop, fill = arm)) +
 **验收标准**
 
 - [ ] 两份报告各含：检验名、统计量与自由度、p 值、效应量、95% CI、选择理由；
-- [ ] 敏感性分析并列两个 p 值：Welch p = `r {p <- t.test(sbp_drop ~ arm, data = read.csv("data/drug_trial.csv"))$p.value; sprintf("%.1f × 10⁻⁶", p * 1e6)}`，剔除 16.4 后 p = `r {d <- read.csv("data/drug_trial.csv"); x <- d$sbp_drop[d$arm == "drug"]; p <- t.test(x[x < 15], d$sbp_drop[d$arm == "placebo"])$p.value; sprintf("%.1f × 10⁻⁶", p * 1e6)}`；
-- [ ] 配对 t 的自由度 = `r as.integer(t.test(read.csv("data/pain_paired.csv")$pain_after, read.csv("data/pain_paired.csv")$pain_before, paired = TRUE)$parameter)`，从 `$parameter` 读取，不手推；
-- [ ] 错用两样本 t 的 p = `r signif(t.test(read.csv("data/pain_paired.csv")$pain_after, read.csv("data/pain_paired.csv")$pain_before)$p.value, 2)`，并解释它为何比配对 t 的 p 大；
-- [ ] 独立设计 Cohen's d = `r round({d <- read.csv("data/drug_trial.csv"); x1 <- d$sbp_drop[d$arm == "drug"]; x2 <- d$sbp_drop[d$arm == "placebo"]; (mean(x1) - mean(x2)) / sqrt((11 * var(x1) + 11 * var(x2)) / 22)}, 2)`（±0.05），配对版 d = `r round({p <- read.csv("data/pain_paired.csv"); dv <- p$pain_after - p$pain_before; mean(dv) / sd(dv)}, 2)`（±0.05）；
+- [ ] 敏感性分析并列两个 p 值：Welch p = `r {p <- t.test(sbp_drop ~ arm, data = read.csv("data/drug_trial_practice.csv"))$p.value; signif(p, 2)}`，剔除 13.8 后 p = `r {d <- read.csv("data/drug_trial_practice.csv"); x <- d$sbp_drop[d$arm == "drug"]; p <- t.test(x[x < 12], d$sbp_drop[d$arm == "placebo"])$p.value; signif(p, 2)}`；
+- [ ] 配对 t 的自由度 = `r as.integer(t.test(read.csv("data/pain_paired_practice.csv")$pain_after, read.csv("data/pain_paired_practice.csv")$pain_before, paired = TRUE)$parameter)`，从 `$parameter` 读取，不手推；
+- [ ] 错用两样本 t 的 p = `r signif(t.test(read.csv("data/pain_paired_practice.csv")$pain_after, read.csv("data/pain_paired_practice.csv")$pain_before)$p.value, 2)`，并解释它为何比配对 t 的 p 大；
+- [ ] 独立设计 Cohen's d = `r round({d <- read.csv("data/drug_trial_practice.csv"); x1 <- d$sbp_drop[d$arm == "drug"]; x2 <- d$sbp_drop[d$arm == "placebo"]; (mean(x1) - mean(x2)) / sqrt((11 * var(x1) + 11 * var(x2)) / 22)}, 2)`（±0.05），配对版 d = `r round({p <- read.csv("data/pain_paired_practice.csv"); dv <- p$pain_after - p$pain_before; mean(dv) / sd(dv)}, 2)`（±0.05）；
 - [ ] `results-l09.qmd` 能渲染成 HTML，数字全部来自代码输出，没有手抄。
 
 **自检清单**：选择理由走完「设计 → 分布 → 报告」三步了吗？p 值之外，效应量与 95% CI 都在吗？配对 d 用的是差值 SD 吗？两处「错用两样本 t」的数字抄对了吗？

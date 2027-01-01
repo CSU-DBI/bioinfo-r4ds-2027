@@ -572,3 +572,39 @@
 | UI 复核（P2） | ① 减少动态效果时只跳过刊头入场与滚动显隐，进度条、返回顶部、导航投影保留（点击直接跳转）；② 滚动显隐改用 `@keyframes` + `backwards` 填充，不再用 transition 覆盖卡片悬停过渡；③ EPUB 归档时内嵌 11 个 TTF 子集并补 `@font-face` 与 OPF manifest，`collect_book.py --check` 断言字体数；`epub.css` 与网站令牌对齐；④ 三处等宽栈在 Menlo 前插入苹方/微软雅黑，修复 macOS Typst PDF 代码中汉字落到 Osaka-Mono；24 张静态 SVG 图的等宽字体族统一为 JetBrains Mono 优先并补 CJK 回退，3 处中英混排图注改用无衬线栈，PDF 字体审计中 Osaka-Mono 归零（421 页）；⑤ CI 字体安装改到 `~/.local/share/fonts` 并逐字族断言、核对 fontconfig 可见文件数；⑥ `build_fonts.py` 增加 Source Serif 4 BoldItalic 实例（TTF 共 11 个），写文件前先校验全部源文件，补充 brotli 依赖说明；⑦ ops 对 giscus 未安装时的 403 表述改为「iframe 提示 + 后台 API 403」，AGENTS 目录树补 `assets/fonts/`、`assets/includes/`、`styles/fonts.css`；⑧ giscus 挂载范围收紧为 `lectures/guides/assignments/modules`（排除 `assignments/templates/`），`assets/figures/CREDITS.md` 不再渲染成独立网页 |
 | 第二轮独立复核（2027-01-01） | 讲师复审：7 项中 6 项通过，唯一未闭合项为 S10/S23/S26 三个 30′ 讲的当堂任务仍以编号列表加粗标签带分钟拆分；已改为「第 N 步」并去掉分钟，同时扩展 `validate_content.py`（30′ 实践的编号加粗标签须以第 N 步开头，任何子步骤标签不得带分钟，已用旧文件验证可拦截）。UI 复审：11 项中 10 项通过；新发现跨讲次的历史遗留缺陷——390px 视口下 25/32 讲横向溢出，来源是行内代码继承 Bootstrap `white-space: pre`（列表内长代码）、MathJax 独立公式 min-width 撑宽、`th` 不换行表格与长链接；在 `styles/components.css` 增加 `code:not(.sourceCode)` 折行、`.quarto-float-tbl > div` 与 `.math.display` 横向滚动、`a` 任意断行，并按窄屏媒体查询让章节正文与 kable 表在表内横向滚动，把 S29 的 AUC 长行内公式改为独立公式；复测 32 讲在 390 与 360 宽均无横向溢出，全站 101 个 HTML 页面在 360px 宽横向溢出为 0。另同步 README/ops/`build_fonts.py` 中 `ₙ`（U+2099）与 `⁻`（U+207B）的覆盖说明，AGENTS 目录树与 CI 字体描述补齐，CI 字体门增加至少 11 个 TTF 的断言 |
 | 已知取舍 | Source 可变字体不含下标 `ₙ`（U+2099），该字符仍回退到系统 CJK 字体；衬线与等宽数学子集不含 `⁻`（U+207B），衬线/等宽语境下由系统字体补位（正文无衬线子集已含）；术语首现自动校验（讲师复审选做 P2）未纳入脚本，靠人工评审覆盖；EPUB 内嵌字体在支持自定义字体的阅读器生效，Kindle 等忽略嵌入字体的设备仍用阅读器默认字体与 CSS 回退栈 |
+
+## 11. 全量独立审查轮：科学准确性、实践去重、环境与 CI（2027-01-01）
+
+审查方式：独立 worktree、两轮视角（开发者 / 读者 / 学科 / 运维），32 讲讲义与代码块全部实际运行，约 250 个叙述数值逐一复算，PPTX/HTML/EPUB 产物做字体、备注、替代文本与链接扫描，外链与版本信息按 2027-01-01 核实。全部修复在分支 `review/full-audit-2026-12-31`，`make check-static` 通过；完整 `make check` 与 PR CI 结果见 PR 描述。
+
+### 11.1 已修复（按严重度）
+
+| 类别 | 发现 | 处置 |
+|---|---|---|
+| 统计口径 | S03 把 `group_by(Group) |> summarise()` 的结果说成仍带分组标记（dplyr ≥ 1.0 单变量分组后已 ungroup），误区 3 与诊断题不成立 | 定义、边界、误区 3、幻灯片 Q3 改按两变量分组叙述，并解释 `summarise()` 只去掉最后一层分组 |
+| 统计口径 | S05 MAD 从 0.15 变 0.37 的机制解释错（「离群值在偏差中位数里占一票」，实际 91.45 排最后一位） | 改写为中位数位移 + 奇偶个数导致秩位变化；月薪均值改为 504,500 |
+| 统计口径 | S06 Poisson 过离散方向写反（「不那么罕见」） | 改为「偏罕见」，与误区 2、幻灯片一致 |
+| 统计口径 | S11 伪重复导致 SE 低估写成 √3；按本讲参数 ICC = 0.5 应为 √2 | 改为 √2，给出 0.333 对 0.236 的推导 |
+| 统计口径 | S21 p 值句「只有 0.4% 的概率恰好看到这么大的批次差」漏掉 H₀ 前提与「或更大」 | 按 ASA 口径改写 |
+| 代码行为 | S12 `rbind(solve = beta_solve, lm = beta_lm)` 输出畸形 3×1 并警告；`matrix * matrix` 维度不同被说成「按回收补齐」（R 4.5 实为 non-conformable arrays） | `drop()` 后再并排；示例改为矩阵乘向量的回收陷阱 |
+| 代码行为 | S07 实践把 24 个 SBP 当总体却用 `sd()`（n − 1）算理论 SE，与实测系统性差 2% | 改用总体标准差，理论 6.68/3.66/2.11 与实测几乎重合 |
+| 代码行为 | S08 Cohen's d 用 `sd(ctrl)` 而非定义的合并 SD，规范结论缺 95% CI | 改用合并 SD，补 CI 0.18–0.66 |
+| 实践设计 | S06 当堂任务与讲义示例参数、阈值、种子全同；S07 实践题 2 仅种子不同 | S06 换 200 位点 × 0.08、λ = 8、θ = 1.2、阈值 ≥ 22、种子 2040；S07 换 Poisson(8)/NB(8, 2)、种子 717 |
+| 实践设计 | S09 正式上机与示例同数据同分析（drug_trial/pain_paired） | 新增同构变体 `drug_trial_practice.csv` / `pain_paired_practice.csv`（`data-raw/make_trial_data.R` 生成并登记），任务、验收值、幻灯片任务卡同步 |
+| 实践设计 | S08 实践按自然写法顺序跑时 sd(x) 覆盖率 0.953，验收却要求解释「略低于」 | 明确每次模拟前重设种子，验收改为 0.92–0.95 区间 |
+| 跨讲衔接 | S20 导读称「上一讲把 airway 装进了 SE」（S19 未用 airway）；S05 引用 S03 并不存在的「待 S05 判决」、把 S04 箱线图说成直方图、指向 S28 讲插补（S28 无） | 逐条改为与前文一致的表述；airway 细胞统一为「气道平滑肌细胞系」 |
+| 数值表述 | S25 独立过滤阈值写成「平均计数不到 5」（实为约 4.5）；lfc_cor 0.984 未限定显著基因内；S28 log-rank 只给简化式（手算 10.23 对 survdiff 10.33）；S27 GSEA「默认权重为 1」易误读 | 分别补阈值来源、计算范围、标准式 (O−E)²/V 与加权指数说明 |
+| 引用 | love2014/ritchie2015/law2014 缺 DOI；S25 用 apeglm 未引原文；S11 Hoenig & Heisey 以纯文本引用；S06 把 d/p/q/r 归于 R4DS（不可核实） | Crossref 核实后补 DOI，新增 `zhu2019apeglm`、`hoenig2001abuse`；d/p/q/r 改引 R 内置帮助与 MSMB |
+| 其他 | S01 自测 3 回收答案错；S02「按键步」；S04「图注印在图上方」；S09 一侧检验「名义 α 翻倍」、Wilcoxon 原假设表述；S10 Bonferroni 指向与验收种子不一致；S11「自由度按 3 算」；S12 英文报错括注；S22 单组方差 df；讲义包启动消息外露（S03/S05/S20/S23/S26/S30） | 逐条修正；库调用改为 `suppressPackageStartupMessages(library())` |
+| 指南 | `guides/setup.qmd` 写「R ≥ 4.5」「应显示 1.9.x」，与 S19 锁定的 4.5.2 / Bioc 3.22 / 1.40.0 矛盾；S19 与计划都指向此页的「Bioconductor 镜像/预装脚本」，页面却没有；清华 Bioconductor 镜像只保留最新版（现为 3.24），对 3.22 会 404 | 重写为锁定环境表、R 4.5.2 安装包直链（CRAN 新目录 `bin/macosx/<build>/base/`、`bin/windows/base/old/`，已验证）、PPM 的 Bioc 3.22 二进制镜像 + 预装脚本、五项自检；FAQ macOS 要求、ai-learning p 值表述、naming 图片扩展名与 QA 能力表述同步修正 |
+| 工程与文档 | CI `deps` 用 PPM `noble/latest` 与 Bioc `release/bioc`（随时间漂移；R 4.7 发布后 latest 可能混入要求 R ≥ 4.6 的包）；AGENTS.md 把 `validate_content.py` 写成 AST 解析、提到不存在的 `lychee.toml` 与 `templates/`；幻灯片图标签 5 种写法 | PPM 钉 `noble/2026-12-31` 日期快照（job 级 `RSPM`），BiocParallel 钉 3.24 仓库；AGENTS.md v0.4 与 repository-plan §5.3/§6 同步实际实现；图标签统一 `fig-slides-lXX-<name>` |
+
+### 11.2 待负责人裁决（本轮未改）
+
+1. **S09 结构**：概念一、二用 16′ 重讲 S08 的 p 值与两类错误；`curriculum-map.md` 的 S09 概念清单不含它们，`alignment-matrix.md` 的 LO9-1/2 却含。二选一：压缩为 6′ 回顾并把时间让给 Wilcoxon 前提与效应量；或修订课程地图把 p 值/两类错误列为 S09 正式复习概念。
+2. **教师版答案**：`instructor/solutions/` 在 AGENTS §2.2/§3.1 与计划中是契约，但目录不存在，32 讲当堂任务目前没有完整答案。
+3. **R 4.6 / Bioconductor 3.24 迁移**：课程锁定 4.5.2 + 3.22（CRAN 仍为 R 4.5 提供包，直到 2027 年 4 月 R 4.7 发布后可能收缩）；是否在开学前迁移到 R 4.6.2 + Bioc 3.24 需结合机房镜像决定，迁移时 S19 的版本号输出与全部 Bioc 数字需重算。
+4. **课件配图**：32 张概念 SVG 只用于讲义，32 份 PPTX 中 20 份零图片；是否把 SVG 插入课件（需先在一份 deck 上验证 Quarto→PPTX 的 SVG 嵌入与 PowerPoint 兼容性）。
+5. **S27 `enrichGO` 块耗时**：本机 19 s，超过「单块 < 15 s」规则；可选方案是把结果存为 `data/` 快照并把实时调用标 `eval: false`，或接受为已注释的例外。
+6. **S10 记号**：校正后 p 值记作 q₍ᵢ₎ 与同讲「别和 Storey q 值混叫」的告诫冲突（建议改 p̃₍ᵢ₎）；FWER/FDR 在单轮模拟语境下的措辞（建议区分 FDP 与 FDR）。
+7. **首页重复 id** `title-block-header`（CSS 隐藏的 h1 块），不影响渲染，属 Quarto 模板层，留待主题升级时处理。

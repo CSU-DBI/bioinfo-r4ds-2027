@@ -95,7 +95,7 @@ R 里构造 GRanges 的写法是 `GRanges(seqnames, IRanges(start, width), stran
 
 ```{r}
 #| label: l26-build-peaks
-library(GenomicRanges)
+suppressPackageStartupMessages(library(GenomicRanges))
 peaks <- read.csv("data/chip_peaks.csv")
 gr <- GRanges(peaks$seqnames,
               IRanges(peaks$start, width = peaks$width),
@@ -247,7 +247,7 @@ sum(annot$distance > 3000)
 #| fig-cap: "chr1 上的三轨区间图：基因模型 GENE1、GENE2、GENE3（实线），各自的启动子窗口（虚线，GENE1 为 −1200–999，GENE2 为 5001–7200，GENE3 为 15801–18000），以及 3 个 ChIP peak。peak01 起点 1000 紧挨 GENE1 启动子终点 999 而不重叠，peak02 落在 GENE2 启动子窗口内，peak03 距最近基因 GENE2 3799 bp"
 #| fig-width: 9
 #| fig-height: 4.2
-library(ggplot2)
+suppressPackageStartupMessages(library(ggplot2))
 tracks <- data.frame(
   start = c(800, 4800, 15000, -1200, 5001, 15801, 1000, 5000, 9000),
   end   = c(1200, 5200, 16000, 999, 7200, 18000, 1249, 5299, 9199),

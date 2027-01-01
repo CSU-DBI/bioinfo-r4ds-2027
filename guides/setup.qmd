@@ -1,44 +1,106 @@
 ---
 title: "第 0 讲 · 环境验收"
-subtitle: "开课前 48 小时完成安装与三项自检"
-description: "R 4.5+、RStudio、Quarto 的安装（含国内镜像）、三项自检与云端备用方案"
+subtitle: "开课前 48 小时完成安装与五项自检"
+description: "课程锁定环境（R 4.5.2、Bioconductor 3.22、RStudio、Quarto）的安装、国内镜像与预装脚本、五项自检、云端备用方案"
 ---
 
 ## 为什么有「第 0 讲」
 
 第 1 课的 90 分钟要用来学 R，不是用来修环境。请在**开课前 48 小时**完成本页安装，并按下方说明提交自检结果（不计分；未通过者参加机房补修，或使用云端备用环境，不影响上课）。
 
-## 安装（国内镜像）
+## 课程锁定的环境
 
-1. **R（≥ 4.5）**：<https://mirrors.tuna.tsinghua.edu.cn/CRAN/> → 按系统下载安装。
-2. **RStudio Desktop**：<https://posit.co/download/rstudio-desktop/>（安装 R 后再装 RStudio）。
-3. **Quarto**：<https://quarto.org/docs/get-started/>（RStudio 2023.12+ 已内置，无需单独安装）。
+整门课按下面几件套验收，讲义里的版本号输出、Bioconductor 对象的行为都以它为准（第 19 讲会解释为什么版本要配套）：
 
-Windows 用户一路默认安装即可；macOS 直接拖入应用程序。安装过程遇到报错，先截图保存，再在自检邮件中附上。
+| 组件 | 课程版本 | 说明 |
+|---|---|---|
+| R | **4.5.2** | 不是「越新越好」：R 4.6 配的是 Bioconductor 3.23 或 3.24，与课程验证的 3.22 不是同一套 |
+| Bioconductor | **3.22** | 由 R 4.5.2 自动配套，`BiocManager::version()` 应显示 `3.22` |
+| RStudio Desktop | 2023.12 及以后的任一版本 | 版本不影响课程内容 |
+| Quarto | 1.3 或更高 | 课程网站用 1.11 构建；学生文档只用基础功能，版本不必完全一致 |
 
-## 三项自检
+已经装了 R 4.6 的同学请再装一份 4.5.2，两份可以并存：macOS 直接安装到新的框架目录；Windows 安装到单独的目录（如 `C:\R\R-4.5.2`）。RStudio 选择版本的方法：macOS 在 Tools → Global Options → General → R version 里切换；Windows 启动 RStudio 时按住 Ctrl，在弹出的对话框里选择 4.5.2。`sessionInfo()` 的第一行会告诉你当前用的是哪一个。
+
+## 安装
+
+### 第 1 步 · R 4.5.2
+
+- **Windows**：<https://cran.r-project.org/bin/windows/base/old/4.5.2/R-4.5.2-win.exe>（一路默认；安装路径不要带中文和空格）。
+- **macOS，Apple 芯片，系统 11 及以上**：<https://cran.r-project.org/bin/macosx/big-sur-arm64/base/R-4.5.2-arm64.pkg>。
+- **macOS，Intel 芯片，系统 11 及以上**：<https://cran.r-project.org/bin/macosx/big-sur-x86_64/base/R-4.5.2-x86_64.pkg>。
+- 系统更旧的 Mac 请在课程群说明，改用云端备用方案。
+
+这几个链接指向 CRAN 官方的历史版本目录，国内下载通常也能完成。Windows 用户如果太慢，可以到清华镜像的 <https://mirrors.tuna.tsinghua.edu.cn/CRAN/bin/windows/base/> 下载，下载后仍须确认文件名里的版本是 4.5.2。
+
+### 第 2 步 · RStudio Desktop
+
+<https://posit.co/download/rstudio-desktop/>（先装 R，再装 RStudio）。Windows 一路默认；macOS 直接拖入应用程序。
+
+### 第 3 步 · Quarto
+
+RStudio 2023.12 起内置 Quarto，一般不用单独安装。若「五项自检」显示的 Quarto 版本低于 1.3，先升级 RStudio；仍不行再从 <https://quarto.org/docs/get-started/> 安装 Quarto 本体。R 包 `quarto` 只是调用 Quarto 的接口，装了它不等于装了 Quarto 本体。
+
+安装过程遇到报错，先截图保存，再在自检邮件中附上。
+
+## 预装课程包（含 Bioconductor 镜像）
+
+课程用到的 R 包分两类：来自 CRAN 的 dplyr、ggplot2 等，和来自 Bioconductor 的 `SummarizedExperiment`、`DESeq2`、`clusterProfiler` 等。国内直接访问 Bioconductor 官方仓库常常很慢，这里改用 Posit Package Manager（PPM）的 Bioconductor 镜像：它提供 Bioconductor 3.22 在 R 4.5 下的**二进制包**，不用本地编译，几十分钟的重包几分钟装完。清华镜像的 Bioconductor 仓库只保留最新版本（目前是 3.24），与本课程锁定的 3.22 对不上，**不要**把它设成 `BioC_mirror`。
+
+打开 RStudio，把下面整段复制到控制台运行（也可以保存为 `preinstall.R` 后 `source()`）。预计 10 到 30 分钟，取决于网速；中途不要关掉 RStudio。
+
+```{r}
+#| eval: false # 原因: 构建期禁止联网，安装命令仅作示例
+# CRAN 包走清华镜像；Bioconductor 包走 PPM 的 3.22 二进制镜像
+options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))
+options(BioC_mirror = "https://packagemanager.posit.co/bioconductor")
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
+}
+BiocManager::version()        # 应显示 3.22；若显示 3.23 或 3.24，说明 R 不是 4.5.x
+
+cran_pkgs <- c("dplyr", "readr", "tidyr", "ggplot2", "quarto",
+               "survival", "sessioninfo")
+bioc_pkgs <- c("caret", "glmnet", "randomForest", "sva",
+               "SummarizedExperiment", "GenomicRanges", "clusterProfiler",
+               "org.Hs.eg.db", "airway", "edgeR", "limma", "apeglm", "DESeq2")
+have <- rownames(installed.packages())
+install.packages(setdiff(cran_pkgs, have))
+BiocManager::install(setdiff(bioc_pkgs, have), update = FALSE, ask = FALSE)
+```
+
+`update = FALSE, ask = FALSE` 让 `BiocManager::install()` 只装缺的包、不弹询问，适合第一次配环境。装到一半失败，重新运行同一段代码即可，已装好的包会跳过。想让镜像设置在以后每次打开 R 时都生效，把两行 `options()` 复制到 `~/.Rprofile`（没有就新建这个文件）。
+
+## 五项自检
 
 打开 RStudio，在控制台逐行运行：
 
 ```r
-R.version.string          # 应显示 R version 4.5.x 或更高
-cat(quarto::quarto_version(), "\n")   # 应显示 1.9.x（需先安装 quarto R 包，见下）
-cat(sum(c(1:100)), "\n")  # 应显示 5050 —— 说明基础运算正常
+R.version$string
+#> [1] "R version 4.5.2 (2025-10-31)"
+BiocManager::version()
+#> [1] "3.22"
+packageVersion("SummarizedExperiment")
+#> [1] "1.40.0"
+quarto::quarto_version()
+#> [1] "1.11.10"   （1.3 或更高即可）
+sum(1:100)
+#> [1] 5050
 ```
 
-若第二条因缺包失败，改用：`install.packages("quarto")` 后重试，或直接在终端运行 `quarto --version`（旧版 RStudio 须按上面第 3 步单独装 Quarto，装 R 包代替不了装 Quarto 本体）。
+五条输出对上号（Quarto 一项允许有差别），环境就绪。出现 `R version 4.6.x`、`3.23` 或 `3.24`，说明 R 版本不对，回到第 1 步重装 4.5.2；`packageVersion()` 报「there is no package called」，回到「预装课程包」补装。
 
 ## 提交自检（开课前 48 小时）
 
 把以下内容整理成**一封邮件**发给课程邮箱（地址随开课通知公布），主题 `第0讲自检-姓名-学号`：
 
-1. 三条命令的输出（R 版本、Quarto 版本、5050）；
-2. `sessionInfo()` 的完整输出（直接在控制台运行并复制）；
+1. 五条命令的输出（R 版本、Bioconductor 版本、SummarizedExperiment 版本、Quarto 版本、5050）；
+2. `sessioninfo::session_info()` 的完整输出（直接在控制台运行并复制）；
 3. 一句你遇到的坑（没有就写「顺利」）。
 
 ## 云端备用方案
 
-实在装不上（老旧电脑、系统限制）：注册 [Posit Cloud](https://posit.cloud/)（免费档即可），新建 R Project，把三条自检命令在云端跑一遍并提交——云端环境可完成全部课堂实践，只是 Bioconductor 大包安装比机房慢。机房补修时间随开课通知公布。
+实在装不上（老旧电脑、系统限制）：注册 [Posit Cloud](https://posit.cloud/)（免费档即可），新建 R Project，把预装脚本与五项自检在云端跑一遍并提交。云端的 R 版本由平台决定，若不是 4.5.2，照常提交自检并注明版本：课堂示例在更新的 Bioconductor 下绝大多数也能跑，个别输出数字会有差别，第 19 讲会讲到怎样核对。机房补修时间随开课通知公布。
 
 ## 下一步
 

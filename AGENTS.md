@@ -3,7 +3,7 @@
 > **面向对象**：AI 编程助手（Claude Code、Codex、Gemini CLI、Cursor 等）与人类协作者。
 > **仓库**：`CSU-DBI/bioinfo-r4ds-2027`｜**课程**：280520Z10《R语言数据分析》（R for Data Science）
 > **课程网站**：<https://csu-dbi.github.io/bioinfo-r4ds-2027/>
-> **文档状态**：v0.3（2026-12-28）。完整设计与取舍依据见 `docs/design/repository-plan.md`，32 讲课程地图见 `docs/design/curriculum-map.md`，评审与决策记录见 `docs/design/evaluation-report.md`。
+> **文档状态**：v0.4（2027-01-01）。完整设计与取舍依据见 `docs/design/repository-plan.md`，32 讲课程地图见 `docs/design/curriculum-map.md`，评审与决策记录见 `docs/design/evaluation-report.md`。
 
 ---
 
@@ -175,7 +175,7 @@ bioinfo-r4ds-2027/
 ├── lectures/                    # lecture-XX-<slug>.qmd ×32：详细讲义 + 课堂实践（_metadata.yml 绑定侧栏）
 ├── slides/                      # lecture-XX-<slug>.qmd ×32：PPTX 源 → 同名 .pptx（_metadata.yml 统一模板/尺寸）
 ├── book/                        # Quarto book 子项目：复用 lectures/ 源自动构建 HTML/PDF/EPUB（chapter 符号链接 data/R）
-├── instructor/                  # 教师版：solutions/ 当堂任务完整答案（不部署、不发布）
+├── instructor/                  # 教师版：solutions/ 当堂任务完整答案（不部署、不发布；目录尚未建立，见 evaluation-report §11）
 ├── assignments/
 │   ├── index.qmd                # 两次大作业总览
 │   ├── assignment-1.qmd         # 大作业 1（期中）
@@ -193,7 +193,7 @@ bioinfo-r4ds-2027/
 │   ├── includes/                # motion.html / giscus.html / busuanzi.html 注入片段
 │   └── img/                     # 标识、教师照片、社交分享图
 ├── styles/                      # course.scss / course-dark.scss / components.css / fonts.css / book.scss
-├── templates/                   # lecture/slides/assignment 模板
+├── templates/                   # lecture/slides/assignment 模板（规划中，尚未建立）
 ├── scripts/                     # 校验与辅助脚本（Python）
 ├── docs/
 │   ├── design/                  # 规划、课程地图、一致性矩阵、评估报告
@@ -275,7 +275,7 @@ make clean              # 清理 _site 与临时产物
 | 脚本 | 检查内容 |
 |---|---|
 | `validate_curriculum.py` | `syllabus.yml` / `schedule.yml` 一致性：32 讲、20 条内容全覆盖且顺序一致、**逐条**比对大纲实践学时 × 45（`formal_lab` 合计 720 分钟）、学时加总（64=48+16）、每讲 `lecture+practice=90`、实践占比 30%–50%（S32 例外标记）、当堂交付物非空、LO 编号覆盖（每个学习目标被交付物/大作业/期末蓝图覆盖） |
-| `validate_content.py` | 用 markdown-it-py 按 AST 解析（跳过代码块/YAML）；讲义 frontmatter 与 `schedule.yml` 一致（键名统一：`syllabus_item`、`formal_lab`；`deliverable` 以 `schedule.yml` 为准）；9 个必备二级标题存在；唯一 `## 核心概念`，其下 `###` 概念数 ≤5，其中 2–3 个含「情境/直觉/定义/示例/边界」五锚点；≥3 条可测量学习目标（层级动词匹配）；常见误区 ≥3 条且带来源；`## 自测` 3–5 题；`## 延伸阅读` 每条带标签；无 `TODO/TBD/占位`；图片有替代文本（`#| fig-alt` + `#| label: fig-lXX-…`）；`eval: false` 须为 `#| eval: false # 原因: …`；引用 key 存在于 `references.bib`（排除 `fig-/tbl-/eq-/sec-` 与邮箱）；实践代码块只读 `data/` 或包内数据 |
+| `validate_content.py` | 逐行正则解析（跳过代码块与 YAML frontmatter，避免代码样例误报；AST 解析未实现，依赖见 `scripts/requirements.txt`）；讲义 frontmatter 与 `schedule.yml` 一致（键名统一：`syllabus_item`、`formal_lab`；`deliverable` 以 `schedule.yml` 为准）；9 个必备二级标题存在；唯一 `## 核心概念`，其下 `###` 概念数 ≤5，其中 2–3 个含「情境/直觉/定义/示例/边界」五锚点；≥3 条可测量学习目标（层级动词匹配）；常见误区 ≥3 条且带来源；`## 自测` 3–5 题；`## 延伸阅读` 每条带标签；无 `TODO/TBD/占位`；图片有替代文本（`#| fig-alt` + `#| label: fig-lXX-…`）；`eval: false` 须为 `#| eval: false # 原因: …`；引用 key 存在于 `references.bib`（排除 `fig-/tbl-/eq-/sec-` 与邮箱）；实践代码块只读 `data/` 或包内数据 |
 | `validate_build.py` | 渲染后检查 `_site`：32 个讲义 HTML、32 个 PPTX 存在；PPTX 为合法 zip 且页数 15–28；**内容页备注覆盖率 100%**（除 Title Slide/Section Header）；无残留 `.qmd` href；每页 PPTX 下载链接可达；`TODO/TBD` 扫描覆盖 notes；内部链接交给 lychee，脚本只查本地下载文件 |
 | `gen_nav.py` / `check_deps.py` | 侧栏由 `schedule.yml` 生成（`--check` 进 QA）；讲义 `library()` 调用与 `DESCRIPTION` 对账 |
 | `postrender.py` | post-render：PPTX 页脚注入、校徽图片关系补全、课件 zip 打包、`teaching-slides/` 复制、`_site/llms.txt` 生成 |
@@ -287,9 +287,9 @@ make clean              # 清理 _site 与临时产物
 - **触发**：`pull_request`、`push`（main）、`workflow_dispatch`。
 - **jobs**：
   1. `qa-static`：checkout → setup-python（3.13，`cache: pip`，`pip install -r scripts/requirements.txt`）→ `gen_nav.py --check` + `check_deps.py` + `validate_curriculum.py` + `validate_content.py`（快速失败）
-  2. `deps`：setup-r（固定 `4.5.2`）→ 预装 BiocParallel（release 版；1.44.0 的 bundled boost 在 CI 编译器上编译失败）→ `setup-r-dependencies`（依据 `DESCRIPTION` 全量安装，Linux 无 Bioc 二进制、pak 源码编译整棵树需 40–60 分钟）→ 显式 `actions/cache` 持久化 R 库
+  2. `deps`：setup-r（固定 `4.5.2`；CRAN 二进制固定到 PPM 日期快照 `noble/2026-12-31`，升级时同步升缓存 key 的 `-vN`）→ 预装 BiocParallel（钉 Bioconductor 3.24 仓库，其 1.48 为纯 R；3.22 的 1.44.0 带 bundled boost，在 CI 编译器上编译失败）→ `setup-r-dependencies`（依据 `DESCRIPTION` 全量安装，Linux 无 Bioc 二进制、pak 源码编译整棵树需 40–60 分钟）→ 显式 `actions/cache` 持久化 R 库
   3. `render`（needs: qa-static, deps）：恢复 R 库缓存（`setup-r-dependencies` 内部缓存跨 job 不可靠，故改为显式缓存）→ setup-quarto `1.11.10` → 安装中文字体（`fonts-noto-cjk`；随库 TTF 复制到 `~/.local/share/fonts`，逐字族断言后 `fc-cache -f`）→ setup-python → `quarto check knitr` → `make render`（网站 + PPTX + 书籍）→ `make check-build` → 上传 `_site` artifact
-  4. `link-check`：下载 `site` artifact 到 `_site`，lychee `--offline --root-dir _site _site` 只查站内链接（必须全部通过）；**外链另设 `schedule` 非阻断 job**（去掉 `--offline`，`lychee.toml` 逐条注明理由的 exclude/allowlist）
+  4. `link-check`：下载 `site` artifact 到 `_site`，lychee `--offline --root-dir _site _site` 只查站内链接（必须全部通过）；**外链另设 `schedule` 非阻断 job**（去掉 `--offline`；exclude 以内联 `--exclude` 写在该 workflow 里并逐条注明理由，无单独的 `lychee.toml`）
   5. `deploy`：仅 main 且前序全部通过 → `actions/configure-pages@v6` + `actions/upload-pages-artifact@v5` + `actions/deploy-pages@v5`（job 级 `concurrency: {group: pages, cancel-in-progress: false}`、`environment: github-pages`、`permissions: pages write, id-token write`）
 - **runner**：钉 `ubuntu-24.04`（26.04 的 GCC 15 使 BiocParallel 源码编译失败）；第三方 action 以完整 40 位 commit SHA 锁定（短 SHA 不被 GitHub 接受），Dependabot 每周自动升级。
 - **Pages**：已通过 API 启用（`build_type=workflow`，一次性设置，无需再手动）。

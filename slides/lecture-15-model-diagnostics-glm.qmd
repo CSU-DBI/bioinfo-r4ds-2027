@@ -59,7 +59,7 @@ source("R/fonts.R")
 ## 残差-拟合图：形状就是证据
 
 ```{r}
-#| label: fig-l15-slide-resid
+#| label: fig-slides-l15-resid
 #| echo: false
 #| fig-width: 6.6
 #| fig-height: 3.0
@@ -125,7 +125,7 @@ ggplot(aug, aes(fitted, resid)) +
 ## Cook's D：删掉它，直线会怎样
 
 ```{r}
-#| label: fig-l15-slide-cooks
+#| label: fig-slides-l15-cooks
 #| echo: false
 #| fig-width: 6.8
 #| fig-height: 2.9

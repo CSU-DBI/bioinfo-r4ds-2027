@@ -96,7 +96,7 @@ mean(replicate(2000, any(runif(20) < 0.05)))
 
 #### 边界：独立性假设与「至少一个」的局限
 
-公式的推导用到了各次检验独立这一条件，真实数据很少完全满足。同一通路里的基因常一起上下调，假阳性事件会成串出现，实际至少一个假阳性的概率可能低于 $1-(1-\alpha)^m$；检验之间负相关时又可能高于它。因此公式适合当基准，不能当作某次真实实验的精确错误率。需要不依赖独立性假设的保证时，下一节要讲的 Bonferroni 方法用并集上界绕过了这一条。
+公式的推导用到了各次检验独立这一条件，真实数据很少完全满足。同一通路里的基因常一起上下调，假阳性事件会成串出现，实际至少一个假阳性的概率可能低于 $1-(1-\alpha)^m$；检验之间负相关时又可能高于它。因此公式适合当基准，不能当作某次真实实验的精确错误率。需要不依赖独立性假设的保证时，概念三要讲的 Bonferroni 方法用并集上界绕过了这一条。
 
 另一个局限藏在「至少一个」四个字里。两万个检验期望冒出 1000 个假阳性时，问「有没有」已经失去意义，答案总是「有」。研究者真正想问的是「报告出来的这 500 个基因里有多少是假的」，这是比例问题，FWER 回答不了，需要下面要讲的错误发现率。
 
@@ -332,7 +332,7 @@ ggplot(deg, aes(rank, P.Value)) +
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
 - 混合构造：先 `set.seed(2028)`，再写 `p_mix <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3))))`；真效应的位置是 `seq_along(p_mix) > 900`。
-- 真零分布：`replicate(500, sum(runif(900) < 0.05))`，再用 `mean()`、`min()`、`max()` 或 `hist()` 看分布。这里只用了 900 个真零 p 值，不要混进那 100 个真效应。
+- 真零分布：先重设 `set.seed(2028)`，再 `replicate(500, sum(runif(900) < 0.05))`，用 `mean()`、`min()`、`max()` 或 `hist()` 看分布。这里只用了 900 个真零 p 值，不要混进那 100 个真效应。
 - 经验 FDR：`called <- p.adjust(p_mix, "BH") < 0.05`；假阳性是 `called & is_signal == FALSE`；比例用 `sum(...) / sum(called)`，注意分母为 0 时 `ifelse()` 保护一下。
 - 三句结论用 `sprintf("BH 控制 FDR ≤ 0.05，得 %d 个差异检验，其中假阳性 %d 个，经验 FDR = %.3f", ...)`，把 `sum()` 的结果直接填进去。
 - 对比表可以做成数据框：三行方法，两列「显著数」与「假阳性数」，用 `write.csv()` 存到当前目录即可（不要写进 `data/`）。
@@ -341,7 +341,7 @@ ggplot(deg, aes(rank, P.Value)) +
 
 **验收标准**
 
-- [ ] 900 个真零检验重复 500 次的显著数均值在 `r {set.seed(10); round(mean(replicate(500, sum(runif(900) < 0.05))), 0)}` 附近（±5），最小值在 25 上下，最大值在 60 到 70 之间；
+- [ ] 900 个真零检验重复 500 次的显著数均值在 `r {set.seed(2028); round(mean(replicate(500, sum(runif(900) < 0.05))), 0)}` 附近（±5），最小值在 `r {set.seed(2028); min(replicate(500, sum(runif(900) < 0.05)))}` 上下（±5），最大值不超过 70；
 - [ ] 参考构造（种子 2028、偏移 −3）下，未校正 p < 0.05 有 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p < 0.05)}` 个，Bonferroni `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p.adjust(p, "bonferroni") < 0.05)}` 个，Holm `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p.adjust(p, "holm") < 0.05)}` 个，BH `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p.adjust(p, "BH") < 0.05)}` 个；
 - [ ] 参考构造下 BH 清单的假阳性为 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); tr <- seq_along(p) > 900; sum(p.adjust(p, "BH") < 0.05 & !tr)}` 个，经验 FDR 为 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); tr <- seq_along(p) > 900; round(sum(p.adjust(p, "BH") < 0.05 & !tr) / sum(p.adjust(p, "BH") < 0.05), 3)}`（≤ 0.10）；
 - [ ] Bonferroni 显著数不超过 BH 显著数，这条顺序关系以 `#` 注释写在脚本里；
