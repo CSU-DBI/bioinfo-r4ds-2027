@@ -36,5 +36,25 @@
   color: color-mix(in srgb, var(--r4ds-crimson) 32%, #ffffff);
 }
 
+/* 暗色下的面包屑、引用块、时间条实践块与折叠标签：Bootstrap 默认灰与品牌红在深底上不足 4.5:1 */
+.quarto-dark nav.quarto-secondary-nav nav.quarto-page-breadcrumbs,
+.quarto-dark nav.quarto-secondary-nav nav.quarto-page-breadcrumbs a,
+.quarto-dark #quarto-document-content .quarto-title-breadcrumbs .breadcrumb .breadcrumb-item a:not(.btn):not(.tile),
+.quarto-dark #quarto-document-content .quarto-title-breadcrumbs .breadcrumb .breadcrumb-item a span.chapter-title,
+.quarto-dark #quarto-document-content .quarto-title-breadcrumbs .breadcrumb .breadcrumb-item.active,
+.quarto-dark #quarto-document-content .quarto-title-breadcrumbs .breadcrumb .breadcrumb-item {
+  color: color-mix(in srgb, var(--r4ds-ink) 82%, var(--r4ds-paper));
+}
+.quarto-dark #quarto-document-content blockquote,
+.quarto-dark #quarto-document-content blockquote p,
+.quarto-dark #quarto-document-content .blockquote,
+.quarto-dark #quarto-document-content .blockquote p {
+  color: color-mix(in srgb, var(--r4ds-ink) 82%, var(--r4ds-paper));
+}
+.quarto-dark .time-budget__practice {
+  background: color-mix(in srgb, var(--r4ds-teal) 14%, var(--r4ds-paper));
+  color: color-mix(in srgb, var(--r4ds-teal) 55%, #ffffff);
+}
+
 /* body 获得 .quarto-dark 后，html 的底色同步（避免回弹滚动时露出纸白） */
 html:has(body.quarto-dark) { background-color: #1b1b19; }

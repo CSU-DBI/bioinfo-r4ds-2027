@@ -10,13 +10,23 @@ description: "先查这里，再问课程邮箱"
 
 **Q：install.packages 特别慢或超时。** 换清华镜像：`options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))`，或 RStudio 全局设置 → Primary CRAN Repository 里选 TUNA。
 
-**Q：Bioconductor 包装不上。** 先 `install.packages("BiocManager")`，再 `BiocManager::install("包名")`；镜像用 `options(BioC_mirror = "https://mirrors.tuna.tsinghua.edu.cn/bioconductor")` 设置。
+**Q：Bioconductor 包装不上。** 先 `install.packages("BiocManager")`，再 `BiocManager::install("包名")`。镜像必须用 PPM 的 Bioconductor 镜像：`options(BioC_mirror = "https://packagemanager.posit.co/bioconductor")`。清华镜像的 Bioconductor 仓库只保留最新版（目前 3.24），和课程锁定的 3.22 对不上，设成 `BioC_mirror` 会下载失败。完整的预装脚本见[第 0 讲·环境验收](setup.qmd)。
+
+**Q：RStudio 和 Positron 必须都装吗？** 二选一即可，也可以都装。两者调用同一个 R、打开同一份 `.R` 脚本与 `.qmd`；区别在工作区：RStudio 用 `.Rproj` 文件，双击打开；Positron 用 File → Open Folder 打开文件夹，打开含 `.Rproj` 的文件夹也能用。课堂示例两种都能跑。
+
+**Q：Positron 里怎么确保课堂不用 AI？** 在设置里搜索 `ai.enabled` 并取消勾选，同时确认 `assistant.enabled` 为关闭（两个都关掉，Positron 的 AI 功能才完全停用）。课堂设备规则见 [AI 使用与学术诚信政策](../ai-policy.qmd)。
+
+**Q：Quarto 版本和课程不一致怎么办？** 课程网站用 1.11.10，最低要求 1.3。RStudio 2025.09 内置 1.7.32，Positron 1.130 内置 1.10.18，渲染课堂基础文档够用；想和网站版本一致，从 <https://quarto.org/docs/get-started/> 装 1.11.10：Positron 通常会自动识别，也可在设置项 `quarto.path` 指定，状态栏显示当前版本；RStudio 自动优先使用 PATH 上的独立版，在 Help → About RStudio 里可确认实际调用的版本。终端运行 `quarto --version` 核对。
+
+**Q：终端里 `git: command not found`。** 从 <https://git-scm.com/downloads> 安装 Git，重开编辑器的 Terminal 面板（或系统终端），运行 `git --version` 应显示 2.30 或更高。macOS 首次运行 git 可能弹出安装命令行开发者工具的提示，按提示完成即可。
 
 ## 课堂
 
 **Q：当堂实践做不完。** 完成度按 0 / 0.5 / 1 计——做到哪一步交哪一步，比空着强；做不完的部分按[提交指南](submit.qmd#补交与豁免)处理。
 
-**Q：上课可以带自己的电脑吗？** 可以。机房设备与自带电脑二选一；课堂设备规则（只开 RStudio 与课程网站）两种环境都适用。
+**Q：上课可以带自己的电脑吗？** 可以。机房设备与自带电脑二选一；课堂设备规则（只用编辑器与课程网站，关闭 Positron 的 `ai.enabled` 与 `assistant.enabled`，手机入袋）两种环境都适用。
+
+**Q：课堂上可以用生成式 AI 吗？** 课堂实践、当堂作业与期末考试禁止使用生成式 AI；大作业允许在声明后用于理解概念、查语法、解释报错与润色文字，但不能直接提交看不懂的 AI 产出。完整规则见 [AI 使用与学术诚信政策](../ai-policy.qmd)。
 
 **Q：讲义里的代码和幻灯片不一致？** 讲义是唯一事实源；幻灯片是课堂投影版。发现不一致请发课程邮箱，经核实后全站修正——历次修正是公开记录的。
 

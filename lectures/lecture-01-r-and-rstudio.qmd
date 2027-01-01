@@ -1,7 +1,7 @@
 ---
-title: "第 01 讲 · R 与 RStudio 工作流"
-subtitle: "从打开 RStudio 到完成第一段生物医学数据操作"
-description: "用 12 个基因的表达计数，学会对象与赋值、向量与索引、NA 处理、向量化初体验与获取帮助"
+title: "第 01 讲 · 课程导览、R 环境搭建与向量基础"
+subtitle: "从课程地图与环境验收，到 RStudio/Positron、Quarto 与 Git 的第一步"
+description: "课程导览（32 讲地图、90 分钟课堂、考核与 AI 规则）、开课前环境搭建与六项自检，以及用 12 个基因的表达计数走通对象、向量与索引、NA 处理、向量化、RStudio/Positron、Quarto 与 Git 的最小闭环"
 session: 1
 module: 1
 syllabus_item: 1
@@ -9,9 +9,9 @@ time:
   lecture: 60
   practice: 30
   formal_lab: 0
-deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
-lo: [LO1-1, LO1-2, LO1-3]
-keywords: [R, RStudio, vector, reproducible-report]
+deliverable: "可运行的 R 脚本、Quarto 渲染页、本地 Git 提交 + 1 句反思"
+lo: [LO1-1, LO1-2, LO1-3, LO1-4]
+keywords: [R, RStudio, Positron, Quarto, Git, vector, reproducible-report]
 ---
 
 ## 本讲导读
@@ -32,38 +32,136 @@ source("R/fonts.R")
 - **基因表达（gene expression）**：一个基因被转录成 RNA 的量。用测序来量它时，得到的数字叫表达计数。
 - **read（读段）**：测序仪把样本里的 RNA 打断成短片段并读出的序列，每一条叫一个 read。
 - **read count（计数）**：把 reads 比对回基因组后，落在某个基因上的条数。今天可以直接把它理解成「这个基因在这个样本里的计数」。
-- **文库大小（library size）**：一个样本测到的 read 总数。样本之间文库大小不同，计数不能直接横比，要先除以文库大小（本讲向量化示例里的 CPM 换算），更完整的标准化在 S20。
+- **文库大小（library size）**：一个样本测到的 read 总数。样本之间文库大小不同，计数不能直接横比，要先除以文库大小（本讲向量化示例里的 CPM 换算），更完整的标准化在 @sec-l20。
 
 先记住一句：计数表 = 行是基因、列是样本、格子是 read 数。
 :::
 
-第 0 讲里，你已经装好 R 与 RStudio，并用一份自检记录确认了环境能跑通。从今天起，我们开始真正做分析。
+### 课程导览：这 32 讲怎么连成一条线
+
+《R语言数据分析》（280520Z10，4 学分，64 学时）面向生物信息学专业大二学生。课程不要求你先有编程或测序实验经验，目标是把 R 变成你做生物医学数据分析的日常工具，并且让你说清每一步为什么这样做。教材、讲义、幻灯片与课程网站同步更新，你看到的每一页都可以脱离课堂独立阅读。
+
+32 次课按五个模块展开，每次 90 分钟：
+
+| 模块 | 讲次 | 主题 | 学完后你能 |
+|---|---|---|---|
+| M1 | S01–S04 | 数据科学工作流 | 搭建可重复环境，读写、整理并可视化一张生物医学数据表 |
+| M2 | S05–S11 | 从不确定性到证据 | 用分布、估计、检验、多重校正与功效模拟判断证据强弱 |
+| M3 | S12–S18 | 建模与探索 | 拟合线性模型并诊断，理解距离、降维与聚类 |
+| M4 | S19–S28 | 基因组学数据科学 | 打通 Bioconductor、转录组、突变注释、富集与生存分析 |
+| M5 | S29–S32 | 机器学习与单细胞组学 | 建立可泛化的组学模型，完成单细胞图谱与空间整合分析 |
+
+完整的讲次、时间预算与当堂交付物见[课程地图](../schedule.qmd)，官方大纲 20 条内容与讲次的对应见[教学大纲](../syllabus.qmd)。
+
+**90 分钟怎么上。** 每次课由教师讲授与你的动手实践组成。S01–S31 的实践占 30%–50%（30 或 45 分钟），你要在课堂内完成任务并提交；S32 是 90 分钟全实践的空间转录组工作坊。课后用于预习、延伸阅读和两次大作业，常规练习不拖到课后。讲义里的「课堂实践」写明任务目标、提示、验收标准与当堂交付物，当堂没完成的部分可以按[考核总览](../assessment.qmd)的规则补交；每学期另有 2 次无需说明理由的自助延后提交。
+
+**成绩怎么算。**
+
+| 组成部分 | 权重 | 说明 |
+|---|:---:|---|
+| 期末闭卷上机考试 | 40% | 概念辨析、代码找错与修复、小分析 |
+| 两次大作业 | 20% | 各 10%：大作业 1 个人综合数据分析报告（期中）；大作业 2 为 2–3 人小组的高通量项目或文献批判报告（期末，提交后教师按 rubric 评分，不安排课堂汇报） |
+| 课堂表现 | 10% | 当堂交付物按完成度 0/0.5/1 计分，全部必交 |
+| 平时作业 | 30% | 约每 2 讲 1 次 checkpoint，另加 2 次模块综合小任务 |
+
+大作业 1 在 @sec-l13 公布，S18 课堂交纸质报告与电子附件，@sec-l19 开场有 15 分钟抽签问答（5 人 × 3 分钟）；大作业 2 在 @sec-l25 公布 Track A–D，S29 交计划，S31 课后做书面进度检查，期末周截止终稿。两次大作业都要求纸质报告主件、可运行代码、**书面代码解释**与 AI 使用声明，细则见[大作业总览](../assignments/index.qmd)。
+
+**学术诚信与课堂设备。** 课堂实践、当堂作业与期末上机考试**禁止**使用生成式 AI：课堂上只打开 RStudio（或关闭 `ai.enabled` 与 `assistant.enabled` 的 Positron）与课程网站，手机放入袋中。大作业中可以查语法、解释报错、润色文字与写注释，但须在 AI 使用声明中写明工具、用途、核验方式；直接提交不懂的生成内容或伪造结果属于违规。完整场景表与声明模板见 [AI 使用与学术诚信政策](../ai-policy.qmd)。
+
+**怎样学。** 课前 20 分钟读讲义导读与当堂实践要求，带着问题来；课中把代码敲完并交上交付物；课后花不超过 2 小时整理笔记、做自测题与延伸阅读（大作业周约 6–8 小时）。遇到报错先读第一条信息，再查 `?函数名`；讲义与幻灯片页脚都有讨论区，问题也可以在那里提。课程资源汇总在[延伸资源](../resources.qmd)，术语速查见[术语表](../glossary.qmd)。
+
+### 开课前 48 小时：安装、配置与六项自检
+
+环境准备放在开课前完成，不占课堂的 90 分钟。请在上课前 48 小时按本节装好，并把六项自检的结果发到课程邮箱。装不上也不用慌：先看本节末尾的云端备用方案，或用 [第 0 讲·环境验收](../guides/setup.qmd) 的完整步骤逐项排查。课堂时间留给 R 本身。
+
+整门课按下面这一套版本验收。版本不是越新越好，讲义里的输出、Bioconductor 对象的行为都以这张表为准（@sec-l19 会解释版本为什么要配套）：
+
+| 组件 | 课程版本 | 说明 |
+|---|---|---|
+| R | **4.5.2** | R 4.6 配套 Bioconductor 3.23 或 3.24，与课程验证的 3.22 不是同一套 |
+| Bioconductor | **3.22** | 由 R 4.5.2 自动配套，`BiocManager::version()` 应显示 `3.22` |
+| 编辑器 | RStudio Desktop 2023.12+ **或** Positron 1.130+ | 二选一，也可以都装；课程两种都支持 |
+| Quarto | **1.11.10**（最低 1.3） | 课程网站按 1.11.10 构建；装独立版最省心 |
+| Git | **2.30 或更高** | 课堂只用本地提交，第 1 讲开始就要用 |
+
+**第 1 步 · 装 R 4.5.2。** Windows 用 <https://cran.r-project.org/bin/windows/base/old/4.5.2/R-4.5.2-win.exe>；macOS Apple 芯片用 <https://cran.r-project.org/bin/macosx/big-sur-arm64/base/R-4.5.2-arm64.pkg>，Intel 芯片用 <https://cran.r-project.org/bin/macosx/big-sur-x86_64/base/R-4.5.2-x86_64.pkg>。已经装了 R 4.6 的同学再装一份 4.5.2，两份可以并存；在编辑器的版本选择里切到 4.5.2 即可，`sessionInfo()` 的第一行会告诉你当前用的是哪一个。
+
+**第 2 步 · 选一个编辑器。** RStudio Desktop 从 <https://posit.co/download/rstudio-desktop/> 下载，先装 R 再装它。Positron 从 <https://positron.posit.co/download.html> 下载，它是 Posit 基于 VS Code 开发的新一代数据科学编辑器，R 与 Python 都能用。两者打开的是同一份 `.R` 脚本、调用的是同一个 R，课堂示例在两边都能跑。Positron 首次打开后，在顶部工具栏确认会话选的是 R 4.5.2；如果列表里没有，用命令面板（Ctrl/Cmd+Shift+P）运行 `Interpreter: Select Session` 手动选择。**课堂上必须关闭 AI 功能**：在 Positron 设置里搜索 `ai.enabled` 并取消勾选，同时确认 `assistant.enabled` 为关闭；RStudio 侧不安装第三方 AI 插件。
+
+**第 3 步 · 装 Quarto 与 Git。** Quarto 从 <https://quarto.org/docs/get-started/> 下载 1.11.10。RStudio 2025.09 内置的是 Quarto 1.7.32，Positron 1.130 内置的是 1.10.18，渲染本讲的基础文档够用；装独立版可以避免版本差异。Positron 通常会自动识别独立版，也可在设置项 `quarto.path` 中手动指定，状态栏会显示当前使用的版本；RStudio 会自动优先使用 PATH 上的独立版，在 Help → About RStudio 里能看到实际调用的版本。Git 从 <https://git-scm.com/downloads> 下载。装完在编辑器的 Terminal 面板（或系统终端）运行 `quarto --version` 与 `git --version`，分别应显示 1.11.10 和 2.30 以上的版本号。
+
+**第 4 步 · 配镜像并预装 R 包。** 课程用到的 R 包分两类：CRAN 上的 dplyr、ggplot2 等，以及 Bioconductor 上的 `SummarizedExperiment`、`DESeq2`、`clusterProfiler` 等。国内直接连 Bioconductor 官方仓库常常很慢，这里改用 Posit Package Manager（PPM）的 Bioconductor 镜像，它提供 Bioconductor 3.22 在 R 4.5 下的二进制包，重包几分钟就能装完。清华镜像的 Bioconductor 仓库只保留最新版（目前是 3.24），与本课程的 3.22 对不上，**不要**把它设成 `BioC_mirror`。打开 RStudio 或 Positron 的控制台，把下面整段粘贴进去运行（也可以保存成 `preinstall.R` 后 `source()`），预计 10 到 30 分钟，中途不要关闭编辑器。
+
+```{r}
+#| eval: false # 原因: 构建期禁止联网，安装命令仅作示例
+# CRAN from Tsinghua mirror; Bioconductor from PPM's 3.22 binary mirror
+options(repos = c(CRAN = "https://mirrors.tuna.tsinghua.edu.cn/CRAN/"))
+options(BioC_mirror = "https://packagemanager.posit.co/bioconductor")
+
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
+}
+BiocManager::version()        # 应显示 3.22；若是 3.23 或 3.24，说明 R 不是 4.5.x
+
+cran_pkgs <- c("dplyr", "readr", "tidyr", "ggplot2", "quarto",
+               "survival", "sessioninfo", "caret", "glmnet", "randomForest")
+bioc_pkgs <- c("sva", "SummarizedExperiment", "SingleCellExperiment",
+               "GenomicRanges", "clusterProfiler", "org.Hs.eg.db",
+               "airway", "edgeR", "limma", "apeglm", "DESeq2", "maftools")
+have <- rownames(installed.packages())
+install.packages(setdiff(cran_pkgs, have))
+BiocManager::install(setdiff(bioc_pkgs, have), update = FALSE, ask = FALSE)
+```
+
+`update = FALSE, ask = FALSE` 让 `BiocManager::install()` 只装缺的包、不弹询问。装到一半失败，重新运行同一段即可，已装好的包会跳过。想让镜像设置在每次打开 R 时自动生效，把两行 `options()` 复制到 `~/.Rprofile`（没有就新建这个文件）。
+
+**第 5 步 · 配 Git 身份。** Git 每次提交都要记录作者。在 Terminal 里运行一次 `git config --global user.name "你的姓名"` 与 `git config --global user.email "你的邮箱"`，之后所有本地仓库都会用这个身份。姓名和邮箱会写进提交记录，课堂提交用常用邮箱即可，不用真实学号。
+
+**第 6 步 · 六项自检并提交。** 前五项在控制台运行，第六项在 Terminal 运行，把输出对上下表：
+
+| 序号 | 运行什么 | 应看到 |
+|:---:|---|---|
+| 1 | `R.version$string` | `"R version 4.5.2 (2025-10-31)"` |
+| 2 | `BiocManager::version()` | `"3.22"` |
+| 3 | `packageVersion("SummarizedExperiment")` | `"1.40.0"` |
+| 4 | `quarto::quarto_version()` | `"1.11.10"`（1.3 或更高即可） |
+| 5 | `sum(1:100)` | `[1] 5050` |
+| 6 | `git --version` | `git version 2.30` 或更高 |
+
+出现 `R version 4.6.x`、`3.23` 或 `3.24`，说明 R 版本不对，回到第 1 步；`packageVersion()` 报「there is no package called」，回到第 4 步补装；`quarto::quarto_version()` 报找不到，说明 Quarto 没装好或不在 PATH 里。六项都通过后，把六条输出、`sessioninfo::session_info()` 的完整结果，再加一句你遇到的坑（没有就写「顺利」），整理成一封邮件发送到课程邮箱（地址随开课通知公布），主题写 `第0讲自检-姓名-学号`。
+
+实在装不上（老旧电脑、系统限制）：注册 [Posit Cloud](https://posit.cloud/)（免费档即可），新建 R Project，在云端运行预装脚本与六项自检（Git 一项可注明「云端未测」）并提交。云端的 R 版本由平台决定，若不是 4.5.2，照常提交并注明版本；课堂示例在更新的版本下绝大多数也能跑，个别输出数字会有差别。
+
+### 从一个问题开始
+
+第 0 讲的自检只回答一个问题：工具装好了没有。从今天起，我们开始用它们做分析。
 
 先看一份以后会反复遇到的数据。研究生小周拿到一张表：12 个基因在一个样本里的表达计数，三列分别是基因编号、基因符号和计数（`data/gene_expression.csv`）。导师问了两个问题：哪个基因表达最高？表里有没有缺失？用 Excel 打开，排个序、找一找，五分钟能答出来。可如果这张表有 20,000 行、200 列呢？如果下个月数据更新，同样的步骤还要原样重做一遍呢？靠鼠标点出来的操作，很难向别人证明自己每一步做了什么，也很难保证第二次点得和第一次一样。
 
 R 的办法是把这些步骤写成一句句指令。数据装进有名字的对象，用索引取出需要的部分，用函数算出结果。接下来的 31 讲都在做同一件事：让分析可以重复、可以放大、可以检查。今天这一步最小，也最基础：一段基因表达向量，你会创建它、命名它、求它的汇总、从中筛选，并且正确对待里面的缺失值 `NA`。
 
-本讲还会带你认一认 RStudio 这个工作台。四个面板各管什么，脚本、控制台和项目有什么区别，为什么「分析写进脚本」要从第一节课就养成。我们也会第一次认真读一条报错信息，学会在帮助文档里查到函数有哪些参数。这些内容不涉及统计，却是后面每一讲的落脚处。
+代码需要一个每天打开的工作台。课程支持 RStudio 与 Positron 两种编辑器，本讲会带你认一认它们的区域与工作方式；脚本、控制台和项目有什么区别，为什么「分析写进脚本」要从第一节课就养成；还有第一次认真读一条报错信息，学会在帮助文档里查到函数有哪些参数。最后，我们会把跑通的分析写进一份 Quarto 文档并渲染成 HTML，再用 Git 在本地存下第一个版本。环境在课前装好，这四件事在课内走通，后面每一讲都站在这个闭环上继续。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
 1. **LO1-1** 给定一段含缺失值的基因表达向量，能写出赋值、位置与逻辑索引、汇总与筛选的代码，使结果与手算一致；
-2. **LO1-2** 能区分脚本、控制台与项目三种工作位置，说出 RStudio 四个面板各自的用途，并把一段分析整理成能从空环境重跑的脚本；
-3. **LO1-3** 给定一条 R 报错信息，能按「定位函数、核对参数、判断原因」三步解释它，并用 `?` 或 `??` 在两分钟内找到对应的帮助页。
+2. **LO1-2** 能按课程导览说出 32 讲与五个模块的路线、90 分钟课堂与考核规则，完成开课前六项环境自检，区分控制台、脚本与项目三种工作位置，并说出 RStudio 四个面板或 Positron 对应区域的用途；
+3. **LO1-3** 给定一条 R 报错信息，能按「定位函数、核对参数、判断原因」三步解释它，并用 `?` 或 `??` 在两分钟内找到对应的帮助页；
+4. **LO1-4** 给定一段能在控制台跑通的分析，能把它写进 Quarto 文档并渲染成 HTML，完成一次本地 Git 提交，说明这些文件为什么能让别人复现结果。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 从一张 12 个基因的计数表出发，提出本讲问题 |
-| 概念讲授 | 50′ | 对象与赋值（10′）；向量、索引与 NA（18′）；向量化（12′）；RStudio 四面板与项目（5′）；读报错与找帮助（5′） |
+| 开场与课程导览 | 10′ | 课程定位、32 讲地图、课堂与考核规则；从 12 个基因的计数表提出本讲问题，确认课前六项自检 |
+| 概念讲授 | 45′ | 对象与赋值（7′）；向量、索引与 NA（13′）；向量化（9′）；RStudio/Positron 工作台与读报错（8′）；Quarto 与 Git 最小闭环（8′） |
 | 微实践 | 5′ | 一行代码小练：类型转换（计入实践） |
-| 当堂实践 | 25′ | 基因表达向量三连（见下方「课堂实践」，计入实践） |
+| 当堂实践 | 25′ | 基因表达向量与可重复小交付（见下方「课堂实践」，计入实践） |
 | 小结与预习 | 5′ | 要点回顾，布置预习 |
 
-**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时，实验课学时从第 2 讲开始计入。
+**文本等价物**：讲授 60′（开场与课程导览 10′ + 概念 45′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时，实验课学时从 @sec-l02 开始计入。安装与六项自检在开课前 48 小时完成，不占这 90 分钟。
 
 ## 核心概念
 
@@ -71,7 +169,7 @@ R 的办法是把这些步骤写成一句句指令。数据装进有名字的对
 
 #### 情境：算出 617 之后，下一步怎么办
 
-打开 RStudio，控制台（Console）最下面一行有一个蓝色的 `>`，它在等你输入。输入 `617` 回车，屏幕回显 `[1] 617`，数字是算出来了，可是下一行你没法再把它拿出来用。想拿它做运算、画图、存进表里，得先有个办法把它记住。分析里的每一个中间结果都是这样：存住，再在下一步引用。
+打开 RStudio 或 Positron，控制台（Console）最下面一行有一个蓝色的 `>`，它在等你输入。输入 `617` 回车，屏幕回显 `[1] 617`，数字是算出来了，可是下一行你没法再把它拿出来用。想拿它做运算、画图、存进表里，得先有个办法把它记住。分析里的每一个中间结果都是这样：存住，再在下一步引用。
 
 #### 直觉：贴了标签的盒子
 
@@ -151,8 +249,9 @@ R 的答案是向量（vector）：把同一类型的一组值按顺序装在一
 
 把三种索引放在同一个向量上对比，差别会更清楚。第 4 格是 NA，条件 `counts > 300` 在那里的结果是 NA，不是 FALSE，所以逻辑索引会把 NA 一起带出来。这一点在下面的示例输出里还会见到。
 
-
 #### 示例：在六个基因上走一遍索引
+
+这一节用一份**单样本**的小数据：六个基因在 1 个样本里的计数，其中 SCYL3 记为缺失。
 
 ```{r}
 #| label: l01-vector-index
@@ -211,6 +310,8 @@ $$\text{CPM}_i = \frac{\text{count}_i}{\text{library size}} \times 10^6$$ {#eq-l
 
 #### 示例：CPM 换算，一行写完
 
+这一节换另一组演示数据：六个**样本**的计数（每个位置是一个样本的计数，不再对应基因名），用来演示样本间文库大小不同时怎样一次算完六个样本。它与概念二的单样本计数不是同一组数；在 R 里给 `counts` 重新赋值，就是让这个名字指向一份新数据。
+
 ```{r}
 #| label: l01-cpm
 counts <- c(617, 0, 319, 85, 271, 296)
@@ -231,7 +332,9 @@ mean(counts)                        # 聚合：均值
 
 向量化也有代价：它会产生与输入同长的新向量，数据很大时要留意内存占用。不过课程里用到的表达矩阵最多几万行乘几百列，现代电脑承受得起，代码短、可读性高的收益更大。
 
-### 概念四 · RStudio 四面板、脚本与项目
+### 概念四 · 工作台：RStudio、Positron 与读报错
+
+代码要落在一个每天打开的工作台里。课程支持 RStudio 与 Positron 两种编辑器，它们打开同一份脚本、调用同一个 R，只是面板名称和操作入口不同。先把工作台认清楚，再学怎样读它给出的报错与警告。
 
 #### 定义：四个面板与三种工作位置
 
@@ -246,35 +349,31 @@ RStudio 的窗口分成四块，各有各的名字和职责：
 
 : RStudio 四个面板的名称与职责 {#tbl-l01-panes}
 
-![RStudio 主窗口的四个面板：左上脚本编辑器（Source）打开 `demo-l01.R`，左下控制台（Console）停在 R 4.5.2 的 `>` 提示符，右上环境与历史（Environment）显示环境为空，右下文件面板（Files）列出当前目录的 `demo-l01.R`（本机 RStudio 2025.09.2 界面截图）](../assets/figures/l01-rstudio-panes.png){#fig-l01-rstudio-panes width=92% fig-alt="RStudio 主窗口的四个面板：左上脚本编辑器打开 demo-l01.R，左下控制台停在 R 4.5.2 的提示符，右上环境面板显示 Environment is empty，右下文件面板列出当前目录的 demo-l01.R"}
+![RStudio 主窗口的四个面板：左上脚本编辑器（Source）打开 `demo-l01.R`，左下控制台（Console）停在 R 4.5.2 的 `>` 提示符，右上环境与历史（Environment）显示环境为空，右下文件面板（Files）列出当前目录的 `demo-l01.R`（本机 RStudio 2025.09.2 界面截图）](../assets/figures/l01-rstudio-panes.png){#fig-l01-rstudio-panes width=88% fig-alt="RStudio 主窗口的四个面板：左上脚本编辑器打开 demo-l01.R，左下控制台停在 R 4.5.2 的提示符，右上环境面板显示 Environment is empty，右下文件面板列出当前目录的 demo-l01.R"}
 
-代码可以放在三个地方，区别在于能不能重跑。控制台里敲的命令随会话消失。脚本（`.R` 文件）保存下来，随时可以从头再跑一遍。项目（project，`.Rproj` 文件）把工作目录、历史记录和面板设置打包在一起，双击 `.Rproj` 打开，RStudio 就回到上次的工作状态。项目文件夹的根目录就是工作目录，「数据在 `data/` 下」这样的相对路径对每台电脑都成立。
+Positron 的界面分成四个对应区域。左侧 Explorer 相当于 Files 面板，列出打开文件夹里的文件；上方编辑器相当于 Source，负责编辑 `.R` 与 `.qmd`；下方 Console 仍然是逐行执行的 R 控制台，Terminal 标签页用来运行 `git`、`quarto` 这类命令行工具；右侧 SESSION 面板里的 Variables、Plots、Help 分别对应 Environment、Plots 与 Help。顶部工具栏的 `R 4.5.2` 是当前会话的解释器，状态栏在找到独立版 Quarto 时会显示 `Quarto: 1.11.10`。Positron 不要求 `.Rproj` 文件，它把打开的文件夹当作工作区（File → Open Folder）；打开课程仓库或含 `.Rproj` 的文件夹同样能用。它默认不恢复上一次会话的对象，每次打开 R 都是干净的，这一点对可重复分析反而省心。
 
-#### 示例：一次标准的开工流程
+![Positron 主窗口（界面演示另用一份独立小数据：编辑器里的 `counts <- c(412, 873, 501, NA, 905, 120)` 与正文两组示例计数都不同，下方 Console 的 `[1] 562.2` 是它的均值）：左侧 Explorer 列出 `demo-l01.R`，上方编辑器显示 `counts` 赋值与 `mean()` 调用，下方 Console 输出 `[1] 562.2`，右侧 SESSION 的 Variables 列出 `counts` 及其取值预览（右端截断），状态栏显示 `Quarto: 1.11.10`（本机 Positron 1.130.0 界面截图）](../assets/figures/l01-positron-workspace.png){#fig-l01-positron-workspace width=88% fig-alt="Positron 主窗口：界面演示另用一份独立小数据 counts 为 412、873、501、NA、905、120（与正文示例不同），编辑器显示 counts 赋值与 mean 调用，下方 Console 输出 [1] 562.2 即其均值，左侧 Explorer 列出 demo-l01.R，右侧 SESSION 的 Variables 列出 counts，取值预览为 412 873 501 NA 905 1…（右端截断），状态栏显示 Quarto: 1.11.10"}
+
+这张截图是界面示意：编辑器里的 `counts` 是专门为截图另写的一份数据（六个数均值 562.2），与正文概念二、概念三的两组示例计数不同，不要拿它对答案。
+
+代码可以放在三个地方，区别在于能不能重跑。控制台里敲的命令随会话消失。脚本（`.R` 文件）保存下来，随时可以从头再跑一遍。项目（project）把工作目录和设置固定下来：RStudio 用 `.Rproj` 文件，双击它就能回到项目；Positron 用打开的文件夹作为工作区。项目文件夹的根目录就是工作目录，「数据在 `data/` 下」这样的相对路径对每台电脑都成立。
+
+#### 示例：一次标准开工流程，以及怎样读一条报错
 
 拿到一份新材料，可以照下面的顺序开始：
 
-1. 在项目文件夹里双击 `.Rproj` 打开项目（本课程仓库的根目录就是项目根）；
+1. 在 RStudio 里双击 `.Rproj` 打开项目；在 Positron 里用 File → Open Folder 打开同一个文件夹；
 2. 新建脚本，存成有意义的文件名，例如 `practice-l01.R`；
 3. 把要试的代码写进脚本，光标停在某行按 Ctrl/Cmd+Enter，这一行被送到控制台执行；
-4. 全部写完按 Ctrl/Cmd+S 保存，点编辑器的 Source 按钮或运行 `source("practice-l01.R")`，从头确认一遍；
-5. 想清空内存从头再来，用 `Session → Restart R`，然后重跑整个脚本。
+4. 全部写完按 Ctrl/Cmd+S 保存，点编辑器里的 Source 或 Run 按钮，或运行 `source("practice-l01.R")`，从头确认一遍；
+5. 想清空内存从头再来：RStudio 点 Session → Restart R，或在命令面板（Ctrl/Cmd+Shift+P）搜索 Restart R；Positron 在命令面板（Ctrl/Cmd+Shift+P）运行 `Interpreter: Restart Active Interpreter Session`。清空后重跑整个脚本。
 
-第 3 步的快捷键是 RStudio 里用得最多的操作。第 4、5 步看起来多余，却是「脚本能被别人重跑」的保证：一个只在你的控制台里成功过的分析，换台电脑、换个人都算不上存在。
+第 3 步的快捷键是两种编辑器里用得最多的操作。第 4、5 步看起来多余，却是「脚本能被别人重跑」的保证：一个只在你的控制台里成功过的分析，换台电脑、换个人都算不上存在。
 
-#### 边界：路径、旧对象与控制台
+工作台还会不停给你反馈。R 的提示分三种：错误（Error）表示代码没法继续执行，多半是函数名、参数名或对象名写错；警告（Warning）表示代码执行完了，但某一步可疑，比如回收长度不成倍数；消息（Message）只是一般信息，例如加载包时的提示。
 
-三条纪律。数据路径一律相对项目根写，例如 `data/gene_expression.csv`，不用 `setwd()`，也不写绝对路径（`C:/Users/...`），因为换一台电脑路径就不存在了。每次开工先 Restart R，让内存从空环境开始，昨天会话里留下的同名对象，会让今天没跑成功的代码看起来结果「对了」。控制台里试探出的代码，确认有用就立刻搬进脚本，只留在控制台里的分析等于没做。
-
-### 概念五 · 读报错与找帮助
-
-#### 定义：三种提示与报错的三段结构
-
-R 的提示分三种。错误（Error）表示代码没法继续执行，多半是函数名、参数名或对象名写错。警告（Warning）表示代码执行完了，但某一步可疑，比如回收长度不成倍数。消息（Message）只是一般信息，例如加载包时的提示。
-
-一条报错可以拆成三段来看。以 `Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)` 为例：`Error in` 后面是出错时正在运行的函数（`sd`），括号里是当时的调用，冒号后面是原因（`unused argument` 表示不认识这个参数）。找帮助有两个入口：`?mean` 打开某个函数的帮助页，其中 Arguments 一节列出全部参数和默认值；`??cpm` 在全部帮助文档里按关键词搜索。在 RStudio 里帮助页显示在右下角面板，光标停在函数名上按 F1 也能打开。
-
-#### 示例：两条报错的读法
+一条报错可以拆成三段来看。以 `Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)` 为例：`Error in` 后面是出错时正在运行的函数（`sd`），括号里是当时的调用，冒号后面是原因（`unused argument` 表示不认识这个参数）。找帮助有两个入口：`?mean` 打开某个函数的帮助页，其中 Arguments 一节列出全部参数和默认值；`??cpm` 在全部帮助文档里按关键词搜索。RStudio 里帮助页显示在右下角面板，光标停在函数名上按 F1 也能打开；Positron 里帮助页在右侧的 Help 标签下。
 
 ```{r}
 #| eval: false # 原因: 教学演示：故意拼错参数名展示报错，不实际运行
@@ -286,11 +385,61 @@ sd(counts, na.ram = TRUE)
 
 同一个拼写错误换到 `mean()` 上，事情就变了。`mean(counts, na.ram = TRUE)` 不报错。`mean` 的参数表末尾有一个 `...`，意思是「其他参数都收下」，拼错的 `na.ram` 被它收走，真正需要的 `na.rm` 还是 `FALSE`，于是返回 `NA`。如果 `counts` 里本来就没有缺失值，它还照样返回一个看起来正常的均值（在概念三的六个计数上是 264.7）。让 R 报错的是 `sd`，把问题藏起来的是 `mean`。
 
-#### 边界：报错里的函数名可能不是你写的那个
+#### 边界：路径、旧对象与报错里的陌生函数名
+
+三条纪律。数据路径一律相对项目根写，例如 `data/gene_expression.csv`，不用 `setwd()`，也不写绝对路径（`C:/Users/...`），因为换一台电脑路径就不存在了。每次开工先 Restart R，让内存从空环境开始，昨天会话里留下的同名对象，会让今天没跑成功的代码看起来结果「对了」。控制台里试探出的代码，确认有用就立刻搬进脚本，只留在控制台里的分析等于没做。
 
 报错里出现的 `mean.default` 或 `sd` 不一定是你敲的名字。`mean` 是泛型函数（generic function），它按输入的类型把计算派给具体的方法函数，真正干活的是 `mean.default`。看到陌生的函数名不用慌，它通常是同一族的成员，用 `?mean` 就能看到它们的关系。
 
 另一条边界是警告。回收警告、强制类型转换警告都在说「结果可能和你以为的不一样」。课程的处理原则是：警告出现就解释它出现的原因，解释不了就当成错误改掉。有些问题不会当场发作，它会在几步之后以错误的样子冒出来，排查起来要花十倍的时间。
+
+### 概念五 · 可重复交付：Quarto 与 Git 最小闭环
+
+脚本让分析可以重跑，但交给别人时还有两个问题：结果和解读放在哪里？改坏了怎么回到上一版？Quarto 把文字、代码和输出排成一份 HTML 文档，Git 把每次改动存成可回溯的版本。这一节只搭最小闭环，报告的结构与协作流程在 @sec-l02 和大作业 2 里展开。
+
+#### 定义：`.qmd` 文件与 Git 提交
+
+Quarto 文档的源文件扩展名是 `.qmd`，它是一份普通文本，三样东西写在一起：开头的 YAML 头（写在两行 `---` 之间，常用 `title` 与 `format: html`）、中间的 Markdown 正文（标题、段落、列表、表格）、以及可执行的 R 代码块。R 代码块以三个反引号加 `{r}` 开头，以三个反引号结束；块里的第一行可以写块选项，以井号加竖线开头，例如 `#| echo: true` 让代码显示在输出里，`#| label: fig-l01-xxx` 给代码块起名字。正文里还可以写行内 R，用反引号包住一个 `r` 加表达式，渲染时先算结果再填进句子。`quarto render practice-l01.qmd` 会从空白的 R 会话开始，按顺序执行块里的代码，把正文、代码和输出写进同名的 `practice-l01.html`；RStudio 的 Render 按钮和 Positron 命令面板里的 Quarto 渲染命令做的是同一件事。课程统一使用 `execute-dir: project`：路径从项目根写起，和脚本里的规则一致。
+
+Git 把文件的改动存成一串版本记录。三个位置要分清：工作区是磁盘上你正在编辑的文件；暂存区是「准备放进这一次版本」的文件清单；本地仓库是文件夹里的 `.git` 目录，保存所有提交。一次提交（commit）是把暂存区里的文件连同说明存成一个快照。常用的五条命令如下：
+
+| 命令 | 做什么 |
+|---|---|
+| `git init` | 在当前文件夹创建本地仓库，一个文件夹只做一次 |
+| `git status` | 查看哪些文件新增、修改或已暂存，提交前先看它 |
+| `git add 文件名 ...` | 把选中的文件放进暂存区 |
+| `git commit -m "说明"` | 把暂存区存成一条提交记录，作者身份来自第 0 讲配好的 `user.name` 与 `user.email` |
+| `git log --oneline` | 每行一条提交，显示短哈希与提交说明 |
+
+`git init`、`git add`、`git commit`、`git log` 全部在本地完成，不需要联网。把仓库同步到 GitHub 这类远程平台要用 `git clone`、`git pull`、`git push`，本讲只用到本地五条，远程协作放在大作业 2 与 [Git 指南](../guides/git.qmd) 里讲。编辑器的 Source Control 图标（RStudio 的 Git 标签页、Positron 左侧的分支图标）只是这些命令的图形界面，终端里敲一遍更容易看清每一步在做什么。
+
+#### 示例：把六个基因的计算变成能交付的一页
+
+拿概念二的六个基因做一遍。先新建一个空文件夹；这个示例直接用行内向量，不需要额外的数据文件。文件夹里有三样东西：
+
+- `example-l01.R`：从 `counts <- c(412, 0, 288, NA, 905, 173)` 到 `mean(counts, na.rm = TRUE)` 的几行代码，另起一行存成 `example-l01.qmd` 时把同样的代码放进 R 代码块；
+- `example-l01.qmd`：YAML 头写 `title: "六个基因的表达汇总"` 与 `format: html`，正文先写一句「下面计算六个基因的表达均值与缺失个数」，接一个 R 代码块，块里放上面几行代码；块后面写一句话，用行内 R 报告均值与缺失个数；
+- 渲染后的 `example-l01.html`：在 RStudio 点 Render，或在 Terminal 运行 `quarto render example-l01.qmd`，文件夹里就多出这一页。打开它，能看到说明文字、代码和 `355.6` 的结果在同一页上，任何人拿到 `.qmd` 都能重新生成它。
+
+接着在 Terminal 进入这个文件夹，用 Git 存下第一个版本：
+
+| 步骤 | 输入 | 成功的标志 |
+|---|---|---|
+| 初始化 | `git init` | 提示已初始化空的 Git 仓库，文件夹里出现 `.git` 目录 |
+| 检查 | `git status` | 列出尚未被 Git 跟踪的文件 |
+| 暂存 | `git add example-l01.R example-l01.qmd example-l01.html` | 再运行 `git status`，文件出现在待提交（Changes to be committed）一节 |
+| 提交 | `git commit -m "feat: 完成第 1 讲六个基因示例"` | 提示插入了一个新提交，并列出改动文件的统计 |
+| 复查 | `git log --oneline` 与 `git status` | 前者列出你刚写的提交说明和一串短哈希（哈希每次不同），后者提示没有需要提交的改动 |
+
+`git log --oneline` 里的短哈希由 Git 根据文件内容和时间计算，每个人、每次运行都不会相同，你不需要背它。需要确认的是：提交说明写清楚做了什么，`git status` 显示工作区干净，三个文件都在提交里。
+
+#### 边界：渲染从空会话开始，Git 只记录你加进暂存区的文件
+
+Quarto 渲染会启动一个全新的 R 会话，这是它和「在控制台里截图」最大的区别。前面示例里的 `counts` 只存在你的控制台里，如果 `.qmd` 的代码块直接写 `mean(counts, na.rm = TRUE)` 而没有先创建 `counts`，渲染会报 `object 'counts' not found`。解决办法不是把对象存下来，而是让 `.qmd` 包含创建 `counts` 的代码。渲染失败时先看这条错误，它往往在提醒你：报告漏了某一步，或者偷偷依赖了控制台里的旧对象。
+
+HTML 是渲染产物，不要手动编辑它；所有修改都在 `.qmd` 里做，再重新渲染。仓库里要提交的是源文件（`.R` 与 `.qmd`）和课堂需要验收的 `.html`。`git add .` 会把当前文件夹里所有文件都放进暂存区，包括编辑器自动生成的 `.Rproj.user`、系统文件 `.DS_Store`、几百 MB 的数据或含密码的配置；提交前先用 `git status` 看一眼，只 `git add` 你认识的交付文件。Git 记录的是「加进暂存区的内容」，没 `git add` 的修改不会进入提交，`git commit` 也不会带上它。
+
+导入数据、让 `.qmd` 与 `.R` 协作、用 `.gitignore` 排除临时文件，这些会在 @sec-l02 到 @sec-l03 逐步补齐。今天只要求你把这条最小路径走通一次。
 
 ### 一幅图看数据
 
@@ -315,7 +464,7 @@ ggplot(d, aes(gene_symbol, count)) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-图里 12 个基因按计数从高到低排开。最高的 CFH 是 897，TSPAN6 617 与 HSPG2 612 紧随其后，最低的 TNMD 是 0，说明这个样本里没有读到它。最后一个位置本该是 SCYL3，条柱缺席，用琥珀色的 NA 标出：这一格是缺失，不能当成零。把排序、极值和缺失放在一张图里看，一张表的全貌就有了：大多数基因的计数落在 300 以下，少数基因接近 900；确实存在的 0 与真正的缺失要分开对待。第 5 讲会把这种「先看全貌」的习惯展开为完整的探索性数据分析。
+图里 12 个基因按计数从高到低排开。最高的 CFH 是 897，TSPAN6 617 与 HSPG2 612 紧随其后，最低的 TNMD 是 0，说明这个样本里没有读到它。最后一个位置本该是 SCYL3，条柱缺席，用琥珀色的 NA 标出：这一格是缺失，不能当成零。把排序、极值和缺失放在一张图里看，一张表的全貌就有了：大多数基因的计数落在 300 以下，少数基因接近 900；确实存在的 0 与真正的缺失要分开对待。@sec-l05 会把这种「先看全貌」的习惯展开为完整的探索性数据分析。
 
 ## 课堂实践
 
@@ -323,17 +472,29 @@ ggplot(d, aes(gene_symbol, count)) +
 
 **微实践（5′）**：不打开电脑也能做。`c(412, "412")` 的结果是什么类型？为什么？
 
-**当堂任务（25′）· 基因表达向量三连**
+**当堂任务（25′）· 基因表达向量与可重复小交付**
 
-打开 RStudio 项目，新建脚本 `practice-l01.R`。用 `data/gene_expression.csv`（12 个基因 × 1 个样本，含 1 个缺失）完成三步，最后写一句反思。讲义示例是 6 个基因的行内向量，这次换成从 CSV 读入的 12 个基因。
+在练习文件夹里完成。如果自建 `r4ds-practice/`，先把课程数据复制到 `r4ds-practice/data/gene_expression.csv`；用 RStudio 新建项目（File → New Project → Existing Directory）或 Positron 打开这个文件夹。用 `data/gene_expression.csv`（12 个基因 × 1 个样本，含 1 个缺失）完成下面四步，最后写一句反思。讲义示例是 6 个基因的行内向量，这次换成从 CSV 读入的 12 个基因。
 
 **第 1 步 · 读入与构造** 用 `read.csv("data/gene_expression.csv")` 读入数据框，把计数列存成向量 `counts`，基因名列存成向量 `genes`。打印 `length(counts)` 与 `sum(is.na(counts))`。
 
-**第 2 步 · 汇总与定位** 用汇总函数回答：均值是多少（忽略缺失）？中位数是多少？哪个基因表达最高（输出基因名，不是位置）？缺失值有几个？
+**第 2 步 · 汇总、命名与筛选** 用汇总函数回答：均值是多少（忽略缺失）？中位数是多少？哪个基因表达最高（输出基因名，不是位置）？缺失值有几个？然后用 `names(counts) <- genes` 给计数向量挂上名牌，确认 `counts["CFH"]` 能取到值。再以算出的中位数为阈值，筛出计数大于阈值的基因名，想一想 `counts > 阈值` 里的那个 NA 该怎么处理。把这一步的代码与结果保存在 `practice-l01.R` 里。
 
-**第 3 步 · 筛选与命名** 用 `names(counts) <- genes` 给计数向量挂上名牌，确认 `counts["CFH"]` 能取到值。再以第 2 步算出的中位数为阈值，筛出计数大于阈值的基因名。想一想 `counts > 阈值` 里的那个 NA 该怎么处理。
+**第 3 步 · 写进 Quarto 并渲染** 新建 `practice-l01.qmd`，标题写「第 1 讲课堂练习：基因表达向量」，格式设为 HTML。把第 1–2 步的代码复制进一个 R 代码块，让报告自身就能算出结果；再写一小段话，用行内 R 报告均值、中位数、最高表达基因与筛选出的基因名。RStudio 点编辑器里的 Render 按钮，Positron 点编辑器右上角的 Preview 按钮或在命令面板（Ctrl/Cmd+Shift+P）运行 `Quarto: Render Document`，也可以直接在 Terminal 运行 `quarto render practice-l01.qmd`，确认生成了 `practice-l01.html` 并能打开阅读。课堂这一份小报告允许与脚本重复，第 2 讲会讲怎样组织代码文件。
 
-**反思** 在脚本最后用 `#` 写一句完整的话：今天最出乎你意料的一个 R 行为是什么。
+**第 4 步 · 本地 Git 提交** 打开编辑器的 Terminal 面板，确认当前目录是练习文件夹，然后依次执行：
+
+| 命令 | 做什么 |
+|---|---|
+| `git init` | 初始化本地仓库（只做一次） |
+| `git status` | 确认三个交付文件都在 |
+| `git add practice-l01.R practice-l01.qmd practice-l01.html` | 把三份交付物放进暂存区 |
+| `git commit -m "feat: 完成第 1 讲基因表达向量练习"` | 存成一条本地提交 |
+| `git log --oneline` | 确认历史里有这条提交 |
+
+如果 `git commit` 提示不知道你是谁，先运行 `git config --global user.name "你的姓名"` 与 `git config --global user.email "你的邮箱"`，再重新提交。
+
+**反思** 在 `practice-l01.qmd` 的最后写一句完整的话：今天最出乎你意料的一个 R 行为是什么。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
@@ -344,6 +505,8 @@ ggplot(d, aes(gene_symbol, count)) +
 - 缺失个数：`sum(is.na(counts))`。
 - 筛选：`counts > 阈值` 给出一个含 NA 的逻辑向量，两种改法：`genes[which(counts > 阈值)]`，或 `genes[counts > 阈值 & !is.na(counts)]`。直接写 `genes[counts > 阈值]` 会在结果里多出一个 NA。
 - 命名：`names(counts) <- genes`，之后 `counts["CFH"]` 就能按名字取值。
+- Quarto：`.qmd` 开头三行是 `---`、`title: "……"`、`---`；R 代码块以三个反引号加 `{r}` 开头，以三个反引号结束；行内 R 写成反引号加 `r` 加表达式。渲染报 `object 'counts' not found` 时，检查代码块里有没有创建 `counts` 的那几行。
+- Git：在练习文件夹里运行 `git init`；`git status` 列出未跟踪文件；`git add` 后它们变成待提交；`git commit -m "说明"` 后 `git status` 应提示没有需要提交的改动。提交前确认 `user.name` 与 `user.email` 已配置。
 
 </details>
 
@@ -354,11 +517,13 @@ ggplot(d, aes(gene_symbol, count)) +
 - [ ] 最高表达基因 = `r {d <- read.csv("data/gene_expression.csv"); d$gene_symbol[which.max(d$count)]}`；
 - [ ] 大于中位数的基因共 `r {d <- read.csv("data/gene_expression.csv"); sum(d$count > median(d$count, na.rm = TRUE), na.rm = TRUE)}` 个：`r {d <- read.csv("data/gene_expression.csv"); paste(d$gene_symbol[which(d$count > median(d$count, na.rm = TRUE))], collapse = "、")}`；
 - [ ] `counts["CFH"]` 返回 `r {d <- read.csv("data/gene_expression.csv"); d$count[d$gene_symbol == "CFH"]}`；
-- [ ] 反思是一句完整的话。
+- [ ] `practice-l01.qmd` 能重新渲染且不报错，生成的 `practice-l01.html` 包含正文与上述结果；
+- [ ] 练习文件夹的 `git log --oneline` 至少有一条包含本讲练习的提交，`git status` 显示工作区干净，提交包含 `practice-l01.R`、`practice-l01.qmd` 与 `practice-l01.html`；
+- [ ] 反思是一句完整的话，写在 `.qmd` 末尾。
 
-**自检清单**：代码是否都写进了脚本？是否只用了相对路径？对象名别人能看懂吗？运行时出现过警告吗，能不能解释它？
+**自检清单**：代码是否都写进了脚本和 `.qmd`？是否只用了相对路径？对象名别人能看懂吗？关掉编辑器重新打开后，不手动运行控制台里的任何东西，`quarto render` 还能成功吗？`git status` 里有没有漏掉或多加了文件？运行时出现过警告吗，能不能解释它？
 
-**当堂交付物**：`practice-l01.R`（3 步代码 + 1 句反思）。
+**当堂交付物**：`practice-l01.R`、`practice-l01.qmd`、`practice-l01.html`（含 1 句反思）与练习文件夹里的本地 Git 提交记录。
 
 **提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
@@ -368,7 +533,9 @@ ggplot(d, aes(gene_symbol, count)) +
 1. **误区：NA 就是 0，填成 0 就好。** 为什么错：0 表示测到了但没有表达，NA 表示这一格没有测到、无法确定。把 NA 当 0 会把未知写成沉默，还会改变汇总结果：这 12 个基因里 SCYL3 缺失，按非缺失值算均值是 339.6，把 NA 填成 0 后变成 311.3，分母从 11 变成了 12（依据：本讲数据实测，见概念二示例）。正确理解：先弄清缺失是怎么产生的，再决定忽略（`na.rm = TRUE`）还是补值。诊断题：`mean(c(10, NA, 30))` 与 `mean(c(10, 0, 30))` 各是多少？差别出在哪一步？
 2. **误区：逻辑索引会自动跳过 NA。** 为什么错：`counts > 阈值` 在缺失位置得到的是 NA，不是 FALSE，`counts[counts > 阈值]` 会把 NA 一起取出来。用本讲数据，`genes[counts > 296]` 返回 6 个元素，逐个看多出了一个 NA（依据：本讲数据的实测输出）。正确理解：取数前先用 `which()` 或 `!is.na()` 处理掉缺失位置。诊断题：`x <- c(5, NA, 10); x[x > 3]` 返回什么？
 3. **误区：警告只是提醒，结果照用。** 为什么错：R 对能给出结果的可疑操作只发警告。`c(1, 2) + c(10, 20, 30)` 返回 `11 22 31` 并警告长度不成倍数，其中的 31 是把 1 和 30 配出来的，结果已经不可信（依据：概念三示例，以及 @wickham2023r4ds 对回收规则的说明）。正确理解：出现警告就解释它为什么出现，解释不了就按错误修改。诊断题：`c(1, 2) + c(10, 20, 30)` 警告什么？31 是怎么算出来的？
-4. **误区：控制台里跑对了就算做完了。** 为什么错：控制台里的对象和命令随会话消失，别人无法重跑，三周后的你自己也复现不了（依据：可重复分析的基本要求，@wickham2023r4ds）。正确理解：试探可以放控制台，确认有用的代码立刻搬进脚本，再用 Restart R 从头重跑一遍验证。诊断题：同学把 20 行代码贴进控制台跑出结果，发给你一张截图，你能复现他的分析吗？缺了什么？
+4. **误区：控制台里跑对了就算做完了。** 为什么错：控制台里的对象和命令随会话消失，别人无法重跑，三周后的你自己也复现不了（依据：可重复分析的基本要求，@wickham2023r4ds）。正确理解：试探可以放控制台，确认有用的代码立刻搬进脚本和 `.qmd`，再用 Restart R 从头重跑一遍验证。诊断题：同学把 20 行代码贴进控制台跑出结果，发给你一张截图，你能复现他的分析吗？缺了什么？
+5. **误区：Quarto 渲染只是把控制台里已经算好的结果排得好看一点。** 为什么错：`quarto render` 会启动全新的 R 会话重新执行代码块，控制台里的对象不会带进来。依赖控制台对象的 `.qmd` 在别人电脑上会直接报 `object 'counts' not found`（依据：概念五边界与 Quarto 的渲染机制）。正确理解：`.qmd` 必须包含从读数据到出结果的全部代码，渲染通过才算可交付。诊断题：控制台里已有 `counts`，在空的 `.qmd` 里只写一个代码块 `mean(counts, na.rm = TRUE)`，点 Render 会发生什么？
+6. **误区：Git 是多人协作时上传备份用的，一个人写课堂练习用不上。** 为什么错：`git init` 与 `git commit` 完全离线，每次提交都是本地快照；没有提交时改坏文件只能靠「最终版」「最终版2」找回，有了提交就能回到上一个版本，大作业 2 的远程同步也建立在这些提交上（依据：概念五定义与 Git 官方文档）。正确理解：每完成一个小步骤就 `git add` 并 `git commit`，先确认 `git status`，再决定提交哪些文件。诊断题：你改坏了 `practice-l01.qmd`，上一次提交里还是好版本，应该先看哪条命令的输出再恢复？
 
 ## 小结
 
@@ -376,15 +543,15 @@ ggplot(d, aes(gene_symbol, count)) +
 2. 向量是同类型元素组成的有序序列，索引从 1 开始，正索引取位置，负索引做排除，逻辑索引按 TRUE 或 FALSE 挑选。
 3. `NA` 表示不知道，参与比较和汇总都会把结果变成 NA；0 表示测到了但没有表达，两者不能混用。
 4. 向量化把逐元素运算交给 R 的底层循环，聚合函数把向量收成一个数，回收长度不成整数倍时出现的警告要当错误处理。
-5. 分析写进脚本、放进项目并从空环境重跑；读报错按「看函数、看参数、猜原因」三步，找帮助用 `?` 与 `??`。
+5. 分析写进脚本和项目，用 RStudio 或 Positron 从空环境重跑；写进 `.qmd` 后 `quarto render` 生成 HTML，再用 `git add` 与 `git commit` 存下版本；读报错按「看函数、看参数、猜原因」三步，找帮助用 `?` 与 `??`。
 
 ## 自测
 
 1. `x <- c(5, NA, 10); x[x > 3]` 返回什么？怎样得到只含 5 和 10 的结果？
 2. `sum(c(TRUE, FALSE, NA, TRUE))` 的结果是什么？怎样得到 2？
 3. `c(1, 2) + c(10, 20, 30)` 的输出和警告各是什么？
-4. 给基因 ACTB 的计数 812 建一个对象并用 `class()` 查看类型，写出代码。
-5. 你在控制台里一行行调通了 20 行代码，关掉 RStudio 再打开，发现对象全不见了。下次应该怎么做？
+4. 控制台里已经运行过 `counts <- c(4, 8, 12)`。你新建一个 `.qmd`，代码块里只写 `mean(counts)`，然后点 Render。结果会怎样？为什么？怎样改？
+5. 在一个已经 `git init` 的练习文件夹里，三个交付文件都改好了，还没有暂存。写出把这次改动提交并查看历史的命令顺序。
 
 <details>
 <summary>自测答案（先独立尝试 5 分钟再展开）</summary>
@@ -392,21 +559,22 @@ ggplot(d, aes(gene_symbol, count)) +
 1. 返回 `5 NA 10`，第 2 个位置的比较结果是 NA，被一起取了出来；用 `x[which(x > 3)]` 或 `x[x > 3 & !is.na(x)]` 得到 `5 10`。
 2. 结果是 `NA`，`sum()` 遇到 NA 就返回 NA；`sum(c(TRUE, FALSE, NA, TRUE), na.rm = TRUE)` 得到 2。
 3. 输出 `11 22 31`，并附警告「长的对象长度不是短的对象长度的整倍数」（英文：longer object length is not a multiple of shorter object length）。短向量被回收成 1、2、1：10 与 1、20 与 2、30 与回收的 1 各自相加。
-4. `count_actb <- 812`，`class(count_actb)` 返回 `"numeric"`（`typeof()` 是 `"double"`）。
-5. 把代码写进脚本并保存到项目里，下次打开项目从脚本重跑；开工先用 Session → Restart R，从空环境验证一遍。
+4. 渲染报错，提示 `object 'counts' not found`。`quarto render` 从新的 R 会话开始，控制台里的 `counts` 不在其中。把创建 `counts` 的代码写进 `.qmd` 的代码块，再重新渲染。
+5. 先 `git status` 确认三个文件的状态，再 `git add practice-l01.R practice-l01.qmd practice-l01.html`，接着 `git commit -m "feat: 完成第 1 讲练习"`，最后用 `git log --oneline` 确认提交已出现、`git status` 确认工作区干净。漏掉 `git add` 时，`git commit` 会提示没有暂存任何改动。
 
 </details>
 
 ## 延伸阅读
 
-- **必读** @wickham2023r4ds 的「Workflow: basics」与「Workflow: getting help」两章（约 40 分钟）：本讲的正式版本，代码风格与帮助系统的用法更完整。
-- **选读** @wickham2023r4ds 中关于脚本与项目（scripts and projects）的章节（约 15 分钟）：为什么分析要写成脚本、放进项目。
+- **必读** @wickham2023r4ds 的「Workflow: basics」与「Workflow: getting help」两章（约 40 分钟）：对象、赋值与帮助系统的正式版本，代码风格更完整。
+- **选读** @wickham2023r4ds 中关于脚本、项目与 Quarto 报告的章节（约 20 分钟）：为什么分析要写成脚本和文档、怎样组织文件。
 - **中文替代** @bookbioinfo2026《在 AI 时代写给每一位的生信入门书》中 R 语言与数据操作的基础部分（在线浏览，约 30 分钟）：图文并茂，适合学完本讲后再看一遍。
-- **选读** 本仓库 `guides/setup.qmd`（第 0 讲·环境验收，约 10 分钟）：安装、镜像与常见环境问题的排查。
+- **选读** 本仓库 [第 0 讲·环境验收](../guides/setup.qmd)（约 10 分钟）：安装、镜像与云端备用方案的可打印版；[Quarto 指南](../guides/quarto.qmd) 与 [Git 指南](../guides/git.qmd) 作速查用。
+- **选读** [Positron 官方文档](https://positron.posit.co/)（约 15 分钟）：界面、会话与设置项；[Quarto Get Started](https://quarto.org/docs/get-started/) 与 [Pro Git 中文版](https://git-scm.com/book/zh/v2)（约 30 分钟）：工具本身的权威说明。
 - **选读** R 自带帮助页 `?mean`、`?c`、`?Arithmetic`（约 10 分钟）：练习读 Arguments 与 Examples 两节。
 
 ---
 
 ::: {.session-meta}
-[← 上一讲：无（本讲是第 1 讲）](../schedule.qmd) ｜ [下一讲：S02 对象、向量化与可重复报告入门](lecture-02-objects-and-quarto.qmd) ｜ [下载本讲 PPTX](../slides/lecture-01-r-and-rstudio.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：无（本讲是第 1 讲）](../schedule.qmd) ｜ [下一讲：S02 R 对象、控制流与 Quarto 可重复报告](lecture-02-objects-and-quarto.qmd) ｜ [下载本讲 PPTX](../slides/lecture-01-r-and-rstudio.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
 :::

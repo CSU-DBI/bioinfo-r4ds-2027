@@ -5,22 +5,22 @@
 sessions:
   - session: 1
     slug: r-and-rstudio
-    title: "R 与 RStudio 工作流"
+    title: "课程导览、R 环境搭建与向量基础"
     module: 1
     syllabus_item: 1
     time: { lecture: 60, practice: 30, formal_lab: 0 }
-    deliverable: "可运行的 R 脚本（3 个步骤）+ 1 句反思"
-    lo: [LO1-1, LO1-2, LO1-3]
-    keywords: [R, RStudio, vector, reproducible-report]
+    deliverable: "可运行的 R 脚本、Quarto 渲染页、本地 Git 提交 + 1 句反思"
+    lo: [LO1-1, LO1-2, LO1-3, LO1-4]
+    keywords: [course-intro, setup, R, RStudio, Positron, Quarto, Git, vector, reproducible-report]
   - session: 2
     slug: objects-and-quarto
-    title: "对象、向量化与可重复报告入门"
+    title: "R 对象、控制流与 Quarto 可重复报告"
     module: 1
     syllabus_item: 1
     time: { lecture: 45, practice: 45, formal_lab: 45 }
-    deliverable: "第一份 Quarto 报告（.qmd + 渲染 HTML + 结果表）"
+    deliverable: "完整 Quarto 报告（.qmd + 渲染 HTML + 结果表 + 可复用函数）"
     lo: [LO2-1, LO2-2, LO2-3]
-    keywords: [dataframe, function, quarto, vectorization]
+    keywords: [dataframe, matrix, list, control-flow, function, markdown, rmarkdown, quarto, vectorization]
   - session: 3
     slug: import-and-dplyr
     title: "数据导入与 dplyr 数据操作"
@@ -176,13 +176,13 @@ sessions:
     keywords: [bioconductor, summarized-experiment, s4, biocmanager]
   - session: 20
     slug: design-confounding-normalization
-    title: "实验设计、混杂因素与数据标准化"
+    title: "转录组实验设计、质控与标准化"
     module: 4
     syllabus_item: 13
     time: { lecture: 60, practice: 30, formal_lab: 0 }
-    deliverable: "质控记录表"
+    deliverable: "质控记录表 + 标准化方法对照表"
     lo: [LO20-1, LO20-2, LO20-3]
-    keywords: [confounding, biological-replicates, normalization, qc]
+    keywords: [rna-seq, experimental-design, fastq, alignment, quantification, normalization, cpm, tpm, fpkm, qc]
   - session: 21
     slug: batch-effects
     title: "批次效应识别与校正"
@@ -203,13 +203,13 @@ sessions:
     keywords: [bayes-theorem, prior, shrinkage, limma-ebayes]
   - session: 23
     slug: high-throughput-count-models
-    title: "高通量计数数据与差异表达模型"
+    title: "高通量计数模型与差异表达原理"
     module: 4
     syllabus_item: 15
     time: { lecture: 60, practice: 30, formal_lab: 0 }
     deliverable: "分布图 + 模型选择说明"
     lo: [LO23-1, LO23-2, LO23-3]
-    keywords: [rna-seq, negative-binomial, dispersion, count-data]
+    keywords: [rna-seq, negative-binomial, dispersion, count-data, differential-expression, size-factor]
   - session: 24
     slug: limma-voom
     title: "limma-voom 差异表达分析实战"
@@ -230,31 +230,31 @@ sessions:
     keywords: [deseq2, edger, lfc-shrink, volcano-plot]
   - session: 26
     slug: genomic-ranges
-    title: "基因组范围与注释（GRanges）"
+    title: "基因组变异、区间与注释"
     module: 4
     syllabus_item: 16
     time: { lecture: 60, practice: 30, formal_lab: 0 }
-    deliverable: "区间运算与注释表"
+    deliverable: "突变概览表 + 区间注释表 + 解读段"
     lo: [LO26-1, LO26-2, LO26-3]
-    keywords: [granges, iranges, seqinfo, annotation]
+    keywords: [mutation, vcf, maf, maftools, granges, iranges, annotation, variant-classification, mutational-signature]
   - session: 27
     slug: enrichment-analysis
-    title: "富集分析与功能注释"
+    title: "转录组功能富集与注释"
     module: 4
     syllabus_item: 17
     time: { lecture: 60, practice: 30, formal_lab: 0 }
     deliverable: "富集图 + 解读段"
     lo: [LO27-1, LO27-2, LO27-3]
-    keywords: [ora, gsea, clusterprofiler, go-kegg]
+    keywords: [ora, gsea, clusterprofiler, go-kegg, enrichment, gene-id]
   - session: 28
     slug: survival-analysis
-    title: "生存分析"
+    title: "生存分析与临床突变关联"
     module: 4
     syllabus_item: 18
     time: { lecture: 60, practice: 30, formal_lab: 0 }
-    deliverable: "KM 图 + HR 解读段"
+    deliverable: "KM 图 + HR 解读段（含突变分组）"
     lo: [LO28-1, LO28-2, LO28-3]
-    keywords: [kaplan-meier, log-rank, cox, proportional-hazards]
+    keywords: [kaplan-meier, log-rank, cox, proportional-hazards, mutation, clinical-outcome]
   - session: 29
     slug: ml-foundations
     title: "机器学习建模基础"
@@ -274,21 +274,21 @@ sessions:
     lo: [LO30-1, LO30-2, LO30-3]
     keywords: [glmnet, randomforest, caret, regularization]
   - session: 31
-    slug: capstone-workshop
-    title: "综合案例分析与项目工作坊"
+    slug: single-cell-transcriptomics
+    title: "单细胞转录组：从表达矩阵到细胞图谱"
     module: 5
     syllabus_item: 20
     time: { lecture: 45, practice: 45, formal_lab: 45 }
-    deliverable: "项目中期检查表 + 1 张进展图"
+    deliverable: "单细胞 QC 与聚类注释表 + 细胞图谱 + 解读段"
     lo: [LO31-1, LO31-2, LO31-3]
-    keywords: [workflow, project-review, reproducibility, rubric]
+    keywords: [scrna-seq, single-cell, quality-control, normalization, pca, clustering, marker-gene, cell-type-annotation]
   - session: 32
-    slug: presentations-review
-    title: "大作业汇报、互评与课程总结"
+    slug: spatial-transcriptomics
+    title: "空间转录组与单细胞整合：位置、邻域与微环境"
     module: 5
     syllabus_item: 20
     time: { lecture: 0, practice: 90, formal_lab: 90 }
-    deliverable: "汇报材料 + 互评评分表 + 个人反思（1 页）"
+    deliverable: "空间邻域与细胞类型整合报告（1 张空间图 + 1 张整合图 + 解读）"
     lo: [LO32-1, LO32-2, LO32-3]
-    keywords: [presentation, peer-review, reflection, capstone]
+    keywords: [spatial-transcriptomics, spot, neighborhood, cell-type-integration, tissue-microenvironment, reproducibility]
     exception: true

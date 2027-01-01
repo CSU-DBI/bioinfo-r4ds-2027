@@ -1,0 +1,45 @@
+---
+title: "模块 M5 · 机器学习与单细胞组学"
+subtitle: "大纲 19–20 ｜ 29–32 讲"
+description: "用交叉验证与规范流程建立组学分类模型，再走进单细胞与空间转录组：从表达矩阵到细胞图谱，再到组织位置与微环境。"
+sidebar: lectures-nav
+---
+
+## 模块目标
+
+机器学习基础与组学分类，以及单细胞与空间转录组学入门。本模块覆盖大纲条目 19–20（共 210′ 课堂实践，其中正式上机 180′）。
+
+学完本模块，你能：
+
+用交叉验证与规范流程避免数据泄漏，完成一个端到端组学分类并如实报告性能；对单细胞计数矩阵做质控、标准化、降维、聚类与标志基因注释；读懂空间转录组的位置信息，把 spot 区域与细胞类型放在同一张分析图上并说明其局限。
+
+## 本模块讲次
+
+```{r}
+#| label: tbl-module-05-sessions
+#| results: asis
+#| echo: false
+library(yaml)
+sched <- read_yaml("_data/schedule.yml")$sessions
+ss <- sched[sapply(sched, function(x) x$module) == 5]
+
+is_draft <- function(path) {
+  if (!file.exists(path)) return(TRUE)
+  ln <- readLines(path, n = 20, warn = FALSE)
+  any(grepl("^draft:[[:space:]]*true", ln))
+}
+
+cat('| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n')
+cat('|---|---|---|---|\n')
+for (s in ss) {
+  n <- sprintf("%02d", s$session)
+  lec_src <- paste0("lectures/lecture-", n, "-", s$slug, ".qmd")
+  lec_href <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
+  title <- if (is_draft(lec_src)) s$title else paste0("[", s$title, "](", lec_href, ")")
+  cat(sprintf("| S%s | %s | %d′+%d′ | %s |\n", n, title, s$time$lecture, s$time$practice, s$deliverable))
+}
+```
+
+## 与前后模块的衔接
+
+M4 的高通量分析管线在这里走向两个前沿方向：可预测的组学模型（S29–S30）与单细胞/空间分辨率下的表达谱（S31–S32）。S31 的细胞类型注释为 S32 的空间 spot 解读提供参照；两次大作业则在课外完成，期末大作业按提交材料由教师评分。

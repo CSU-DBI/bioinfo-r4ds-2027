@@ -1,24 +1,28 @@
 ---
-title: "Quarto 使用指南"
-subtitle: "课堂交付与大作业报告的统一文档工具"
-description: "10 分钟上手：新建、渲染、常见报错"
+title: "Quarto 速查"
+subtitle: "课堂交付与大作业报告的文档工具：第 1 讲最小闭环之后的参考页"
+description: "渲染流程、常用代码块选项、常见报错速查；最小闭环见第 1 讲"
 ---
 
 ## Quarto 是什么
 
-你写的每个 `.qmd` 文件 = Markdown 文字 + R 代码块。Quarto 负责运行代码、把图表和文字排成一份文档——课堂交付和两次大作业报告都是它渲染的。它取代的是「复制粘贴运行结果」：文档里的数字直接来自真实运行，改了数据重渲染就更新。
+你写的每个 `.qmd` 文件 = Markdown 文字 + R 代码块。Quarto 负责运行代码、把图表和文字排成一份文档——课堂交付和两次大作业报告都是它渲染的。它取代的是「复制粘贴运行结果」：文档里的数字直接来自真实运行，改了数据重新渲染就更新。
 
-课程仓库默认 `execute-dir: project`：**代码块里的路径一律从仓库根写起**（如 `data/pheno_clean.csv`），不要写 `D:\我的文档\...` 这种绝对路径——换台机器就全断。
+第 1 讲的课堂实践已经带你走了一遍最小闭环：[第 1 讲](../lectures/lecture-01-r-and-rstudio.qmd) 概念五与「课堂实践」写了 `.qmd` 的三样东西（YAML 头、正文、R 代码块与行内 R）、渲染命令和 `object 'counts' not found` 的排查。本页供后续讲次与大作业速查。
 
-## 十分钟上手
+课程仓库默认 `execute-dir: project`：**代码块里的路径一律从仓库根写起**（如 `data/pheno_clean.csv`），不要写 `D:\我的文档\...` 这种绝对路径——换台机器就全断。在自己的练习文件夹里，`.qmd` 放在文件夹根目录，路径同样从该文件夹根写起。
 
-**第 1 步：搭好工作目录。** A1/A2 的报告要用到课程仓库的 `data/`、`R/fonts.R` 与模板——最省事的做法是 clone 课程仓库（或从课程邮箱附件下载仓库 zip 解压），把你的 `report.qmd` 建在仓库根目录或其下一级文件夹里。这样讲义里的写法（`data/pheno_clean.csv`、`source("R/fonts.R"`）原样可用。
+课程网站使用 Quarto 1.11.10；RStudio 2025.09 内置 1.7.32，Positron 1.130 内置 1.10.18。渲染本课程的基础文档够用，装独立版 1.11.10 可以避免版本差异；Positron 的设置项是 `quarto.path`，状态栏会显示当前版本；RStudio 自动优先使用 PATH 上的独立版，在 Help → About RStudio 里可以看到实际调用的版本。终端运行 `quarto --version` 核对。
 
-**第 2 步：新建文档。** RStudio 里 **File → New File → Quarto Document**，选 HTML。顶部 YAML 是文档设置（标题、输出格式），正文用 Markdown 写。
+## 四步流程（RStudio 与 Positron 通用）
 
-**第 3 步：插入代码块。** `Ctrl/Cmd + Alt + I`（Mac 为 `Cmd + Option + I`），或手动敲三个反引号加 `{r}`。
+**第 1 步：搭好工作目录。** A1/A2 的报告要用到课程仓库的 `data/`、`R/fonts.R` 与模板——最省事的做法是 clone 课程仓库（或从课程邮箱附件下载仓库 zip 解压），把你的 `report.qmd` 建在仓库根目录或其下一级文件夹里。这样讲义里的写法（`data/pheno_clean.csv`、`source("R/fonts.R")`）原样可用。
 
-**第 4 步：渲染。** **Render 按钮**（或终端 `quarto render 文件名.qmd`）。渲染 = 从头到尾重新跑全部代码块，所以「我刚才跑过了」不算数——渲染通过才算交付。
+**第 2 步：新建文档。** RStudio 里 **File → New File → Quarto Document**，选 HTML；Positron 里新建 `.qmd` 文件（命令面板搜 Quarto），粘贴同样的 YAML 头。YAML 头写标题和输出格式，正文用 Markdown 写。
+
+**第 3 步：插入代码块。** RStudio 里 `Ctrl/Cmd + Alt + I`（Mac 为 `Cmd + Option + I`），或手动敲三个反引号加 `{r}`；Positron 里同样手敲代码块。
+
+**第 4 步：渲染。** RStudio 点 **Render**；Positron 用命令面板里的 Quarto 渲染命令，或终端 `quarto render 文件名.qmd`。渲染 = 从头到尾重新跑全部代码块，所以「我刚才跑过了」不算数——渲染通过才算交付。
 
 代码块选项写在 `#|` 开头的行里，常用的四个：
 
@@ -33,15 +37,16 @@ description: "10 分钟上手：新建、渲染、常见报错"
 
 | 报错/现象 | 原因与处理 |
 |---|---|
-| `object not found` 但刚才明明有 | 渲染是从头跑的——前面的块没跑或没保存。按顺序重跑全部块（Run → Restart R and Run All Chunks） |
-| 路径报错 `cannot open file` | 检查是否用了绝对路径或 `setwd()`；从仓库根写相对路径 |
+| `object not found` 但刚才明明有 | 渲染是从头跑的——控制台里的对象不会带进来，前面的块没跑或没保存。把所有代码写进代码块，再 Restart R 后重新渲染 |
+| 路径报错 `cannot open file` | 检查是否用了绝对路径或 `setwd()`；从项目根写相对路径 |
 | 图不显示 | ggplot2：最后一个图形对象必须独占一行（或显式 `print()`）；base R：确认 `plot()` 真的被调用了 |
 | 中文乱码（macOS 渲染 PPTX/图） | 讲义里已内置 `source("R/fonts.R")`；自建文档在第一块加同一句 |
 | 渲染很慢 | 大数据块加了缓存？课程内不需要；确认没误开 `cache: true` |
 | 表格变成一坨文本 | Markdown 表格行间不能有空行，分隔行 `|---|` 数量要与列数一致 |
+| 终端找不到 `quarto` | 装独立版 <https://quarto.org/docs/get-started/>；安装后重开终端，在 Positron 设置里用 `quarto.path` 指向新装版本，或让 RStudio 重新识别 PATH 上的 `quarto`（必要时设环境变量 `RSTUDIO_QUARTO`） |
 
 ## 与课程的衔接
 
-- 每讲的课堂交付物是一个 Quarto 文档或脚本（文件名以讲义「当堂交付物」为准）——按讲义「课堂实践」节的结构写，当堂提交；
-- 大作业报告用[报告模板](../assignments/templates/report-template.qmd)，A1 与 A2 同一骨架；
+- 第 1 讲当堂交付物是一个最小 Quarto 文档 `practice-l01.qmd` 与渲染页 `practice-l01.html`；后续每讲的课堂交付物按讲义「当堂交付物」与「课堂实践」节写，当堂提交；
+- 第 2 讲起写结构完整的报告；大作业报告用[报告模板](../assignments/templates/report-template.qmd)，A1 与 A2 同一骨架；
 - 想深入（交叉引用、参数化报告、书籍输出）看[官方文档](https://quarto.org/docs/guide/)，本课程只要求上面这些。

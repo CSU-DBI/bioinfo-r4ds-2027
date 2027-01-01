@@ -1,6 +1,6 @@
 ---
 title: "教学大纲"
-subtitle: "官方教学大纲逐字转写 + 32 讲映射与学时核对"
+subtitle: "2027-01-01 修订版教学大纲 + 32 讲映射与学时核对"
 description: "280520Z10《R语言数据分析》官方教学大纲逐字转写、20 条教学内容与 32 讲的映射、学时核对与教学分层"
 format:
   html:
@@ -9,13 +9,13 @@ format:
 
 ## 官方教学大纲（逐字转写）
 
-本页为官方教学大纲的**逐字转写**（原件：280520Z10《R语言数据分析》教学大纲，2026-12-22 v2），不做任何改写。之后附：教学分层说明、20 条教学内容与 32 次课的映射、学时核对与实践教学落点。
+本页为 2027-01-01 修订版教学大纲的逐字转写（在 280520Z10《R语言数据分析》教学大纲 2026-12-22 v2 基础上，按课程负责人调整修订：第 20 项改为「单细胞与空间组学」，原课程 R 与 (R)Markdown 基础、转录组数据分析、基因组突变分析融入第 1、13、15–18 项）。总学时 64（讲课 48 + 实践 16）及各条总学时保持不变。之后附教学分层说明、20 条教学内容与 32 次课的映射、学时核对与实践教学落点。
 
 ::: {.callout-note appearance="simple"}
 教材与参考材料说明：本课程以官方大纲为唯一内容边界；课堂讲义与资料以 *R for Data Science*、*Data Analysis for the Life Sciences*、*Modern Statistics for Modern Biology*、*The RBioc Book* 等开放材料为参考（见 [资源](resources.qmd)），不替代官方教材。
 :::
 
-{{< include docs/reference/syllabus/syllabus-20261222-v2-verbatim.qmd >}}
+{{< include docs/reference/syllabus/syllabus-20270101-v3-verbatim.qmd >}}
 
 ## 20 条教学内容 ↔ 32 讲映射
 
@@ -67,7 +67,7 @@ knitr::kable(chk)
 ```
 
 ::: {.callout-important appearance="simple" title="实践占比"}
-除 S32 外，每次课学生实践 30–45 分钟（30%–50%）；S32 按大纲第 20 条（1 讲课 + 3 实践）为 90 分钟全实践（项目汇报、互评与答辩）。全课程学生实践合计 1230 分钟（42.7%），其中正式上机 720 分钟、随堂实践 510 分钟。
+除 S32 外，每次课学生实践 30–45 分钟（30%–50%）；S32 按大纲第 20 条（1 讲课 + 3 实践）为 90 分钟全实践（空间转录组与单细胞整合工作坊）。全课程学生实践合计 1230 分钟（42.7%），其中正式上机 720 分钟、随堂实践 510 分钟。
 :::
 
 ## 实践教学内容落点
@@ -76,10 +76,10 @@ knitr::kable(chk)
 
 | 大纲实践项 | 落点 |
 |---|---|
-| 1 实验环境搭建 | 第 0 讲·环境验收（开课前 48 小时自检，`guides/setup.qmd`）+ S01 |
-| 2 核心 R 包（数据处理） | S02–S04（readr、dplyr、tidyr；data.table 选学） |
+| 1 实验环境搭建 | 第 0 讲·环境验收（开课前 48 小时六项自检，`guides/setup.qmd`）+ S01（R 工作台、Quarto 与 Git 最小闭环） |
+| 2 核心 R 包（数据处理） | S02–S04、S26（readr、dplyr、tidyr、maftools；data.table 选学） |
 | 3 核心 R 包（可视化） | S04、S17、S21（ggplot2；pheatmap/ComplexHeatmap 选学） |
 | 4 核心 R 包（统计与模型） | S05–S15、S28（stats、survival；lme4 选学） |
-| 5 核心 R 包（Bioconductor） | S19–S28（SummarizedExperiment、GenomicRanges、limma、DESeq2、edgeR、注释包） |
+| 5 核心 R 包（Bioconductor） | S19–S28、S31（SummarizedExperiment、SingleCellExperiment、GenomicRanges、limma、DESeq2、edgeR、maftools、注释包） |
 | 6 核心 R 包（机器学习） | S29–S30（caret、glmnet、randomForest 选学） |
-| 7 综合项目 | 大作业 1（个人，S13–S18）与大作业 2（小组，S25–S32），见 [大作业总览](assignments/index.qmd) |
+| 7 综合项目 | 大作业 1（个人，S13–S18）与大作业 2（小组，S25–期末周，提交后教师评分，不安排课堂汇报），见 [大作业总览](assignments/index.qmd) |

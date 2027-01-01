@@ -3,7 +3,7 @@ PY := python3
 Q := quarto
 FILE ?= lectures/lecture-01-r-and-rstudio.qmd
 
-.PHONY: help preview render book collect nav render-one check-static check-build check clean unfreeze
+.PHONY: help preview render book collect nav render-one check-static check-build check-a11y check clean unfreeze
 
 help: ## 显示可用命令
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -37,6 +37,9 @@ check-static: ## 静态 QA：课程一致性 + 内容契约 + 导航同步
 check-build: ## 渲染后 QA：_site 与 PPTX 产物 + 书籍产物归档
 	$(PY) scripts/validate_build.py
 	$(PY) scripts/collect_book.py --check
+
+check-a11y: ## 可访问性门（Playwright + axe-core；需先 npm ci && pip install -r scripts/requirements-a11y.txt && playwright install chromium）
+	$(PY) scripts/check_a11y.py
 
 check: check-static render check-build ## 全部 QA（结构 + 内容 + 全量构建 + 产物校验）
 

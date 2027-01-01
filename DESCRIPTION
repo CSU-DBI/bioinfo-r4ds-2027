@@ -30,7 +30,10 @@ Imports:
     edgeR,
     limma,
     apeglm,
-    DESeq2
+    DESeq2,
+    maftools,
+    SingleCellExperiment,
+    BiocManager
 Suggests:
     knitr,
     rmarkdown,

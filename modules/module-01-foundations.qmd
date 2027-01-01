@@ -1,17 +1,17 @@
 ---
 title: "模块 M1 · 数据科学工作流"
 subtitle: "大纲 1–2 ｜ 01–04 讲"
-description: "从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。"
+description: "从课程导览与 R 环境搭建开始，到交付第一份可重复报告：R 工作台、数据结构、控制流与函数、Quarto/Markdown 报告、Git 与 tidyverse 工作流。"
 sidebar: lectures-nav
 ---
 
 ## 模块目标
 
-从打开 RStudio 到交付第一份可重复报告：R 语言基础、数据结构、Quarto 与 tidyverse 全套工作流。 本模块覆盖大纲条目 大纲 1–2（共 150′ 课堂实践，其中正式上机 90′）。
+从课程导览与 R 环境搭建开始，到交付第一份可重复报告：R 工作台、数据结构、控制流与函数、Quarto/Markdown 报告、Git 与 tidyverse 工作流。 本模块覆盖大纲条目 大纲 1–2（共 150′ 课堂实践，其中正式上机 90′）。
 
 学完本模块，你能：
 
-安装并配置 R/RStudio/Quarto 环境；用向量化与数据框思维读写数据；用 dplyr/tidyr/ggplot2 完成清洗与图形语法作图。
+安装并配置 R、RStudio 或 Positron、Quarto 与 Git 环境；用向量化与数据框思维读写数据；用 dplyr/tidyr/ggplot2 完成清洗与图形语法作图。
 
 ## 本模块讲次
 
@@ -33,12 +33,13 @@ cat('| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n')
 cat('|---|---|---|---|\n')
 for (s in ss) {
   n <- sprintf("%02d", s$session)
-  lec <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
-  title <- if (is_draft(lec)) s$title else paste0("[", s$title, "](", lec, ")")
+  lec_src <- paste0("lectures/lecture-", n, "-", s$slug, ".qmd")
+  lec_href <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
+  title <- if (is_draft(lec_src)) s$title else paste0("[", s$title, "](", lec_href, ")")
   cat(sprintf("| S%s | %s | %d′+%d′ | %s |\n", n, title, s$time$lecture, s$time$practice, s$deliverable))
 }
 ```
 
 ## 与前后模块的衔接
 
-本模块从零起步：装好环境（第 0 讲）、写出第一份可重复脚本、建立 tidyverse 的基本动作。产出（第一个 results 文档与 README 习惯）是后面所有模块的容器——从 M2 起每次课都在这个工作流里做分析（大纲 1–2）。
+本模块从零起步：第 0 讲完成环境验收，第 1 讲走通 RStudio/Positron、Quarto 与 Git 的最小闭环，写出第一份可重复脚本，再建立 tidyverse 的基本动作。产出（第一个结果文档与 README 习惯）是后面所有模块的容器——从 M2 起每次课都在这个工作流里做分析（大纲 1–2）。

@@ -33,12 +33,13 @@ cat('| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n')
 cat('|---|---|---|---|\n')
 for (s in ss) {
   n <- sprintf("%02d", s$session)
-  lec <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
-  title <- if (is_draft(lec)) s$title else paste0("[", s$title, "](", lec, ")")
+  lec_src <- paste0("lectures/lecture-", n, "-", s$slug, ".qmd")
+  lec_href <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
+  title <- if (is_draft(lec_src)) s$title else paste0("[", s$title, "](", lec_href, ")")
   cat(sprintf("| S%s | %s | %d′+%d′ | %s |\n", n, title, s$time$lecture, s$time$practice, s$deliverable))
 }
 ```
 
 ## 与前后模块的衔接
 
-M3 的建模能力搬进真实组学场景：Bioconductor 对象、高维计数、多重检验、降维与生存。产出（DEG/富集/生存分析的可复用管线）支撑 **机器学习与综合实践**（大纲 12–18）。
+M3 的建模能力搬进真实组学场景：Bioconductor 对象、高维计数、多重检验、降维与生存。产出（DEG/富集/生存分析的可复用管线）支撑 **机器学习与单细胞组学**（大纲 12–18）。

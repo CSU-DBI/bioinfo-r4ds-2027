@@ -1,23 +1,18 @@
 ---
-title: "第 01 讲 · R 与 RStudio 工作流"
+title: "第 01 讲 · 课程导览、R 环境搭建与向量基础"
 subtitle: "R语言数据分析 · 中南大学生物医学信息系"
 session: 1
 ---
 
-## 今天要带走的三件事
+## 今天要带走的四件事
 
-- 给定一段含缺失的表达向量，写出赋值、索引、筛选与汇总，结果与手算一致
-- 说清 RStudio 四个面板、脚本与控制台的区别，让分析能从头重跑
+- 给定含缺失的表达向量，能赋值、索引、筛选与汇总，结果和手算一致
+- 分清控制台、脚本与项目，在 RStudio 或 Positron 里从空环境重跑
 - 读懂一条报错，用 `?` 与 `??` 两分钟内找到帮助
+- 把分析写进 Quarto 文档渲染成 HTML，再用 Git 在本地提交一个版本
 
 ::: notes
-开场 1 分钟：念完三条就够，不必展开。提问：这三条里，哪一条你现在最没把握？记住它，下课前再回头看。第 0 讲没通过自检的同学举手，助教课后跟进。
-:::
-
-# 开场
-
-::: notes
-停一拍，从一张表切入，先不要讲概念。
+开场 1 分钟：念完四条就够，不必展开。提问：这四条里，哪一条你现在最没把握？记住它，下课前再回头看。第 0 讲六项自检没通过的同学课后找助教；今天课堂不修环境。
 :::
 
 ## 12 个基因，两个问题
@@ -27,30 +22,49 @@ session: 1
 - 哪个基因表达最高？
 - 表里有没有缺失？
 - Excel 点得动，20,000 基因 × 200 样本点不动
-- 今天只做一件事：把一段**向量**玩明白
+- 今天从一段**向量**出发：存住、取数、汇总、交付
 
 ::: notes
 先让全班凭直觉猜两个答案，有人说 CFH，有人会看到空格。再告诉他们：今天不用鼠标，用代码回答，而且这段代码改两个数就能对两万个基因再跑一遍。提问：如果下周数据更新，你的 Excel 操作还能原样重放吗？
 :::
 
+## 课程导览与开课前自检
+
+- 32 讲 × 90 分钟，五个模块：M1 工作流 → M2 统计推断 → M3 建模 → M4 基因组学 → M5 机器学习与单细胞
+- 每讲 30–50% 动手实践并当堂提交；课后只留预习、延伸与两次大作业
+- 考核：期末上机 40%｜大作业 20%（A2 提交后教师评分，不汇报）｜课堂表现 10%｜平时作业 30%
+- 课堂禁生成式 AI（Positron 关闭 `ai.enabled` 与 `assistant.enabled`）；开课前 48 小时完成六项自检
+
+| 开课前六项自检（邮件主题 `第0讲自检-姓名-学号`） | 应看到 |
+|---|---|
+| `R.version$string` | R 4.5.2（2025-10-31） |
+| `BiocManager::version()` | 3.22 |
+| `packageVersion("SummarizedExperiment")` | 1.40.0 |
+| `quarto::quarto_version()` | 1.11.10（1.3 或更高） |
+| `sum(1:100)` | 5050 |
+| `git --version` | 2.30 或更高 |
+
+::: notes
+先用 3 分钟讲课程地图与规则：32 讲分五个模块，每次 90 分钟里至少 30 分钟动手并当堂提交；考核与两次大作业看讲义与课程地图，A2 提交后教师按 rubric 评分、不安排课堂汇报。再用 2 分钟交代开课前六项自检：安装与预装包步骤在讲义「开课前 48 小时」和 guides/setup，不占课堂；Bioconductor 3.22 走 PPM 镜像，不要把清华镜像设成 BioC_mirror；没装好的先用 Posit Cloud 备用。提问：六项里哪一项在 Terminal 里跑？——git --version；课堂上必须关闭 Positron 的 AI 开关。
+:::
+
 # 概念 1 · 对象与赋值
 
 ::: notes
-第一块：给值起名字，是后面所有内容的地基。
+第一块：给值起名字，是后面所有内容的地基，约 8 分钟。
 :::
 
 ## 对象：贴了标签的盒子
 
 - `<-`：把右边的值装进盒子，左边写标签
 - 写名字，R 把值递给你；再写一次 `<-` 就换掉
+- 名字给读代码的人看：`count_tspan6` 优于 `x1`
 
 ```r
 count_tspan6 <- 617
 count_tspan6
 # [1] 617
 ```
-
-- 名字给读代码的人看：`count_tspan6` 优于 `x1`
 
 ::: notes
 先问：只输入一行 617 会怎样？让学生看到回显却没法复用，再演示 <-。提问：对象名可以叫 1count 吗？可以叫 mean 吗？——都不行，前者不能以数字开头，后者会遮蔽内置函数。
@@ -71,25 +85,13 @@ typeof(count_tspan6)         # "double"
 - 混类型的 `c()` 会向「宽」的类型看齐
 
 ::: notes
-先让学生猜 class(is_paired) 的输出再揭晓。提问：c(412, "412") 会变成什么类型？——下一页的当堂检测就是它。顺带提一句 617L 才是整数。
-:::
-
-## 当堂检测：先猜再跑
-
-**Q1** `x <- 617; x <- "617"; class(x)` → ?
-
-**Q2** `Counts <- 1; counts <- 2; Counts + counts` → ?
-
-**Q3** `y <- x; y <- 0` 之后，`x` 还是 `"617"` 吗？
-
-::: notes
-答案：Q1 是 character，同一个名字被重新绑定成字符；Q2 是 3，R 区分大小写，两个对象互不相干；Q3 是，修改 y 不会改 x。让全班举手投票再逐题揭晓。Q1 的陷阱是赋值不打招呼。
+先让学生猜 class(is_paired) 的输出再揭晓。口头快问：`x <- 617; x <- "617"; class(x)` 是什么？——character，重新赋值不打招呼。`Counts <- 1; counts <- 2; Counts + counts` 呢？——3，R 区分大小写。再问 c(412, "412") 会变成什么类型，下一页微实践回答。
 :::
 
 # 概念 2 · 向量、索引与 NA
 
 ::: notes
-第二块是今天的重头戏，大约 18 分钟。
+第二块是今天的重头戏，约 15 分钟。
 :::
 
 ## 向量：一排编了号的格子
@@ -153,7 +155,7 @@ names(counts)[which.max(counts)]   # "CFH"
 - 分母是 5 个非缺失值：1778 / 5 = 355.6
 
 ::: notes
-提问：mean(counts, na.rm = TRUE) 的分母是 6 还是 5？让全班用 355.6 × 5 验证。再问：which.max 返回 5，怎么知道它是 CFH？——用 names(counts)[5] 换回来。
+提问：mean(counts, na.rm = TRUE) 的分母是 6 还是 5？让全班用 355.6 × 5 验证。再问：which.max 返回 5，怎么知道它是 CFH？——用 names(counts)[5] 换回来。顺带说明 0 表示测到了但没读到，NA 表示不知道，不能把 NA 填成 0。
 :::
 
 ## 当堂检测：这一行返回什么？
@@ -171,7 +173,7 @@ names(counts)[which.max(counts)]   # "CFH"
 # 概念 3 · 向量化
 
 ::: notes
-第三块：从「一个一个算」到「一次算完」。
+第三块：从「一个一个算」到「一次算完」，约 10 分钟。
 :::
 
 ## 一次算完六个样本
@@ -184,49 +186,46 @@ round(counts / lib_size * 1e6, 1)
 sum(counts > 300)   # 2
 ```
 
-- CPM = count ÷ library size × 10⁶（每百万 reads 里的 count）
+- 另一组演示数据：六个样本的计数（位置是样本，不是基因）；CPM = count ÷ library size × 10⁶
 - 逐格配对，结果是同长向量；长度 1 的 `1e6` 被回收使用 6 次
 - 聚合函数 `sum()`、`mean()` 把向量收成一个数
 - 边界：长度不成倍数 → 警告，结果不可信（`c(1, 2) + c(10, 20, 30)` → `11 22 31`）
 
 ::: notes
-先只写公式，问学生六个样本怎么算，再给出一行代码。提问：1e6 只有一个数，为什么六个都除以它？——回收。然后现场跑 c(1,2)+c(10,20,30) 看警告：31 是 1 和 30 配出来的，结果已不可信，警告要当错误查。
+先只写公式，问学生六个样本怎么算，再给出一行代码。这里换了一组六个样本的演示计数，与概念二的单样本计数不是同一组数；R 里给同名变量重新赋值就是换数据。提问：1e6 只有一个数，为什么六个都除以它？——回收。然后现场跑 c(1,2)+c(10,20,30) 看警告：31 是 1 和 30 配出来的，结果已不可信，警告要当错误查。
 :::
 
-# 概念 4 · RStudio 与项目
+# 概念 4 · 工作台与读报错
 
 ::: notes
-第四块：工具与习惯，5 分钟讲完。
+第四块：两种编辑器、三种工作位置和读报错，约 9 分钟。
 :::
 
-## 四个面板，各管什么
+## RStudio 与 Positron
 
-| 面板 | 管什么 |
-|---|---|
-| Source 脚本编辑器 | 写 `.R`，Ctrl/Cmd+Enter 执行当前行 |
-| Console 控制台 | 交互执行，关掉会话就丢 |
-| Environment · History | 现在有哪些对象；跑过哪些命令 |
-| Files · Plots · Help | 文件、图、帮助文档 |
+**同一个 R，两种界面**。Positron 三件事：Open Folder 打开工作区；顶部确认 R 4.5.2；设置里关闭 `ai.enabled` 与 `assistant.enabled`。
+
+| 位置 | RStudio | Positron |
+|---|---|---|
+| 文件与帮助 | Files · Help | Explorer · Help |
+| 脚本编辑 | Source | 编辑器（Editor） |
+| 交互执行 | Console | Console |
+| 对象与图 | Environment · Plots | SESSION：Variables · Plots |
 
 ::: notes
-提问：你刚才在控制台建的 counts，在哪个面板看得见？——Environment。再问：哪一块是唯一能长期保存的？——Source 里的脚本。让学生在自己窗口里指认四个面板。
+让学生在自己窗口里指认区域。提问：你刚才在控制台建的 counts，在哪里看得见？——RStudio 的 Environment，Positron 的 SESSION / Variables。再问：RStudio 双击什么打开项目？——.Rproj；Positron 没有强制项目文件，打开文件夹即可，打开含 .Rproj 的文件夹也能用。强调课堂必须关闭 Positron 的 AI 功能，讲义概念四有两张真实截图。
 :::
 
 ## 三种工作位置：控制台、脚本、项目
 
 - 控制台：关掉会话就没了，不能重跑
 - 脚本 `.R`：保存即永久，每次从头重跑
-- 项目 `.Rproj`：记住工作目录与设置
-- 标准开工：双击 `.Rproj` → 写脚本 → `Restart R` → 从头重跑
+- 项目：RStudio 用 `.Rproj`；Positron 用打开的文件夹
+- 标准开工：打开项目或文件夹 → 写脚本 → 重启 R 会话 → 从头重跑
+- 相对路径：从项目根写 `data/...`，不用 `setwd()` 与绝对路径
 
 ::: notes
 提问：为什么不能在脚本里写 setwd("C:/Users/me/Desktop")？——换台电脑路径就没了，脚本要用相对路径 data/...。再问：昨天会话留下的同名对象为什么危险？——今天没跑成功的代码会显得结果「对了」。最后强调：禁止 setwd() 与绝对路径。
-:::
-
-# 概念 5 · 读报错与找帮助
-
-::: notes
-第五块：把报错当线索读，5 分钟。
 :::
 
 ## 报错的三段结构，以及不报错的错
@@ -236,56 +235,90 @@ Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)
 ```
 
 - 看函数 `sd` → 看参数 `na.ram` → 猜原因，对照 `?sd` 应为 `na.rm`
-- `mean(counts, na.ram = TRUE)` 不报错：拼错的参数被 `...` 收走，返回 `NA`
-- 帮助入口：`?mean` 看 Arguments，`??na.rm` 全库搜，F1 查光标处函数
+- `mean(counts, na.ram = TRUE)` 不报错：拼错的参数被 `...` 收走，`na.rm` 仍是 `FALSE`（有 NA 返回 `NA`，无 NA 给正常均值）
+- 帮助入口：`?mean` 看 Arguments，`??na.rm` 全库搜；RStudio 按 F1 查光标处函数
 
 ::: notes
-先让学生读英文报错，说出三段各是什么。提问：为什么 mean 不报错反而更危险？——拼错的参数被 ... 吞掉，数据本来没有 NA 时还会安静地给出一个正常的数。再问：报错里写着 mean.default，不是你敲的 mean，为什么？——泛型函数分派给方法函数。
+先让学生读英文报错，说出三段各是什么。口头检查：`x <- c(10, NA, 30); mean(x, na.ram = TRUE)` 会报错吗？——不报错，返回 NA；`sd(x, na.ram = TRUE)` 报错的函数、参数、原因？——sd、na.ram、unused argument；想查哪些函数支持 na.rm 用 ? 还是 ??——??na.rm。追问：为什么 mean 不报错反而更危险？拼错的参数被 ... 吞掉，数据没有 NA 时还会安静地给出一个正常的数。报错里的 mean.default 是泛型函数分派的方法函数。
 :::
 
-## 当堂检测：它会报错吗？
-
-**Q1** `x <- c(10, NA, 30); mean(x, na.ram = TRUE)` 会报错吗？返回什么？
-
-**Q2** `sd(x, na.ram = TRUE)` 报错里的函数、参数、原因各是什么？
-
-**Q3** 想查「哪些函数支持 `na.rm`」，用 `?` 还是 `??`？
+# 概念 5 · Quarto 与 Git 最小闭环
 
 ::: notes
-答案：Q1 不报错，返回 NA，拼错的参数被 ... 吸收；Q2 函数 sd、参数 na.ram、原因 unused argument；Q3 用 ??na.rm 全库搜索。第三题答错的同学，今晚用 ?? 真搜一次。
+第五块：把分析变成可重复交付，约 8 分钟。只搭最小闭环，完整报告在第 2 讲。
+:::
+
+## Quarto：把代码、结果与文字写进一页
+
+````qmd
+---
+title: "六个基因的表达汇总"
+format: html
+---
+```{r}
+counts <- c(412, 0, 288, NA, 905, 173)
+mean(counts, na.rm = TRUE)
+```
+均值：`r mean(counts, na.rm = TRUE)`
+````
+
+- `.qmd` = YAML 头 + Markdown 正文 + R 代码块与行内 R
+- `quarto render practice-l01.qmd` 从空 R 会话按顺序执行
+- 只写 `mean(counts, na.rm = TRUE)` 而没创建 `counts` → `object 'counts' not found`
+- 改 `.qmd` 再重新渲染，不手改生成的 HTML
+
+::: notes
+先问：如果只在控制台建过 counts，.qmd 里直接用它会怎样？——渲染开的是新会话，报 object 'counts' not found。这说明报告必须自带全部代码，渲染通过才算可交付。演示 RStudio 的 Render 按钮，或 Positron 编辑器右上角的 Preview 按钮（命令面板里是 Quarto: Render Document）；也可以终端运行 quarto render。提醒：今天课堂允许 .R 与 .qmd 代码重复，第 2 讲会讲怎样组织成完整报告。
+:::
+
+## Git：本地版本
+
+**本地提交不需要联网**；工作区 → 暂存区 → 本地仓库，先看 `git status` 再 `git add`。
+
+| 命令 | 做什么 |
+|---|---|
+| `git init` | 在当前文件夹创建本地仓库，只做一次 |
+| `git status` | 看哪些文件新增、修改或已暂存 |
+| `git add practice-l01.R practice-l01.qmd practice-l01.html` | 把三份交付物放进暂存区 |
+| `git commit -m "feat: 完成第 1 讲练习"` | 把暂存区存成一条本地提交 |
+| `git log --oneline` | 每行一条提交，显示短哈希与说明 |
+
+::: notes
+提问：提交前要配置哪两项身份？——user.name 与 user.email，开课前第 5 步已配。为什么不能不看就 git add .？——会把 .Rproj.user、.DS_Store、大数据或含密码的配置都加进去。提交后用 git log --oneline 和 git status 复查；短哈希每人每次不同，不用背。远程 clone/pull/push 留到作业 2 与 guides/git。
 :::
 
 # 课堂实践
 
 ::: notes
-进入 30 分钟实践，投屏计时器。
+进入 30 分钟实践：微实践 5 分钟，当堂任务 25 分钟，投屏计时器。
 :::
 
-## 任务卡：基因表达向量三连
+## 任务卡：基因表达向量与可重复小交付
 
 **数据** `data/gene_expression.csv`（12 基因 × 1 样本，1 个缺失）
-**时间** 25 分钟　**文件** `practice-l01.R`
+**时间** 25 分钟　**交付** `practice-l01.R`、`practice-l01.qmd`、`practice-l01.html` 与本地 Git 提交
 
 1. 读入：取出 `counts` 与 `genes` 两个向量
-2. 汇总：均值、中位数、最高表达基因名、缺失个数
-3. 筛选与命名：`names(counts) <- genes`，以中位数为阈值筛基因名
-4. 在脚本末尾用 `#` 写一句反思
+2. 汇总、命名与筛选：均值、中位数、最高基因名、`counts["CFH"]`、按中位数阈值筛基因
+3. Quarto：把代码写进 `.qmd`，用行内 R 报告结果，渲染出 `practice-l01.html`
+4. Git 与反思：`git init` → `git add` 三份交付物 → `git commit` → `git log --oneline` → 在 `.qmd` 末尾写一句完整的反思
 
 ::: notes
-计时 25 分钟，题干细节看讲义。提问：第 3 步里 counts > 阈值 的结果夹着一个 NA，你打算怎么办？巡视重点：na.rm 用了吗，which.max 配了 genes 吗，代码是不是还留在控制台。
+计时 25 分钟，题干细节看讲义。若自建 r4ds-practice/，先把课程数据复制到 r4ds-practice/data/gene_expression.csv；RStudio 用 New Project → Existing Directory，Positron 用 Open Folder。巡视重点：na.rm 用了吗，which.max 配了 genes 吗，.qmd 里有没有创建 counts 的代码，git commit 前身份配好了吗。
 :::
 
 ## 验收标准与提示
 
 **验收**：均值 339.6 ｜ 中位数 296 ｜ 最高 CFH ｜ 缺失 1 个 ｜ 高于中位数 5 个（TSPAN6、DPM1、CFH、NFYA、HSPG2）
 
-- 均值：`mean(counts, na.rm = TRUE)`
-- 最高基因：`genes[which.max(counts)]`
+**交付**：脚本能重跑 ｜ HTML 重新渲染不报错 ｜ `git log --oneline` 有一条提交 ｜ `git status` 干净
+
+- 均值 `mean(counts, na.rm = TRUE)`；最高基因 `genes[which.max(counts)]`
 - 筛选绕开 NA：`which()` 或 `& !is.na()`
 - 微实践 5′：`c(412, "412")` 是什么类型？
 
 ::: notes
-先让学生自查再对答案。微实践答案：character，c() 强制同类型，数值被转成 "412"。提醒：直接写 genes[counts > 阈值] 会多出一个 NA，这是这一步最容易失分的地方。
+先让学生自查再对答案。微实践答案：character，c() 强制同类型，数值被转成 "412"。提醒：直接写 genes[counts > 阈值] 会多出一个 NA，这是这一步最容易失分的地方；渲染报 object 'counts' not found 说明 .qmd 漏了创建 counts 的代码；git status 应显示没有需要提交的改动。
 :::
 
 ## 五句话带走
@@ -294,7 +327,7 @@ Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)
 2. 向量同类型、从 1 编号；位置、负、逻辑三种索引
 3. NA 传染比较与汇总；0 与 NA 是两回事
 4. 向量化逐格运算；回收不成倍数的警告按错误查
-5. 脚本加项目才能重跑；读报错看函数、看参数、猜原因
+5. RStudio/Positron 写进脚本与项目；`.qmd` 渲染、`git commit` 存版本；读报错看函数、参数、原因
 
 ::: notes
 带全班齐读 30 秒。提问：五句话里哪一句你还没把握？请一位同学说，课后到页面底部的讨论区提问。然后指到讲义的 5 道自测题作为课后任务。
@@ -302,12 +335,12 @@ Error in sd(counts, na.ram = TRUE) : unused argument (na.ram = TRUE)
 
 ## 下一讲预告
 
-**第 02 讲 · 对象、向量化与可重复报告入门**（45′ 讲授 + 45′ 上机）
+**第 02 讲 · R 对象、控制流与 Quarto 可重复报告**（45′ 讲授 + 45′ 上机）
 
-- 数据框与 `[`、`[[`、`$`
+- 数据框、矩阵、列表与控制流
 - 写第一个向量化函数，边界输入含 NA
-- 第一份 Quarto 报告：渲染出含代码、结果与解释的 HTML
+- 完整 Quarto 报告：渲染出含代码、结果与解释的 HTML
 
 ::: notes
-预告 30 秒。强调第 2 讲是第一次正式上机，课前把 RStudio 与 Quarto 再自检一遍（第 0 讲 guides/setup）。提问：今天学的向量和数据框是什么关系？——数据框的每一列就是一个向量。
+预告 30 秒。强调第 2 讲是第一次正式上机，我们今天已经走了 Quarto 与 Git 的最小闭环，下一讲把它扩展成结构化报告：数据框、函数与完整章节。课前再用 guides/setup 自检一遍。提问：今天学的向量和数据框是什么关系？——数据框的每一列就是一个向量。
 :::

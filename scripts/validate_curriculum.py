@@ -140,6 +140,35 @@ def check_syllabus(data: dict, sessions: dict[int, dict]) -> None:
         fail(f"assessment weights sum to {wsum}, expected 1.0")
 
 
+def check_alignment(sessions: dict[int, dict]) -> None:
+    """Alignment matrix section 3 must mirror schedule.yml LO ids and deliverables."""
+    path = ROOT / "docs" / "design" / "alignment-matrix.md"
+    rows: dict[int, list[str]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not re.match(r"^\|\s*S\d{2}\s*\|", line):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != 5:
+            fail(f"alignment-matrix: malformed row: {line[:60]}")
+            continue
+        rows[int(cells[0][1:])] = cells
+    if set(rows) != set(sessions):
+        fail(f"alignment-matrix: session rows {sorted(rows)} != schedule {sorted(sessions)}")
+    for n, cells in sorted(rows.items()):
+        s = sessions.get(n)
+        if s is None:
+            continue
+        got_lo = set(re.findall(r"LO\d+-\d+", cells[3]))
+        want_lo = {str(x) for x in s["lo"]}
+        if got_lo != want_lo:
+            fail(f"alignment-matrix S{n:02d}: LO ids {sorted(got_lo)} != schedule {sorted(want_lo)}")
+        coverage = cells[4]
+        if s["deliverable"] not in coverage:
+            fail(f"alignment-matrix S{n:02d}: coverage cell lacks schedule deliverable {s['deliverable']!r}")
+        if not re.search(r"当堂|交付|Checkpoint|A1|A2|期末|抽查|终稿", coverage):
+            fail(f"alignment-matrix S{n:02d}: coverage cell has no assessment mapping")
+
+
 def check_sidebar(schedule_yaml: dict, sessions: dict[int, dict]) -> None:
     """Every non-draft lecture must be in the lectures-nav sidebar; no draft lecture may be."""
     quarto = yaml.safe_load((ROOT / "_quarto.yml").read_text(encoding="utf-8"))
@@ -178,13 +207,14 @@ def main() -> int:
     syllabus = load(SYLLABUS)
     seen = check_schedule(schedule)
     check_syllabus(syllabus, seen)
+    check_alignment(seen)
     check_sidebar(schedule, seen)
     if errors:
         print(f"validate_curriculum: {len(errors)} error(s)")
         for e in errors:
             print(f"  - {e}")
         return 1
-    print("validate_curriculum: OK (32 sessions, 20 items, 64 = 48 + 16 h, formal_lab 720')")
+    print("validate_curriculum: OK (32 sessions, 20 items, 64 = 48 + 16 h, formal_lab 720', alignment LO/deliverables mirrored)")
     return 0
 
 

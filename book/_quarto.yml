@@ -14,7 +14,7 @@ book:
   title: "R语言数据分析"
   subtitle: "概念解构与实例驱动的生物医学数据分析"
   author: "王诗翔"
-  description: "32 讲完整讲义合集：R 工作流、统计推断、线性模型、基因组学数据科学与机器学习"
+  description: "32 讲完整讲义合集：R 工作流、统计推断、线性模型、基因组学数据科学、机器学习与单细胞/空间组学"
   reader-mode: true
   page-navigation: true
   sidebar:
@@ -32,7 +32,7 @@ book:
         text: "下载 EPUB"
   page-footer:
     left: "R语言数据分析 · CC BY-NC-SA 4.0"
-    right: "课程网站：csu-dbi.github.io/bioinfo-r4ds-2027"
+    right: "[课程网站](https://csu-dbi.github.io/bioinfo-r4ds-2027/) · [下载 PDF](https://csu-dbi.github.io/bioinfo-r4ds-2027/downloads/r4ds-2027-book.pdf) · [EPUB](https://csu-dbi.github.io/bioinfo-r4ds-2027/downloads/r4ds-2027-book.epub)"
 
   chapters:
     - index.qmd
@@ -72,12 +72,12 @@ book:
         - chapters/lecture-26-genomic-ranges.qmd
         - chapters/lecture-27-enrichment-analysis.qmd
         - chapters/lecture-28-survival-analysis.qmd
-    - part: "模块 M5 · 机器学习与综合实践"
+    - part: "模块 M5 · 机器学习与单细胞组学"
       chapters:
         - chapters/lecture-29-ml-foundations.qmd
         - chapters/lecture-30-ml-validation-omics.qmd
-        - chapters/lecture-31-capstone-workshop.qmd
-        - chapters/lecture-32-presentations-review.qmd
+        - chapters/lecture-31-single-cell-transcriptomics.qmd
+        - chapters/lecture-32-spatial-transcriptomics.qmd
     - part: "附录"
       chapters:
         - glossary.qmd
@@ -88,6 +88,7 @@ lang: zh
 bibliography: references.bib
 
 filters:
+  - ../scripts/sec-refs.lua
   - strip-web-furniture.lua
 
 execute:

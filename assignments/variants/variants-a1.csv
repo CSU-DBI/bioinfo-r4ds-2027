@@ -1,5 +1,5 @@
 variant_id,track,dataset,slice_rule,question,required_methods,perturbation,advanced_hint
-A1-01,A 临床/表型,pheno_clean.csv,加载后先将 P05 SBP 置为缺失（人为置缺），其余行不动,两组 SBP 差异（两样本检验 + 混杂调整）,分组描述表；SBP 的两样本检验（正态性/方差齐性先查）；线性模型 adjust = Age,注意 pheno_clean 本身自带少量缺失（Smoking 等）——账目里把「原有缺失」与「人为置缺」分开记；pheno_clean 另有自带缺失（P21 Age 等），账目分开记,换一种调整方式（如分层 vs 模型调整）做敏感性分析
+A1-01,A 临床/表型,pheno_clean.csv,加载后先将 P05 SBP 置为缺失（人为置缺），其余行不动,两组 SBP 差异（两样本检验 + 混杂调整）,分组描述表；SBP 的两样本检验（正态性/方差齐性先查）；线性模型 adjust = Age,含人为置缺 P05 SBP——报告缺失处理方式与行数账目；pheno_clean 另有自带缺失（P21 Age 等），账目分开记,换一种调整方式（如分层 vs 模型调整）做敏感性分析
 A1-02,A 临床/表型,pheno_clean.csv,加载后先将 P11 HbA1c 置为缺失（ NA ），其余行不动,两组 HbA1c 差异（两样本检验 + 混杂调整）,分组描述表；HbA1c 的两样本检验（正态性/方差齐性先查）；线性模型 adjust = Age + BMI,含人为置缺 P11 HbA1c——报告缺失处理方式与行数账目；pheno_clean 另有自带缺失（P21 Age 等），账目分开记,换一种调整方式（如分层 vs 模型调整）做敏感性分析
 A1-03,A 临床/表型,pheno_clean.csv,加载后先将 P18 SBP 置为缺失（ NA ），其余行不动,控制 BMI 后 SBP 是否仍有组间差异（两样本检验 + 混杂调整）,分组描述表；SBP 的两样本检验（正态性/方差齐性先查）；线性模型 adjust = Age + BMI + Smoking,含人为置缺 P18 SBP——报告缺失处理方式与行数账目；pheno_clean 另有自带缺失（P21 Age 等），账目分开记,换一种调整方式（如分层 vs 模型调整）做敏感性分析
 A1-04,A 临床/表型,pheno_clean.csv,加载后先将 P07 Age 置为缺失（ NA ），其余行不动,两组 SBP 差异（两样本检验 + 混杂调整）,分组描述表；SBP 的两样本检验（正态性/方差齐性先查）；线性模型 adjust = Age,含人为置缺 P07 Age——报告缺失处理方式与行数账目；pheno_clean 另有自带缺失（P21 Age 等），账目分开记,换一种调整方式（如分层 vs 模型调整）做敏感性分析

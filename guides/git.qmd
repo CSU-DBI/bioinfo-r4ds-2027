@@ -1,25 +1,41 @@
 ---
-title: "Git 最小指南"
-subtitle: "A2 小组协作与大作业版本管理够用为止"
-description: "clone、commit、push 三件事 + 小组分工约定 + 事故恢复"
+title: "Git 指南"
+subtitle: "第 1 讲本地提交 + A2 小组协作与版本管理"
+description: "init/add/commit/log 本地闭环，clone/pull/push 远程协作，小组分工约定与事故恢复"
 ---
 
-## 需要用到 Git 吗
+## 第 1 讲已经学过的：本地提交
 
-课程不强制人人用 Git。但**A2 小组强烈建议**：2–3 人合写一份报告，没有版本管理时的典型事故是「final_final_v3.qmd 里的代码谁改的说不清」——而这恰好是个人贡献声明要交代的事。Git 提交历史就是分工证据。
+第 1 讲课堂实践用 Git 给练习存下了第一个版本，全程不需要联网。先确认身份已经配置（开课前第 0 讲的第 5 步）：
 
-## 三件事走天下
+| 命令 | 作用 |
+|---|---|
+| `git config --global user.name "你的姓名"` | 设置提交记录里的作者名，只需一次 |
+| `git config --global user.email "你的邮箱"` | 设置作者邮箱，只需一次 |
+| `git init` | 在练习文件夹里创建本地仓库，只做一次 |
+| `git status` | 查看哪些文件新增、修改或已暂存，提交前先看它 |
+| `git add practice-l01.R practice-l01.qmd practice-l01.html` | 把选中的交付文件放进暂存区 |
+| `git commit -m "feat: 完成第 1 讲练习"` | 把暂存区存成一条本地提交 |
+| `git log --oneline` | 每行一条提交，显示短哈希与提交说明 |
+
+工作区是磁盘上正在编辑的文件，暂存区是准备进入这一次版本的文件清单，本地仓库是文件夹里的 `.git` 目录。`git add` 只把你点名的文件放进暂存区；`git add .` 会把当前文件夹所有文件都加进去，包括 `.Rproj.user`、`.DS_Store`、大数据或含密码的配置，提交前先用 `git status` 看一眼。HTML 渲染页在课堂交付里要一起提交；手改 HTML 无效，改 `.qmd` 再渲染。
+
+## 需要用到 Git 吗（A2 阶段）
+
+课程第 1 讲开始要求每个人会用本地提交。**A2 小组强烈建议用远程仓库协作**：2–3 人合写一份报告，没有版本管理时的典型事故是「final_final_v3.qmd 里的代码谁改的说不清」——而这恰好是个人贡献声明要交代的事。Git 提交历史就是分工证据。
+
+## 远程协作：clone、pull、commit、push
 
 A2 的组仓库由教师在课程 GitHub 组织（CSU-DBI）创建，并把组员加为协作者——建群后第一件事就是确认每个人都能打开组仓库页面。然后：
 
 ```bash
 git clone https://github.com/CSU-DBI/你的组仓库.git   # 拿到一份本地副本
-git add report.qmd                               # 把改动放进暂存区
-git commit -m "feat: 完成清洗账目一节"            # 存一个存档点
-git push                                         # 推到远端，队友可见
+git add report.qmd                                 # 把改动放进暂存区
+git commit -m "feat: 完成清洗账目一节"              # 存一个存档点
+git push                                           # 推到远端，队友可见
 ```
 
-每天开工先 `git pull`（拿队友的更新），收工前 commit + push。提交信息写清楚做了什么——一个月后它就是你个人贡献声明的时间线。
+每天开工先 `git pull`（拿队友的更新），收工前 commit + push。提交信息写清楚做了什么——一个月后它就是你个人贡献声明的时间线。远程工作之前，先按上一节把 `user.name` 与 `user.email` 配好。
 
 ## 小组分工约定（A2 推荐）
 
@@ -40,4 +56,5 @@ git push                                         # 推到远端，队友可见
 ## 学习资源
 
 - 入门交互练习 [Learn Git Branching](https://learngitbranching.js.org/?locale=zh_CN)（中文，约 1 小时覆盖本页全部内容）；
+- 官方参考 [Pro Git 中文版](https://git-scm.com/book/zh/v2)（在线免费）；
 - 本课程的 Git 只要求上面这些；分支策略、rebase 等进阶内容等你有真实需求再学。

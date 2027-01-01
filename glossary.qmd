@@ -8,6 +8,7 @@ description: "课程术语表：中文（English）、一句话解释、主讲�
 
 | 术语 | 一句话解释 | 主讲授 |
 |---|---|---|
+
 | 基因表达（gene expression） | 基因被转录成 RNA 的量；测序数据里用 read count 来量它 | S01 |
 | RNA 测序（RNA-seq） | 对样本中的 RNA 做高通量测序的技术；产出 reads | S01 |
 | read（读段） | 测序仪读出的每一条短序列；比对后落到基因上就是 count | S01 |
@@ -16,6 +17,17 @@ description: "课程术语表：中文（English）、一句话解释、主讲�
 | 向量（vector） | R 最基本的一维数据结构，所有元素同类型 | S01 |
 | `NA`（not available） | 缺失值标记；会随计算传播，除非显式忽略 | S01 |
 | 向量化（vectorization） | 对整个向量一次性应用运算，避免逐元素循环 | S01 |
+| RStudio | Posit 的 R 集成开发环境，窗口分为脚本、控制台、环境、文件与帮助四个面板 | S01 |
+| Positron（Positron IDE） | Posit 基于 VS Code 开发的数据科学编辑器，支持 R 与 Python，用文件夹作为工作区 | S01 |
+| 项目（project） | 固定工作目录与设置的文件夹；RStudio 用 `.Rproj` 文件，Positron 用打开的文件夹 | S01 |
+| Quarto | 把文字、代码与运行输出渲染成 HTML/PDF 等文档的工具，源文件扩展名为 `.qmd` | S01 |
+| Git | 版本管理工具，用提交（commit）在本地保存文件快照 | S01 |
+| 提交（commit） | Git 把暂存区里的文件连同说明存成的一次版本快照 | S01 |
+| Markdown | 用纯文本标记标题、列表、加粗与链接的轻量排版语法 | S02 |
+| R Markdown（.Rmd） | 把 Markdown 与可运行 R 代码块混排的早期可重复报告格式；Quarto（.qmd）为其后继 | S02 |
+| 控制流（control flow） | 用 `if` 条件与 `for` 循环控制代码执行路径的语法 | S02 |
+| 函数（function） | 把输入映射为输出并给名字复用的代码块；R 中函数是一等对象 | S02 |
+| 列表（list） | 可装不同类型、不同长度元素的容器，数据框本质上就是等长列表 | S02 |
 | 数据框（data frame） | 行 = 观测、列 = 变量的二维表，R 数据分析的默认载体 | S02 |
 | 整洁数据（tidy data） | 每个变量一列、每个观测一行、每个值一格 | S04 |
 | 稳健统计（robust statistics） | 受异常值影响小的统计量，如中位数、MAD、IQR | S05 |
@@ -35,17 +47,36 @@ description: "课程术语表：中文（English）、一句话解释、主讲�
 | 主成分（principal component，PC） | 原变量的线性组合，按解释方差从大到小排列 | S17 |
 | 层次聚类（hierarchical clustering） | 逐层合并（或拆分）样本形成树状结构的无监督方法 | S18 |
 | SummarizedExperiment | Bioconductor 中「表达矩阵 + 行注释 + 列注释」同步管理的标准容器 | S19 |
+| CPM（counts per million） | 原始计数除以文库大小再乘 10⁶；只校正文库大小，不校正基因长度 | S20 |
+| TPM（transcripts per million） | 先按基因长度校正、再按样本总表达量归一，使不同样本间可比 | S20 |
+| FPKM（fragments per kilobase per million） | 按基因长度与测序深度校正的旧指标；差异表达建模仍以原始计数为基础 | S20 |
+| 大小因子（size factor） | DESeq2 用中位数比值估计的样本归一化系数，把计数缩放到共同尺度 | S20 |
+| 生物学重复（biological replicate） | 来自独立个体的样本，提供推断总体变异所需的独立信息 | S20 |
+| 技术重复（technical replicate） | 同一样本的重复测量或测序，只反映测量误差，不能增加独立样本量 | S20 |
 | 批次效应（batch effect） | 非生物学差异（处理日期、试剂批次）带来的系统性偏移 | S21 |
 | 经验贝叶斯（empirical Bayes） | 从数据全体估计先验分布，再用于稳定个体估计（如 limma 收缩方差） | S22 |
 | 离散度（dispersion） | 负二项模型中方差超出均值的程度，随均值变化 | S23 |
 | voom | 把 RNA-seq 计数转换为均值–方差加权的 log-CPM，供 limma 使用 | S24 |
 | logFC（log fold change） | 两组均值差异的对数倍数，差异表达报告的核心量 | S24 |
 | GRanges | 基因组区间（染色体、起止、链）的向量化表示 | S26 |
+| MAF（mutation annotation format） | 记录样本级体细胞突变的标准表格格式，含 Hugo_Symbol、Variant_Classification 等字段 | S26 |
+| 变异分类（variant classification） | 按突变对蛋白编码影响划分的类别，如 Missense、Nonsense、Frame_Shift、Silent | S26 |
+| maftools | Bioconductor 包，用于汇总、比较与可视化 MAF 突变数据 | S26 |
 | 富集分析（enrichment analysis） | 检验一组基因是否在某些功能类别中显著过多（ORA/GSEA） | S27 |
+| 生存关联（survival association） | 将突变状态等分组变量与临床生存结局联系起来的分析；需警惕截断点与多重比较偏倚 | S28 |
 | 删失（censoring） | 生存分析中观测期结束或失访导致的「至少活到某时点」数据 | S28 |
 | 过拟合（overfitting） | 模型记住了训练数据的噪声，在新数据上表现下降 | S29 |
 | 交叉验证（cross-validation, CV） | 把数据轮流用作训练/验证，估计模型的泛化能力 | S29 |
 | 数据泄漏（data leakage） | 预处理或特征选择用到了测试集信息，导致虚高的评估结果 | S29 |
 | 正则化（regularization） | 在拟合目标中加入惩罚项限制模型复杂度，抑制过拟合 | S30 |
+| 单细胞 RNA 测序（single-cell RNA-seq, scRNA-seq） | 对单个细胞的转录组测序，产出「细胞 × 基因」表达矩阵 | S31 |
+| 文库大小与 UMI | 每个细胞测得的总转录本计数；反映测序深度并用于归一化 | S31 |
+| 高变基因（highly variable gene, HVG） | 在细胞间表达变异显著高于技术噪声的基因，常用于降维与聚类 | S31 |
+| 细胞类型注释（cell type annotation） | 依据标志基因表达把聚类簇对应到已知细胞类型 | S31 |
+| 标志基因（marker gene） | 在某一细胞类型特异高表达的基因，用于识别与注释细胞身份 | S31 |
+| 空间转录组（spatial transcriptomics） | 在保留组织位置坐标的前提下测量转录组的技术（如 Visium） | S32 |
+| spot | 空间转录组芯片上的一个检测点，通常包含多个细胞，测得的是混合表达谱 | S32 |
+| 邻域分析（neighborhood analysis） | 以 spot 的位置关系定义邻居，统计不同区域或细胞状态在空间上的相邻与共定位 | S32 |
+| 去卷积（deconvolution） | 从混合 spot 表达谱推断其中各类细胞比例的计算方法 | S32 |
 
 : 课程术语表：中英对照、一句话解释与主讲授讲次 {#tbl-glossary-terms}

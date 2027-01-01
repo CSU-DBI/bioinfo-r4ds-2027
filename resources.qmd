@@ -14,15 +14,20 @@ description: "课程使用的开放教材与参考材料清单，标注许可与
 | [*The RBioc Book*, Davis, Shepherd & Morgan](https://seandavi.github.io/RBiocBook) | Bioconductor 对象（SE、GRanges）与工程实践 | CC BY 4.0；复用图/段署名 |
 | [*R for Bio Data Science*, DTU 22100/22160](https://r4bds.github.io/) | 课程元素（Lab/Primer/Guide、AI 声明） | CC BY-NC-ND 4.0；仅借鉴结构 |
 | [《在 AI 时代写给每一位的生信入门书》](https://book.bioinfo.info/) @bookbioinfo2026 | 图文并茂的生信入门读本：测序技术、RNA-seq、统计与机器学习入门；本课程用它的章节线索做延伸阅读推荐 | 版权归作者所有（© 2026 MENG Haowei），仅在线浏览与推荐链接，不转载正文与图 |
+| [*Orchestrating Single-Cell Analysis with Bioconductor*（OSCA）](https://bioconductor.org/books/release/OSCA/) | 单细胞质控、标准化、降维、聚类与细胞类型注释的标准流程 | 开源在线书；仅引用与推荐 |
+| [Heumos et al. 2023, *Best practices for single-cell analysis across modalities*](https://doi.org/10.1038/s41576-023-00586-w) | 单细胞分析最佳实践与常见陷阱 | 仅引用来源（Nat Rev Genet） |
+| [Moses & Pachter 2022, *Museum of spatial transcriptomics*](https://doi.org/10.1038/s41592-022-01409-2) · [Marx 2021, *Method of the Year*](https://doi.org/10.1038/s41592-020-01033-y) | 空间转录组技术、代表数据集与分析视角 | 仅引用来源（Nat Methods） |
+| [maftools vignette](https://bioconductor.org/packages/release/bioc/vignettes/maftools/inst/doc/maftools.html) · [TCGA-LAML 原始研究](https://doi.org/10.1056/NEJMoa1301689) | 突变汇总、共突变与临床关联；急性髓系白血病突变图谱 | 仅引用来源与官方文档 |
 
 ## 官方文档（遇到问题先查这里）
 
 | 工具 | 文档 |
 |---|---|
-| R / RStudio | <https://www.r-project.org/> · <https://posit.co/download/rstudio-desktop/> |
+| R / RStudio / Positron | <https://www.r-project.org/> · <https://posit.co/download/rstudio-desktop/> · <https://positron.posit.co/> |
 | Quarto | <https://quarto.org/docs/get-started/> |
+| Git | <https://git-scm.com/downloads> · [Pro Git 中文版](https://git-scm.com/book/zh/v2) |
 | tidyverse | <https://www.tidyverse.org/packages/> |
-| Bioconductor | <https://bioconductor.org/help/>（SummarizedExperiment、GenomicRanges、DESeq2、limma vignettes） |
+| Bioconductor | <https://bioconductor.org/help/>（SummarizedExperiment、GenomicRanges、DESeq2、limma、maftools、SingleCellExperiment vignettes） |
 | clusterProfiler | <https://yulab-smu.top/biomedical-knowledge-mining-book/> |
 | survival / survminer | survival 为 R 自带数据与帮助（`?survival`、`?coxph`）；survminer 见其 CRAN 文档 |
 

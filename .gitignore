@@ -27,3 +27,9 @@ book/chapters/*_files/
 
 # stray R plot output
 Rplots.pdf
+
+# local scratch log (never committed)
+snowflake.log
+
+# Node tooling (axe-core for accessibility QA)
+node_modules/

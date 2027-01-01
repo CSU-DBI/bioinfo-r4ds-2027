@@ -17,7 +17,7 @@ format:
 | 虚线 · 青绿 | **工具链**：前者的输出（数据/清单/模型）是后者的输入 | S24 limma-voom → S27 富集分析 |
 | 点线 · 琥珀 | **概念呼应**：隔了若干讲的回响，非必需，但能说明工具为何长这样 | S22 经验贝叶斯 → S24 的 eBayes |
 
-悬停任意节点：它会点亮相连的边与相邻节点，下方信息栏显示前置/后续清单；点击节点进入该讲讲义。工具栏可按模块筛选。
+悬停任意节点：它会点亮相连的边与相邻节点，下方信息栏显示前置/后续清单；点击节点（或聚焦后按回车）进入该讲讲义。工具栏可按模块筛选。
 
 ```{r}
 #| label: kg-data
@@ -43,10 +43,10 @@ cat('<script id="kg-data" type="application/json">',
 <button type="button" class="kg-btn" data-mod="2">M2 推断</button>
 <button type="button" class="kg-btn" data-mod="3">M3 建模</button>
 <button type="button" class="kg-btn" data-mod="4">M4 组学</button>
-<button type="button" class="kg-btn" data-mod="5">M5 综合</button>
+<button type="button" class="kg-btn" data-mod="5">M5 机器学习与单细胞</button>
 </div>
 <div id="kg-stage"></div>
-<p id="kg-info" class="kg-info" aria-live="polite">悬停任一讲次，查看它连接的前置与后续；点击进入讲义。</p>
+<p id="kg-info" class="kg-info" aria-live="polite">悬停或聚焦任一讲次，查看它连接的前置与后续；点击或按回车进入讲义。</p>
 
 <script>
 (function () {
@@ -58,7 +58,7 @@ cat('<script id="kg-data" type="application/json">',
   var nodeW = 160, nodeH = 28;
   var colX = [20, 212, 404, 596, 788];
   var topY = 66, gap = 10;
-  var modTitle = {1: 'M1 · 数据科学工作流', 2: 'M2 · 从不确定性到证据', 3: 'M3 · 建模与探索', 4: 'M4 · 基因组学数据科学', 5: 'M5 · 机器学习与综合实践'};
+  var modTitle = {1: 'M1 · 数据科学工作流', 2: 'M2 · 从不确定性到证据', 3: 'M3 · 建模与探索', 4: 'M4 · 基因组学数据科学', 5: 'M5 · 机器学习与单细胞组学'};
 
   var pos = {};
   var byMod = {};
@@ -139,12 +139,13 @@ cat('<script id="kg-data" type="application/json">',
 
   data.nodes.forEach(function (n) {
     var p = pos[n.id];
-    var a = document.createElementNS(NS, 'a');
-    a.setAttribute('href', n.href);
-    a.setAttribute('aria-label', n.id + ' ' + n.title);
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'kg-node m' + n.module);
     g.setAttribute('data-id', n.id);
+    g.setAttribute('data-href', n.href);
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'link');
+    g.setAttribute('aria-label', n.id + ' ' + n.title + '，按回车打开讲义');
 
     var bar = document.createElementNS(NS, 'rect');
     bar.setAttribute('x', p.x); bar.setAttribute('y', p.y);
@@ -164,8 +165,7 @@ cat('<script id="kg-data" type="application/json">',
     txt.textContent = n.id + '  ' + n.short;
     g.appendChild(txt);
 
-    a.appendChild(g);
-    nodeLayer.appendChild(a);
+    nodeLayer.appendChild(g);
     nodeEls[n.id] = g;
   });
 
@@ -194,14 +194,22 @@ cat('<script id="kg-data" type="application/json">',
   function clearActive() {
     Object.keys(edgeEls).forEach(function (i) { edgeEls[i].classList.remove('kg-hi', 'kg-dim'); });
     Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.remove('kg-hi', 'kg-dim'); });
-    info.textContent = '悬停任一讲次，查看它连接的前置与后续；点击进入讲义。';
+    info.textContent = '悬停或聚焦任一讲次，查看它连接的前置与后续；点击或按回车进入讲义。';
   }
   Object.keys(nodeEls).forEach(function (k) {
-    nodeEls[k].addEventListener('mouseenter', function () { setActive(k); });
-    nodeEls[k].addEventListener('mouseleave', clearActive);
-    var anchor = nodeEls[k].parentNode;
-    anchor.addEventListener('focus', function () { setActive(k); });
-    anchor.addEventListener('blur', clearActive);
+    var g = nodeEls[k];
+    var href = g.getAttribute('data-href');
+    g.addEventListener('mouseenter', function () { setActive(k); });
+    g.addEventListener('mouseleave', clearActive);
+    g.addEventListener('focus', function () { setActive(k); });
+    g.addEventListener('blur', clearActive);
+    g.addEventListener('click', function () { window.location.href = href; });
+    g.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        window.location.href = href;
+      }
+    });
   });
 
   var btns = document.querySelectorAll('.kg-btn');
@@ -231,7 +239,7 @@ cat('<script id="kg-data" type="application/json">',
 
 - **统计推理线**：S05 → S06 → S07 → S08 → S09 → S10 → S11 → S12 → S13 → S14 → S15 → S22 → S28。从「看数据」走到「对不确定性下结论」，再到回归、贝叶斯与生存分析。
 - **组学工具线**：S19 → S20 → S21 → S23 → S24 → S25 → S26 → S27 → S28。从 Bioconductor 容器到差异表达、区间注释、富集与生存终点。
-- **建模与验证线**：S12 → S16 → S17 → S18 → S29 → S30 → S31 → S32。线性代数与距离 → 降维聚类 → 机器学习验证纪律 → 项目收官。
+- **建模与验证线**：S12 → S16 → S17 → S18 → S29 → S30，以及 S17/S18/S19/S20 → S31 → S32。线性代数与距离 → 降维聚类 → 机器学习验证纪律；单细胞图谱 → 空间与整合。
 
 ## 依赖一览
 

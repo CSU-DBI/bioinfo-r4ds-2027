@@ -187,8 +187,40 @@ jobs:
             _site
           fail: true
 
+  a11y:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7
+        with:
+          persist-credentials: false
+      - name: Download rendered site
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+          path: _site
+      - name: Setup Python
+        uses: actions/setup-python@bb5e5575e12eb054fcabfc659449102a2e4d0c9d # v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Setup Node.js (axe-core)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install accessibility QA dependencies
+        run: |
+          pip install -r scripts/requirements-a11y.txt
+          python -m playwright install --with-deps chromium
+          npm ci --no-audit --no-fund
+      - name: Accessibility gate (Playwright + axe-core, light + dark)
+        run: python scripts/check_a11y.py
+
   deploy:
-    needs: [render, link-check]
+    needs: [render, link-check, a11y]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

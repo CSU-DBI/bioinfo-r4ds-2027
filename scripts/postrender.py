@@ -185,7 +185,7 @@ def write_llms_txt() -> None:
     base = cfg["website"].get("site-url", "").rstrip("/")
     sched = yaml.safe_load((root / "_data" / "schedule.yml").read_text())["sessions"]
     mod_titles = {1: "数据科学工作流", 2: "从不确定性到证据", 3: "建模与探索",
-                  4: "基因组学数据科学", 5: "机器学习与综合实践"}
+                  4: "基因组学数据科学", 5: "机器学习与单细胞组学"}
     lines = [
         "# R语言数据分析",
         "",

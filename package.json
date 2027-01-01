@@ -1,0 +1,8 @@
+{
+  "name": "bioinfo-r4ds-qa",
+  "private": true,
+  "description": "Accessibility QA tooling (axe-core) for the R for Data Science course site",
+  "devDependencies": {
+    "axe-core": "4.10.2"
+  }
+}

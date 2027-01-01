@@ -28,7 +28,7 @@ suppressPackageStartupMessages(library(SummarizedExperiment))
 :::
 
 ::: {.callout-note title="读前须知：开场 15 分钟与上机准备"}
-本讲是第 9 次正式上机。开场先进行 A1 抽签问答（5 人 × 3′，每人 2 个追问，依据 rubric「代码解释与答辩」维度记录）。上机需要 RStudio 里已经装好 SummarizedExperiment；如果自己的电脑装包受阻，先查 `guides/setup.qmd` 的镜像与预装说明，课上可先用教师提供的兜底脚本继续练习。
+本讲是第 9 次正式上机。开场先进行 A1 抽签问答（5 人 × 3′，每人 2 个追问，依据 rubric「代码解释与核验」维度记录）。上机需要 RStudio 里已经装好 SummarizedExperiment；如果自己的电脑装包受阻，先查 `guides/setup.qmd` 的镜像与预装说明，课上可先用教师提供的兜底脚本继续练习。
 :::
 
 上一讲里，我们把 20 个样本、6 个基因的表达值排成矩阵，算了样本之间的距离，又做了聚类和热图。那时 `subtype` 只是 CSV 里单独的一列，样本标签与矩阵的列靠你自己的记性对齐。分析停在这一步问题不大，一旦要反复筛选样本、按组求均值、再按基因注释挑行，散着放的表就开始出错了。
@@ -37,7 +37,7 @@ suppressPackageStartupMessages(library(SummarizedExperiment))
 
 从这一讲起，我们进入模块 M4「基因组学数据科学」。模块里的数据都装进同一个容器，它的名字叫 SummarizedExperiment（SE，汇总实验对象）。容器把表达矩阵、行注释、列注释和实验说明放在一个对象里，子集时一起收缩，行列对不上的事故从机制上消失。工具来自 Bioconductor，一个面向基因组学的 R 包仓库，版本半年一更，包与 R 版本严格配套，装包的规范也有自己的纪律。
 
-今天的路线很直接：先学会核对版本、按规范安装 Bioconductor 包，再拆开容器看四个槽分别装什么，接着练习按行按列取子集并检查三处是否同步。第 20 讲的实验设计与标准化、第 24 讲的差异表达，都会继续用这个容器。
+今天的路线很直接：先学会核对版本、按规范安装 Bioconductor 包，再拆开容器看四个槽分别装什么，接着练习按行按列取子集并检查三处是否同步。@sec-l20 的实验设计与标准化、@sec-l24 的差异表达，都会继续用这个容器。
 
 ## 学习目标
 
@@ -53,7 +53,7 @@ suppressPackageStartupMessages(library(SummarizedExperiment))
 |---|:---:|---|
 | 开场 | 15′ | A1 抽签问答（5 人 × 3′，含追问与 rubric 记录）；模块 M4 路线 |
 | 概念讲授 | 25′ | Bioconductor 与版本配套（8′）；SE 四槽与构建（9′）；同步子集与访问（8′） |
-| 小结与预习 | 5′ | 五条要点回顾，布置 S20 预习 |
+| 小结与预习 | 5′ | 五条要点回顾，布置 @sec-l20 预习 |
 | 微实践 | 5′ | 预测 `se[1:3, ]` 的维度并运行核对（计入实践） |
 | 当堂任务 | 40′ | 从 `data/rnaseq_pca_qc.csv` 构建 SE、完成同步子集与断言（见「课堂实践」，计入实践） |
 
@@ -239,7 +239,7 @@ round(mean(assay(se)["gene4", se$subtype == "B"]), 1)
 
 `assay(se)` 是矩阵，对矩阵只写一个下标时按列展开：`assay(se)[1:3]` 返回 S01 样本上 gene1、gene2、gene3 三个值 176.0、136.4、92.0，不是前三行的全部数据。读矩阵的值要写两个下标，`[行, 列]`，省略一侧才表示整行或整列，这是 R 矩阵的通用规则，和 data.frame 的 `[1:3]` 取列也不同。
 
-`se@assays` 返回的是 `SimpleAssays` 容器，里面再套一层列表才到矩阵，和 `assay(se)` 的返回值不是一回事。包升级时槽名与内部结构可能改变，而 `assay()`、`colData()` 这类访问函数属于稳定接口；作业里写 `@` 会失去这一层保障，所以只在控制台调试时偶尔使用。把 SE 交给只吃矩阵的函数，例如 `prcomp()` 或 `hclust()`，先用 `assay(se)` 取出矩阵并在外面带好样本条件；反过来，部分 Bioconductor 函数直接接受 SE，例如 @love2014deseq2 的 `DESeqDataSet` 本身继承 SummarizedExperiment，第 24 讲会从 SE 构建差异表达分析对象。`metadata` 可以为空，`metadata(se)$source` 在没设 metadata 时返回 `NULL`，用之前先看一眼摘要里的 `metadata` 项数。
+`se@assays` 返回的是 `SimpleAssays` 容器，里面再套一层列表才到矩阵，和 `assay(se)` 的返回值不是一回事。包升级时槽名与内部结构可能改变，而 `assay()`、`colData()` 这类访问函数属于稳定接口；作业里写 `@` 会失去这一层保障，所以只在控制台调试时偶尔使用。把 SE 交给只吃矩阵的函数，例如 `prcomp()` 或 `hclust()`，先用 `assay(se)` 取出矩阵并在外面带好样本条件；反过来，部分 Bioconductor 函数直接接受 SE，例如 @love2014deseq2 的 `DESeqDataSet` 本身继承 SummarizedExperiment，@sec-l24 会从 SE 构建差异表达分析对象。`metadata` 可以为空，`metadata(se)$source` 在没设 metadata 时返回 `NULL`，用之前先看一眼摘要里的 `metadata` 项数。
 
 ### 一幅图看数据
 
@@ -272,7 +272,7 @@ ggplot(plot_d, aes(gene, expr, colour = subtype, fill = subtype)) +
   theme(panel.grid.minor = element_blank(), legend.position = "top")
 ```
 
-图里每个点是一个样本，纵轴取了对数刻度，箱线图画出两组各自的分布。gene1、gene2、gene3 在 A 亚型的均值更高（178.8、133.1、91.8 对 165.8、122.8、80.5），gene4、gene5、gene6 在 B 亚型更高（14.3、8.7、5.5 对 7.9、5.0、3.1）。这张图要说明的是样本注释为什么必须和矩阵列同步：横轴的每个点来自矩阵的一列，颜色和形状来自 `subtype` 这一列注释；如果列与注释错位，图上两组的高低就会凭空翻转。这里只展示描述性差异，差异是否可信、要不要标准化与检验，留到第 20 讲和第 24 讲。`se[, se$subtype == "B"]` 这样的子集之所以有意义，前提就是每次筛选都把列和注释一起带走。
+图里每个点是一个样本，纵轴取了对数刻度，箱线图画出两组各自的分布。gene1、gene2、gene3 在 A 亚型的均值更高（178.8、133.1、91.8 对 165.8、122.8、80.5），gene4、gene5、gene6 在 B 亚型更高（14.3、8.7、5.5 对 7.9、5.0、3.1）。这张图要说明的是样本注释为什么必须和矩阵列同步：横轴的每个点来自矩阵的一列，颜色和形状来自 `subtype` 这一列注释；如果列与注释错位，图上两组的高低就会凭空翻转。这里只展示描述性差异，差异是否可信、要不要标准化与检验，留到 @sec-l20 和 @sec-l24。`se[, se$subtype == "B"]` 这样的子集之所以有意义，前提就是每次筛选都把列和注释一起带走。
 
 ## 课堂实践
 
@@ -364,12 +364,12 @@ ggplot(plot_d, aes(gene, expr, colour = subtype, fill = subtype)) +
 - **必读** @davis2025rbioc 的「SummarizedExperiment」章节（约 45 分钟）：四个槽、构造与子集的完整写法，配合本讲练习继续读。
 - **必读** Bioconductor 官方网站的安装与版本说明（<https://bioconductor.org/install/>，约 15 分钟）：`BiocManager::install()` 与 release 对应关系的第一手来源。
 - **选读** 在 R 里运行 `vignette("SummarizedExperiment", package = "SummarizedExperiment")`（约 30 分钟）：多 assay、行列名处理与更多取子集的例子。
-- **选读** @love2014deseq2 及其教程（约 30 分钟）：`DESeqDataSet` 继承 SummarizedExperiment，第 24 讲的差异表达会直接用到。
+- **选读** @love2014deseq2 及其教程（约 30 分钟）：`DESeqDataSet` 继承 SummarizedExperiment，@sec-l24 的差异表达会直接用到。
 - **中文替代** @bookbioinfo2026 中 R 与组学数据操作的章节（在线浏览，约 30 分钟）：中文讲解，适合学完本讲后对照查阅。
-- **选读** 本仓库 [S16 距离与标准化](lecture-16-distances-standardization.qmd)（约 15 分钟）：复习 `data/expr_distance.csv` 的来源与本讲数据的用途。
+- **选读** 本仓库 @sec-l16（距离与标准化，约 15 分钟）：复习 `data/expr_distance.csv` 的来源与本讲数据的用途。
 
 ---
 
 ::: {.session-meta}
-[← 上一讲：S18 聚类分析](lecture-18-clustering.qmd) ｜ [下一讲：S20 实验设计、混杂因素与数据标准化](lecture-20-design-confounding-normalization.qmd) ｜ [下载本讲 PPTX](../slides/lecture-19-bioconductor-summarizedexperiment.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S18 聚类分析](lecture-18-clustering.qmd) ｜ [下一讲：S20 转录组实验设计、质控与标准化](lecture-20-design-confounding-normalization.qmd) ｜ [下载本讲 PPTX](../slides/lecture-19-bioconductor-summarizedexperiment.pptx) ｜ [模块 M4](../modules/module-04-genomics.qmd) ｜ [课程地图](../schedule.qmd)
 :::

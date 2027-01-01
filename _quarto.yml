@@ -61,8 +61,8 @@ website:
             file: modules/module-03-modeling.qmd
           - text: "M4 · 基因组学数据科学"
             file: modules/module-04-genomics.qmd
-          - text: "M5 · 机器学习与综合实践"
-            file: modules/module-05-capstone.qmd
+          - text: "M5 · 机器学习与单细胞组学"
+            file: modules/module-05-ml-and-omics.qmd
       - text: 大作业
         menu:
           - text: 总览与时间线
@@ -95,6 +95,8 @@ website:
             file: ai-policy.qmd
           - text: 运维手册（教师）
             file: ops.qmd
+      - text: 图书
+        href: book/index.html
       - text: 授课课件
         file: teaching-slides.qmd
       - text: 下载
@@ -157,17 +159,19 @@ website:
             - lectures/lecture-26-genomic-ranges.qmd
             - lectures/lecture-27-enrichment-analysis.qmd
             - lectures/lecture-28-survival-analysis.qmd
-        - text: "M5 · 机器学习与综合实践"
+        - text: "M5 · 机器学习与单细胞组学"
           contents:
             - lectures/lecture-29-ml-foundations.qmd
             - lectures/lecture-30-ml-validation-omics.qmd
-            - lectures/lecture-31-capstone-workshop.qmd
-            - lectures/lecture-32-presentations-review.qmd
+            - lectures/lecture-31-single-cell-transcriptomics.qmd
+            - lectures/lecture-32-spatial-transcriptomics.qmd
 bibliography: references.bib
 link-citations: true
 
 format:
   html:
+    filters:
+      - scripts/sec-refs.lua
     theme:
       light: [cosmo, styles/course.scss]
       dark: [darkly, styles/course.scss, styles/course-dark.scss]

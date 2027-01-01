@@ -1,12 +1,13 @@
 # 图片与素材出处（assets/figures）
 
-本目录只存放 R 代码无法生成、需要作为静态文件提交的图片（目前只有 1 张本机软件界面截图）。讲义与课件中的统计图、数据图、示意图由 `lectures/*.qmd` 里的 R 代码块在构建期生成（`#| label: fig-lXX-<name>`，数据来自 `data/` 或 R 包），源数据与许可见 `data/README.md`，不在此重复登记。
+本目录只存放 R 代码无法生成、需要作为静态文件提交的图片（目前 2 张，均为本机软件界面截图）。讲义与课件中的统计图、数据图、示意图由 `lectures/*.qmd` 里的 R 代码块在构建期生成（`#| label: fig-lXX-<name>`，数据来自 `data/` 或 R 包），源数据与许可见 `data/README.md`，不在此重复登记。
 
 ## 本地截图
 
 | 文件 | 用于 | 说明 |
 |---|---|---|
 | `l01-rstudio-panes.png` | S01 概念四 | RStudio 主窗口四面板界面（左上 Source 脚本编辑器、左下 Console、右上 Environment、右下 Files），课程组于 2027-01-01 在 macOS 本机截取，软件版本 RStudio Desktop 2025.09.2+418（Posit Software, PBC；RStudio Desktop 以 AGPL-3.0 发布）。截图中编辑器打开的是演示用示例脚本 `demo-l01.R`（`counts <- c(412, 873, 501, NA, 905, 120)`，与正文示例的向量略有不同，仅用于展示脚本编辑、运行与在 Environment 面板查看对象），未包含学生信息、个人路径或受限数据；界面与标识版权归 Posit Software, PBC，仅作教学说明使用。 |
+| `l01-positron-workspace.png` | S01 概念四 | Positron 主窗口界面（左侧 Explorer 与 `demo-l01.R` 脚本、上方编辑器、下方 Console 运行 `mean(counts, na.rm = TRUE)` 得到 `[1] 562.2`、右侧 SESSION 面板 Variables 显示 `counts`、状态栏显示 `Quarto: 1.11.10`），课程组于 2027-01-01 在 macOS 本机以隔离的空白用户配置截取，软件版本 Positron 1.130.0（Posit Software, PBC；Positron 以 Elastic License 2.0 发布，源码基于 VS Code / Code OSS）。截图前已关闭 AI 功能与通知标记；示例数据与 `l01-rstudio-panes.png` 相同，未包含学生信息、个人路径或受限数据；界面与标识版权归 Posit Software, PBC，仅作教学说明使用。 |
 
 ## 外部素材
 

@@ -33,8 +33,9 @@ cat('| 讲次 | 标题 | 讲授/实践 | 当堂交付物 |\n')
 cat('|---|---|---|---|\n')
 for (s in ss) {
   n <- sprintf("%02d", s$session)
-  lec <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
-  title <- if (is_draft(lec)) s$title else paste0("[", s$title, "](", lec, ")")
+  lec_src <- paste0("lectures/lecture-", n, "-", s$slug, ".qmd")
+  lec_href <- paste0("../lectures/lecture-", n, "-", s$slug, ".qmd")
+  title <- if (is_draft(lec_src)) s$title else paste0("[", s$title, "](", lec_href, ")")
   cat(sprintf("| S%s | %s | %d′+%d′ | %s |\n", n, title, s$time$lecture, s$time$practice, s$deliverable))
 }
 ```

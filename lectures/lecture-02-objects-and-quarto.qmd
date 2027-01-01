@@ -1,7 +1,7 @@
 ---
-title: "第 02 讲 · 对象、向量化与可重复报告入门"
-subtitle: "从数据框子集到你的第一份 Quarto 报告"
-description: "类型转换与回收、数据框与三种子集、向量化函数、Quarto 报告基本结构（第一次正式上机 45′）"
+title: "第 02 讲 · R 对象、控制流与 Quarto 可重复报告"
+subtitle: "从数据框、矩阵、列表与控制流，到第一份完整 Quarto 报告"
+description: "数据框与三种子集、矩阵与列表、控制流、向量化函数、类型转换与回收、Markdown 到 Quarto 的报告结构（第一次正式上机 45′）"
 session: 2
 module: 1
 syllabus_item: 1
@@ -9,9 +9,9 @@ time:
   lecture: 45
   practice: 45
   formal_lab: 45
-deliverable: "第一份 Quarto 报告（.qmd + 渲染 HTML + 结果表）"
+deliverable: "完整 Quarto 报告（.qmd + 渲染 HTML + 结果表 + 可复用函数）"
 lo: [LO2-1, LO2-2, LO2-3]
-keywords: [dataframe, function, quarto, vectorization]
+keywords: [dataframe, matrix, list, control-flow, function, markdown, rmarkdown, quarto, vectorization]
 ---
 
 ## 本讲导读
@@ -26,31 +26,31 @@ source("R/fonts.R")
 <span class="session-badge">第 02 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 1（掌握）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-02-objects-and-quarto.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
 
-上一讲里，你已经把一段基因表达向量玩明白了：建对象、做索引、处理 `NA`、用向量化一次算出六个样本的 CPM。今天的数据升级成一张真正的表，`data/sample_info.csv`，10 个 RNA-seq 样本，5 列分别是样本编号、细胞系、处理方式、文库大小和 RNA 质量分。它是一份合成教学数据，列名与命名方式仿照 `airway` 数据集的样本信息（见 `data/README.md`），不含真实病人的信息。
+上一讲里，你已经把一段基因表达向量玩明白了：建对象、做索引、处理 `NA`、用向量化一次算出六个样本的 CPM，还把一小段分析写进 Quarto 文档、用 Git 存下了第一个本地提交。今天的数据升级成一张真正的表，`data/sample_info.csv`，10 个 RNA-seq 样本，5 列分别是样本编号、细胞系、处理方式、文库大小和 RNA 质量分。它是一份合成教学数据，列名与命名方式仿照 `airway` 数据集的样本信息（见 `data/README.md`），不含真实病人的信息。
 
 有了这张表，导师的问题也升级了。地塞米松处理组 5 个样本的平均文库大小是多少？RNA 质量分低于 8 的样本是哪几个？能不能把这两个答案整理成一份能发给别人看的报告？第一个问题要先从表里按条件取出 5 行、再取出文库大小那一列，第二个问题要把判断写成一个可复用的函数，第三个问题则要求代码、结果与文字解释出现在同一个文件里，点一下渲染就能得到 HTML。这正是第一次正式上机 45 分钟里你要完成的三件事。
 
-从这一讲开始，你交的每一份作业都会是一份 Quarto 报告，期末的两次大作业、你正在读的这页讲义，用的都是同一套机制。矩阵运算留到 S12 再展开，本讲把火力集中在表、函数与报告上。本讲对应官方大纲第 1 条，是模块 M1 数据科学工作流的第二块地基。
+上一讲只搭了最小闭环：一份标题加一个代码块。从这一讲开始，你交的每一份作业都会是一份结构完整的 Quarto 报告，期末的两次大作业、你正在读的这页讲义，用的都是同一套机制。报告之前先要把数据装对地方：数据框按列存变量，矩阵要求所有元素同类型、适合后面做线性代数，列表则能把不同类型的结果收在一起；遇到「满足条件才执行」或「对每个元素重复做一步」时，还要用 `if` 与 `for` 这样的控制流。矩阵运算留到 @sec-l12 再展开，本讲把火力集中在对象、函数与报告结构上。本讲对应官方大纲第 1 条，是模块 M1 数据科学工作流的第二块地基。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO2-1** 给定一个数据框，能用 `[`、`[[`、`$` 与逻辑索引取出指定的行和列，并说明每种写法返回的是数据框还是向量；
+1. **LO2-1** 给定一个数据框、矩阵或列表，能用 `[`、`[[`、`$` 与逻辑索引取出指定的元素，说明每种写法返回的是表格、向量还是列表，并能用 `if`/`else`、`for` 与 `seq_along()` 写简单的条件分支和重复操作；
 2. **LO2-2** 能写一个向量化函数，对整个向量一次完成换算，并在含 `NA`、总数为 0 等边界输入上不报错且能解释结果；
-3. **LO2-3** 能把一段分析写进第一份 Quarto 报告，渲染出包含代码、结果表与文字解释的 HTML，并让正文数字由代码生成。
+3. **LO2-3** 能把一段分析写进一份结构完整的 Quarto 报告，渲染出包含代码、结果表、可复用函数与文字解释的 HTML，并让正文数字由代码生成。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 从 10 个样本的信息表出发，提出本讲的三个问题 |
-| 概念讲授 | 35′ | 数据框与三种取法（15′）；向量化函数（12′）；Quarto 报告结构（8′） |
-| 微实践 | 5′ | 口头判断两种取列写法的返回类型（计入实践） |
-| 当堂实践 | 40′ | 正式上机：数据框取值、向量化函数、第一份 Quarto 报告（计入实践） |
+| 开场 | 3′ | 从 10 个样本的信息表出发，提出本讲的三个问题 |
+| 概念讲授 | 37′ | 数据框与三种取法（11′）；向量化函数（9′）；Quarto 报告与 Markdown 来历（9′）；类型转换与回收（3′）；矩阵、列表与控制流（5′） |
+| 微实践 | 5′ | 口头判断两种取列写法的返回类型，以及 `if` 条件为何要求标量（计入实践） |
+| 当堂实践 | 40′ | 正式上机：数据框取值、向量化函数、完整 Quarto 报告（计入实践） |
 | 小结与预习 | 5′ | 要点回顾，布置预习 |
 
-**文本等价物**：讲授 45′（开场 5′ + 概念 35′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲是第 1 次正式上机，实践 45′ 中的 45′ 全部计入官方 16 实践学时（`formal_lab: 45`）。
+**文本等价物**：讲授 45′（开场 3′ + 概念 37′ + 小结 5′），实践 45′（微实践 5′ + 当堂实践 40′，占 50%）。本讲是第 1 次正式上机，实践 45′ 中的 45′ 全部计入官方 16 实践学时（`formal_lab: 45`）。
 
 ## 核心概念
 
@@ -188,6 +188,8 @@ per_million(c(100, 200), c(1e6, 0))    # 边界：total 为 0
 
 #### 定义：YAML 头、Markdown 正文、代码块与渲染
 
+Quarto 报告的血脉可以追到两样东西。2004 年 John Gruber 提出 Markdown：用 `#` 写标题、`**` 写加粗、`-` 写列表，纯文本就能排版。2014 年 RStudio 推出 R Markdown，把 Markdown 与 R 代码块交给 knitr 和 Pandoc 执行与转换，`.Rmd` 一度是数据报告的标准格式。2022 年发布的 Quarto 是同一团队的下一代系统，改用 `.qmd` 扩展名，同一份源文件可以写 R、Python、Julia，也能输出 HTML、PDF、Word 与幻灯片。R Markdown 的旧文件仍能继续用，本课程统一从 Quarto 开始；你以后读到 `.Rmd` 报告时，知道它和 `.qmd` 是同一套「文字 + 活代码」的思路即可。
+
 一份 `.qmd` 文件通常有三部分。文件最上面夹在两条 `---` 之间的是 YAML 头，写文档的元信息，例如 `title` 与 `format: html`。接下来是 Markdown 正文，用 `##` 写标题，写段落、列表与表格；正文里可以夹行内 R 代码，在一对反引号里先写字母 `r`，空一格再写表达式，例如表达式 `sum(info$cell_line == "N061011")` 渲染时会变成 4。
 
 代码块用三个反引号围起来，开头写上 `{r}` 声明语言，块选项写在 `#|` 行里。常用的选项有 `label`（给块起名，便于报错定位和交叉引用）、`echo`（是否显示代码）、`output`（表格或图如何呈现）以及图的 `fig-alt`。渲染的入口在 RStudio 里是编辑器的 Render 按钮，在终端是 `quarto render report-l02.qmd`，默认在同一目录生成同名 HTML。
@@ -250,7 +252,57 @@ c(1, 2) + c(10, 20, 30)              # 不成倍：警告
 
 #### 边界：危险在于安静
 
-转换失败与回收不成倍数都会给出警告，R 不会停下执行，结果也照样返回。`"abc"` 转成 `NA` 后，若不读警告，后面的均值会把 3 个有效数当成 4 个数里的 3 个；`11 22 31` 里的 31 看起来是个正常数字，却来自配错位置的两个数。读外部数据之后先用 `class()` 或 `str()` 检查列类型，S03 会用 `readr` 的列类型解析把这一步写明确。看到警告就解释它为什么出现，解释不了就当成错误改掉。
+转换失败与回收不成倍数都会给出警告，R 不会停下执行，结果也照样返回。`"abc"` 转成 `NA` 后，若不读警告，后面的均值会把 3 个有效数当成 4 个数里的 3 个；`11 22 31` 里的 31 看起来是个正常数字，却来自配错位置的两个数。读外部数据之后先用 `class()` 或 `str()` 检查列类型，@sec-l03 会用 `readr` 的列类型解析把这一步写明确。看到警告就解释它为什么出现，解释不了就当成错误改掉。
+
+### 概念五 · 矩阵、列表与控制流：把数据装进合适的容器
+
+#### 定义：二维同类型表、可装万物的列表、按条件或次数执行
+
+矩阵（matrix）是二维数组，所有元素必须是同一种类型；`matrix(data, nrow, ncol, byrow = FALSE, dimnames = list(行名, 列名))` 按列填充，写 `byrow = TRUE` 才按行填。`dim()` 返回行列数，`m[i, j]` 取第 i 行第 j 列，取单行或单列时默认降成向量，写 `drop = FALSE` 保留矩阵。矩阵本质上是带 `dim` 属性的向量，@sec-l12 的线性代数与 @sec-l17 的主成分分析都会用到它。
+
+列表（list）是一个有序容器，每个元素可以是任意类型、任意长度：一个字符型的样本编号、一个数值型的文库大小、一段质量向量，甚至另一个列表。`list(name = value, ...)` 创建列表，`lst$name` 或 `lst[["name"]]` 取出单个元素，`lst["name"]` 取出的仍是只含一个元素的列表；`str(lst)` 一次看清每个元素的名字与类型。函数返回多个结果、以及后面读进来的 Bioconductor 对象，底层都能看到列表的结构。
+
+控制流决定语句按什么顺序执行。`if (cond) { ... } else { ... }` 做条件分支，`cond` 必须是一个长度 1 的逻辑值，既不能是向量，也不能是 `NA`；对整列逐元素判断要用向量化的 `ifelse(test, yes, no)`。`for (i in seq_along(x)) { ... }` 按位置重复，`seq_along(x)` 在 `x` 长度为 0 时返回空整数，比 `1:length(x)` 安全；`next` 跳过本轮，`break` 提前结束，`while (cond) { ... }` 在条件为真时反复执行。循环里用 `<-` 重新赋值累加结果，R 中这是把名字绑定到新值，不是原地改旧对象。
+
+#### 示例：一个 2 × 3 矩阵、一个样本列表、一段带条件的循环
+
+```{r}
+#| label: l02-matrix-list-loop
+m <- matrix(c(617, 339, 210, 88, 401, 296), nrow = 2, byrow = TRUE,
+            dimnames = list(c("gene_A", "gene_B"), c("S1", "S2", "S3")))
+dim(m)                                             # 2 3
+m[1, ]                                             # 617 339 210
+m[, "S2"]                                          # gene_A 339，gene_B 401
+m[, "S2", drop = FALSE]                            # 2 × 1 矩阵
+
+sample_list <- list(sample_id = "SRR1039508",
+                    lib_size = 20637971, quality = 8.3)
+sample_list$quality                                # 8.3
+class(sample_list["quality"])                      # list
+class(sample_list[["quality"]])                    # numeric
+str(sample_list)
+
+qc_flag <- function(q) {
+  if (is.na(q)) return("missing")
+  if (q < 8) "fail" else "pass"
+}
+c(qc_flag(7.9), qc_flag(8.3), qc_flag(NA))         # "fail" "pass" "missing"
+
+counts_small <- c(617, 339, 210)
+total <- 0
+for (c_i in counts_small) total <- total + c_i
+total                                              # 1166，与 sum() 一致
+```
+
+前四行把矩阵取数的类型差异摆出来：`dim(m)` 是 `2 3`，`m[1, ]` 返回三个数，`m[, "S2"]` 返回两个带名字的数，加 `drop = FALSE` 才保持 2 行 1 列的矩阵。列表部分里 `sample_list$quality` 是 8.3；单中括号 `sample_list["quality"]` 的 `class()` 是 `list`，双中括号与 `$` 才是 `numeric`。`qc_flag()` 先用 `is.na(q)` 处理缺失，再用标量 `if` 把 7.9 判为 `"fail"`、8.3 判为 `"pass"`，三个调用拼成一个字符向量。最后这段 `for` 把三个计数逐个加到 `total`，得到 1166，与 `sum(counts_small)` 相同；它演示的是循环怎么写，真实分析里能用向量化函数时不要改写成循环。
+
+#### 边界：降维、`if` 的标量条件与 `1:length(x)` 的陷阱
+
+矩阵最常踩的坑还是降维：`m[1, ]` 与 `m[, "S2"]` 都返回向量，`class()` 一看便知，需要矩阵结构就补 `drop = FALSE`。矩阵只能放同类型元素，把字符和数字放进 `matrix(c(617, "617"))` 会全部转成字符，后续算术会报错，这是概念四转换规则的延伸。
+
+`if` 的条件必须唯一确定。写 `if (counts_small > 500) ...` 会报错「条件的长度大于 1」（英文：the condition has length > 1），因为 R 不知道你要按哪一个元素判断；逐元素判断改用 `ifelse()` 或逻辑索引，若确实只要看是否全部满足，写 `if (all(counts_small > 500))` 或 `if (any(...))`。条件为 `NA` 时，`if (NA) ...` 同样报错，缺失要先处理。
+
+循环的经典错误是 `for (i in 1:length(x))`：当 `x` 为空、长度为 0 时，`1:0` 得到 `c(1, 0)`，循环会跑两次并去取不存在的位置；`seq_along(x)` 返回 `integer(0)`，循环一次也不跑。循环里还需要预先想好结果容器：结果长度不定时用列表 `results[[i]] <- ...` 扩展，并在循环结束后一次性汇总。能用 `per_million()` 这样的向量化函数或后面的 `purrr::map()`、`vapply()` 完成的任务，写成 `for` 循环通常更慢、也更容易出错。
 
 ### 一幅图看数据
 
@@ -277,7 +329,7 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
   theme_minimal(base_size = 12)
 ```
 
-图中的 10 个点各代表一个样本的文库大小，单位是百万 reads。最低的 `SRR1039521` 约 20.46 百万，最高的 `SRR1039513` 约 22.44 百万，全表均值 21.30 百万，用虚线画在中间。control 组 5 个点的均值是 21.18 百万，dexamethasone 组是 21.42 百万，两组都散落在虚线两侧，范围大幅重叠；这张图看不出明显的组间系统差异，是否真有差异要等第 9 讲的推断检验。图上用琥珀色文字标出三个需要留意的样本：`SRR1039513` 与 `SRR1039534` 的质量分缺失，`SRR1039516` 只有 7.9。点用不同形状区分处理组，图例与标注同时给出文字，不只靠颜色辨认。文库大小只反映测序深度，和 RNA 质量是两件事，做换算前要先决定怎么处理这 3 个样本。
+图中的 10 个点各代表一个样本的文库大小，单位是百万 reads。最低的 `SRR1039521` 约 20.46 百万，最高的 `SRR1039513` 约 22.44 百万，全表均值 21.30 百万，用虚线画在中间。control 组 5 个点的均值是 21.18 百万，dexamethasone 组是 21.42 百万，两组都散落在虚线两侧，范围大幅重叠；这张图看不出明显的组间系统差异，是否真有差异要等 @sec-l09 的推断检验。图上用琥珀色文字标出三个需要留意的样本：`SRR1039513` 与 `SRR1039534` 的质量分缺失，`SRR1039516` 只有 7.9。点用不同形状区分处理组，图例与标注同时给出文字，不只靠颜色辨认。文库大小只反映测序深度，和 RNA 质量是两件事，做换算前要先决定怎么处理这 3 个样本。
 
 ## 课堂实践
 
@@ -285,7 +337,7 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 
 **微实践（5′）**：不打开电脑也能做。`info[["treatment"]]` 与 `info["treatment"]` 返回的类型分别是什么？前者取出来之后能直接写 `== "control"` 做比较吗？
 
-**当堂任务（40′，正式上机）· 第一份 Quarto 报告**
+**当堂任务（40′，正式上机）· 完整 Quarto 报告**
 
 打开 RStudio 项目，新建 `report-l02.qmd`。用 `data/sample_info.csv`（10 个样本 × 5 列，含 2 个 `rna_quality` 缺失）完成三项任务，最后渲染出 HTML。
 
@@ -300,7 +352,7 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 
 写 `per_million <- function(x, total) { ... }`，输入计数向量 `x` 与文库大小向量 `total`，返回每百万 read 的计数（CPM）。用 `per_million(c(120, NA), c(1e6, 1e6))` 检查边界，返回值应是 `120 NA` 且不报错；再对练习计数向量 `c(80, 240, 150, 60, 300, 95, 180, 45, 210, 160)` 按 10 个样本的 `lib_size` 一次换算。
 
-**第 3 步 · 第一份 Quarto 报告（20′）**
+**第 3 步 · 完整 Quarto 报告（20′）**
 
 新建 `report-l02.qmd`，把第 1、2 步的分析搬进去，顶部加载数据，正文写 2 到 3 句解释，渲染出 `report-l02.html`。变体要求：结果表只对 `rna_quality >= 8` 的样本显示换算值，质量分低于 8 或缺失的样本在表中标 `NA`；表中保留 `sample_id`、`cell_line`、`treatment`、`rna_quality` 与换算值五列，共 10 行。报告里必须有至少一个代码块、一张结果表、至少一处行内代码计算。
 
@@ -317,7 +369,7 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 
 **验收标准**
 
-- [ ] `report-l02.qmd` 渲染成功、无报错，HTML 中包含代码、结果表与解释文字；
+- [ ] `report-l02.qmd` 渲染成功、无报错，HTML 中包含代码、结果表、可复用函数与解释文字；
 - [ ] 结果表共 `r nrow(read.csv("data/sample_info.csv"))` 行，其中有换算数值的样本 `r {d <- read.csv("data/sample_info.csv"); sum(!is.na(d$rna_quality) & d$rna_quality >= 8)}` 个，其余标 `NA`；
 - [ ] `cell_line == "N061011"` 的样本共 `r {d <- read.csv("data/sample_info.csv"); sum(d$cell_line == "N061011")}` 个，平均 `lib_size` 为 `r {d <- read.csv("data/sample_info.csv"); format(round(mean(d$lib_size[d$cell_line == "N061011"]), 0), big.mark = ",")}`；
 - [ ] `rna_quality` 低于 8.5 的样本共 `r {d <- read.csv("data/sample_info.csv"); sum(d$rna_quality < 8.5, na.rm = TRUE)}` 个：`r {d <- read.csv("data/sample_info.csv"); paste(d$sample_id[which(d$rna_quality < 8.5)], collapse = "、")}`；
@@ -327,7 +379,7 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 
 **自检清单**：报告顶部是否加载数据并定义 `info`？数字是否都来自代码块或行内代码，没有手抄？是否用 Session → Restart R 后从头渲染过一遍？表里的 3 个 `NA` 是否对应 2 个质量分缺失和 1 个低于 8 的样本？
 
-**当堂交付物**：`report-l02.qmd` + 渲染出的 `report-l02.html` + 其中的结果表。
+**当堂交付物**：`report-l02.qmd` + 渲染出的 `report-l02.html` + 其中的结果表与可复用函数 `per_million()`。
 
 **提交说明**：课内按教师指引提交（电子收集）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
@@ -341,16 +393,16 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 
 ## 小结
 
-1. 数据框是等长向量的并排，行是观测、列是变量；`df["col"]` 与 `df[i, j]` 保留数据框结构，`df[["col"]]` 与 `df$col` 取出列向量，返回类型先用 `class()` 确认。
+1. 数据框是等长向量的并排，矩阵要求同类型二维，列表能混装任意类型；`df["col"]` 与 `df[i, j]` 保留数据框结构，`df[["col"]]` 与 `df$col` 取出列向量，矩阵取单行或单列默认降维，返回类型先用 `class()` 确认。
 2. 逻辑索引里的 `NA` 会带出整行 `NA`，筛选前用 `which()` 或 `!is.na()` 处理；列名拼错返回 `NULL` 不报错，先看 `names()`。
 3. 函数由参数、函数体和返回值组成；向量化函数用逐元素运算一次处理整列输入，`NA` 会传播而不报错，除数为 0 会得到 `Inf`，这些语义要在调用处写清楚。
-4. Quarto 报告把 YAML 头、Markdown 正文与可执行代码块放在同一个 `.qmd` 文件里，渲染时从头按顺序执行，正文数字用行内 R 代码生成。
-5. 类型转换向更宽的类型看齐，回收从左边开始补齐；不成倍的回收与转换失败只发警告，结果照样给出，读警告是分析的一部分。
+4. `if` 的条件必须是长度 1 的逻辑值，逐元素判断用 `ifelse()`；`for (i in seq_along(x))` 在空向量上安全，能向量化时优先用向量化函数；类型转换向更宽的类型看齐，回收从左边补齐，警告要当成错误来读。
+5. Quarto 报告上承 Markdown 与 R Markdown，把 YAML 头、Markdown 正文与可执行代码块放在同一个 `.qmd` 里；渲染时从头按顺序执行，正文数字用行内 R 代码生成。
 
 ## 自测
 
 1. `info[info$treatment == "control", "lib_size"]` 与 `info$lib_size[info$treatment == "control"]` 各返回什么类型？各有多少个元素？
-2. `info["lib_size"]` 与 `info[["lib_size"]]` 的 `class()` 结果分别是什么？想把 `lib_size` 这一列继续当作数据框处理，应该用哪种写法？
+2. `m <- matrix(1:6, nrow = 2)` 中 `class(m[1, ])` 与 `class(m[, 1, drop = FALSE])` 分别是什么？若 `lst <- list(id = "S1", lib = 20637971)`，`class(lst["lib"])` 与 `class(lst$lib)` 分别是什么？`if (c(TRUE, FALSE)) "yes"` 会怎样？
 3. 写一个函数 `quality_ok <- function(x, cutoff = 8) x >= cutoff`，它是不是向量化函数？给定 `c(8.3, NA, 7.9)` 调用 `quality_ok(c(8.3, NA, 7.9), cutoff = 8)` 返回什么，会不会报错？
 4. 在 Quarto 报告里，代码块定义 `info <- read.csv("data/sample_info.csv")`，正文用行内 R 代码计算 `round(mean(info$lib_size), 0)`。如果这个代码块被移到正文后面，渲染会发生什么？为什么？
 5. `as.numeric(c("2.5", "oops", NA))` 的结果与警告是什么？`c(1, 2, 3) + c(10, 20)` 的结果是什么，有没有警告？
@@ -359,7 +411,7 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 <summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
 1. 两者都是 `integer` 向量，长度都是 5。前者用 `[ , "lib_size"]` 取单列，默认 `drop = TRUE` 降成向量；后者先取向量再按逻辑向量取元素，也是向量。想保留数据框要写 `drop = FALSE`。
-2. `info["lib_size"]` 是 `"data.frame"`（10 行 × 1 列），`info[["lib_size"]]` 是 `"integer"`（长度 10）。要继续当数据框处理，用前者，或用 `info["lib_size"]` 配合 `[` 取行。
+2. `class(m[1, ])` 是 `"integer"`（长度 2 的向量，单行默认降维），`class(m[, 1, drop = FALSE])` 是 `"matrix" "array"`（2 行 1 列）；`class(lst["lib"])` 是 `"list"`，`class(lst$lib)` 是 `"numeric"`。`if (c(TRUE, FALSE)) "yes"` 报错「条件的长度大于 1」（英文：the condition has length > 1）；对多个元素判断要用 `ifelse()`、`all()` 或 `any()`。
 3. 是向量化函数，函数体只做逐元素比较。返回 `TRUE NA FALSE`，不报错；比较运算在 `NA` 位置得到 `NA`，`NA` 会按传播规则保留下来。
 4. 渲染会失败，报找不到对象 `info`（英文为 `object 'info' not found`）。渲染按从上到下的顺序在新会话里执行，正文里的行内代码先执行，此时 `info` 还没有被定义。
 5. 返回 `2.5 NA NA`，并警告「强制改变过程中产生了NA」（英文为 `NAs introduced by coercion`）；`c(1, 2, 3) + c(10, 20)` 返回 `11 22 13` 并附警告「长的对象长度不是短的对象长度的整倍数」，因为第三个位置拿 3 去配了回收来的 10。
@@ -370,12 +422,12 @@ ggplot(info, aes(treatment, lib_size / 1e6)) +
 
 - **必读** @wickham2023r4ds 的「Workflow: basics」「Functions」与「Quarto」中的 Computations 小节（约 40 分钟）：函数写法、向量化与行内 R 代码的正式讲解。
 - **中文替代** @bookbioinfo2026《在 AI 时代写给每一位的生信入门书》中 R 语言、数据框与 Quarto 报告相关章节（在线浏览，约 30 分钟）：中文叙述，适合学完本讲后再过一遍。
-- **选读** @wickham2023r4ds 的「Tibbles」一章（约 15 分钟）：tibble 与 data.frame 在取列与打印上的差别，为 S03 用 `readr` 读入做准备。
+- **选读** @wickham2023r4ds 的「Tibbles」一章（约 15 分钟）：tibble 与 data.frame 在取列与打印上的差别，为 @sec-l03 用 `readr` 读入做准备。
 - **选读** @irizarry2024life 中数据操作与函数编写相关章节（约 25 分钟）：生物医学数据的 R 操作与函数组织方式。
 - **选读** Quarto 官方文档的「Get Started」与「Computations」页面（约 30 分钟，<https://quarto.org/docs/get-started/> 与 <https://quarto.org/docs/computations/r.html>）：文档格式、代码块选项与行内代码的完整说明。
 
 ---
 
 ::: {.session-meta}
-[← 上一讲：S01 R 与 RStudio 工作流](lecture-01-r-and-rstudio.qmd) ｜ [下一讲：S03 数据导入与 dplyr 数据操作](lecture-03-import-and-dplyr.qmd) ｜ [下载本讲 PPTX](../slides/lecture-02-objects-and-quarto.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
+[← 上一讲：S01 课程导览、R 环境搭建与向量基础](lecture-01-r-and-rstudio.qmd) ｜ [下一讲：S03 数据导入与 dplyr 数据操作](lecture-03-import-and-dplyr.qmd) ｜ [下载本讲 PPTX](../slides/lecture-02-objects-and-quarto.pptx) ｜ [模块 M1](../modules/module-01-foundations.qmd) ｜ [课程地图](../schedule.qmd)
 :::

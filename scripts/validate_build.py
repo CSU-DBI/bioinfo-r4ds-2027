@@ -16,6 +16,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 
@@ -23,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "_site"
 
 errors: list[str] = []
-checked = {"html": 0, "pptx": 0}
+checked = {"html": 0, "pptx": 0, "abs_html": 0}
 
 
 def fail(msg: str) -> None:
@@ -123,6 +124,105 @@ def check_lecture_html(path: Path, pptx_name: str) -> None:
     checked["html"] += 1
 
 
+def main_html(path: Path) -> str:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r'<main[^>]*id="quarto-document-content"[^>]*>(.*?)</main>', text, re.DOTALL)
+    return m.group(1) if m else ""
+
+
+def check_modules(schedule: dict) -> None:
+    """Each module page's main content must link to every session of that module."""
+    by_mod: dict[int, list[dict]] = {}
+    for sess in schedule["sessions"]:
+        by_mod.setdefault(sess["module"], []).append(sess)
+    for mod, sessions in sorted(by_mod.items()):
+        pages = sorted((SITE / "modules").glob(f"module-{mod:02d}-*.html"))
+        if len(pages) != 1:
+            fail(f"modules/module-{mod:02d}-*.html: expected 1 rendered page, found {len(pages)}")
+            continue
+        content = main_html(pages[0])
+        for sess in sessions:
+            n, slug = sess["session"], sess["slug"]
+            href = f"../lectures/lecture-{n:02d}-{slug}.html"
+            if f'href="{href}"' not in content and f'href="lectures/lecture-{n:02d}-{slug}.html"' not in content:
+                fail(f"{pages[0].name}: main content lacks link to S{n:02d} ({slug})")
+
+
+def site_base_url() -> str:
+    quarto = yaml.safe_load((ROOT / "_quarto.yml").read_text(encoding="utf-8"))
+    base = ((quarto.get("website") or {}).get("site-url") or "").rstrip("/")
+    return base + "/"
+
+
+def resolve_site_target(rel: str) -> bool:
+    rel = unquote(rel)
+    if not rel:
+        return (SITE / "index.html").exists()
+    rel = rel.lstrip("/")
+    cand = SITE / rel
+    if rel.endswith("/"):
+        return (cand / "index.html").exists()
+    return cand.exists() or (cand / "index.html").exists()
+
+
+def absolute_url_failures(text: str, base: str, label: str) -> list[str]:
+    out = []
+    pat = re.compile(re.escape(base) + r"""([^"'\s<>()#?]*)""")
+    for m in pat.finditer(text):
+        rel = m.group(1)
+        if not resolve_site_target(rel):
+            out.append(f"{label}: absolute site URL target missing: {base}{rel}")
+    return out
+
+
+def check_absolute_urls() -> None:
+    """Scan rendered HTML, book EPUB and PDF URI annotations for internal
+    absolute URLs (site-url/...) whose target file is absent from _site.
+    Offline lychee excludes absolute URLs, so this closes that blind spot."""
+    base = site_base_url()
+    checked["abs_html"] = 0
+    for path in SITE.rglob("*.html"):
+        if any(part in {"site_libs", "libs", "node_modules"} for part in path.parts):
+            continue
+        failures = absolute_url_failures(
+            path.read_text(encoding="utf-8", errors="replace"), base, str(path.relative_to(SITE)))
+        for msg in failures:
+            fail(msg)
+        checked["abs_html"] += 1
+
+    epub = SITE / "downloads" / "r4ds-2027-book.epub"
+    if epub.exists():
+        with zipfile.ZipFile(epub) as zf:
+            for name in zf.namelist():
+                if not name.lower().endswith((".xhtml", ".html", ".opf")):
+                    continue
+                text = zf.read(name).decode("utf-8", errors="replace")
+                for msg in absolute_url_failures(text, base, f"EPUB:{name}"):
+                    fail(msg)
+    else:
+        fail("missing EPUB: downloads/r4ds-2027-book.epub")
+
+    pdf = SITE / "downloads" / "r4ds-2027-book.pdf"
+    if pdf.exists():
+        try:
+            from pypdf import PdfReader
+        except ImportError:
+            fail("pypdf not installed (pip install -r scripts/requirements.txt)")
+        else:
+            reader = PdfReader(pdf)
+            for i, page in enumerate(reader.pages, 1):
+                for annot in page.get("/Annots", []) or []:
+                    obj = annot.get_object()
+                    action = obj.get("/A")
+                    uri = action.get("/URI") if action else None
+                    if uri and str(uri).startswith(base):
+                        rel = str(uri)[len(base):]
+                        if not resolve_site_target(rel):
+                            fail(f"PDF p{i}: absolute site URL target missing: {uri}")
+    else:
+        fail("missing PDF: downloads/r4ds-2027-book.pdf")
+
+
 def check_no_empty_pages() -> None:
     """Every rendered page must carry real content; an empty shell (<500 B)
     means a failed render or a draft-suppressed include (e.g. draft: true in a
@@ -154,6 +254,8 @@ def main() -> int:
             fail(f"missing rendered deck: {pptx.relative_to(SITE)}")
         else:
             check_pptx(pptx)
+    check_modules(schedule)
+    check_absolute_urls()
     check_no_empty_pages()
     if errors:
         print(f"validate_build: {len(errors)} error(s)")
@@ -162,7 +264,8 @@ def main() -> int:
         return 1
     print(
         "validate_build: OK "
-        f"({checked['html']} lecture HTML, {checked['pptx']} decks checked; "
+        f"({checked['html']} lecture HTML, {checked['pptx']} decks, "
+        f"{checked['abs_html']} HTML/EPUB/PDF absolute-URL checks; "
         f"{32 - checked['html']} draft sessions skipped)"
     )
     return 0

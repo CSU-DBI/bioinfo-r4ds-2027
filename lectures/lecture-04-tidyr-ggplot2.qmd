@@ -26,13 +26,13 @@ source("R/fonts.R")
 <span class="session-badge">第 04 讲</span> 模块 M1 · 数据科学工作流 ｜ 大纲条目 2（掌握）｜ 讲授 60′ + 实践 30′ ｜ [下载本讲 PPTX](../slides/lecture-04-tidyr-ggplot2.pptx) ｜ [模块导览](../modules/module-01-foundations.qmd)
 :::
 
-S03 你洗出了 `data/pheno_clean.csv`，24 个样本、8 列，缺失和异常都有了交代。课上导师接着提了三个问题：两组的 BMI 分布差在哪里？两组的 HbA1c 怎么比？6 名受试者随访第 0 周和第 4 周的血压，能不能画在一张图上，每人一条线？
+@sec-l03 你洗出了 `data/pheno_clean.csv`，24 个样本、8 列，缺失和异常都有了交代。课上导师接着提了三个问题：两组的 BMI 分布差在哪里？两组的 HbA1c 怎么比？6 名受试者随访第 0 周和第 4 周的血压，能不能画在一张图上，每人一条线？
 
 前两个问题，给表格加一张直方图或箱线图就能回答。第三个问题会撞上一份宽表 `data/vitals_wide.csv`：每名受试者一行，`sbp_week0`、`sbp_week4`、`dbp_week0`、`dbp_week4` 各占一列。人眼读起来很顺，可「周次」和「指标」两个变量藏在列名里，x 轴上没有一列叫 `week` 的数据可以直接用。要把 6 名受试者的变化各画成一条线，得先把宽表变成长表，这是 **tidyr** 的工作。
 
 `pivot_longer()` 把藏在列名里的变量释放成真正的列，`pivot_wider()` 走反方向。这一步看起来只是换形状，它决定了后面的图能不能画出来：ggplot2 的分组映射、分面和连线，都要求被用来分组的变量在某一列里。
 
-ggplot2 的另一半是图形语法（grammar of graphics）。一张图由数据、映射、几何对象叠起来，再按需加标度与分面；换个样式只是多写一行，不用从头再点一遍菜单。学会这套语法，直方图、箱线图、散点图、折线图都是同一套语法下的例子。本讲处在官方大纲条目 2 的「掌握」层级，也是整门课「用图说话」传统的起点：从第 5 讲起，每次课堂实践都要产出一张图，今天先把地基铺平。
+ggplot2 的另一半是图形语法（grammar of graphics）。一张图由数据、映射、几何对象叠起来，再按需加标度与分面；换个样式只是多写一行，不用从头再点一遍菜单。学会这套语法，直方图、箱线图、散点图、折线图都是同一套语法下的例子。本讲处在官方大纲条目 2 的「掌握」层级，也是整门课「用图说话」传统的起点：从 @sec-l05 起，每次课堂实践都要产出一张图，今天先把地基铺平。
 
 ## 学习目标
 
@@ -46,7 +46,7 @@ ggplot2 的另一半是图形语法（grammar of graphics）。一张图由数�
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 从 S03 的 `pheno_clean.csv` 出发：三个问题，一个卡在宽表上 |
+| 开场 | 5′ | 从 @sec-l03 的 `pheno_clean.csv` 出发：三个问题，一个卡在宽表上 |
 | 概念讲授 | 50′ | 整洁数据与 pivot 长宽转换（14′）；ggplot2 图形语法（18′）；映射选择与常用图形（11′）；图形保存与替代文本（7′） |
 | 微实践 | 5′ | 口头辨析 `aes(colour = Group)` 与 `colour = "#8a1c2b"`（计入实践） |
 | 当堂实践 | 25′ | 三张图与映射说明（见下方「课堂实践」，计入实践） |
@@ -145,7 +145,7 @@ ggplot(pheno, aes(x = BMI)) +
   labs(x = "BMI（kg/m²）", y = "人数")
 ```
 
-把代码拆成四层看。`data` 是 `pheno`，24 行，12 人 control、12 人 treatment。`aes(x = BMI)` 把 BMI 放到横轴，直方图只用一个连续变量。`geom_histogram(binwidth = 2)` 把 BMI 切成宽 2 的区间并数每段人数，`fill` 和 `colour` 写在 `aes()` 外面，是固定的柱子颜色。`facet_wrap(~Group)` 按组别拆成两个面板。输出里 control 面板从左到右六根柱子的计数是 1、1、3、3、3、1，最高点在 23 到 29 之间；treatment 面板是 0、1、4、6、0、0，6 人挤在 25 到 27 这一格。两组 BMI 的中位数只差 0.3（control 25.8，treatment 25.5）。运行时会看到一条 `Removed 1 row` 的提示，被移走的是 P24：它的 BMI 是 `NA`，缺失值落不进任何区间。S03 里被标为 `bmi_flag` 的那一行，在这里第一次以「缺席」的形式出现。
+把代码拆成四层看。`data` 是 `pheno`，24 行，12 人 control、12 人 treatment。`aes(x = BMI)` 把 BMI 放到横轴，直方图只用一个连续变量。`geom_histogram(binwidth = 2)` 把 BMI 切成宽 2 的区间并数每段人数，`fill` 和 `colour` 写在 `aes()` 外面，是固定的柱子颜色。`facet_wrap(~Group)` 按组别拆成两个面板。输出里 control 面板从左到右六根柱子的计数是 1、1、3、3、3、1，最高点在 23 到 29 之间；treatment 面板是 0、1、4、6、0、0，6 人挤在 25 到 27 这一格。两组 BMI 的中位数只差 0.3（control 25.8，treatment 25.5）。运行时会看到一条 `Removed 1 row` 的提示，被移走的是 P24：它的 BMI 是 `NA`，缺失值落不进任何区间。@sec-l03 里被标为 `bmi_flag` 的那一行，在这里第一次以「缺席」的形式出现。
 
 #### 边界：变量写进 aes()，常量写在 aes() 外
 
@@ -186,7 +186,7 @@ ggplot(pheno, aes(x = Group, y = HbA1c, fill = Group)) +
   theme(legend.position = "none")
 ```
 
-`x = Group` 把两组并排，`y = HbA1c` 给出比较的数值，`fill = Group` 让箱子按组着色。`geom_boxplot()` 画出中位数、四分位距与须；`outlier.shape = NA` 关掉箱线图自带的离群点，因为下一层 `geom_jitter()` 会抖开画出每个原始点，不关就会画两遍。`width = 0.15` 控制横向抖动的幅度，抖动只是错开重叠的点，不改变 y 值。`scale_fill_manual()` 指定色盲友好的绯红色与青绿色，`theme(legend.position = "none")` 去掉图例，横轴已经写着组名。图上 control 的中位数是 5.1，treatment 是 5.6，两个箱子的中部大范围重叠，各有一个点落在 7.0 与 6.5 附近。运行提示 `Removed 3 rows`，对应 P03、P09、P17 三人的 HbA1c 缺失。两组有没有差异，这张图只能说「重叠明显」，检验留到 S09。
+`x = Group` 把两组并排，`y = HbA1c` 给出比较的数值，`fill = Group` 让箱子按组着色。`geom_boxplot()` 画出中位数、四分位距与须；`outlier.shape = NA` 关掉箱线图自带的离群点，因为下一层 `geom_jitter()` 会抖开画出每个原始点，不关就会画两遍。`width = 0.15` 控制横向抖动的幅度，抖动只是错开重叠的点，不改变 y 值。`scale_fill_manual()` 指定色盲友好的绯红色与青绿色，`theme(legend.position = "none")` 去掉图例，横轴已经写着组名。图上 control 的中位数是 5.1，treatment 是 5.6，两个箱子的中部大范围重叠，各有一个点落在 7.0 与 6.5 附近。运行提示 `Removed 3 rows`，对应 P03、P09、P17 三人的 HbA1c 缺失。两组有没有差异，这张图只能说「重叠明显」，检验留到 @sec-l09。
 
 ```{r}
 #| label: fig-l04-age-bmi
@@ -256,7 +256,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 
 读这张图要抓三个位置。x 轴用 `as.numeric(week)`，把 `pivot_longer()` 生成的字符列转成数字，刻度放在第 0 周与第 4 周；`group = patient` 把同一个人的两个点连成一条线，不写 `group`，ggplot2 会把所有点按 x 排序连成一条折线，6 个人串在一起。`facet_wrap(~measure)` 按指标拆成两块面板，收缩压和舒张压各有各的量纲，分开画更容易比较；`labeller` 把 `sbp`、`dbp` 换成中文面板标题，图不必让读者猜缩写。
 
-结论分两半。收缩压这一块，6 条线里 5 条向下，PT3 从 118 升到 120，升了 2 mmHg，PT5 从 137 降到 127，降幅最大；6 人平均下降 `r round(mean(read.csv("data/vitals_wide.csv")$sbp_week0 - read.csv("data/vitals_wide.csv")$sbp_week4), 1)` mmHg。舒张压这一块，6 条线全部向下，平均下降 `r round(mean(read.csv("data/vitals_wide.csv")$dbp_week0 - read.csv("data/vitals_wide.csv")$dbp_week4), 1)` mmHg。6 个人太少，这张图说明的是「每个人的变化都看得见」，有没有统计学意义要等 S09 的配对检验。图能画出来，靠的是概念一的长表：`group = patient` 这一列在宽表里并不存在，画折线的可能性是 `pivot_longer()` 给出来的。
+结论分两半。收缩压这一块，6 条线里 5 条向下，PT3 从 118 升到 120，升了 2 mmHg，PT5 从 137 降到 127，降幅最大；6 人平均下降 `r round(mean(read.csv("data/vitals_wide.csv")$sbp_week0 - read.csv("data/vitals_wide.csv")$sbp_week4), 1)` mmHg。舒张压这一块，6 条线全部向下，平均下降 `r round(mean(read.csv("data/vitals_wide.csv")$dbp_week0 - read.csv("data/vitals_wide.csv")$dbp_week4), 1)` mmHg。6 个人太少，这张图说明的是「每个人的变化都看得见」，有没有统计学意义要等 @sec-l09 的配对检验。图能画出来，靠的是概念一的长表：`group = patient` 这一列在宽表里并不存在，画折线的可能性是 `pivot_longer()` 给出来的。
 
 ## 课堂实践
 
@@ -309,7 +309,7 @@ ggplot(vitals_long, aes(x = as.numeric(week), y = value, group = patient)) +
 1. **误区：长表总比宽表好，拿到宽表先 pivot。** 为什么错：长宽只是形态，没有优劣。ggplot2 分组画线要求分组变量在列里，长表适合喂图；人工核对、录入、把一张患者表交出去，宽表更顺手，硬转成长表再手工对照反而多绕一圈（依据：@wickham2023r4ds Data tidying 章，以及本讲 `vitals_wide.csv` 6 行转 24 行再转回逐格相等的实测）。正确理解：先问下游要什么，再决定形态；转换可逆，选错就转回来。诊断题：`vitals_wide` 要在 x 轴上画「周次」，缺的是哪一列？该用 `pivot_longer()` 还是 `pivot_wider()`？
 2. **误区：颜色写进 `aes()` 才对，`aes(colour = "red")` 就是标红。** 为什么错：`aes()` 的参数被当成数据里的变量名，字符串 `"red"` 会被理解成一个每行都相同的变量，图上只有一个组，图例里出现名为 `red` 的条目（依据：ggplot2 的映射规则，本讲概念二边界与示例）。正确理解：常量给几何对象传参，写在 `aes()` 外，如 `geom_point(colour = "#8a1c2b")`；要按数据分组才写 `aes(colour = Group)`。诊断题：`ggplot(pheno, aes(Group, HbA1c, fill = Group)) + geom_boxplot()` 与把 `fill = Group` 换成 `geom_boxplot(fill = "pink")`，两张图差在哪里？
 3. **误区：`fig-alt` 写「图 1」或「BMI 直方图」就够。** 为什么错：替代文本是屏幕阅读器用户获取图内结论的唯一渠道，「图 1」什么也没说，「BMI 直方图」只是图名，没写图上能看到什么（依据：WCAG 对非文本内容的要求与课程可访问性规范）。正确理解：按「对象 + 结论」写，例如「两组 BMI 直方图，treatment 组 11 人有 6 人落在 25–27 区间」。诊断题：把你自己第 1 张图的 alt 念给同学听，没看图的他能说出图里的主要数字吗？
-4. **误区：拟合线画出来了，关系就成立了。** 为什么错：`geom_smooth(method = "lm")` 不管数据有没有线性趋势都会画一条直线。本讲年龄与 BMI 的 22 个完整观测相关系数 `r round(cor(pheno$Age, pheno$BMI, use = "complete.obs"), 2)`，拟合线几乎水平、阴影带很宽，这张图恰恰说明「没看到关系」（依据：本讲 `pheno_clean.csv` 的实测拟合）。正确理解：先看散点形态，再决定要不要加平滑线、用哪种 `method`；图上的线是描述，不是显著性证明，检验见 S09 与 S13。诊断题：数据呈明显的 U 形，`method = "lm"` 的拟合线会给出什么结论？
+4. **误区：拟合线画出来了，关系就成立了。** 为什么错：`geom_smooth(method = "lm")` 不管数据有没有线性趋势都会画一条直线。本讲年龄与 BMI 的 22 个完整观测相关系数 `r round(cor(pheno$Age, pheno$BMI, use = "complete.obs"), 2)`，拟合线几乎水平、阴影带很宽，这张图恰恰说明「没看到关系」（依据：本讲 `pheno_clean.csv` 的实测拟合）。正确理解：先看散点形态，再决定要不要加平滑线、用哪种 `method`；图上的线是描述，不是显著性证明，检验见 @sec-l09 与 @sec-l13。诊断题：数据呈明显的 U 形，`method = "lm"` 的拟合线会给出什么结论？
 
 ## 小结
 

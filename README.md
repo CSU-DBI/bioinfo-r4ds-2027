@@ -9,9 +9,9 @@
 | 授课对象 | 生物信息学专业（大二为主）、生物医药类智慧创新班 |
 | 课程负责人 | 王诗翔 |
 
-## 当前状态：32 讲全部交付（2026-12-29）
+## 当前状态：32 讲全部交付（2027-01-02，大纲 v3）
 
-全部 32 讲讲义与课件完成并通过三道 QA 门；两次大作业、变体库（36 + 14 个变体）、模板、指南、考核样题、AI 政策全部上线。历经六轮独立评审（教师一致性、学生视角、学科专家抽样、枢纽页审计、无 AI 感专项、收官 DoD 核验），记录见 [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md)。
+教学大纲 v3（第 20 项改为「单细胞与空间组学」，融入 R/R Markdown、转录组与基因组突变内容，A2 改为提交后教师评分、不安排课堂汇报）已落到全部 32 讲讲义、课件、网站与书籍；两次大作业、变体库（A1 36 个 + A2 18 个）、模板、指南、14 道考核样题与 AI 政策全部上线。2027-01-02 完成独立评审与全量验证，记录见 [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md)。
 
 - [`AGENTS.md`](AGENTS.md) — AI 与人类协作者的协作契约（课程事实、教学不变量、站点架构、质量门）
 - [`docs/design/curriculum-map.md`](docs/design/curriculum-map.md) — 20 条大纲内容 ↔ 32 讲地图、时间账本
@@ -24,15 +24,16 @@
 make preview        # 本地预览网站（quarto preview）
 make render         # 全量构建：网站 + 32 份 PPTX + 书籍（HTML/PDF/EPUB）归档
 make check          # 全部 QA：导航同步 + 课程一致性 + 内容契约 + 全量构建 + 产物校验
+make check-a11y     # 可访问性门（Playwright + axe-core；先 npm ci 并按 scripts/requirements-a11y.txt 安装）
 make book           # 仅渲染书籍（book/_book）
 make nav            # 从 _data/schedule.yml 重新生成讲义侧栏
 ```
 
-首次使用需 R 4.5.2（课程锁定版本，配套 Bioconductor 3.22；依赖见 `DESCRIPTION`）、Quarto 1.11（CI 使用 1.11.10）、Python 3.13（`scripts/requirements.txt`）。学生装环境的步骤见[第 0 讲 · 环境验收](https://csu-dbi.github.io/bioinfo-r4ds-2027/guides/setup)。
+首次使用需 R 4.5.2（课程锁定版本，配套 Bioconductor 3.22；依赖见 `DESCRIPTION`）、Quarto 1.11（CI 使用 1.11.10）、Python 3.13（`scripts/requirements.txt`）；本地跑可访问性门另需 Node.js 22（`npm ci`）与 `scripts/requirements-a11y.txt`。学生装环境的步骤见[第 0 讲 · 环境验收](https://csu-dbi.github.io/bioinfo-r4ds-2027/guides/setup)。
 
 ## 自动化管线
 
-单一事实源自动派生全部产物：`_data/schedule.yml` → 讲义侧栏（`scripts/gen_nav.py`）与课程地图；讲义 qmd → 网站 HTML + PPTX（post-render 脚本注入页脚并打包）；讲义 qmd → 书籍项目（`book/`，HTML + PDF + EPUB）→ 归档到 `_site/downloads/`。CI（`.github/workflows/ci.yml`）在 push 与 PR 时跑同一链路：qa-static（导航同步 + 一致性 + 内容契约）→ render（`make render`）→ link-check（lychee 站内）→ deploy（GitHub Pages）。第三方 action 以完整 commit SHA 锁定，`.github/dependabot.yml` 每周自动升级。
+单一事实源自动派生全部产物：`_data/schedule.yml` → 讲义侧栏（`scripts/gen_nav.py`）与课程地图；讲义 qmd → 网站 HTML + PPTX（post-render 脚本注入页脚并打包）；讲义 qmd → 书籍项目（`book/`，HTML + PDF + EPUB）→ 归档到 `_site/downloads/`。CI（`.github/workflows/ci.yml`）在 push 与 PR 时跑同一链路：qa-static（导航同步 + 一致性 + 内容契约）→ render（`make render`）→ link-check（lychee 站内）→ a11y（Playwright + axe-core，亮/暗主题）→ deploy（GitHub Pages）。第三方 action 以完整 commit SHA 锁定，`.github/dependabot.yml` 每周自动升级。
 
 ## 参考材料
 

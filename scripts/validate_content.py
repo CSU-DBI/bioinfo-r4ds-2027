@@ -46,7 +46,11 @@ FIG_LABEL_RE = re.compile(r"#\|\s*label:\s*(fig|tbl|eq)-l\d{2}-")
 EVAL_FALSE_RE = re.compile(r"#\|\s*eval:\s*false\s*(#.*)?$")
 CITE_RE = re.compile(r"(?<![\w@.-])@([\w][\w.-]*)")
 BIB_KEY_RE = re.compile(r"^@\w+\{([^,\s]+)\s*,", re.MULTILINE)
-DATA_PATH_RE = re.compile(r"(?:read_csv|read_tsv|readRDS|readLines|fread)\(\s*[\"']([^\"']+)[\"']")
+DATA_PATH_RE = re.compile(
+    r"(?:readr::|readxl::)?(?:read_csv|read_tsv|read_csv2|read.delim|read.delim2|"
+    r"read.table|read.csv|read.csv2|readRDS|readLines|fread|read_excel|read_xlsx)"
+    r"\(\s*[\"']([^\"']+)[\"']"
+)
 
 errors: list[str] = []
 
@@ -87,6 +91,9 @@ def check_lecture(path: Path, sess: dict) -> None:
     n = sess["session"]
     where = f"lectures/{path.name}"
 
+    want_title = f"第 {n:02d} 讲 · {sess['title']}"
+    if str(meta.get("title", "")).strip() != want_title:
+        fail(f"{where}: frontmatter title={meta.get('title')!r} != schedule {want_title!r}")
     for key, want in (
         ("session", n),
         ("module", sess["module"]),
@@ -129,12 +136,32 @@ def check_lecture(path: Path, sess: dict) -> None:
         )
         if not 2 <= full_five <= 3:
             fail(f"{where}: {full_five} concepts carry the full five-step anchors, need 2-3")
-        objectives = re.findall(r"^\s*[-\d]+[.)]?\s+", section(prose, "学习目标"), re.MULTILINE)
+        prev_level = 2
+        for hline in prose.splitlines():
+            hm = re.match(r"^(#{2,6})\s+\S", hline)
+            if hm:
+                level = len(hm.group(1))
+                if level > prev_level + 1:
+                    fail(f"{where}: heading level jumps h{prev_level} -> h{level}: {hline.strip()[:60]}")
+                prev_level = level
+        objective_text = section(prose, "学习目标")
+        objectives = re.findall(r"^\s*[-\d]+[.)]?\s+", objective_text, re.MULTILINE)
         if len(objectives) < 3:
             fail(f"{where}: fewer than 3 learning objectives")
+        want_lo = {str(x) for x in (sess.get("lo") or [])}
+        got_lo = set(re.findall(r"LO\d+-\d+", objective_text))
+        if got_lo != want_lo:
+            fail(f"{where}: learning-objective LO ids {sorted(got_lo)} != schedule {sorted(want_lo)}")
         misconceptions = section(prose, "常见误区")
-        if len(re.findall(r"^\s*[-\d]+[.)]?\s+", misconceptions, re.MULTILINE)) < 3:
+        misc_items = [
+            m.group(1).strip()
+            for m in re.finditer(r"^\s*[-\d]+[.)]?\s+(.+)$", misconceptions, re.MULTILINE)
+        ]
+        if len(misc_items) < 3:
             fail(f"{where}: fewer than 3 misconceptions")
+        for item in misc_items:
+            if not re.search(r"依据|来源|出处|@[\w]|https?://", item):
+                fail(f"{where}: misconception lacks a source/basis: {item[:50]}")
         selftest = re.split(r"<details>.*?</details>", section(prose, "自测"), flags=re.DOTALL)[0]
         n_selftest = len(re.findall(r"^\s*[-\d]+[.)]?\s+", selftest, re.MULTILINE))
         if not 3 <= n_selftest <= 5:
@@ -143,6 +170,10 @@ def check_lecture(path: Path, sess: dict) -> None:
         if further and not re.search(r"必读|选读|中文替代", further):
             fail(f"{where}: further reading lacks 必读/选读/中文替代 labels")
         check_practice_tasks(where, section(prose, "课堂实践"), sess)
+
+    if not meta.get("draft"):
+        check_figure_alts(where, body)
+        check_slide_concepts(where, n_concepts)
 
     # code-level checks run on the raw body (draft or not)
     in_fence = False
@@ -170,6 +201,29 @@ def check_lecture(path: Path, sess: dict) -> None:
             fail(f"{where}: citation @key {key!r} not in references.bib")
 
 
+def check_figure_alts(where: str, body: str) -> None:
+    """Every executable figure chunk (`#| label: fig-lXX-…`) must carry a non-empty fig-alt."""
+    for chunk in re.findall(r"```\{r[^}]*\}\n(.*?)```", body, re.DOTALL):
+        if re.search(r"#\|\s*label:\s*fig-l\d{2}-", chunk):
+            alt = re.search(r"#\|\s*fig-alt:\s*(.+)", chunk)
+            if not alt or not alt.group(1).strip().strip("\"'"):
+                label = re.search(r"#\|\s*label:\s*(\S+)", chunk)
+                fail(f"{where}: figure {label.group(1) if label else '?'} missing #| fig-alt")
+
+
+def check_slide_concepts(where: str, n_concepts: int) -> None:
+    n = int(re.search(r"lecture-(\d{2})-", where).group(1))
+    slide = next(iter(SLIDES.glob(f"lecture-{n:02d}-*.qmd")), None)
+    if slide is None:
+        return
+    text = slide.read_text(encoding="utf-8")
+    m = re.search(r"^---\n.*?\n---\n", text, re.DOTALL)
+    text = text[m.end():] if m else text
+    n_slide = len(re.findall(r"^# 概念\s*\d", text, re.MULTILINE))
+    if n_slide != n_concepts:
+        fail(f"{where}: {n_concepts} lecture concepts but slides have {n_slide} '# 概念 N' sections")
+
+
 def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
     """Task count must fit the practice budget (content-rebuild.md §2.7).
 
@@ -177,7 +231,9 @@ def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
     micro-practice); 45-minute practice allows up to three tasks. Sub-steps inside a
     task are written as `**第 N 步 · ...**` and do not count as tasks; a `**题 N**`
     label reads as a separate exercise and is rejected. In 30-minute practice the
-    numbered step labels must start with 第 N 步 and carry no minute splits.
+    numbered step labels must start with 第 N 步 and carry no minute splits. In
+    45-minute practice timed sub-steps are allowed only inside the single task,
+    and their minutes must sum to that task's stated duration.
     """
     if sess.get("exception"):
         return
@@ -203,6 +259,14 @@ def check_practice_tasks(where: str, practice: str, sess: dict) -> None:
             fail(f"{where}: 30-min practice sub-steps should not carry minute splits: {timed_steps}")
     if not 1 <= len(tasks) <= max_tasks:
         fail(f"{where}: {len(tasks)} timed practice tasks for {practice_min} min practice (allowed 1-{max_tasks})")
+    step_minutes = [int(x) for x in re.findall(r"^\*\*第 \d+ 步[^*\n]*?（(\d+)′）\*\*", practice, re.MULTILINE)]
+    if step_minutes:
+        task_minutes = [int(x) for x in re.findall(r"^\*\*当堂任务[^*\n]*?（(\d+)′", practice, re.MULTILINE)]
+        if len(tasks) != 1 or task_minutes != [sum(step_minutes)]:
+            fail(
+                f"{where}: sub-step minutes {step_minutes} sum to {sum(step_minutes)}, "
+                f"must equal the single task duration {task_minutes}"
+            )
 
 
 def section(prose: str, title: str) -> str:
@@ -220,6 +284,9 @@ def check_slide(path: Path, sess: dict) -> None:
     where = f"slides/{path.name}"
     if meta.get("session") != sess["session"]:
         fail(f"{where}: frontmatter session != schedule")
+    want_title = f"第 {sess['session']:02d} 讲 · {sess['title']}"
+    if str(meta.get("title", "")).strip() != want_title:
+        fail(f"{where}: frontmatter title={meta.get('title')!r} != schedule {want_title!r}")
     if not meta.get("draft") and PLACEHOLDER_RE.search(text):
         fail(f"{where}: placeholder text")
     if meta.get("draft"):
@@ -241,7 +308,44 @@ def check_slide(path: Path, sess: dict) -> None:
             fail(f"{where}: slide {head!r} has {len(bullets)} bullets (max 5)")
 
 
+def check_slide_metadata() -> None:
+    meta = load(SLIDES / "_metadata.yml")
+    fmt = meta.get("format") or {}
+    pptx = fmt.get("pptx") if isinstance(fmt, dict) else None
+    if not isinstance(pptx, dict):
+        fail("slides/_metadata.yml: missing format.pptx")
+        return
+    if not pptx.get("reference-doc"):
+        fail("slides/_metadata.yml: format.pptx missing reference-doc")
+    for slide in sorted(SLIDES.glob("lecture-*.qmd")):
+        text = slide.read_text(encoding="utf-8")
+        meta_txt = text.split("---", 2)[1] if text.startswith("---") else ""
+        if re.search(r"^format:", meta_txt, re.MULTILINE):
+            fail(f"slides/{slide.name}: overrides shared format (remove frontmatter format block)")
+
+
+STALE_BOOK_PHRASES = [
+    "汇报与互评", "capstone-workshop", "presentations-review",
+    "代码解释与答辩", "综合案例分析/汇报",
+]
+
+
+def check_book_sources() -> None:
+    """Guard book-only sources (not covered by lecture/slide checks) against stale v2 terms."""
+    targets = sorted((ROOT / "book" / "typst").glob("*.typ"))
+    targets += [ROOT / "book" / name for name in ("index.qmd", "assessment.qmd", "_quarto.yml")]
+    for path in targets:
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for phrase in STALE_BOOK_PHRASES:
+            if phrase in text:
+                fail(f"book/{path.relative_to(ROOT / 'book')}: stale phrase {phrase!r}")
+
+
 def main() -> int:
+    check_slide_metadata()
+    check_book_sources()
     schedule = load(SCHEDULE)
     for sess in schedule["sessions"]:
         n, slug = sess["session"], sess["slug"]

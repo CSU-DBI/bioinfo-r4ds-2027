@@ -1,7 +1,7 @@
 ---
-title: "第 26 讲 · 基因组范围与注释（GRanges）"
-subtitle: "基因组坐标的语言"
-description: "1-based vs 0-based 坐标约定、GRanges 与 seqinfo/链方向、区间运算五件套、peak 注释案例（60′ 讲授 + 30′ 实践）"
+title: "第 26 讲 · 基因组变异、区间与注释"
+subtitle: "从 MAF 突变概览到 GRanges 区间注释"
+description: "MAF 与 maftools 突变概览、VCF/MAF 分工、突变类型与受累样本数，1-based 与 0-based 坐标、GRanges 与 seqinfo/链方向、区间运算五件套与 peak 注释（60′ 讲授 + 30′ 实践）"
 session: 26
 module: 4
 syllabus_item: 16
@@ -9,9 +9,9 @@ time:
   lecture: 60
   practice: 30
   formal_lab: 0
-deliverable: "区间运算与注释表"
+deliverable: "突变概览表 + 区间注释表 + 解读段"
 lo: [LO26-1, LO26-2, LO26-3]
-keywords: [granges, iranges, seqinfo, annotation]
+keywords: [mutation, vcf, maf, maftools, granges, iranges, seqinfo, annotation, variant-classification, mutational-signature]
 ---
 
 ## 本讲导读
@@ -33,38 +33,84 @@ source("R/fonts.R")
 - **基因模型（gene model）**：一个基因在基因组上的起止坐标与链方向，是注释的底图。
 - **启动子（promoter）**：转录起始位点上游一段、加上下游一点的调控区域；本讲把它取成一个固定长度的窗口，参数写进代码。
 - **链（strand）**：`+` 表示基因从坐标小的一侧向大的一侧转录，`−` 表示方向相反，`*` 表示没有方向信息。
+- **MAF（mutation annotation format，突变注释格式）**：每行一条体细胞变异，记录基因、染色体坐标、变异分类、样本与等位基因等信息；VCF（variant call format，变异识别格式）按基因组位点记录基因型，两者可以相互转换。
+- **变异分类（variant classification）**：按对蛋白质的影响给变异贴标签，例如错义（Missense）、无义（Nonsense）、剪接位点（Splice_Site）、移码插入/缺失（Frame_Shift_Ins/Del）与框内插入/缺失（In_Frame_Ins/Del）。
 :::
 
-第 25 讲比较了 DESeq2 与 edgeR 的差异表达结果，回答的是「哪些基因的表达变了」。换一份 ChIP-seq 或 ATAC-seq 实验的数据，问题变成另一个问法：信号富集在基因组的哪一段，它落在哪个基因的启动子里，离最近的基因有多远？回答这类问题要用到区间（range）：染色体编号、起点、终点、链方向，再挂上基因名或分数这样的附加信息。
+@sec-l25 比较了 DESeq2 与 edgeR 的差异表达结果，回答的是「哪些基因的表达变了」。到了 DNA 层面，问题换成两类：一个肿瘤队列里哪些基因最常发生体细胞突变，变异以错义、无义还是移码为主？测序信号又富集在基因组的哪一段，它落在哪个基因的启动子里，离最近的基因有多远？前一类问题从变异清单 MAF 出发，用 maftools 汇总；后一类问题要用到区间（range）：染色体编号、起点、终点、链方向，再挂上基因名或分数这样的附加信息。两类问题共享同一套坐标与参考基因组约定，版本混错会静默给出错答案。
 
 前面几讲打交道的对象是表达矩阵，行是基因、列是样本，位置只藏在行名里。区间数据没有这样的行列结构，两个区间之间的关系是「是否重叠」「相距多远」「谁包含谁」。Bioconductor 给出的标准容器叫 GRanges，它把染色体、起止、链和附加列放进一个向量化对象，十段区间和十万段区间用同一套函数处理。@davis2025rbioc 把这种对象当作 Bioconductor 的核心图式之一来讲，本讲的用法与它一致。
 
-本讲用一份合成教学数据走完整个流程：`data/chip_peaks.csv` 有 10 个 peak，`data/gene_model.csv` 有 12 个基因模型，坐标约定和真实数据相同，里面特意保留了 chrM、星号链和远处的 peak。前两个概念讲坐标怎么读、GRanges 怎么建、建完核对什么，第三个概念讲五类区间运算，落到一张逐 peak 的注释表。生产分析中的基因模型来自 TxDb 注释包，调用方式与这里的基因模型相同。本讲对应官方大纲第 16 条「基因组范围与注释」。
+本讲同时使用两类数据。突变概览用 TCGA 急性髓系白血病（AML）公开队列的 `data/tcga_laml.maf.gz`（193 个样本、1732 条编码区变异记录，hg19/GRCh37），它来自真实患者，用于演示 `maftools` 的队列汇总；区间注释用合成教学数据 `data/chip_peaks.csv`（10 个 peak）与 `data/gene_model.csv`（12 个基因模型），坐标约定和真实数据相同，里面特意保留了 chrM、星号链和远处的 peak，避免把真实注释包的版本问题带进课堂。前两个概念讲突变清单怎么读、坐标怎么读与 GRanges 怎么建，后两个概念讲区间运算并落到逐 peak 的注释表，最后用一段解读把两类结果与数据边界写清楚。生产分析中的基因模型来自 TxDb 注释包，调用方式与这里的基因模型相同。本讲对应官方大纲第 16 条「基因组变异、区间与注释」。
+
+本讲代码依赖 `maftools`。如果第 1 讲预装时跳过了它，先在控制台运行 `BiocManager::install("maftools")`（镜像设置见 @sec-l01 与 [第 0 讲 · 环境验收](../guides/setup.qmd)），装好再往下读。
 
 ## 学习目标
 
 完成本讲后，你应该能够：
 
-1. **LO26-1** 给定 BED 与 GFF/GRanges 两种写法的区间记录，能区分 1-based closed 与 0-based half-open 坐标，写出两者互换后的 start、end 与 width；
-2. **LO26-2** 给定一张含染色体、起点、宽度、链与分数的 peak 表，能构建 GRanges 并用 seqlevels、genome 与 strand 核对染色体命名、基因组版本和链方向；
-3. **LO26-3** 给定 peak 与基因模型两个 GRanges，能用 promoters、findOverlaps、countOverlaps、subsetByOverlaps 与 distanceToNearest 生成每个 peak 的最近基因、距离与启动子归属注释，并说明版本一致性的检查方法。
+1. **LO26-1** 给定一个 MAF 文件，能用 `read.maf()`、`getSampleSummary()` 与 `getGeneSummary()` 生成队列突变概览，区分「变异条数」与「受累样本数」，说出变异分类与 MAF、VCF 的用途差别；
+2. **LO26-2** 给定 BED 与 GRanges 两种写法的区间记录，能区分 1-based closed 与 0-based half-open 坐标，写出互换后的 start、end 与 width，并用 seqlevels、genome 与 strand 核对染色体命名、基因组版本和链方向；
+3. **LO26-3** 给定 peak 与基因模型两个 GRanges，能用 promoters、findOverlaps、countOverlaps、subsetByOverlaps 与 distanceToNearest 生成逐 peak 注释表，并写出一段包含突变概览、区间结果与数据边界的解读。
 
 ## 时间安排
 
 | 环节 | 时长 | 内容 |
 |---|:---:|---|
-| 开场 | 5′ | 从「基因变了」到「信号在哪」 |
-| 概念讲授 | 25′ | 概念一 坐标约定（12′）；概念二 GRanges、seqinfo 与链方向（13′） |
+| 开场 | 5′ | 从「哪些基因突变」到「信号在哪」，提出两类问题 |
+| 概念讲授 | 50′ | 概念一 突变与 MAF 概览（13′）；概念二 坐标约定（10′）；概念三 GRanges 与 seqinfo（8′）；概念四 区间运算五件套（14′）；概念五 突变特征与异质性（5′） |
 | 微实践 | 5′ | BED 记录换算的小练（计入实践） |
-| 概念讲授 | 25′ | 概念三 区间运算五件套与 peak 注释 |
-| 当堂实践 | 25′ | 区间运算与注释表（见下方「课堂实践」，计入实践） |
+| 当堂实践 | 25′ | 突变概览表、区间注释表与解读段（见下方「课堂实践」，计入实践） |
 | 小结与预习 | 5′ | 要点回顾，布置预习 |
 
-**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时；剩余的 180 分钟正式上机安排在 S30–S32。
+**文本等价物**：讲授 60′（开场 5′ + 概念 50′ + 小结 5′），实践 30′（微实践 5′ + 当堂实践 25′，占 33%）。本讲没有正式上机学时；剩余的 180 分钟正式上机安排在 @sec-l30–@sec-l32。
 
 ## 核心概念
 
-### 概念一 · 坐标约定：1-based closed 与 0-based half-open
+### 概念一 · 从 VCF 到 MAF：用 maftools 读懂突变队列
+
+#### 情境：193 个 AML 样本，先回答四个问题
+
+你拿到一份 TCGA 急性髓系白血病（acute myeloid leukemia，AML）队列的体细胞突变清单 `data/tcga_laml.maf.gz`，导师问了四个问题：队列里有多少个样本、一共多少条变异、每条变异属于哪一类、哪些基因最常突变？文件里每个变异占一行，有基因名、染色体、起点、终点、变异分类、参考与替代等位基因、样本编号与 VAF 等 17 列。逐行数不现实，直接看表也看不出模式，需要先把文件读成一个能汇总的对象。
+
+#### 直觉：一张按变异展开的登记表
+
+把 MAF 想成一张变异登记表：每一行是一条「某位患者的某个基因在某个位点发生了什么变化」，同一条染色体上不同患者的相同坐标可能各占一行，同一个基因的不同位点也会占多行。VCF 则像按位点收费的户口本：一个位点一行，列出各样本的基因型。两者记录的是同一批变异，只是排版方向不同；VCF 适合与参考基因组对齐和存储，MAF 适合按基因、变异类型、样本做汇总。
+
+`maftools` 把 MAF 读成一个 MAF 对象，像一个已经分好类的档案柜：`getSampleSummary()` 按样本取出一页，`getGeneSummary()` 按基因取出一页，`maf@summary` 是整柜的总标签。队列层面的四个问题，对应这几页的几列。
+
+#### 定义：MAF 的必需列、过滤规则与两个汇总函数
+
+MAF 的必需列包括 `Hugo_Symbol`（基因名）、`Chromosome`、`Start_Position`、`End_Position`、`Variant_Classification`（变异分类）、`Variant_Type`（SNP/INS/DEL）、`Reference_Allele`、`Tumor_Seq_Allele1`、`Tumor_Seq_Allele2` 与 `Tumor_Sample_Barcode`（样本编号）；可选列有 `Protein_Change`、`i_TumorVAF_WU`（变异等位基因频率，%）与 `NCBI_Build`（参考基因组版本编号）等。本讲数据 `NCBI_Build` 为 37，对应 GRCh37/hg19。
+
+`read.maf(path, verbose = FALSE)` 读入文件并默认过滤 Silent（同义）、Intron、RNA、IGR 等不改变蛋白质或位于非编码区的记录，只保留编码区非同义变异；原始文件中被过滤的记录不在后续汇总里，报告里要写明这一步。读入后，`getSampleSummary(maf)` 每个样本一行，列为各变异分类的计数与 `total`；`getGeneSummary(maf)` 每个基因一行，`MutatedSamples` 是至少带一条该基因变异的样本数，`total` 是该基因的变异条数，两者可能不相等。`maf@summary` 给出 `Samples`、`nGenes` 与总数、均值、中位数；`table(maf@data$Variant_Classification)` 直接数各类变异。
+
+#### 示例：读入 TCGA-LAML，生成队列概览
+
+```{r}
+#| label: l26-maf-overview
+suppressPackageStartupMessages(library(maftools))
+maf <- read.maf("data/tcga_laml.maf.gz", verbose = FALSE)
+maf
+samples <- getSampleSummary(maf)
+genes <- getGeneSummary(maf)
+c(samples = nrow(samples),
+  mutated = sum(samples$total > 0),
+  variants = sum(samples$total),
+  genes = nrow(genes))
+table(maf@data$Variant_Classification)
+genes[order(-MutatedSamples)][1:5, .(Hugo_Symbol, MutatedSamples, total)]
+```
+
+`maf` 的总标签显示 `NCBI_Build` 为 37、`Samples` 为 193、`nGenes` 为 1241、`total` 为 1732，均值 8.974、中位数 9。四行摘要给出：样本汇总表 193 行，其中 192 个样本至少有一条保留的变异，变异总数 1732，受累基因 1241 个；有一个样本 `TCGA-AB-2903` 的 `total` 为 0（它的记录在默认过滤后没有留下编码区变异）。变异分类以错义为主：`Missense_Mutation` 1342 条（77.5%），`Nonsense_Mutation` 103 条（5.9%），`Splice_Site` 92 条（5.3%），`Frame_Shift_Ins` 91 条（5.3%），`Frame_Shift_Del` 52 条（3.0%），`In_Frame_Ins` 42 条（2.4%），`In_Frame_Del` 10 条（0.6%）。按受累样本数排序，前五个基因是 FLT3（52 个样本、52 条变异）、DNMT3A（48 个样本、54 条变异）、NPM1（33、34）、IDH2（20、20）、IDH1（18、18）；DNMT3A 的变异条数比受累样本数多 6，说明部分样本在同一基因里带有多条变异。
+
+#### 边界：变异条数与受累样本数、过滤与版本
+
+最容易混的是两个计数口径。写「DNMT3A 在 54 个样本中突变」是错的，`MutatedSamples` 是 48；54 是变异条数 `total`，部分样本在一个基因里有两个位点。报告里要写明用的是哪个口径，画瀑布图或算突变频率通常用受累样本数作分子。另一个口径是分母：193 是样本汇总表的行数（其中有 1 个样本过滤后为 0 条），192 是有保留变异的样本数；说「突变频率」前要交代分母取哪一个。
+
+过滤规则决定了你看到的「突变谱」。`read.maf()` 默认把 Silent、Intron、RNA、IGR 等记录过滤掉，所以 77.5% 错义的比例描述的是编码区非同义变异，不是全部测序变异；如果研究问题是同义突变负担或非编码区调控突变，就要调整过滤参数或回到原始 MAF。MAF 只包含检出并通过质控的变异，阴性位点不在表里；不同中心、不同变异识别流程的 `Variant_Classification` 与过滤阈值会有差异。参考基因组版本也要检查：本数据 `NCBI_Build` 是 37（hg19），若基因模型来自 hg38，需要先做坐标转换，不能直接把两套坐标放在一起比较。突变概览回答「谁的什么基因发生了什么类型的变异」，它本身不能说明预后或治疗反应，预后关联要等 @sec-l28 把突变状态与生存时间接起来。
+
+### 概念二 · 坐标约定：1-based closed 与 0-based half-open
 
 #### 情境：同一个 peak，两种写法差 1
 
@@ -130,15 +176,15 @@ gr_shift[1] %over% g1_prom
 
 另一条边界关乎「相邻」：两个闭区间紧挨着、中间没有碱基时，它们不重叠，而 `distanceToNearest()` 也许会把距离报成 0（距离的定义在概念三说明）。判断重叠要用 `findOverlaps()` 或 `%over%`，别拿距离等于 0 代替。
 
-### 概念二 · GRanges、seqinfo 与链方向
+### 概念三 · GRanges、seqinfo 与链方向
 
-#### 情境：chr1 在两张地图上不是同一段 DNA
+#### 问题：chr1 在两张地图上不是同一段 DNA
 
 区间分析开始前，有两个问题是数据本身回答不了的：这些染色体叫什么名字，它们来自哪个基因组版本。`data/chip_peaks.csv` 与 `data/gene_model.csv` 都写 `chr1`、`chr2`、`chr3`、`chrM`、`chr9`，看起来对得上。把两个 GRanges 建出来打印一下，末尾写着「5 sequences from an unspecified genome; no seqlengths」：版本标签是空的，每个 seqnames 的长度也是 NA。
 
 这行小字值得多看几眼。若基因模型来自某个注释包，染色体写成不带 `chr` 的 `1`、`2`，而 peak 写 `chr1`、`chr2`，两个对象求重叠会得到 0 个配对，附一条「no sequence levels in common」的警告。若两边的 seqnames 同名，一边标 hg19、一边标 hg38，`findOverlaps()` 不会去比较版本标签，照样给出重叠结果，只是这些坐标本来就不在同一张地图上。
 
-#### 直觉：户口本与地图
+#### 类比：户口本与地图
 
 seqinfo 像是 GRanges 的户口本：这个对象涉及哪几条染色体、每条多长、是不是环状的、属于哪个基因组版本。seqlevels 是户口本上的名字清单，seqlengths 是每个人的身长，genome 是这本户口本按哪一版地图登记。两个区间对象能放在一起相减、求重叠，前提是它们在同一张地图上：名字对得上，版本也要对得上。
 
@@ -180,7 +226,7 @@ gr[as.character(strand(gr)) == "*"]
 
 还有一处与星号链有关。`promoters()` 对 `*` 链基因把 start 当作转录起始位点，和 + 链的算法相同。MT-GENE 位于 chrM 400–700，链是 `*`，它的启动子窗口算出来是 −1600 到 599，起点成了负数。peak09（500–599）虽然落在这个窗口里，这个窗口本身并没有生物学依据；星号链基因做启动子注释之前，要回过头看这个基因的方向是否真的未知，还是注释文件给了 `*`。
 
-### 概念三 · 区间运算与注释：给每个 peak 找最近基因
+### 概念四 · 区间运算与注释：给每个 peak 找最近基因
 
 #### 情境：10 个 peak 要填一张注释表
 
@@ -238,6 +284,20 @@ sum(annot$distance > 3000)
 
 远端 peak 要标出来，不要删掉。peak03 距 GENE2 3799 bp，超过本讲定的 3 kb 阈值，记作远端候选。远端增强子与绝缘子在真实调控里很常见，把「不在启动子里」的 peak 直接丢掉会漏掉它们。阈值是人为约定，报告里要写明选了多少、依据是什么；启动子窗口的 2000 与 200 同样是约定，换一组参数结果会变（课堂练习换成 1500 与 500，启动子内的 peak 从 8 个增加到 9 个）。
 
+### 概念五 · 突变特征、dN/dS 与肿瘤异质性（知晓级）
+
+#### 定义：从变异清单再往前走三步
+
+突变特征（mutational signature）是突变谱经数学分解得到的模式，常用 96 种三核苷酸上下文分类，某些特征与已知过程相关（如紫外线、吸烟、APOBEC 酶活性、同源重组缺陷）；`maftools` 的 `trinucleotideMatrix()` 与 `extractSignatures()` 可以计算，但需要对应的参考基因组序列包。dN/dS 是非同义突变率与同义突变率的比值，用于检测基因层面的选择压力；比值显著小于 1 提示纯化选择，显著大于 1 提示正选择。肿瘤异质性（intratumor heterogeneity）与克隆演化则用变异等位基因频率（VAF）、拷贝数与系统发育树描述：同一患者的不同亚克隆携带不同突变，VAF 受肿瘤纯度与拷贝数影响，不能单独当成克隆比例。
+
+#### 示例：TCGA-LAML 的变异类型能说明什么、不能说明什么
+
+回到本讲读入的 `maf`，`table(maf@data$Variant_Type)` 给出 SNP 1527 条、INS 141 条、DEL 64 条；结合前面 77.5% 错义、5.9% 无义的比例，可以说这群 AML 的编码区变异以单碱基替换和错义改变为主。但这只是描述：错义占多数可能来自注释口径、检测流程与真实选择共同作用，不能仅凭比例断言存在正选择，也不能凭 `DNMT3A`、`FLT3` 排在前五就推断它们一定是驱动基因（driver）。要回答选择压力需要同义突变作基线做 dN/dS，要回答突变来源需要突变特征分解，要回答克隆结构需要 VAF、拷贝数与配对正常样本。
+
+#### 边界：别把描述性汇总当成机制证据
+
+突变特征需要足够多的突变数与合适的对照队列，单个肿瘤或几十条变异的分解结果不稳定；TMB（肿瘤突变负荷）数值依赖检测 panel 大小、测序深度与阈值定义，不同平台不能直接比较；dN/dS 依赖可靠的同义突变计数与中性假设，在基因短、突变少的队列里置信区间很宽；VAF 受肿瘤纯度、局部拷贝数与测序偏差影响，不能直接读成「这个突变占多少比例的癌细胞」。这些延伸内容在本课程只要求知道它们回答什么问题、需要什么数据，实际操作留作课程项目或研究生阶段的学习。
+
 ### 一幅图看数据
 
 ```{r}
@@ -283,38 +343,43 @@ ggplot(tracks) +
 
 **微实践（5′）**：不打开电脑。BED 记录 `chr2 1999 2399` 对应数据里的哪个 peak？写出它的 GRanges start、end 与 width。
 
-**当堂任务（25′）· 区间运算与注释表**
+**当堂任务（25′）· 突变概览表 + 区间注释表 + 解读段**
 
-数据用 `data/chip_peaks.csv` 与 `data/gene_model.csv`。讲义示例的启动子窗口是 2000 与 200、远端阈值 3000，这次都换掉：启动子取 upstream = 1500、downstream = 500，远端阈值取 2000 bp，注释表要按新参数重算。
+用 `data/tcga_laml.maf.gz` 与 `data/chip_peaks.csv`、`data/gene_model.csv` 完成三样交付。突变部分先用 `subsetMaf()` 取出五个 AML 驱动基因（`DNMT3A`、`FLT3`、`NPM1`、`TET2`、`IDH2`）的切片做概览，同时记录全队列样本数与变异总数；区间部分把讲义示例的启动子窗口换成 upstream = 1500、downstream = 500，远端阈值取 2000 bp。
 
-**第 1 步 · 构建与核对** 从两张表各建一个 GRanges，peak 带上 `peak_id` 与 `score` 两列；给两个对象设置同一个 genome 标签，打印 `seqlevels()`、`table(strand(gr))` 与 `sum(width(gr))`，确认染色体命名一致、链计数正确。
-**第 2 步 · 区间运算** 用 `promoters(gmodel, upstream = 1500, downstream = 500)` 生成窗口；用 `findOverlaps()` 与 `countOverlaps()`（均 `ignore.strand = TRUE`）统计启动子内的 peak 与基因；用 `subsetByOverlaps()` 取出这些 peak；用 `distanceToNearest()` 列出每个 peak 的最近基因与距离。
-**第 3 步 · 注释表** 拼出一张 10 行的数据框，列为 `peak`、`nearest_gene`、`distance`、`in_promoter`；把 `distance > 2000` 的 peak 标为远端候选；用一句话写明两个对象的 genome 标签与 seqlevels 做了哪些核对。
+**第 1 步 · 突变概览表** 用 `read.maf("data/tcga_laml.maf.gz", verbose = FALSE)` 读入全队列，打印 `maf` 与 `getSampleSummary()` 的样本行数、变异总数，确认 `NCBI_Build`；用 `subsetMaf(maf, genes = c("DNMT3A", "FLT3", "NPM1", "TET2", "IDH2"), verbose = FALSE)` 取出五基因切片，汇总每个变异分类的条数与百分比，并用 `getGeneSummary()` 按 `MutatedSamples` 从大到小列出 5 个基因及各自的 `MutatedSamples` 与 `total`。把两个小表写进报告：全队列规模（样本行数、有变异样本数、变异总数、基因数）与五基因切片表（变异分类表、基因表）。
+
+**第 2 步 · 区间注释表** 从两张区间表各建一个 GRanges，peak 带上 `peak_id` 与 `score` 两列；给两个对象设置同一个 genome 标签，打印 `seqlevels()`、`table(strand(gr))` 与 `sum(width(gr))`，确认染色体命名一致、链计数正确。用 `promoters(gmodel, upstream = 1500, downstream = 500)` 生成窗口；用 `findOverlaps()` 与 `countOverlaps()`（均 `ignore.strand = TRUE`）统计启动子内的 peak 与基因；用 `subsetByOverlaps()` 取出这些 peak；用 `distanceToNearest()` 列出每个 peak 的最近基因与距离。拼出一张 10 行的数据框，列为 `peak`、`nearest_gene`、`distance`、`in_promoter`，并把 `distance > 2000` 的 peak 标为远端候选。
+
+**第 3 步 · 解读段** 在报告末尾写 2 到 3 句解读，至少说清三点：五基因切片中占比例最高的变异分类及百分比，它与全队列错义占 77.5% 的差别（想一想 FLT3 的 In_Frame_Ins 与 NPM1 的 Frame_Shift_Ins 为什么把比例拉低），以及区间注释里启动子内 peak 数与远端候选；最后用一句说明两类数据的边界（TCGA-LAML 是 hg19 的真实患者数据，peak 与基因模型是合成教学坐标，不能直接比较两者的坐标或推断预后）。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
+- `read.maf()` 默认过滤非编码与同义记录；`subsetMaf()` 打印临床处理信息是正常的，设 `verbose = FALSE` 仍会有一行 `-Processing clinical data` 提示。
+- 变异分类用 `table(sub@data$Variant_Classification)` 排序后转成数据框，百分比用 `round(prop.table(...) * 100, 1)`；基因表用 `getGeneSummary(sub)`，其 `MutatedSamples` 与 `total` 是两列不同的计数。
 - 构造 peak 时 `IRanges(peaks$start, width = peaks$width)` 必须写 `width =`；基因模型直接用 `IRanges(genes$start, genes$end)`。
 - `promoters()` 沿基因链取窗口，− 链基因的窗口在坐标较大的一侧，打印前两个窗口核对方向。
-- `findOverlaps(prom, gr)` 的 query 是基因、subject 是 peak，取 peak 编号用 `subjectHits(hits)`。
-- `distanceToNearest()` 默认按链匹配，peak 有星号链，传 `ignore.strand = TRUE`。
-- 远端只标不删：`annot$distance > 2000` 得到逻辑向量，可以用它筛行，也可以加一列。
-- `countOverlaps()` 返回与第一个参数等长的整数向量，报告「有几个基因」之前先 `sum(... > 0)`。
+- `findOverlaps(prom, gr)` 的 query 是基因、subject 是 peak，取 peak 编号用 `subjectHits(hits)`；`distanceToNearest()` 传 `ignore.strand = TRUE`。
+- 远端只标不删：`annot$distance > 2000` 得到逻辑向量，可以用它筛行，也可以加一列；`countOverlaps()` 返回与第一个参数等长的整数向量，报告「有几个基因」之前先 `sum(... > 0)`。
 
 </details>
 
 **验收标准**
 
+- [ ] 全队列 `getSampleSummary(maf)` 有 `r nrow(getSampleSummary(maf))` 行，其中 `r sum(getSampleSummary(maf)$total > 0)` 个样本至少有一条保留变异，变异总数 `r sum(getSampleSummary(maf)$total)`，受累基因 `r nrow(getGeneSummary(maf))` 个；`NCBI_Build` 为 37；
+- [ ] 五基因切片共 187 条变异、113 个样本；变异分类中错义 79 条（42.2%），`Frame_Shift_Ins` 37 条（19.8%），`In_Frame_Ins` 33 条（17.6%），`Frame_Shift_Del` 14 条（7.5%），`Nonsense_Mutation` 13 条（7.0%），`Splice_Site` 10 条（5.3%），`In_Frame_Del` 1 条（0.5%）；
+- [ ] 五基因切片按 `MutatedSamples` 排序为 FLT3（52 样本，52 条）、DNMT3A（48，54）、NPM1（33，34）、IDH2（20，20）、TET2（17，27）；
 - [ ] 两个 GRanges 的长度分别为 `r nrow(read.csv("data/chip_peaks.csv"))` 与 `r nrow(read.csv("data/gene_model.csv"))`，`sum(width(gr))` = `r sum(read.csv("data/chip_peaks.csv")$width)`；
 - [ ] `table(strand(gr))` 的 +、−、* 分别为 `r {t <- table(read.csv("data/chip_peaks.csv")$strand); sprintf("%d、%d、%d", t[["+"]], t[["-"]], t[["*"]])}`；
 - [ ] 启动子内（1500/500）的 peak 共 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); length(unique(subjectHits(findOverlaps(promoters(g, 1500, 500), p, ignore.strand = TRUE))))}` 个，不在启动子内的是 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); h <- findOverlaps(promoters(g, 1500, 500), p, ignore.strand = TRUE); paste(pk$peak_id[!(pk$peak_id %in% pk$peak_id[subjectHits(h)])], collapse = "、")}`；
 - [ ] 有至少一个启动子 peak 的基因共 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); sum(countOverlaps(promoters(g, 1500, 500), p, ignore.strand = TRUE) > 0)}` 个；
 - [ ] `distance > 2000` 的远端候选 peak 共 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); sum(mcols(distanceToNearest(p, g, ignore.strand = TRUE))$distance > 2000)}` 个，是 `r {suppressPackageStartupMessages(library(GenomicRanges)); pk <- read.csv("data/chip_peaks.csv"); gn <- read.csv("data/gene_model.csv"); g <- GRanges(gn$seqnames, IRanges(gn$start, gn$end), strand = gn$strand); p <- GRanges(pk$seqnames, IRanges(pk$start, width = pk$width), strand = pk$strand); d <- mcols(distanceToNearest(p, g, ignore.strand = TRUE))$distance; paste(pk$peak_id[d > 2000], collapse = "、")}`；
-- [ ] 注释表 10 行 4 列；有一句 genome 标签与 seqlevels 的核对说明；代码只用相对路径。
+- [ ] 报告含突变概览（全队列规模 + 五基因分类表 + 基因表）、10 行 4 列区间注释表与 2–3 句解读段；解读段写出切片错义比例、与 77.5% 的差别、启动子 peak 数、远端候选与数据边界。
 
-**自检清单**：两个对象的 seqlevels 对得上吗？genome 标签都设了并且相同吗？`ignore.strand` 传了吗？注释表四列齐吗？远端 peak 标出来了吗？
+**自检清单**：`MutatedSamples` 与 `total` 有没有分开写？五基因切片的百分比分母是 187 还是 193？两个 GRanges 的 seqlevels 对得上吗？genome 标签都设了并且相同吗？`ignore.strand` 传了吗？注释表四列齐吗？解读段是否写明了数据边界？
 
-**当堂交付物**：一份 `results-l26.qmd`（或同内容的 R 脚本加渲染结果），含两个 GRanges 的构建与核对、四类区间运算的输出、10 行注释表。
+**当堂交付物**：一份 `results-l26.qmd`（或同内容的 R 脚本加渲染结果），含突变概览表、区间注释表与解读段。
 
 **提交说明**：课内按教师指引提交（电子收集或纸质打印件）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。
 :::
@@ -325,20 +390,21 @@ ggplot(tracks) +
 2. **误区：promoter 就是在基因左边取一段。** 为什么错：`promoters()` 沿基因自身的链方向取窗口，− 链基因的转录起点在终点一侧。GENE2 的坐标是 4800–5200、链为 −，它的窗口是 5001–7200，位于坐标较大的一侧，长度 2200 bp（依据：本讲 `prom[1:2]` 输出）。不按链取窗口，全部 − 链基因的调控区都会找错。正确理解：把 `promoters()` 理解为沿转录方向往上游取，打印一对正负链基因的窗口核对。诊断题：chr2 5000–5200 的 − 链基因，`promoters(gmodel, 2000, 200)` 的起点与终点是多少？
 3. **误区：星号链按 + 链处理就行，默认参数省事。** 为什么错：默认 `ignore.strand = FALSE` 时链要相同才配对，星号链只是通配，不是加号。本讲数据默认只得到 5 对启动子重叠，改成 `ignore.strand = TRUE` 得到 8 对，被滤掉的是 GENE2–peak02、GENE5–peak05、GENE11–peak06 三对（依据：本讲数据实测）。另外 MT-GENE 的链是 `*`，`promoters()` 把它的起点 400 当成转录起始位点，窗口算成 −1600–599，出现负坐标。正确理解：按生物学问题显式传 `ignore.strand` 并在报告中说明；星号链基因的启动子窗口单独检查。诊断题：peak09（chrM 500–599，`*`）与 MT-GENE（`*`）在 `ignore.strand = FALSE` 时算重叠吗？与 GENE1（`+` 链，在 chr1）呢？
 4. **误区：`distanceToNearest()` 等于 0 就是重叠，最近基因就是被调控的基因。** 为什么错：peak01 到 GENE1 的最近距离是 0，但它在 GENE1 的启动子窗口之外，只是与窗口终点相邻；peak06 的最近基因 GENE11 距离 999 bp，可它落在 GENE11 的启动子窗口（10801–13000）内（依据：本讲 `annot` 表）。重叠与否要用 `findOverlaps()` 判断，最近基因与启动子归属回答的是两个问题。正确理解：注释表同时保留 `nearest_gene`、`distance` 与 `in_promoter`，读表时看列名。诊断题：一个 peak 与某基因的距离为 0，能否断定它落在该基因的启动子里？还需要什么证据？
-5. **误区：hg19 的注释包配 hg38 的数据只是旧一点，凑合能用。** 为什么错：把基因模型的 seqlevels 改成不带 `chr` 的写法后，`findOverlaps()` 返回 0 个重叠并警告「no sequence levels in common」，结果看起来像没有信号；两份数据 seqnames 同名、genome 标签不同时，`findOverlaps()` 根本不比较 genome 字段，会静默给出错位的重叠（依据：本讲数据实测与 GenomicRanges 文档）。正确理解：构建后先核对 `identical(genome(gr), genome(gm))` 与 `seqlevels()`，注释包选包名里写明版本的（如 `TxDb.Hsapiens.UCSC.hg38.knownGene`），跨版本用 liftOver 并报告未映射区间。诊断题：两个 GRanges 的 seqlevels 完全相同，`genome(gr)` 是 `"hg19"`、`genome(gm)` 是 `"hg38"`，`findOverlaps()` 会报错、警告，还是什么都不说？
+5. **误区：DNMT3A 的变异条数 54 就是 54 个样本突变，变异分类比例可以直接套到任意基因切片上。** 为什么错：`getGeneSummary()` 的 `total` 统计变异记录条数，`MutatedSamples` 才统计受累样本数；TCGA-LAML 中 DNMT3A 是 54 条变异、48 个样本。变异分类比例也依赖切片范围：全队列错义占 77.5%，取 `DNMT3A`、`FLT3`、`NPM1`、`TET2`、`IDH2` 五个基因后错义变成 79/187（42.2%），因为 FLT3 的框内插入与 NPM1 的移码插入被大量纳入（依据：本讲 `maf` 与 `sub` 实测）。正确理解：报告基因频率时写清分子分母与计数口径，切片后重新计算分布，不把全队列比例直接套用。诊断题：五基因切片里 `FLT3` 的 `MutatedSamples` 与 `total` 各是多少？错义比例为什么下降？
+6. **误区：hg19 的注释包配 hg38 的数据只是旧一点，凑合能用。** 为什么错：把基因模型的 seqlevels 改成不带 `chr` 的写法后，`findOverlaps()` 返回 0 个重叠并警告「no sequence levels in common」，结果看起来像没有信号；两份数据 seqnames 同名、genome 标签不同时，`findOverlaps()` 根本不比较 genome 字段，会静默给出错位的重叠（依据：本讲数据实测与 GenomicRanges 文档）。正确理解：构建后先核对 `identical(genome(gr), genome(gm))` 与 `seqlevels()`，注释包选包名里写明版本的（如 `TxDb.Hsapiens.UCSC.hg38.knownGene`），跨版本用 liftOver 并报告未映射区间。诊断题：两个 GRanges 的 seqlevels 完全相同，`genome(gr)` 是 `"hg19"`、`genome(gm)` 是 `"hg38"`，`findOverlaps()` 会报错、警告，还是什么都不说？
 
 ## 小结
 
-1. 坐标有两套约定：GRanges 用 1-based closed（含两端，宽度 = end − start + 1），BED 用 0-based half-open（含左不含右，宽度 = end − start）；BED 转 GRanges 时 start 加 1、end 不变。
-2. 用 `GRanges(seqnames, IRanges(start, width), strand, 附加列)` 构建区间，`IRanges` 的第二个位置参数是 end，传宽度要写 `width =`；构造后核对 seqlevels、seqlengths、genome 与 strand。
-3. 两份区间求重叠之前先确认染色体命名与 genome 标签一致；`findOverlaps()` 不比较 genome，默认还要求链相同（星号链作通配），`ignore.strand = TRUE` 才能跨链比较。
-4. `promoters()` 沿基因链取窗口，− 链基因的窗口在坐标较大的一侧；窗口参数 upstream、downstream 与远端阈值都要写进注释，星号链基因的窗口会出现负坐标。
-5. `findOverlaps()`、`countOverlaps()`、`subsetByOverlaps()` 与 `distanceToNearest()` 分别回答「谁与谁重叠」「每个区间重叠几个」「留下哪些」「最近多远」；距离 0 包含相邻，最近基因与启动子归属要分两列报告。
+1. 体细胞突变清单用 MAF 按变异展开、VCF 按位点记录基因型；`read.maf()` 默认过滤同义与非编码记录，`getSampleSummary()`、`getGeneSummary()` 与 `maf@summary` 给出样本、基因与变异类型的队列概览。
+2. `MutatedSamples` 是受累样本数、`total` 是变异条数，两者不能混；变异分类比例依赖切片范围与过滤口径，报告要写明分子、分母与 `NCBI_Build`（本数据为 37，即 hg19）。
+3. 坐标有两套约定：GRanges 用 1-based closed（含两端，宽度 = end − start + 1），BED 用 0-based half-open（含左不含右）；BED 转 GRanges 时 start 加 1、end 不变。用 `GRanges(seqnames, IRanges(start, width), strand, 附加列)` 构建，传宽度要写 `width =`，构造后核对 seqlevels、seqlengths、genome 与 strand。
+4. 两份区间求重叠之前先确认染色体命名与 genome 标签一致；`findOverlaps()` 不比较 genome，默认要求链相同（星号链作通配），`ignore.strand = TRUE` 才能跨链比较。`promoters()` 沿基因链取窗口，− 链基因的窗口在坐标较大的一侧，窗口参数与远端阈值写进注释。
+5. `findOverlaps()`、`countOverlaps()`、`subsetByOverlaps()` 与 `distanceToNearest()` 分别回答「谁与谁重叠」「每个区间重叠几个」「留下哪些」「最近多远」；距离 0 包含相邻，最近基因与启动子归属要分两列报告；突变特征、dN/dS 与克隆异质性需要额外数据，不能由变异清单的描述性汇总直接推出。
 
 ## 自测
 
-1. BED 记录 `chr1 999 1249` 对应 GRanges 的 start、end 与 width 各是多少？
-2. 写成 `IRanges(peaks$start, peaks$width)` 会得到什么？为什么？
+1. BED 记录 `chr1 999 1249` 对应 GRanges 的 start、end 与 width 各是多少？如果写成 `IRanges(peaks$start, peaks$width)` 会得到什么？
+2. TCGA-LAML 的 `getGeneSummary(maf)` 里 DNMT3A 的 `MutatedSamples` 是 48、`total` 是 54，这两个数分别表示什么？写「DNMT3A 在 54 个样本中突变」错在哪里？
 3. 一个 − 链基因在 chr1 4800–5200，`promoters(gmodel, upstream = 2000, downstream = 200)` 给它的窗口起止与宽度是多少？
 4. `findOverlaps(prom, gr, ignore.strand = TRUE)` 返回 8 个配对，`countOverlaps(prom, gr, ignore.strand = TRUE) > 0` 也数出 8 个基因，这两个 8 是同一件事吗？`subsetByOverlaps(gr, prom, ignore.strand = TRUE)` 返回的又是谁？
 5. peak01 到 GENE1 的 `distanceToNearest()` 距离是 0，为什么它不在 GENE1 的启动子窗口内？
@@ -346,8 +412,8 @@ ggplot(tracks) +
 <details>
 <summary>自测答案（先独立尝试 5 分钟再展开）</summary>
 
-1. start = 1000、end = 1249、width = 250。BED 的 start 加 1 得到 GRanges 的 start，end 不变，宽度 1249 − 1000 + 1 = 250。
-2. R 会把第二个位置参数当成 end，也就是 start = 1000、end = 250，报错「each range must have an end that is greater or equal to its start minus one」。传宽度必须写 `width =`。
+1. start = 1000、end = 1249、width = 250。BED 的 start 加 1 得到 GRanges 的 start，end 不变，宽度 1249 − 1000 + 1 = 250。写成 `IRanges(start, width)` 时 R 会把第二个位置参数当成 end，即 start = 1000、end = 250，报错「each range must have an end that is greater or equal to its start minus one」；传宽度必须写 `width =`。
+2. `MutatedSamples` 是至少带一条 DNMT3A 变异的样本数（48），`total` 是 DNMT3A 的变异记录条数（54）；多出的 6 条来自部分样本在同一基因里带有多条变异。说「54 个样本突变」把变异条数当成了样本数，正确说法是 48 个样本受累、共 54 条变异。
 3. 起点 5001、终点 7200，宽度 2200。− 链的窗口从 end − downstream + 1 = 5200 − 200 + 1 = 5001 到 end + upstream = 5200 + 2000 = 7200。
 4. 不是同一件事，数值相同只是巧合。8 个配对说明 10 个 peak 里有 8 个与某个启动子窗口重叠，每个 peak 只命中一次；`countOverlaps() > 0` 的 8 是 12 个基因里有 8 个的窗口内有 peak。`subsetByOverlaps()` 返回那 8 个有启动子命中的 peak（peak02、peak04、peak05、peak06、peak07、peak08、peak09、peak10）。
 5. GENE1 是 + 链基因，坐标 800–1200，启动子窗口是 −1200–999；peak01 是 1000–1249，起点在窗口终点右边 1 bp。两个闭区间不共享碱基，所以不重叠。它到 GENE1 的距离为 0，是因为它与 GENE1 的基因体 800–1200 重叠；距离 0 只说明最近，不能代替「在启动子窗口内」的判断。

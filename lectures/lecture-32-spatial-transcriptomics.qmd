@@ -1,0 +1,370 @@
+---
+title: "第 32 讲 · 空间转录组与单细胞整合：位置、邻域与微环境"
+subtitle: "从 144 个 spot 的空间坐标，到模块得分、邻域图、Moran's I 与单细胞签名整合"
+description: "模拟空间转录组教学数据的坐标与模块得分、八邻域与界面比例、Moran's I 置换检验、单细胞 marker 签名的空间整合与 spot 混合边界（90′ 实践工作坊）"
+session: 32
+module: 5
+syllabus_item: 20
+time:
+  lecture: 0
+  practice: 90
+  formal_lab: 90
+deliverable: "空间邻域与细胞类型整合报告（1 张空间图 + 1 张整合图 + 解读）"
+lo: [LO32-1, LO32-2, LO32-3]
+keywords: [spatial-transcriptomics, spot, neighborhood, cell-type-integration, tissue-microenvironment, reproducibility]
+exception: true
+---
+
+## 本讲导读
+
+```{r}
+#| label: setup-fonts
+#| include: false
+source("R/fonts.R")
+```
+
+::: {.session-meta}
+<span class="session-badge">第 32 讲</span> 模块 M5 · 机器学习与单细胞组学 ｜ 大纲条目 20（理解·熟悉工具）｜ 讲授 0′ + 实践 90′（正式上机 90′）｜ [下载本讲 PPTX](../slides/lecture-32-spatial-transcriptomics.pptx) ｜ [模块导览](../modules/module-05-ml-and-omics.qmd)
+:::
+
+::: {.callout-note title="读前须知：五个词撑起本讲"}
+- **spot**：空间转录组芯片上的一个捕获点，通常覆盖多个细胞；本数据把它简化成 12 × 12 网格上的一个位置。
+- **区域（region）**：组织切片上按形态或位置划出的区块，如肿瘤核心、侵袭边缘、间质、免疫微环境。
+- **邻域（neighborhood）**：由空间坐标定义的相邻 spot 集合；本讲用八邻域（上下左右加四个对角）。
+- **空间自相关（spatial autocorrelation）**：邻近位置的值比随机排列时更相似的现象，用 Moran's I 度量。
+- **整合（integration）**：把单细胞数据得到的 marker 签名放到空间 spot 上，在同一张图里比较细胞类型与组织位置。
+:::
+
+@sec-l31 把 234 个细胞分成了 T 细胞、B 细胞、单核细胞和 NK 细胞四类，坐标轴是 PCA 主成分，细胞没有空间位置。空间转录组（spatial transcriptomics）补上了这一维信息：组织切片上的每个捕获点保留原始坐标，表达谱因此可以放回组织中看。空间转录组是过去十年发展最快的高通量技术之一，2016 年的 Spatial Transcriptomics 方法 [@stahl2016spatial] 与后来 Visium、Slide-seq、MERFISH、Xenium 等技术，让研究者能在保留组织架构的前提下测量基因表达 [@moses2022museum; @marx2021spatial]。和单细胞相比，空间数据多了一列坐标、一个邻接结构，以及一个绕不开的尺度问题：一个 spot 往往覆盖多个细胞，测到的是这些细胞的混合表达。
+
+本讲使用 `data/spatial_counts.csv` 与 `data/spatial_spot_metadata.csv`。这也是模拟的教学数据，不是真实患者切片：27 个基因 × 144 个 spot，spot 编号 `spot_001` 到 `spot_144` 排在 12 × 12 的规则网格上，元数据给出 `x`、`y` 坐标与 `region_reference` 区域标签。四个区域分别是肿瘤核心 Tumor_core（16 个）、侵袭边缘 Invasive_margin（36 个）、间质 Stroma（73 个）与免疫微环境 Immune_niche（19 个）。27 个基因包括肿瘤模块（EPCAM、KRT8、KRT18、KRT19、MKI67、TOP2A、SOX4）、免疫模块（PTPRC、CD3D、CD3E、CD8A、MS4A1、CD79A、LYZ、NKG7）、间质模块（COL1A1、COL1A2、COL3A1、FAP、ACTA2、DCN、LUM）以及 5 个管家基因。数据没有真实组织的血管、坏死或空间距离衰减，只保留网格邻接与区域对比，用来练习空间分析的读图、建图、置换检验与整合解释。
+
+本讲对应大纲第 20 条最后 2 学时，按课程安排 S32 的 90 分钟全部用于实践工作坊，没有独立讲授环节；下面的「核心概念」供工作坊前速读和操作中查阅，不占课堂讲授时间。工作坊结束时提交 `results-l32.qmd`，包含 1 张空间图、1 张整合图与 2–3 段解读。
+
+## 学习目标
+
+完成本讲后，你应该能够：
+
+1. **LO32-1** 给定空间计数矩阵、spot 坐标与区域表，能完成 log1p CP10K 标准化与肿瘤/免疫/间质模块得分计算，按 z 分数标注每个 spot 的主导模块，画出带替代文本的空间图并说明区域与模块的对应关系；
+2. **LO32-2** 给定规则网格坐标，能构造八邻域邻接矩阵，计算邻域平均得分、界面比例与 Moran's I，用置换检验报告空间自相关的 $p$ 值，并解释空间依赖对普通独立样本检验的影响；
+3. **LO32-3** 给定 @sec-l31 的四类细胞 marker 签名，能计算 spot 签名得分并画出区域 × 细胞类型整合图，写出包含 spot 混合、尺度差异、通量简化与模拟数据边界的解读段。
+
+## 时间安排
+
+| 环节 | 时长 | 内容 |
+|---|:---:|---|
+| 开场与阶段 1 | 20′ | 读入数据、检查坐标、log1p CP10K、三模块得分与 z 分数，画 1 张空间图 |
+| 阶段 2 | 25′ | 八邻域图、邻域平均得分、界面比例、Moran's I 与 999 次置换检验 |
+| 阶段 3 | 25′ | 四类单细胞 marker 签名的空间得分与区域 × 细胞类型整合图 |
+| 阶段 4 | 15′ | 撰写 `results-l32.qmd`：1 张空间图 + 1 张整合图 + 2–3 段解读 |
+| 收束 | 5′ | 自检清单、提交与常见问题答疑 |
+
+**文本等价物**：讲授 0′，实践 90′（阶段 1–4 共 85′ + 收束 5′，占 100%）。本讲是课程唯一的 S32 全实践工作坊，90′ 全部计入大纲 16 学时中的正式上机（90′）。
+
+## 核心概念
+
+### 概念一 · 空间坐标、spot 与模块得分
+
+#### 情境
+
+打开 `data/spatial_spot_metadata.csv`，前几行是 `spot_001` 在第 1 列、第 1 行，`spot_002` 在第 2 列、第 1 行，依次排到第 12 列，再换到第 2 行；144 个 spot 正好铺满 12 × 12 的网格。`region_reference` 给出每个 spot 所在的模拟区域：Tumor_core 16 个、Invasive_margin 36 个、Stroma 73 个、Immune_niche 19 个。计数矩阵的列名与元数据的 `spot_id` 必须一一对应，顺序错一位就会把表达谱贴到错误坐标上，后面所有空间图都会静默出错。这是空间数据与单细胞数据最直接的区别：多了一列坐标，就多了一整套对齐检查。
+
+接着问：不看 `region_reference`，仅凭 27 个基因的表达谱，能不能把区域找回来？肿瘤核心高表达 EPCAM、KRT8 等上皮与增殖基因，间质高表达 COL1A1、ACTA2 等细胞外基质基因，免疫区域高表达 PTPRC、CD3D、CD8A 等免疫基因。为每个 spot 算三个模块的平均表达，就能得到一张「这个 spot 更像肿瘤、免疫还是间质」的分数表。真正复杂的是免疫区域与侵袭边缘：侵袭边缘紧邻肿瘤与间质，一个 spot 里可能同时有免疫细胞和间质细胞，信号会混合，单一标签未必足够。
+
+#### 直觉
+
+把 12 × 12 网格想成一块由 144 块小方格拼成的组织切片：每个小方格是一个 spot，有自己的表达谱，也有固定的 (x, y) 位置。模块得分类似给每个小方格打三项分数：肿瘤分、免疫分、间质分；分数来自一组 marker 基因在该 spot 的平均表达。不同基因模块的基础表达水平不一样，直接比原始平均表达不公平，所以先对 144 个 spot 做 z 分数变换，把它们放到同一把尺子上，再看每个 spot 三项分数里哪一项最高。取最高分只给一个标签，是为了画图方便；它不代表这个 spot 里只有一种组织成分。
+
+#### 定义
+
+设 $X_{gs}$ 是基因 $g$ 在 spot $s$ 的计数，$L_s = \sum_g X_{gs}$ 是 spot 的文库大小，log1p CP10K 标准化为
+
+$$Y_{gs} = \log\left(1 + \frac{X_{gs}}{L_s} \times 10^4\right)$$
+
+对模块 $t$（Tumor、Immune、Stroma），marker 集合记为 $G_t$，spot $s$ 的原始模块得分为 $M_{st} = \frac{1}{|G_t|}\sum_{g \in G_t} Y_{gs}$；对 144 个 spot 做 z 分数变换得到 $Z_{st} = (M_{st} - \bar{M}_t) / \operatorname{sd}(M_t)$，其中 $\bar{M}_t$ 与 $\operatorname{sd}(M_t)$ 是该模块在 144 个 spot 上的均值与标准差。每个 spot 的主导模块记为 $\arg\max_t Z_{st}$。本数据中 Tumor 模块 7 个基因、Immune 模块 8 个基因、Stroma 模块 7 个基因；模块得分取平均而不是求和，是为了避免基因数不同导致的尺度差。`region_reference` 只用于最后核对；在实际分析中，若没有病理标注，区域标签往往来自聚类、空间邻域平滑或病理医生的阅片，不能拿参考答案来调参数。
+
+#### 示例：三个模块的原始得分与 z 分数
+
+```{r}
+#| label: l32-load
+cnt <- read.csv("data/spatial_counts.csv", check.names = FALSE)
+meta <- read.csv("data/spatial_spot_metadata.csv")
+mat <- as.matrix(cnt[, -1])
+rownames(mat) <- cnt$gene
+c(genes = nrow(mat), spots = ncol(mat))
+identical(colnames(mat), meta$spot_id)
+table(meta$region_reference)
+lib <- colSums(mat)
+summary(lib)
+round(mean(mat == 0), 3)
+```
+
+矩阵为 27 × 144；`identical(colnames(mat), meta$spot_id)` 返回 `TRUE`，列顺序与 spot 元数据一致。文库大小最小 818、下四分位 1739、中位数 2227、均值 2326、上四分位 2854、最大 5095；零元素占 0.055（5.5%），比 @sec-l31 单细胞数据的 46% 稀疏得多，因为空间 spot 捕获了多个细胞的 RNA，且这 27 个基因为模拟的高表达 panel。区域计数：Immune_niche 19、Invasive_margin 36、Stroma 73、Tumor_core 16；注意四区大小不均衡，画图时尤其要看小区域的边界与位置。
+
+```{r}
+#| label: l32-module
+lognorm <- log1p(sweep(mat, 2, lib, "/") * 1e4)
+markers <- list(
+  Tumor = c("EPCAM", "KRT8", "KRT18", "KRT19", "MKI67", "TOP2A", "SOX4"),
+  Immune = c("PTPRC", "CD3D", "CD3E", "CD8A", "MS4A1", "CD79A", "LYZ", "NKG7"),
+  Stroma = c("COL1A1", "COL1A2", "COL3A1", "FAP", "ACTA2", "DCN", "LUM")
+)
+score <- sapply(markers, function(g) colMeans(lognorm[g, ]))
+score_z <- scale(score)
+region_means <- function(m) {
+  a <- aggregate(m, list(region = meta$region_reference), mean)
+  a[, -1] <- round(a[, -1], 2)
+  a
+}
+region_means(score)
+region_means(score_z)
+```
+
+`region_means(score)` 给出原始模块得分的区域均值：Tumor_core 的 Tumor 得分 5.50，远高于其他区域（2.40–2.58）；Stroma 的 Stroma 得分 5.40，高于其他区域（2.33–4.29）；Immune_niche 的 Immune 得分 5.46，Invasive_margin 为 4.45，均高于 Stroma（2.42）与 Tumor_core（2.48）。`region_means(score_z)` 把每个模块放到同一尺度上：Tumor_core 的 Tumor z 为 2.58，Immune_niche 的 Immune z 为 1.71，Stroma 的 Stroma z 为 0.79，Invasive_margin 的 Immune z 为 0.89；Invasive_margin 同时有较高的原始 Stroma 均值（4.29），但 z 分数只有 −0.07，因为间质模块在全体 spot 中的基线高、方差小。用原始得分直接取最大，Invasive_margin 的 36 个 spot 里有 12 个会被误判为 Stroma；用 z 分数取最大后，Tumor_core 的 16 个 spot 全归 Tumor，Stroma 的 73 个全归 Stroma，Immune_niche 的 19 个与 Invasive_margin 的 36 个全归 Immune（把两个免疫区域合并看作 Immune 模块）。这 12 个 spot 的误判提醒我们：模块得分的尺度和 marker 集选择会直接改变 spot 标签。
+
+#### 边界
+
+第一，spot 不是细胞。一个空间 spot 通常覆盖多个细胞，本数据的 `region_reference` 是模拟时按位置分配的区块，不代表那个位置只有一种细胞；把 spot 的主导模块叫作「这个 spot 的细胞类型」会夸大分辨率。第二，本数据是 12 × 12 的规则网格，真实 Visium 芯片的 spot 排成六边形阵列，spot 之间有固定直径与间距，还有组织学图像配准与边界裁切；把网格简化为方块邻接是为了教学可算，不能直接套到真实平台。第三，模块得分依赖 marker 表；本数据的 27 个基因是精心设计的模拟 panel，真实数据 marker 更多、特异性更低、表达更稀疏，换成另一组 marker 后区域均值会变。第四，CP10K 只按文库大小缩放，spot 内细胞密度不同、捕获效率不同都会影响得分；严谨分析还要考虑组织覆盖面积、每个 spot 的细胞数估计或使用专门的归一化方法。第五，`region_reference` 是模拟答案，真实研究中区域划分本身可能来自聚类或病理标注，有观察者误差；本讲只用它来核对，不参与任何计算。
+
+### 概念二 · 邻域、空间自相关与 Moran's I
+
+#### 情境
+
+第一张空间图显示 Tumor 模块集中在右上方的 Tumor_core，Stroma 占据大部分背景，Immune 出现在 Immune_niche 与围绕它的 Invasive_margin。只看每个 spot 自己的得分，还不能回答「邻近 spot 是否相似」「一个 spot 的免疫信号是否向周围扩散」这类问题。组织结构往往有连续性：肿瘤核心旁边的 spot 更可能也带肿瘤信号，免疫微环境周围可能有一圈免疫浸润。把空间关系编码成邻接图，就能量化这种局部相似性与区域交界处的混合程度；同时，空间数据里相邻 spot 共享微环境，彼此不独立，普通最小二乘或两样本检验把 144 个 spot 当作 144 个独立样本会低估标准误、夸大显著性。
+
+#### 直觉
+
+想象每个 spot 是棋盘上的一个格子，把与它上下左右和对角相邻的格子连一条边，就得到一张图：四个角各连 3 个邻居，边上非角连 5 个，内部连 8 个；144 个 spot 一共 1012 条有向边（每条无向边算两个方向）。如果某个区域里免疫得分普遍高，那么该区域每个格子的「邻居平均免疫得分」也会偏高；若整个组织里高分格子和低分格子完全随机打散，邻居平均就不会比随机排列高。Moran's I 把「相邻格子的乘积偏离均值多少」累加起来，除以所有格子的总变异，正数表示相似值靠在一起，负数表示高低值相间，接近 0 表示没有空间模式。界面比例则从另一面描述混合：一个区域内有多少比例的 spot 至少有一个邻居属于别的区域；100% 表示每个 spot 都贴着异区邻居，像浸润前沿，0% 表示完全被同类包围的内部。
+
+#### 定义
+
+设 $n = 144$，邻接矩阵 $W$ 为 $n \times n$ 的 0/1 矩阵，$w_{ij} = 1$ 当且仅当 $i \neq j$ 且 $|x_i - x_j| \le 1$、$|y_i - y_j| \le 1$（八邻域，queen 邻接），否则为 0。$d_i = \sum_j w_{ij}$ 是 spot $i$ 的邻居数，$S_0 = \sum_i \sum_j w_{ij} = 1012$。对变量 $x$（如某个模块的 z 分数），Moran's I 为
+
+$$I = \frac{n}{S_0} \cdot \frac{\sum_{i=1}^{n}\sum_{j=1}^{n} w_{ij}(x_i - \bar{x})(x_j - \bar{x})}{\sum_{i=1}^{n}(x_i - \bar{x})^2}$$
+
+无空间自相关时，$I$ 的期望约为 $-1/(n-1) \approx -0.007$；$I$ 明显大于这个值，且置换检验的 $p$ 值小，说明相邻 spot 的值比随机排列更相似。置换检验的做法是保持 $x$ 的值不变，把 144 个值随机打乱到 144 个位置上 $B = 999$ 次，每次重算 $I$，看有多少次不小于观测值；$p = (1 + \#\{I_b \ge I_{\text{obs}}\}) / (B + 1)$，$B = 999$ 时最小可达 0.001。spot $i$ 的邻域平均得分为 $\bar{x}_{N(i)} = \frac{1}{d_i} \sum_j w_{ij} x_j$；界面指示变量 $B_i = \mathbf{1}(\exists j: w_{ij}=1 \text{ 且 } \text{region}_j \neq \text{region}_i)$，区域内界面比例为 $B_i$ 的均值。
+
+#### 示例：八邻域、邻域均值、界面比例与 Moran's I
+
+```{r}
+#| label: l32-neighborhood
+n <- nrow(meta)
+W <- matrix(0, n, n)
+for (i in seq_len(n)) {
+  for (j in seq_len(n)) {
+    if (i != j && abs(meta$x[i] - meta$x[j]) <= 1 &&
+        abs(meta$y[i] - meta$y[j]) <= 1) W[i, j] <- 1
+  }
+}
+table(rowSums(W))
+neighbor_mean <- function(v) as.numeric(W %*% v / rowSums(W))
+round(tapply(neighbor_mean(score[, "Immune"]), meta$region_reference, mean), 2)
+interface <- vapply(seq_len(n), function(i) {
+  any(meta$region_reference[W[i, ] == 1] != meta$region_reference[i])
+}, logical(1))
+round(tapply(interface, meta$region_reference, mean), 3)
+```
+
+`table(rowSums(W))` 给出邻居数分布：3 个邻居的 spot 有 4 个（四个角），5 个邻居的 40 个（四边非角），8 个邻居的 100 个（内部），合计 $4 + 40 + 100 = 144$，$S_0 = 4 \times 3 + 40 \times 5 + 100 \times 8 = 1012$。邻域平均免疫原始得分按区域：Immune_niche 5.17、Invasive_margin 3.76、Stroma 2.71、Tumor_core 3.16；免疫微环境的邻居也偏高，间质最低，肿瘤核心略高于间质，与空间布局一致。界面比例：Immune_niche 0.474、Invasive_margin 1.000、Stroma 0.425、Tumor_core 0.750；侵袭边缘每个 spot 都有异区邻居，肿瘤核心有 75% 的 spot 贴着边缘或间质，免疫微环境有近一半 spot 位于交界。
+
+```{r}
+#| label: l32-moran
+moran <- function(x) {
+  n <- length(x)
+  z <- x - mean(x)
+  (n / sum(W)) * sum(W * outer(z, z)) / sum(z^2)
+}
+set.seed(1)
+moran_test <- function(x) {
+  obs <- moran(x)
+  perm <- replicate(999, moran(sample(x)))
+  c(I = obs, p = (sum(perm >= obs) + 1) / 1000)
+}
+round(apply(score_z, 2, moran_test), 3)
+```
+
+`moran()` 按上面的公式计算，`outer(z, z)` 生成 $z_i z_j$ 的矩阵，再与 $W$ 逐元素相乘求和；`moran_test()` 把 144 个值随机置换 999 次，返回观测 $I$ 与单侧置换 $p$ 值。三个模块的 Moran's I 分别为 Tumor 0.592、Immune 0.558、Stroma 0.669，$p$ 值均为 0.001（999 次置换能给出的最小值）。三个模块都存在明显的正空间自相关：高表达 spot 聚成片，低表达 spot 聚成片，并非随机散布。注意这里的 $p = 0.001$ 是置换检验的下限，不是精确的 0.001；三次检验、每次 999 次置换，所用的随机种子 `set.seed(1)` 要写进报告。若要比较三个模块谁的空间聚集更强，$I$ 的点估计 0.669 > 0.592 > 0.558 可以作为描述，但不要把它们当成独立样本做显著性排序。
+
+#### 边界
+
+邻接图的构造会改变结论：换成四邻域（只连上下左右），邻居数和 $S_0$ 都会变，Moran's I 与界面比例也可能变；用距离核加权或行标准化是另一套权重，本讲用 0/1 的八邻域是为了与 12 × 12 网格直观对应。真实空间转录组平台的邻接关系由芯片几何决定，例如 Visium 的六边形排列每个 spot 有 6 个直接邻居，还有不同距离的层级邻域；不能把方格八邻域硬套上去。边界 spot 的邻居数少（3 或 5），邻域平均的方差更大；如果区域本身很小（如 Immune_niche 只有 19 个 spot），少数几个 spot 就能主导区域均值。Moran's I 是一个全局指标，说明「整体上有聚集」，但无法定位具体的局部热点或冷点，局部空间统计（如 local Moran's I、G 统计量）才能回答「哪里聚集」。置换检验假设在无自相关时数值可在 spot 间交换，若存在大尺度梯度或区域大小差异，置换分布会受影响；此外，模块得分的自相关可能来自组织密度、文库大小、区域大小差异，不直接等于细胞间的相互作用或信号传递。Moran's I 只描述相关性，不能证明某个细胞类型「吸引」或「排斥」另一个细胞类型；空间邻域分析能提示结构模式，机制需要实验验证。
+
+### 概念三 · 单细胞—空间整合与尺度边界（知晓级）
+
+#### 定义
+
+单细胞数据与空间数据是两种分辨率：单细胞给出每个细胞的表达谱与类型标签，空间数据给出每个 spot 的混合表达与位置。整合的常见入口是共享 marker 签名：从 @sec-l31 的四类细胞 marker 中各取一组基因，在空间 lognorm 矩阵上计算每个 spot 的签名得分，再按区域汇总。本数据与单细胞数据共享 12 个基因：7 个免疫 marker（CD3D、CD3E、CD8A、MS4A1、CD79A、LYZ、NKG7）与 5 个管家基因（ACTB、GAPDH、B2M、RPL13A、MALAT1）。签名的定义与单细胞相同：$S_{st} = \frac{1}{|M_t|} \sum_{g \in M_t} Y_{gs}$，其中 $t$ 遍历 T_cell、B_cell、Monocyte、NK_cell；对 144 个 spot 做 z 分数后画「区域 × 细胞类型」热图，就是本讲要求的整合图。
+
+#### 示例
+
+```{r}
+#| label: l32-integration
+cell_markers <- list(
+  T_cell = c("CD3D", "CD3E", "CD8A"),
+  B_cell = c("MS4A1", "CD79A"),
+  Monocyte = c("LYZ"),
+  NK_cell = c("NKG7")
+)
+cts <- sapply(cell_markers, function(g) colMeans(lognorm[g, , drop = FALSE]))
+cts_z <- scale(cts)
+region_means(cts)
+region_means(cts_z)
+```
+
+`region_means(cts)` 与 `region_means(cts_z)` 显示四类免疫细胞签名在空间上的共同趋势：Immune_niche 的原始均值在 5.40–5.72、z 分数 1.40–1.58，Invasive_margin 原始均值 4.39–4.56、z 分数 0.68–0.91，Stroma 与 Tumor_core 的 z 分数都为负（−0.73 到 −0.44）。四类签名在免疫区域同时升高，并不代表每个 spot 里同时存在四种等比例细胞；是免疫微环境里混合了多类免疫细胞，而空间 spot 把它们的表达叠加在一起。若强行按每个 spot 的最高签名给它贴一个细胞类型标签，Immune_niche 的 19 个 spot 会被拆成 7 个 B_cell、4 个 Monocyte、4 个 NK_cell、4 个 T_cell，Invasive_margin 的 36 个 spot 也会散成四类；这样的单标签分配受噪声和签名相关性影响很大（四个签名两两相关系数在 0.62–0.78 之间），不能据此说「某个 spot 是 B 细胞」。更合适的解读是区域层面的免疫浸润，若要知道每个 spot 的细胞类型比例，需要反卷积（deconvolution）方法，并配合单细胞参考集与验证。
+
+#### 边界
+
+单细胞与空间的整合有三个尺度差：第一，细胞数量与捕获单元不同，单细胞一个液滴通常一个细胞，空间一个 spot 覆盖多个细胞，得分是混合信号；第二，基因 panel 不同，本数据单细胞有 38 个基因、空间有 27 个基因，只有 12 个重叠，直接比较两个矩阵的绝对表达水平没有意义，只能比较签名内的相对趋势；第三，噪声结构不同，单细胞稀疏、空间 spot 的文库大小与组织覆盖度相关。反卷积可以把 spot 表达近似分解为多种细胞类型的比例，但依赖参考签名、平台捕获效率与标记特异性，结果本身也有不确定性；本讲没有实现反卷积，也不做细胞间通讯或配体—受体推断。所有结论都限定在 12 × 12 的模拟网格与给定的 marker 表内，不能外推到真实患者切片；真实空间组织还有坏死、缺氧梯度、组织结构边界与批次效应，需要更大的基因 panel、病理图像配准与独立验证。
+
+### 一幅图看数据
+
+```{r}
+#| label: fig-l32-modules
+#| fig-alt: "12×12 网格空间图，144 个 spot 按 z 分数最高的模块标注：Tumor_core 的 16 个 spot 为肿瘤模块（青绿圆点），Stroma 的 73 个 spot 为间质模块（赭黄方块），Immune_niche 的 19 个与 Invasive_margin 的 36 个 spot 为免疫模块（绯红三角）"
+#| fig-cap: "12×12 网格空间图，144 个 spot 按 z 分数最高的模块标注：Tumor_core 的 16 个 spot 为肿瘤模块（青绿圆点），Stroma 的 73 个 spot 为间质模块（赭黄方块），Immune_niche 的 19 个与 Invasive_margin 的 36 个 spot 为免疫模块（绯红三角）"
+#| fig-width: 6.2
+#| fig-height: 5.2
+library(ggplot2)
+plot_df <- meta
+plot_df$module <- colnames(score_z)[max.col(score_z, ties.method = "first")]
+ggplot(plot_df, aes(x, y, colour = module, shape = module)) +
+  geom_point(size = 3.2) +
+  scale_colour_manual(values = c(
+    Tumor = "#1f6f6b", Immune = "#8a1c2b", Stroma = "#b8860b"
+  )) +
+  scale_shape_manual(values = c(Tumor = 16, Immune = 17, Stroma = 15)) +
+  scale_x_continuous(breaks = 1:12) +
+  scale_y_continuous(breaks = 1:12) +
+  coord_equal() +
+  labs(x = "x 坐标（网格列）", y = "y 坐标（网格行）",
+       colour = "主导模块", shape = "主导模块") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "bottom")
+```
+
+@fig-l32-modules 把 144 个 spot 按三个模块 z 分数的最大值标在 12 × 12 网格上：肿瘤模块 16 个、免疫模块 55 个（Immune_niche 19 个 + Invasive_margin 36 个）、间质模块 73 个。三块区域在空间上区分明显，免疫模块形成围绕肿瘤核心的带状与斑块状分布，间质占据其余区域。这张图是区域层面的模块图，不是单细胞图谱；它告诉我们表达谱能在多大程度上找回模拟区域，也提示了下一节要问的问题：这些区域之间怎样相邻、交界处有什么混合、免疫信号是否在邻域里扩散。
+
+```{r}
+#| label: fig-l32-integration
+#| fig-alt: "区域×细胞类型签名 z 分数热图：Immune_niche 四类免疫签名都高（1.40 到 1.58），Invasive_margin 中等（0.68 到 0.91），Stroma 与 Tumor_core 都为负（−0.73 到 −0.44）；每个格子标注数值"
+#| fig-cap: "区域×细胞类型签名 z 分数热图：Immune_niche 四类免疫签名都高（1.40 到 1.58），Invasive_margin 中等（0.68 到 0.91），Stroma 与 Tumor_core 都为负（−0.73 到 −0.44）；每个格子标注数值"
+#| fig-width: 7.2
+#| fig-height: 4.4
+z_tab <- region_means(cts_z)
+z_long <- data.frame(
+  region = rep(z_tab$region, times = 4),
+  cell_type = rep(names(z_tab)[-1], each = nrow(z_tab)),
+  z = unlist(z_tab[, -1])
+)
+ggplot(z_long, aes(cell_type, region, fill = z)) +
+  geom_tile(colour = "white", linewidth = 0.8) +
+  geom_text(aes(label = sprintf("%.2f", z)), size = 3.6) +
+  scale_fill_gradient2(low = "#2c7bb6", mid = "#ffffbf", high = "#d7191c",
+                       midpoint = 0) +
+  labs(x = "单细胞 marker 签名", y = "空间区域", fill = "z 分数") +
+  theme_minimal(base_size = 12)
+```
+
+@fig-l32-integration 把 @sec-l31 的四类细胞签名放到空间区域上：Immune_niche 的 T_cell、B_cell、Monocyte、NK_cell z 分数分别为 1.58、1.53、1.40、1.48，Invasive_margin 为 0.91、0.79、0.75、0.68，Stroma 与 Tumor_core 全部为负（−0.73 到 −0.44）。四类免疫签名在免疫区域同向升高，是区域层面混合的信号；如果据此给每个 spot 指定唯一细胞类型，噪声与签名相关会让标签散开。整合图适合回答「免疫浸润在哪些区域富集」，不能单独回答「每个 spot 里各类细胞各占多少」。这个区别是 @sec-l31 的单细胞分辨率与 @sec-l32 的空间分辨率之间最重要的一条边界。
+
+## 课堂实践
+
+::: {.practice-box}
+
+**当堂任务实录（90′）· 空间邻域与细胞类型整合工作坊**
+
+本讲没有独立讲授，90 分钟全部用于动手实践。在 RStudio 项目里新建 `results-l32.qmd`，依次完成四个阶段，阶段之间把结果直接写入报告；最后 5 分钟按自检清单检查并提交。数据使用 `data/spatial_counts.csv`、`data/spatial_spot_metadata.csv`，单细胞签名来自 `data/sc_counts.csv` 的 marker 表；不要用 `region_reference` 参与计算，只在报告里作为核对。
+
+**阶段 1（20′）· 空间图与模块得分**
+读入计数矩阵与元数据，核对 `colnames(mat)` 与 `meta$spot_id` 是否完全一致；计算文库大小与 log1p CP10K 标准化矩阵；按讲义的三组 Tumor、Immune、Stroma marker 计算模块得分，并对 144 个 spot 做 z 分数变换；用 z 分数最大值给每个 spot 标一个主导模块，统计三个模块各多少 spot，并与 `region_reference` 做交叉表（提示：把 Immune_niche 与 Invasive_margin 合并看作 Immune 对照）。用 ggplot2 画 **空间图**（第 1 张图）：坐标 x、y，颜色加形状同时编码主导模块，`coord_equal()`，坐标轴写网格列/行，必须有 `#| fig-alt` 与中文图例。报告中记录原始模块均值与 z 分数区域均值，并说明 z 分数改变了什么。
+
+**阶段 2（25′）· 邻域与 Moran's I**
+先用 `meta$x` 与 `meta$y` 构造八邻域 0/1 矩阵 W；检查 `table(rowSums(W))` 是否为 3、5、8 的邻居数与 4、40、100 的 spot 数，并写出 $S_0$ 的理论值与实际 `sum(W)`。计算免疫模块原始得分的邻域平均，按区域汇报均值；计算每个 spot 是否有异区邻居的界面比例，按区域汇报；对三个模块的 z 分数计算 Moran's I，并用 `set.seed(1)` 做 999 次置换检验，记录 $I$、$p$ 与置换分布的标准差。把结果整理成一张表写入报告，回答问题：哪个模块空间聚集最强？侵袭边缘的界面比例说明什么？
+
+**阶段 3（25′）· 单细胞签名与整合图**
+用 T_cell、B_cell、Monocyte、NK_cell 四个 marker 集合（@sec-l31）在空间 lognorm 矩阵上计算每 spot 签名得分并做 z 分数变换；输出区域 × 细胞类型的原始均值表与 z 分数均值表。画 **整合图**（第 2 张图）：推荐做区域 × 细胞类型 z 分数热图（`geom_tile()` + 数值标签），也可以做 4 个分面的空间图；无论选哪种，必须有 `#| fig-alt`、明确图例与坐标标签。额外检查：如果按每个 spot 的最高签名给它贴唯一细胞类型，Immune_niche 的 19 个 spot 会被分成几类？这个结果能说明每个 spot 里只有一种细胞吗？
+
+**阶段 4（15′）· 解读段与报告**
+在 `results-l32.qmd` 里写 2–3 段完整解读（每段 3–5 句），至少覆盖：
+- 数据与尺度：144 个模拟 spot、27 个基因、12 × 12 网格，spot 是多细胞混合，不是真实患者切片；
+- 空间结果：三个模块的区域均值/z 分数与主导模块统计，Tumor_core、Stroma、Immune_niche、Invasive_margin 的空间分布，原始得分与 z 分数的差别；
+- 邻域与自相关：邻域平均、界面比例、三个 Moran's I 与置换 $p$ 值，空间依赖意味着不能把 spot 当独立样本；
+- 单细胞整合：四类免疫签名在免疫区域同向升高，但 spot 级单标签不可靠，需要反卷积，不能外推到真实组织；
+- 局限与复现：八邻域为几何简化、区域是模拟标签、marker 集与 panel 有限，报告写明 `set.seed()` 与 `sessionInfo()`。
+
+<details>
+<summary>提示（先独立尝试 5 分钟再展开）</summary>
+
+- 阶段 1：先确认 `identical(colnames(mat), meta$spot_id)`；`score_z <- scale(score)` 后 `module <- colnames(score_z)[max.col(score_z, ties.method = "first")]`；交叉表用 `table(module, meta$region_reference)`。三个模块分别 16、55、73 个 spot；原始得分 argmax 会把 12 个侵袭边缘 spot 判成 Stroma，z 分数后不再出现。
+- 阶段 2：W 的构造与讲义 `l32-neighborhood` 相同；邻居数分布应为 `3:4, 5:40, 8:100`，`sum(W)` 为 1012。邻域均值 `as.numeric(W %*% v / rowSums(W))`。界面比例里 Invasive_margin 是 1.000，因为每个 spot 都至少有异区邻居。Moran's I 的置换函数可以直接复用讲义；999 次置换的最小 $p$ 是 0.001，报告里不要写成「$p = 0$」。
+- 阶段 3：四类签名在空间矩阵上的得分均值表与讲义一致；热图可以先 `region_means(cts_z)` 再用 `rep()`/`unlist()` 转成长表，或者用 `reshape2::melt`（若没装，用 base 的 `as.data.frame(as.table())` 转换）。`geom_text(aes(label = sprintf("%.2f", z)))` 让颜色之外还有数字可读。
+- 阶段 4：如果使用 `sessionInfo()`，可写在报告最后一行代码块的输出里；不要把 `region_reference` 当作特征放回模型。报告中所有关键数字都应当能从 `results-l32.qmd` 的代码输出复现。
+
+</details>
+
+**验收标准**
+
+- [ ] `identical(colnames(mat), meta$spot_id)` 为 `TRUE`；144 个 spot、27 个基因、四区计数与讲义一致（16、36、73、19）；
+- [ ] 空间图（第 1 张）：x、y 坐标，颜色加形状双编码主导模块，`coord_equal()`，有 `fig-alt` 与中文图例；主导模块统计为 Tumor 16、Immune 55、Stroma 73；
+- [ ] 原始得分与 z 分数区域均值表齐全；能指出原始 argmax 会把 12 个 Invasive_margin spot 误判为 Stroma，而 z 分数后不会；
+- [ ] 邻域表：邻居数 3/5/8 对应 4/40/100 个 spot，$S_0 = 1012$；邻域免疫均值 Immune_niche 5.17、Invasive_margin 3.76、Stroma 2.71、Tumor_core 3.16；界面比例 0.474、1.000、0.425、0.750；
+- [ ] Moran's I：Tumor 0.592、Immune 0.558、Stroma 0.669，置换 $p$ 均为 0.001（`set.seed(1)`，999 次）；
+- [ ] 整合图（第 2 张）：区域 × 细胞类型 z 分数热图或 4 分面空间图，有 `fig-alt`、完整图例与数值/标签；四类签名在 Immune_niche 的 z 为 1.40–1.58、Invasive_margin 0.68–0.91、Stroma 与 Tumor_core 为负；
+- [ ] 解读段 2–3 段、每段 3–5 句，覆盖数据与尺度、空间结果、邻域与自相关、单细胞整合、局限与复现五方面；明确写出模拟教学数据与 spot 混合，不把单标签当细胞类型，不做因果推断。
+
+**自检清单**：坐标与表达矩阵对齐了吗？模块得分用的 z 分数还是原始得分，报告里说清了吗？`region_reference` 只在核对时使用吗？W 的邻居数分布与 $S_0$ 核对了吗？Moran 置换的 `set.seed()` 写了吗？两张图都有 `fig-alt` 与双编码/数值标签吗？解读段写了 spot 混合与模拟数据边界吗？报告里有 `results-l32.qmd` 渲染后的 HTML 吗？
+
+**当堂交付物**：`results-l32.qmd` 渲染的 HTML，含 1 张空间图、1 张整合图与 2–3 段解读；文件名与主标题按课程规范。
+
+**提交说明**：课内按教师指引提交（电子收集或纸质练习单）；因病、事假或设备故障未能当堂提交者可补交，规则见[考核总览](../assessment.qmd)。本讲 90′ 全部为正式上机时间。
+:::
+
+## 常见误区
+
+1. **误区：空间 spot 就是一个细胞，所以 `region_reference` 可以当作每个 spot 的细胞类型标签。** 为什么错：空间捕获点通常覆盖多个细胞，本数据把区域人为分成四块，`region_reference` 只是模拟位置标签；把 spot 当细胞会把多细胞混合信号误读成单一细胞身份，也会把区域边界当成细胞类型边界（依据：`l32-module` 的区域均值与 `l32-integration` 的签名表）。正确理解：spot 是混合单元，区域标签来自位置模拟，单细胞分辨率要回到 @sec-l31 的数据；需要每个 spot 的细胞比例时用反卷积并说明其不确定性。诊断题：一个 spot 的 T_cell 与 B_cell 签名都高，能说它同时是一个 T 细胞和一个 B 细胞吗？
+2. **误区：原始模块得分最高的模块就是空间图上的主导模块，不需要 z 分数。** 为什么错：不同模块的 marker 基础表达不同，Stroma 模块在全体 spot 中基线高、方差小；Invasive_margin 的原始 Stroma 均值 4.29 看似很高，但 z 分数只有 −0.07，原始 argmax 把 36 个侵袭边缘 spot 中的 12 个误判为 Stroma（依据：`l32-module` 与 `region_means()` 输出）。正确理解：跨模块比较前先对每个模块做 z 分数或给出明确尺度理由，报告要说明用原始还是 z 分数、为什么。诊断题：若把 8 个 Immune marker 改成 4 个，原始得分与 z 分数哪个变化大？
+3. **误区：144 个 spot 就是 144 个独立样本，比较区域差异直接用 t 检验或卡方检验。** 为什么错：相邻 spot 高度相关，Moran's I 为 0.592、0.558、0.669（置换 $p = 0.001$），说明空间自相关明显；把空间位置当独立重复会低估标准误、夸大显著性（依据：`l32-moran` 与 `l32-neighborhood`）。正确理解：涉及空间推断时使用考虑空间依赖的方法、区域/供体层面的汇总或置换检验，并把空间自相关本身作为结果报告。诊断题：如果 Moran's I 接近 0，是否就能放心做独立样本检验？
+4. **误区：四类细胞签名在免疫区域都高，说明每个 spot 里四类细胞比例相同；或者给每个 spot 取最高签名就得到细胞类型图谱。** 为什么错：四个签名在空间上高度相关（两两相关系数 0.62–0.78），免疫区域整体高、间质与肿瘤区域整体低；spot 级取最高只反映噪声与相对大小，Immune_niche 的 19 个 spot 被拆成 7 个 B_cell、4 个 Monocyte、4 个 NK_cell、4 个 T_cell（依据：`l32-integration` 的计算结果）。正确理解：区域层面的共富集只说明免疫浸润，不能推每个 spot 的细胞比例；要得到比例需要反卷积与验证，转录组也不能直接证明细胞间通讯。诊断题：如果四个免疫签名完全相关（相关系数 1），spot 级 argmax 会变稳定吗？
+5. **误区：八邻域构造的邻接矩阵是空间转录组的标准做法，换平台也可以照搬。** 为什么错：本讲用 12 × 12 方格与八邻域（邻居数 3/5/8，$S_0 = 1012$）是为了教学和手算；Visium 芯片是六边形排列、每个 spot 的直接邻居通常是 6 个，其他平台的空间距离与捕获区域也不同（依据：本讲数据设计与空间转录组平台常识）。正确理解：邻接图是分析选择，要依据平台几何、组织边界与研究问题定义，并在报告里写明权重、邻域半径与边界处理。诊断题：若改用四邻域，$S_0$ 会从 1012 变成多少？（只列式即可）
+
+## 小结
+
+1. 空间数据比单细胞多出坐标与邻域：`spatial_counts.csv` 为 27 个基因 × 144 个 spot，12 × 12 网格，四区为 Tumor_core 16、Invasive_margin 36、Stroma 73、Immune_niche 19；`region_reference` 是模拟标签，只用于核对。
+2. 模块得分经 log1p CP10K 与 z 分数变换后，主导模块统计为 Tumor 16、Immune 55、Stroma 73；原始得分会让 Invasive_margin 的 12 个 spot 误判为 Stroma，说明跨模块比较要先统一尺度。
+3. 八邻域邻接矩阵的邻居数分布为 3/5/8（4/40/100 个 spot），$S_0 = 1012$；邻域免疫均值 Immune_niche 5.17、Invasive_margin 3.76、Stroma 2.71、Tumor_core 3.16；界面比例 0.474、1.000、0.425、0.750。
+4. 三个模块的 Moran's I 为 Tumor 0.592、Immune 0.558、Stroma 0.669，999 次置换 $p$ 均为 0.001，存在明显正空间自相关；空间依赖不能当独立样本处理，全局 Moran's I 也不能定位局部热点。
+5. 四类单细胞签名在 Immune_niche（z 1.40–1.58）与 Invasive_margin（0.68–0.91）升高，Stroma 与 Tumor_core 为负；spot 是多细胞混合，单标签与共富集都不能代替反卷积；本数据为模拟教学数据，结论不外推到真实患者切片。
+
+## 自测
+
+1. 某 spot 的文库大小为 1500，基因 EPCAM 的计数为 3。按 log1p CP10K 标准化后 EPCAM 在该 spot 的值是多少？若该 spot 的 Tumor 模块 7 个基因标准化值之和为 14，它的原始模块得分是多少？
+2. 在本讲的 12 × 12 网格八邻域中，四个角、边上非角、内部 spot 的邻居数分别是多少？$S_0 = \sum_i\sum_j w_{ij}$ 是多少？请写出计算过程。
+3. 本讲三个模块的 Moran's I 为 0.592、0.558、0.669，置换检验 $p$ 都为 0.001。有同学说「Stroma 的 $I$ 最大，所以间质区域最重要」。这句话错在哪？如果要把 $p$ 值报得更细，应该怎么做？
+4. Invasive_margin 的原始 Immune 均值 4.45、Stroma 均值 4.29，z 分数 Immune 0.89、Stroma −0.07。为什么两种尺度的最大值会指向不同模块？这个区域的两个高信号说明什么？
+5. 四类免疫签名在 Immune_niche 的 z 分数都大于 1.4，有同学据此说「Immune_niche 每个 spot 里四种免疫细胞各占 25%」。请指出至少两个错误，并说明要回答细胞比例问题还需要什么数据与方法。
+
+<details>
+<summary>自测答案（先独立尝试 5 分钟再展开）</summary>
+
+1. $3/1500 \times 10^4 = 20$，$\log(1 + 20) = \log(21) \approx 3.045$；原始模块得分为 14 / 7 = 2.00。
+2. 四个角各 3 个邻居，边上非角 40 个各 5 个邻居，内部 100 个各 8 个邻居；$S_0 = 4 \times 3 + 40 \times 5 + 100 \times 8 = 12 + 200 + 800 = 1012$（有向边数，无向边为其一半 506）。
+3. Moran's I 是模块得分的全局空间自相关描述，$I$ 更大只表示该模块的高值/低值在空间上更聚集，不表示「区域更重要」或临床重要性；$p = 0.001$ 是 999 次置换的最小可达值，只能报 $p = 0.001$ 或报告置换次数；要更细的 $p$ 值需要增加置换次数（如 9999 次），或使用参数近似方法，并注意多重比较。解读还要结合区域大小、得分尺度与模拟数据边界。
+4. 因为 Stroma 模块在全体 spot 中基线高、方差小，原始均值 4.29 在全体 spot 里并不突出（z = −0.07），而 Immune 模块的 4.45 已高于其全体均值（z = 0.89）。两个信号同时偏高说明侵袭边缘是免疫与间质信号混合的过渡带，可能有免疫浸润与间质成分共存，不能只取一个最大标签。
+5. 错误一：四类签名在区域层面同时升高只说明免疫微环境里混有多类免疫细胞，不能推出每个 spot 的比例相同；错误二：空间 spot 是多细胞混合，区域均值来自 19 个 spot 的平均，不能代表每个 spot；错误三：签名之间的相关性高、marker 有交叉，spot 级 argmax 噪声大（本数据 19 个 Immune_niche spot 的标签分散在四类）。要回答比例需要单细胞参考表达谱与反卷积方法，并验证 marker 特异性、平台捕获效率与结果不确定性。
+
+</details>
+
+## 延伸阅读
+
+- **必读** @moses2022museum（约 35 分钟）：空间转录组综述，读技术分类与「位置换表达」的核心思路，了解 Visium、Slide-seq、MERFISH 等平台的分辨率差异。
+- **选读** @stahl2016spatial（约 25 分钟）：Spatial Transcriptomics 原始方法论文，看它怎样把组织切片位置与转录组连接起来。
+- **选读** @marx2021spatial（约 15 分钟）：Nature Methods 对空间转录组学的年度方法介绍，适合快速了解领域时间线与技术谱系。
+- **选读** @heumos2023best（约 30 分钟）：单细胞最佳实践综述中的整合与空间部分，对照本讲看真实数据如何做细胞类型映射与反卷积。
+- **中文替代** 本仓库 @sec-l31 单细胞转录组讲义与 @sec-l17 PCA 讲义（约 30 分钟）：复习 marker 注释与主成分，把单细胞签名带回空间 spot。
+
+---
+
+::: {.session-meta}
+[← 上一讲：S31 单细胞转录组：从表达矩阵到细胞图谱](lecture-31-single-cell-transcriptomics.qmd) ｜ [返回课程地图](../schedule.qmd) ｜ [下载本讲 PPTX](../slides/lecture-32-spatial-transcriptomics.pptx) ｜ [模块 M5](../modules/module-05-ml-and-omics.qmd)
+:::

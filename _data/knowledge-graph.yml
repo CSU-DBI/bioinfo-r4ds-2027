@@ -9,8 +9,8 @@
 # 每条边带一句 note，页面「依赖一览」表逐条展示——先修关系必须能说清理由。
 
 short:
-  S01: R 工作流
-  S02: 对象与 Quarto
+  S01: 导览与环境
+  S02: 对象与报告
   S03: 导入与 dplyr
   S04: tidyr 与 ggplot2
   S05: EDA 与稳健统计
@@ -31,20 +31,20 @@ short:
   S20: 设计与标准化
   S21: 批次效应
   S22: 贝叶斯与经验贝叶斯
-  S23: 计数模型
+  S23: 计数与差异原理
   S24: limma-voom
   S25: DESeq2 / edgeR
-  S26: GRanges 注释
-  S27: 富集分析
-  S28: 生存分析
+  S26: 变异与区间
+  S27: 富集与注释
+  S28: 生存与突变关联
   S29: 机器学习基础
   S30: 组学分类与评估
-  S31: 项目工作坊
-  S32: 汇报与总结
+  S31: 单细胞图谱
+  S32: 空间与整合
 
 edges:
   # ---- M1 数据科学工作流 ----
-  - {from: S01, to: S02, kind: prereq, note: "RStudio 里的对象、赋值与脚本，是后面一切的地基"}
+  - {from: S01, to: S02, kind: prereq, note: "R 工作台里的对象、赋值、脚本与 Quarto/Git 最小闭环，是后面一切的地基"}
   - {from: S02, to: S03, kind: prereq, note: "向量与数据框的语义先立住，dplyr 动词才读得懂"}
   - {from: S03, to: S04, kind: prereq, note: "过滤、变形、分组——宽长转换与作图的数据准备都靠它"}
   - {from: S04, to: S05, kind: prereq, note: "探索性分析的主要动作就是画图与描述"}
@@ -96,7 +96,11 @@ edges:
   - {from: S10, to: S29, kind: idea, note: "多重检验的假阳性意识，直接迁移为验证集纪律"}
   - {from: S29, to: S30, kind: prereq, note: "三集划分、CV 与泄漏防线，先在 S29 立住"}
   - {from: S24, to: S30, kind: tool, note: "差异表达选出的基因，是组学分型的候选特征"}
-  - {from: S30, to: S31, kind: prereq, note: "ML 的验证纪律，是项目工作坊的评分维度之一"}
-  - {from: S27, to: S31, kind: tool, note: "富集结果是 A2 多条 Track 的解读出口"}
-  - {from: S28, to: S31, kind: tool, note: "生存分析是 Track C 的主工具"}
-  - {from: S31, to: S32, kind: prereq, note: "工作坊的中期检查表，就是 S32 汇报的预演评分单"}
+  - {from: S17, to: S31, kind: prereq, note: "单细胞高维表达矩阵的第一步降维就是 PCA：先懂载荷与得分，才读得懂细胞图谱"}
+  - {from: S18, to: S31, kind: prereq, note: "单细胞亚群发现本质是聚类，距离与簇数选择沿用 S18 的判断"}
+  - {from: S19, to: S31, kind: tool, note: "细胞 × 基因计数矩阵以 SingleCellExperiment 组织，沿用的是 SE 的行列元数据结构"}
+  - {from: S20, to: S31, kind: idea, note: "文库大小与标准化的问题在单细胞里变成每细胞测序深度的差异"}
+  - {from: S26, to: S28, kind: tool, note: "S28 用 S26 产出的突变状态宽表，把基因型与临床生存结局连起来"}
+  - {from: S31, to: S32, kind: prereq, note: "S31 建立的细胞类型参照与标志基因，是 S32 解读空间 spot 混合信号的参照系"}
+  - {from: S17, to: S32, kind: tool, note: "空间 spot 的降维与位置聚类同样依赖 PCA 与标准化"}
+  - {from: S28, to: S32, kind: idea, note: "从表达谱关联临床结局，到把组织位置与微环境纳入解释"}
