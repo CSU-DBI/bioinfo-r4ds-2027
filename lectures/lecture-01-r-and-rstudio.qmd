@@ -149,9 +149,8 @@ R 的答案是向量（vector）：把同一类型的一组值按顺序装在一
 
 缺失值写作 `NA`（not available），表示「这里本该有个值，但我们不知道是多少」。NA 有一条传播规则：它参与比较或运算，结果也是 NA。`NA > 300` 的结果是 `NA`，因为「不知道的那个数」是否大于 300，R 回答不了。汇总函数默认不忽略 NA，`mean(counts)` 碰上一个 NA 就返回 `NA`，要忽略得显式写 `na.rm = TRUE`。配套的函数有 `is.na()`（判断哪些位置缺失）、`sum(is.na(x))`（数缺失个数）、`na.omit()`（删掉缺失位置）。
 
-@fig-l01-vector-indexing 把三种索引放在同一个向量上对比。第 4 格是 NA，条件 `counts > 300` 在那里的结果是 NA，不是 FALSE，所以逻辑索引会把 NA 一起带出来。这一点在下面的示例输出里还会见到。
+把三种索引放在同一个向量上对比，差别会更清楚。第 4 格是 NA，条件 `counts > 300` 在那里的结果是 NA，不是 FALSE，所以逻辑索引会把 NA 一起带出来。这一点在下面的示例输出里还会见到。
 
-![一个六个基因的计数向量与三种索引结果：位置索引 counts[1] 返回 412；负索引 counts[-1] 返回其余 5 个；逻辑索引 counts[counts > 300] 返回 412、NA、905，第 4 格的 NA 被一起取出](../assets/figures/l01-vector-indexing.svg){#fig-l01-vector-indexing width=92% fig-alt="一个六个基因的计数向量与三种索引结果：位置索引 counts[1] 返回 412；负索引 counts[-1] 返回其余 5 个；逻辑索引 counts[counts > 300] 返回 412、NA、905，第 4 格的 NA 被一起取出"}
 
 #### 示例：在六个基因上走一遍索引
 
@@ -246,6 +245,8 @@ RStudio 的窗口分成四块，各有各的名字和职责：
 | 文件、绘图、包与帮助 | Files / Plots / Packages / Help | 浏览文件、查看图形、管理包、阅读帮助页 |
 
 : RStudio 四个面板的名称与职责 {#tbl-l01-panes}
+
+![RStudio 主窗口的四个面板：左上脚本编辑器（Source）打开 `demo-l01.R`，左下控制台（Console）停在 R 4.5.2 的 `>` 提示符，右上环境与历史（Environment）显示环境为空，右下文件面板（Files）列出当前目录的 `demo-l01.R`（本机 RStudio 2025.09.2 界面截图）](../assets/figures/l01-rstudio-panes.png){#fig-l01-rstudio-panes width=92% fig-alt="RStudio 主窗口的四个面板：左上脚本编辑器打开 demo-l01.R，左下控制台停在 R 4.5.2 的提示符，右上环境面板显示 Environment is empty，右下文件面板列出当前目录的 demo-l01.R"}
 
 代码可以放在三个地方，区别在于能不能重跑。控制台里敲的命令随会话消失。脚本（`.R` 文件）保存下来，随时可以从头再跑一遍。项目（project，`.Rproj` 文件）把工作目录、历史记录和面板设置打包在一起，双击 `.Rproj` 打开，RStudio 就回到上次的工作状态。项目文件夹的根目录就是工作目录，「数据在 `data/` 下」这样的相对路径对每台电脑都成立。
 

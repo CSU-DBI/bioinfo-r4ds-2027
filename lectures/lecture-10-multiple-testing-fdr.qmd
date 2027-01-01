@@ -122,9 +122,8 @@ $$t_i = \frac{i}{m}\alpha$$ {#eq-l10-bh-threshold}
 
 #### 定义：FWER、FDR 与 BH 的判定规则
 
-用 2×2 判决表把符号定清楚：H₀ 为真且未拒绝的是 TN，H₀ 为真但被拒绝的假阳性是 V；H₀ 为假但未拒绝的漏检是 FN，H₀ 为假且被拒绝的真发现是 S；报告总数 R = V + S。@fig-l10-fwer-vs-fdr 把这张表和两种错误率的定义放在一起。
+用 2×2 判决表把符号定清楚：H₀ 为真且未拒绝的是 TN，H₀ 为真但被拒绝的假阳性是 V；H₀ 为假但未拒绝的漏检是 FN，H₀ 为假且被拒绝的真发现是 S；报告总数 R = V + S。
 
-![FWER 与 FDR 的 2×2 判决表：H0 为真且被拒绝的 V 构成假阳性，被报告总数 R = V + S；FWER 是 P(V ≥ 1)，FDR 是 E[V / max(R, 1)]，右侧列出各自的控制方法，底部给出 2000 次模拟中未校正与 BH 校正的真实计数](../assets/figures/l10-fwer-vs-fdr.svg){#fig-l10-fwer-vs-fdr width=92% fig-alt="FWER 与 FDR 的 2×2 判决表：H0 为真且被拒绝的 V 构成假阳性，被报告总数 R = V + S；FWER 是 P(V ≥ 1)，FDR 是 E[V / max(R, 1)]，右侧列出各自的控制方法，底部给出 2000 次模拟中未校正与 BH 校正的真实计数"}
 
 两个错误率的定义分别是：
 
@@ -147,13 +146,13 @@ is_signal <- seq_along(p_mix) > 1800
 called <- p_mix < 0.05
 c(called = sum(called),
   false = sum(called & !is_signal),
-  fwer_this_run = as.integer(any(called & !is_signal)),
-  fdr_this_run = round(sum(called & !is_signal) / sum(called), 3))
+  any_false = as.integer(any(called & !is_signal)),
+  fdp = round(sum(called & !is_signal) / sum(called), 3))
 ```
 
-结果：未校正的 p < 0.05 名单有 258 个检验，其中 88 个是假阳性。对这一次实验来说，FWER 的取值就是 1（确实出现了假阳性），FDR 的取值是 88 / 258 = 0.341，三成多的清单是水。这就是「单次检验的 5%」放大到 2000 次检验后的样子，也是 @fig-l10-fwer-vs-fdr 底部第一行的数字来源。
+结果：未校正的 p < 0.05 名单有 258 个检验，其中 88 个是假阳性。这一次实验确实出现了假阳性（`any_false` = 1），假阳性比例 FDP = V / R = 88 / 258 = 0.341，三成多的清单是水。FWER 是「出现至少一个假阳性」这件事在重复实验中的概率，FDR 是 FDP 的期望；单次实验只能给出 0/1 指示量与一个 FDP，两者都要在多次重复里平均。这就是「单次检验的 5%」放大到 2000 次检验后的样子。
 
-现在换成 BH 校正，重复 200 次实验，看两种错误率在多次重复里的平均表现。每轮重新生成 2000 个 p 值，记录 BH 清单里有没有假阳性（FWER 的 0/1 取值）与假阳性占清单的比例（该轮的 FDR）。
+现在换成 BH 校正，重复 200 次实验，看两种错误率在多次重复里的平均表现。每轮重新生成 2000 个 p 值，记录 BH 清单里有没有假阳性（0/1 指示量）与假阳性占清单的比例 FDP（`fdp`）。
 
 ```{r}
 #| label: l10-bh-replicates
@@ -162,17 +161,17 @@ one_run <- function() {
   p <- c(runif(1800), 2 * pnorm(-abs(rnorm(200, -3))))
   truth <- seq_along(p) > 1800
   call <- p.adjust(p, "BH") < 0.05
-  c(fwer = any(call & !truth), fdr = sum(call & !truth) / max(sum(call), 1))
+  c(any_false = any(call & !truth), fdp = sum(call & !truth) / max(sum(call), 1))
 }
 res <- t(replicate(200, one_run()))
 round(colMeans(res), 3)
 ```
 
-200 轮的平均 FDR 是 0.049，落在 0.05 的承诺之内；平均 FWER 却是 0.980，98% 的实验里 BH 清单仍至少含一个假阳性。两者不矛盾：每轮清单平均一百多个基因，5% 就是五个左右。BH 控制的是清单里假阳性的期望比例，不承诺清单里没有假阳性。
+200 轮的平均 FDP 是 0.049，用重复实验的均值估计 FDR，落在 0.05 的承诺之内；含至少一个假阳性的轮次占 0.980，也接近 FWER。两者不矛盾：每轮清单平均一百多个基因，5% 就是五个左右。BH 控制的是清单里假阳性的期望比例，不承诺清单里没有假阳性。
 
 #### 边界：期望的含义与适用条件
 
-FDR 的定义里有「期望」二字。0.049 是 200 次重复的平均值，某一轮清单的假阳性比例可能为 0，也可能超过 0.05：这 200 轮的逐轮 FDR 从 0 到 0.110，中位数 0.048。因此「BH 控制 FDR ≤ 0.05」的正确读法是「在重复实验的意义下，这份清单的期望假阳性比例不超过 5%」，不能读成「这份清单里恰好 5% 是假的」或「每个基因有 5% 的概率是假的」。
+FDR 的定义里有「期望」二字。0.049 是 200 次重复的平均值，某一轮清单的假阳性比例 FDP 可能为 0，也可能超过 0.05：这 200 轮的逐轮 FDP 从 0 到 0.110，中位数 0.048。因此「BH 控制 FDR ≤ 0.05」的正确读法是「在重复实验的意义下，这份清单的期望假阳性比例不超过 5%」，不能读成「这份清单里恰好 5% 是假的」或「每个基因有 5% 的概率是假的」。
 
 BH 的成立条件也要记住。独立检验或正相关（PRDS）情形下 FDR 有保证，基因表达数据以正相关为主，所以差异表达分析普遍使用 BH；强负相关的检验结构下 BH 可能失去控制。FWER 与 FDR 的选择取决于下游用途：逐条验证选 FWER，全景筛选选 FDR，判断要在分析之前想清楚。
 
@@ -202,13 +201,13 @@ BH 的规则上一节已推出：找满足 p₍ᵢ₎ ≤ (i/m)·α 的最大名
 
 #### 定义：校正后 p 值
 
-把判定规则改写成「校正后 p 值」用起来更方便：为每个原始 p 值配一个新数 q₍ᵢ₎，与 α 直接比较就能做决定（下标 i 是该 p 值排序后的名次，p₍ᵢ₎ 是第 i 名的原始 p 值）：
+把判定规则改写成「校正后 p 值」用起来更方便：为每个原始 p 值配一个新数 p̃₍ᵢ₎，与 α 直接比较就能做决定（下标 i 是该 p 值排序后的名次，p₍ᵢ₎ 是第 i 名的原始 p 值）：
 
-- Bonferroni：q₍ᵢ₎ = min(1, m·p₍ᵢ₎)；
-- Holm：q₍ᵢ₎ = maxⱼ≤ᵢ min(1, (m − j + 1)·p₍ⱼ₎)，沿排名取累计最大值以保证单调；
-- BH：q₍ᵢ₎ = minⱼ≥ᵢ min(1, m·p₍ⱼ₎/j)，从最大名次往前取累计最小值。
+- Bonferroni：p̃₍ᵢ₎ = min(1, m·p₍ᵢ₎)；
+- Holm：p̃₍ᵢ₎ = maxⱼ≤ᵢ min(1, (m − j + 1)·p₍ⱼ₎)，沿排名取累计最大值以保证单调；
+- BH：p̃₍ᵢ₎ = minⱼ≥ᵢ min(1, m·p₍ⱼ₎/j)，从最大名次往前取累计最小值。
 
-R 的 `p.adjust(p, method =)` 接收一个原始 p 值向量，返回等长、同序的校正后 p 值向量，`method` 可取 `"bonferroni"`、`"holm"`、`"BH"` 等。注意默认 `method` 是 `"holm"`，写代码时要把方法名写全。校正后 p 值小于 0.05 的检验个数，就等于对应规则下判为显著的个数。
+这里用 p̃₍ᵢ₎ 而不用 q₍ᵢ₎，是为了和 Storey 的 q 值（q-value）分开；R 里 `p.adjust()` 的返回值与 limma 结果表的 `adj.P.Val` 列，指的都是 p̃₍ᵢ₎ 这一类校正后 p 值。`p.adjust(p, method =)` 接收一个原始 p 值向量，返回等长、同序的校正后 p 值向量，`method` 可取 `"bonferroni"`、`"holm"`、`"BH"` 等。注意默认 `method` 是 `"holm"`，写代码时要把方法名写全。校正后 p 值小于 0.05 的检验个数，就等于对应规则下判为显著的个数。
 
 #### 示例：2000 次检验上的三法对比
 
@@ -325,16 +324,16 @@ ggplot(deg, aes(rank, P.Value)) +
 新建脚本 `practice-l10.R`，用 `set.seed(2028)` 构造 1000 个检验：900 个真零假设的 p 值取自 `runif(900)`，100 个真效应的 p 值用均值偏移 −3 的正态分布模拟。数据规模、真效应个数与随机种子都和讲义示例不同。完成下面三步：
 
 **第 1 步 · 假阳性现场** 只看 900 个真零假设的 p 值，在 α = 0.05 下数显著个数；重复 500 次，报告这 500 个数的均值、最小值与最大值。想一想均值为什么接近 900 × 0.05 = 45。
-**第 2 步 · 三法对比** 对完整的 1000 个 p 值分别做 Bonferroni、Holm 与 BH 校正，报告三种方法的显著数。模拟里真效应是哪 100 个已知，据此算出 BH 清单里的假阳性个数与经验 FDR（假阳性数 ÷ 显著数），再算一下未校正 p < 0.05 的显著数与其中的假阳性比例。
-**第 3 步 · 阈值语言** 用 `sprintf()` 生成三句报告式结论，数字全部从前面算出的对象取，不许手抄。第一句写 BH 结果：「BH 控制 FDR ≤ 0.05，得 X 个差异检验，其中假阳性 Y 个，经验 FDR = Z」；第二句写未校正的对比；第三句说明「若每条候选都要单独验证，应改用 Bonferroni 或 Holm，得 Xb 个」。
+**第 2 步 · 三法对比** 对完整的 1000 个 p 值分别做 Bonferroni、Holm 与 BH 校正，报告三种方法的显著数。模拟里真效应是哪 100 个已知，据此算出 BH 清单里的假阳性个数与经验 FDP（假阳性数 ÷ 显著数），再算一下未校正 p < 0.05 的显著数与其中的假阳性比例。
+**第 3 步 · 阈值语言** 用 `sprintf()` 生成三句报告式结论，数字全部从前面算出的对象取，不许手抄。第一句写 BH 结果：「BH 控制 FDR ≤ 0.05，得 X 个差异检验，其中假阳性 Y 个，经验 FDP = Z」；第二句写未校正的对比；第三句说明「若每条候选都要单独验证，应改用 Bonferroni 或 Holm，得 Xb 个」。
 
 <details>
 <summary>提示（先独立尝试 5 分钟再展开）</summary>
 
 - 混合构造：先 `set.seed(2028)`，再写 `p_mix <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3))))`；真效应的位置是 `seq_along(p_mix) > 900`。
 - 真零分布：先重设 `set.seed(2028)`，再 `replicate(500, sum(runif(900) < 0.05))`，用 `mean()`、`min()`、`max()` 或 `hist()` 看分布。这里只用了 900 个真零 p 值，不要混进那 100 个真效应。
-- 经验 FDR：`called <- p.adjust(p_mix, "BH") < 0.05`；假阳性是 `called & is_signal == FALSE`；比例用 `sum(...) / sum(called)`，注意分母为 0 时 `ifelse()` 保护一下。
-- 三句结论用 `sprintf("BH 控制 FDR ≤ 0.05，得 %d 个差异检验，其中假阳性 %d 个，经验 FDR = %.3f", ...)`，把 `sum()` 的结果直接填进去。
+- 经验 FDP：`called <- p.adjust(p_mix, "BH") < 0.05`；假阳性是 `called & is_signal == FALSE`；比例用 `sum(...) / sum(called)`，注意分母为 0 时 `ifelse()` 保护一下。
+- 三句结论用 `sprintf("BH 控制 FDR ≤ 0.05，得 %d 个差异检验，其中假阳性 %d 个，经验 FDP = %.3f", ...)`，把 `sum()` 的结果直接填进去。
 - 对比表可以做成数据框：三行方法，两列「显著数」与「假阳性数」，用 `write.csv()` 存到当前目录即可（不要写进 `data/`）。
 
 </details>
@@ -343,7 +342,7 @@ ggplot(deg, aes(rank, P.Value)) +
 
 - [ ] 900 个真零检验重复 500 次的显著数均值在 `r {set.seed(2028); round(mean(replicate(500, sum(runif(900) < 0.05))), 0)}` 附近（±5），最小值在 `r {set.seed(2028); min(replicate(500, sum(runif(900) < 0.05)))}` 上下（±5），最大值不超过 70；
 - [ ] 参考构造（种子 2028、偏移 −3）下，未校正 p < 0.05 有 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p < 0.05)}` 个，Bonferroni `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p.adjust(p, "bonferroni") < 0.05)}` 个，Holm `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p.adjust(p, "holm") < 0.05)}` 个，BH `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); sum(p.adjust(p, "BH") < 0.05)}` 个；
-- [ ] 参考构造下 BH 清单的假阳性为 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); tr <- seq_along(p) > 900; sum(p.adjust(p, "BH") < 0.05 & !tr)}` 个，经验 FDR 为 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); tr <- seq_along(p) > 900; round(sum(p.adjust(p, "BH") < 0.05 & !tr) / sum(p.adjust(p, "BH") < 0.05), 3)}`（≤ 0.10）；
+- [ ] 参考构造下 BH 清单的假阳性为 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); tr <- seq_along(p) > 900; sum(p.adjust(p, "BH") < 0.05 & !tr)}` 个，经验 FDP 为 `r {set.seed(2028); p <- c(runif(900), 2 * pnorm(-abs(rnorm(100, -3)))); tr <- seq_along(p) > 900; round(sum(p.adjust(p, "BH") < 0.05 & !tr) / sum(p.adjust(p, "BH") < 0.05), 3)}`（≤ 0.10）；
 - [ ] Bonferroni 显著数不超过 BH 显著数，这条顺序关系以 `#` 注释写在脚本里；
 - [ ] 三句报告结论的数字全部由 `sprintf()` 从对象生成，没有手抄；
 - [ ] 所有模拟都带 `set.seed()`，`practice-l10.R` 从头运行不报错。

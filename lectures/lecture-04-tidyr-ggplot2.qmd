@@ -125,9 +125,8 @@ ggplot2 的图从 `ggplot(data, mapping)` 开始。`data` 是一个数据框；`
 
 在最小组合之上，`scale_*()` 控制坐标轴的刻度、范围与颜色取值，`facet_wrap()` 或 `facet_grid()` 按某个变量把图拆成若干面板，`labs()` 写轴标题与图标题，`theme()` 调字体大小、图例位置这类外观。代码里的 `+` 读作「加上一层」，逐层叠上去，得到完整的图；`+` 最好写在上一行的末尾，R 才知道这一行还没写完。
 
-@fig-l04-grammar-of-graphics 把五层和它们各自负责的部分排在一起。左栏五张卡片从上到下是 data、mapping、geom、scale、facet，右栏是用 `data/pheno_clean.csv` 画出的分组 BMI 直方图，每一根柱子的高度、刻度、面板划分都能找到对应的那一层。
+图形语法把一张图拆成五层：data、mapping、geom、scale、facet。前三个给出一张最小可绘图：数据从哪来、哪一列映射到哪个视觉通道、用哪种几何对象；scale 接管坐标刻度与图例，facet 负责把一个面板切成多个。下面的示例用 `data/pheno_clean.csv` 的分组 BMI 直方图走一遍，每一根柱子的高度、刻度与面板划分都能找到对应的那一层。
 
-![图形语法示意：以 pheno_clean 的 BMI 分组直方图为例，data、mapping、geom 三层给出最小可绘图，scale 与 facet 再加两层；右侧按真实计数画出两个面板（control 组 BMI 在 23–29 的三个 2 宽区间各 3 人，treatment 组 25–27 区间 6 人，P24 的 BMI 缺失未计入）](../assets/figures/l04-grammar-of-graphics.svg){#fig-l04-grammar-of-graphics width=92% fig-alt="图形语法示意：以 pheno_clean 的 BMI 分组直方图为例，data、mapping、geom 三层给出最小可绘图，scale 与 facet 再加两层；右侧按真实计数画出两个面板（control 组 BMI 在 23–29 的三个 2 宽区间各 3 人，treatment 组 25–27 区间 6 人，P24 的 BMI 缺失未计入）"}
 
 #### 示例：四行代码画出两组 BMI 分布
 

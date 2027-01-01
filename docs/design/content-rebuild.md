@@ -45,9 +45,9 @@
 - 延伸阅读：每条带 **必读 / 选读 / 中文替代** 之一，并写预计耗时；引用 key 必须存在于 `references.bib`。
 - 全文（含代码注释）不得出现 `TODO`、`TBD`、`占位`、`FIXME`、`XXX`。
 - `<details>` 与 `</details>` 数量相等；Quarto 的 `:::` 围栏块必须成对（当前 S10 有一个多余的 `:::`，重写时清掉）。
-- 代码块：`#| eval: false` 必须在同一行写 `# 原因: …`；`read_csv/read_tsv/readRDS/readLines/fread("路径")` 的路径必须以 `data/` 开头（或 http，但构建期禁止联网）；数据只来自 `data/` 或包内数据；随机过程必须 `set.seed()`；单块运行 < 15 秒。
+- 代码块：`#| eval: false` 必须在同一行写 `# 原因: …`；`read_csv/read_tsv/readRDS/readLines/fread("路径")` 的路径必须以 `data/` 开头（或 http，但构建期禁止联网）；数据只来自 `data/` 或包内数据；随机过程必须 `set.seed()`；单块运行 < 15 秒（S27 `l27-enrichgo` 的 `enrichGO()` 首次调用约 15 秒为已记录例外，见 evaluation-report §11.2）。
 - `library()`/`require()` 只能用 `DESCRIPTION` 里已声明的包（见 §2.8）。
-- 图：代码图块写 `#| label: fig-lXX-<name>` 与 `#| fig-alt: "对象 + 结论"`；静态图（SVG）用 `![图注](…){#fig-lXX-<name>}` 带真图注。
+- 图：代码图块写 `#| label: fig-lXX-<name>`、`#| fig-alt: "对象 + 结论"` 与 `#| fig-cap`；无法由 R 生成的静态图（本机软件截图或开放许可素材，PNG）用 `![图注](…){#fig-lXX-<name>}` 带真图注，并在 `assets/figures/CREDITS.md` 登记。
 - 保留顶部的 `::: {.session-meta}` 条（含 PPTX 下载链接与模块链接）、底部的上一讲/下一讲导航条、`source("R/fonts.R")` 的 `include: false` 块；不要破坏这些锚点。
 - 引用的 `@key` 只能选自 `references.bib` 现有条目（见 §2.8 列表）；**不要自己改 `references.bib`**（并行重写会冲突），需要新引用在报告里提出。
 
@@ -142,8 +142,8 @@
 ### 2.6 篇幅、代码块与配图
 
 - **正文目标**：5,000–7,800 汉字（按去掉代码块与表格后的正文计）。每讲不少于 3,500 字；不要为了凑字数注水。
-- **代码块**：讲授部分 5–8 个（`include: false` 的 setup 不算），单个 < 15 秒；能一行说清的不写五行。实践任务部分只需任务描述与提示，不写完整答案。
-- **配图（图文并茂）**：每讲至少 1 幅**原创概念图/机制图**（SVG，放 `assets/figures/lXX-<name>.svg`，用 `![…](../assets/figures/lXX-<name>.svg){#fig-lXX-<name> width=85%}` 引入），讲清一个原理（机制流程、对比示意、几何直觉、几何关系、决策路径等）；再配 1–2 幅数据图（R 机器的 `#| label: fig-lXX-...` 块）。图不在多，在于每幅图都承担论证。SVG 要求见 §2.9。
+- **代码块**：讲授部分 5–8 个（`include: false` 的 setup 不算），单个 < 15 秒（S27 `enrichGO()` 例外见 evaluation-report §11.2）；能一行说清的不写五行。实践任务部分只需任务描述与提示，不写完整答案。
+- **配图（图文并茂）**：能用 R 代码画的图一律写成讲义里的 R 代码块（`#| label: fig-lXX-<name>`、`#| fig-alt`、`#| fig-cap`，数据来自 `data/` 或包内数据）：每讲至少 1–2 幅数据图或机制图（模拟曲线、分布示意、对比图等），图不在多，在于每幅图都承担论证。R 画不出来的软件界面等素材，用开放许可（CC0/CC BY/公有领域）示意图/截图或课程组本地真实截图，放 `assets/figures/`，用 `![图注：对象 + 结论](../assets/figures/…){#fig-lXX-<name> width=85%}` 引入，并在 `assets/figures/CREDITS.md` 登记来源、作者、许可、URL 与获取日期。**不得提交 AI 手绘信息图风格的 SVG/PNG（概念图、路线图、卡片式拼图）**。配图细则见 §2.9。
 - **表格**：对比类内容优先用表格（如三种方法的假设/控制对象/阈值/适用场景），比排比句清楚。
 - **「一幅图看数据」**：保留这个 `###` 小节（不计入概念数），放本讲最重要的那幅数据图，图后用一段话说明「看什么、说明了什么」。
 
@@ -165,13 +165,13 @@
 - 可用文献 key（`references.bib` 现有）：`wickham2023r4ds`、`irizarry2024life`、`holmes2018modern`、`davis2025rbioc`、`dtu22100r4bds`、`love2014deseq2`、`ritchie2015limma`、`law2014voom`、`wu2021clusterprofiler`、`johnson2007combat`、`benjamini1995controlling`、`benjamini2001control`、`holm1979simple`、`storey2002direct`、`smyth2004limma`、`leek2012sva`、`robinson2010edger`、`mccarthy2012multifactor`、`cox1972regression`、`kaplan1958nonparametric`、`subramanian2005gsea`、`ashburner2000gene`、`kanehisa2000kegg`、`conesa2016survey`、`tibshirani1996lasso`、`hoerl1970ridge`、`breiman2001random`、`bookbioinfo2026`。
 - 写作时可按需引用（例如讲 BH 引 `@benjamini1995controlling`，讲 limma 引 `@ritchie2015limma`），不要为引而引。
 
-### 2.9 原创 SVG 概念图规范
+### 2.9 配图来源与规范
 
-- 放 `assets/figures/lXX-<短名>.svg`（小写连字符），宽高比约 16:9 或 3:2，`viewBox` 明确；正文用 `![图注：对象 + 结论](../assets/figures/lXX-<短名>.svg){#fig-lXX-<短名> width=85%}`。
-- 只用课程色板：绯红 `#8a1c2b`、青绿 `#1f6f6b`、琥珀 `#b7791f`、靛蓝 `#4a5899`、墨色 `#22272b`、浅底 `#f6f5f1`；深浅色模式下都在白底展示（图内自定浅底色）。
-- 图文不重叠、字号够大（文字 ≥ 14px/400px 宽）、留白充分；信息编码不只靠颜色（同时用形状/文字/线型）；每条连接线有含义；图题写「对象 + 结论」。
-- 不抄袭他人图片；若使用外源图（CC0/CC BY/公有领域），在 `assets/figures/CREDITS.md` 登记来源、作者、许可与链接。**不要使用参考书 book.bioinfo.info 的图片**（版权保留）。
-- 自检方法：`qlmanage -t -s 1200 -o /tmp/svgcheck assets/figures/lXX-*.svg` 或用浏览器打开，确认没有文字溢出、重叠。
+- **R 代码生成优先**：数据图、机制示意、模拟曲线一律写成讲义里的 R 代码块（`#| label: fig-lXX-<短名>`、`#| fig-alt: "对象 + 结论"`、`#| fig-cap`）；只读取 `data/` 或包内数据，随机过程写 `set.seed()`；配色用课程色板（绯红 `#8a1c2b`、青绿 `#1f6f6b`、琥珀 `#b7791f`、靛蓝 `#4a5899`、墨色 `#22272b`、浅底 `#f6f5f1`），信息编码不只靠颜色（同时用形状、虚线、直接文字标注）；图注写「对象 + 结论」。
+- **软件界面截图**：RStudio、Positron 等软件界面可用本机真实截图，存 `assets/figures/lXX-<短名>.png`（宽高比约 16:9，宽度 ≤ 1800 px），正文用 `![图注：对象 + 结论](../assets/figures/lXX-<短名>.png){#fig-lXX-<短名> width=85%}` 引入；在 `assets/figures/CREDITS.md` 登记软件名称、版本、截图日期、截图中的示例内容与许可说明。截图前清理个人文件、真实姓名、本机绝对路径与无关标签页。
+- **外部示意图**：仅用 CC0 / CC BY / 公有领域素材（如 Wikimedia Commons），在 `CREDITS.md` 登记文件、作者、来源 URL、许可与获取日期；**不要使用参考书 book.bioinfo.info 的图片**（版权保留）。未核实许可不得使用。
+- **禁止**：AI 手绘信息图风格的 SVG/PNG（包括「概念图/路线图/卡片」拼图）。静态图只有三种合法来源：本机真实截图、开放许可素材、或 qmd 内 R 代码实时生成。
+- 自检方法：R 图渲染后用 `Read` 查看 PNG，确认没有文字重叠或被曲线穿过；截图检查分辨率与界面完整性。
 
 ## 3. 课件（PPTX 源）规范
 
@@ -202,7 +202,7 @@
 
 - [ ] 课件里的句子大多不是讲义原句的缩写；标题 ≠ 讲义的节名照搬。
 - [ ] 至少 2 页是**课堂专属**内容：当堂检测题 / 提问页 / 投票式概念题（讲义里没有）。
-- [ ] 至少有 1 幅图或表以视觉形式承载论点（R 生成的图、表格，或引用同一 SVG）。
+- [ ] 至少有 1 幅图或表以视觉形式承载论点（R 生成的图、表格，或引用讲义同一截图）。
 - [ ] 代码页只留关键 5–10 行，其余让学看讲义。
 - [ ] 每页 notes 里都写了一个可当场问学生的问题。
 - [ ] 讲义的每个核心概念在课件里都有对应页（概念名称一致，符合 AGENTS.md「不引入讲义之外的新知识」）。
@@ -213,14 +213,14 @@
 - 公式可以写 `$…$`（pptx 会转成 Office 公式），也可以写 Unicode 短式；一页最多 2 个公式，长式子拆短。
 - 幻灯片里的代码注释写英文（`AGENTS.md` §2.6，避免中文字体回退），例如 `# position: starts at 1`。
 - 如要放 R 生成的图：代码块 `#| echo: false`，图片自动嵌入；中文图需在文件开头（第一个 chunk）加 `source("R/fonts.R")` 的隐藏块；`#| fig-dpi: 200` 已经在 `_metadata.yml` 里。
-- 可引用静态 SVG：`![](../assets/figures/lXX-xxx.svg)`——**先验证** `quarto render slides/…` 能正常嵌入（pptx 对 SVG 支持取决于系统工具；若渲染失败，删掉引用或让 R 画）。
+- 如要引用静态截图（本机截图或开放许可素材 PNG，须已登记 `CREDITS.md`）：`![](../assets/figures/lXX-xxx.png)`——**先验证** `quarto render slides/…` 能正常嵌入，并用 `python-pptx` 检查媒体为 PNG；不得引用已删除的 AI 手绘 SVG/PNG。
 - 不要出现 `TODO`/`TBD`/`占位`；不要把讲义段落整段搬入。
 
 ## 4. 图书与网站
 
 - 图书 `book/` 直接复用 `lectures/` 的源（`book/chapters/lecture-XX-*.qmd` 是指向 `../../lectures/` 的符号链接）。重构讲义后书稿自动变好；`book/strip-web-furniture.lua` 会去掉 `session-meta`、把 `.qmd` 链接改成书内锚点/站外 URL。**新写的正文不要依赖只在网页可用的 HTML**：除了 `<details>`（Typst 会自动丢掉标签保留内容），不要写原始 HTML 块。
 - 讲义里 `####` 标题在 Typst PDF 有独立样式；`$$…$$` 公式、`#| label: fig-…` 图、`{#fig-…}` 引用、三线表都在 PDF 里正常工作。
-- 静态 SVG 已在 Typst 中验证可用（`book/assets -> ../assets` 符号链接）。
+- PNG 截图在 Typst 中验证可用（`book/assets -> ../assets` 符号链接）；数据图仍由各讲的 R 代码块生成。
 - 每批重写完成后，主循环会抽查 `book/` 的 Typst 渲染并检查页数与排版。
 - 网站页脚：busuanzi 访问统计（`page-footer.center`）+ 内容页正文末尾 giscus 讨论区（`assets/includes/giscus.html`，GitHub Discussions 仓库 `CSU-DBI/bioinfo-r4ds-2027` 的 General 分类；仓库需在 GitHub 安装一次 giscus App，未安装时页面给出 GitHub Discussions 备用链接）。新写的讲义不要与这两个脚本冲突（不要用 `#giscus-section` 作为自己的 id）。
 
@@ -250,11 +250,11 @@ PY
 ```
 
 - 渲染报错、输出里的 warning、数字与正文不符 → 修到干净。
-- 不提交 `_site/`、`_freeze/`。只改自己的两个源文件和自己的 SVG 图（`assets/figures/lXX-*.svg` 与 `CREDITS.md` 追加一行）。
+- 不提交 `_site/`、`_freeze/`。只改自己的两个源文件；如新增本机截图，同时提交 `assets/figures/lXX-*.png` 并在 `CREDITS.md` 登记一行。
 
 ## 6. 批次与进度
 
-按讲次顺序推进：每轮 2 个并行子任务，各负责 1 讲的讲义 + 课件（+ SVG）。S01–S02 为试点（pilot），主循环评审后调整规范再放量。每轮完成后由主循环更新本节的进度表并提交。
+按讲次顺序推进：每轮 2 个并行子任务，各负责 1 讲的讲义 + 课件（+ 必要截图）。S01–S02 为试点（pilot），主循环评审后调整规范再放量。每轮完成后由主循环更新本节的进度表并提交。
 
 | 批次 | 讲次 | 状态 |
 |---|---|---|

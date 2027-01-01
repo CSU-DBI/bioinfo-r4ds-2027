@@ -30,7 +30,7 @@ description: "课程全部命名约定速查——学生提交物、电子附件
 |---|---|---|
 | 讲义/幻灯片源 | `lecture-{NN}-{slug}.qmd`（slug 小写连字符） | `lecture-24-limma-voom.qmd` |
 | 教学数据 | 小写下划线 | `pheno_clean.csv` |
-| 图片 | `assets/figures/l{NN}-{内容}.svg`（讲义概念图，SVG；数据图由 R 代码生成）+ fig-alt（小写连字符、讲次前缀） | `assets/figures/l17-pca-rotation.svg` |
+| 图片 | 截图等静态图放 `assets/figures/l{NN}-{内容}.png`（数据图与统计图由讲义 R 代码生成，不手工补图；静态图须在 `assets/figures/CREDITS.md` 登记来源与许可）+ fig-alt（小写连字符、讲次前缀） | `assets/figures/l01-rstudio-panes.png` |
 | 数据生成脚本 | `data-raw/make_{内容}.R` | `make_pheno_clean.R` |
 | 交叉引用 | `fig-/tbl-/eq-l{NN}-…` | `fig-l24-ma` |
 | 教师课件归档 | 见上节 | `L24-刘雪飞.pdf` |

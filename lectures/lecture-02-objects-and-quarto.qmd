@@ -87,9 +87,8 @@ source("R/fonts.R")
 
 这里 `lib_size` 的类型显示为 `integer`，因为 `read.csv()` 看到这一列全是整数，就按整数存储；上一讲的 `617` 是带小数点的双精度数，所以类型是 `numeric`。`class()` 会告诉你取回来的是数据框还是向量，以及向量里装的是整数还是小数。
 
-@fig-l02-df-indexing 把一张数据框和三种取法放在一起：左边是 `sample_info.csv` 的前五行，右边三张卡片分别是取单列保留数据框、取出列向量、按条件取行。注意卡片里标出的返回类型，写下一步代码之前先看一眼它。
+一张数据框有三种常用取法：取单列保留数据框、取出列向量、按条件取行。三种写法的区别落在返回类型上，写下一步代码之前先看一眼它。下面的示例用 `sample_info.csv` 走一遍。
 
-![一张 10×5 的数据框与三种取法：`info["lib_size"]` 返回 10×1 的数据框，`info[["lib_size"]]` 与 `info$lib_size` 返回 length 10 的 integer 向量，按 treatment 筛选行返回 5×5 的数据框](../assets/figures/l02-df-indexing.svg){#fig-l02-df-indexing width=92% fig-alt='一张 10×5 的数据框与三种取法：info["lib_size"] 返回 10×1 的数据框，info[["lib_size"]] 与 info$lib_size 返回 length 10 的 integer 向量，按 treatment 筛选行返回 5×5 的数据框'}
 
 #### 示例：在 10 个样本上走一遍取数
 

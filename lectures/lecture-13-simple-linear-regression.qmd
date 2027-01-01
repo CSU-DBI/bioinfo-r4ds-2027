@@ -79,9 +79,44 @@ source("R/fonts.R")
 
 对一条候选直线 $\hat y = b_0 + b_1 x$，每个样本都有一个观测值 $y_i$ 与一个拟合值 $\hat y_i = b_0 + b_1 x_i$。两者的竖直距离叫残差（residual），记作 $e_i = y_i - \hat y_i$：点在直线上方时为正，在下方时为负。把所有残差加起来行不行？正负会抵消，任何穿过点云中心 $(\bar x, \bar y)$ 的直线残差和都是 0。取绝对值能消去符号，更常用的是取平方：残差平方和（sum of squared errors）$\mathrm{SSE} = \sum e_i^2$ 既消除符号，又让离得远的点受更重的惩罚，一条差 0.3 的线比三条各差 0.1 的线代价更大。
 
-把截距与斜率一起变动，SSE 先降后升，像一个有底的碗。@fig-l13-least-squares 的右半幅对每个斜率 b 都配上经过均值点的最佳截距，只看斜率从 0.005 转到 0.06 时 SSE 怎么变：b = 0.010 时 SSE 是 6.38，b = 0.055 时是 5.90，到 b = 0.0336 落在最低点 3.61。碗底对应的那条直线就是最小二乘（least squares）解。图里左半幅画的是同一份数据：红线为碗底的直线，蓝色竖线是每条观测的残差，它们的平方加起来正是右图的纵坐标。
+把截距与斜率一起变动，SSE 先降后升，像一个有底的碗。@fig-l13-least-squares 对每个斜率 b 都配上经过均值点的最佳截距，只看斜率从 0.005 转到 0.06 时 SSE 怎么变：b = 0.010 时 SSE 是 6.38，b = 0.055 时是 5.90，到 b = 0.0336 落在最低点 3.61。碗底对应的那条直线就是最小二乘（least squares）解，画在散点图（@fig-l13-scatter）上就是那条红线；每条观测到直线的竖直残差平方后加起来，正是这条曲线的纵坐标。
 
-![最小二乘的概念。左：40 个样本的表达对年龄散点、最小二乘直线与残差竖线；右：每个斜率 b 配上经过均值点的最优截距时，残差平方和 SSE 随斜率变化的碗形曲线，最低点位于 b = 0.0336、SSE = 3.61](../assets/figures/l13-least-squares.svg){#fig-l13-least-squares width=92% fig-alt="最小二乘的概念。左：40 个样本的表达对年龄散点、最小二乘直线与残差竖线；右：每个斜率 b 配上经过均值点的最优截距时，残差平方和 SSE 随斜率变化的碗形曲线，最低点位于 b = 0.0336、SSE = 3.61"}
+```{r}
+#| label: fig-l13-least-squares
+#| fig-alt: "残差平方和 SSE 随斜率 b 变化的碗形曲线（40 个样本，截距取经过均值点的最优值）：b = 0.010 时 SSE 6.38，b = 0.055 时 5.90，最低点位于 b = 0.0336、SSE = 3.61"
+#| fig-cap: "残差平方和 SSE 随斜率 b 变化的碗形曲线（40 个样本，截距取经过均值点的最优值）：b = 0.010 时 SSE 6.38，b = 0.055 时 5.90，最低点位于 b = 0.0336、SSE = 3.61"
+#| fig-width: 7.2
+#| fig-height: 4.4
+library(ggplot2)
+d <- read.csv("data/expression_age.csv")
+xbar <- mean(d$age)
+ybar <- mean(d$gene_expr)
+b_grid <- seq(0.005, 0.06, length.out = 300)
+bowl <- data.frame(
+  b = b_grid,
+  sse = sapply(b_grid, function(b) sum((d$gene_expr - (ybar - b * xbar) - b * d$age)^2))
+)
+b_min <- sum((d$age - xbar) * (d$gene_expr - ybar)) / sum((d$age - xbar)^2)
+marks <- data.frame(
+  b = c(0.010, 0.055, b_min),
+  sse = sapply(c(0.010, 0.055, b_min),
+               function(b) sum((d$gene_expr - (ybar - b * xbar) - b * d$age)^2)),
+  label = c("b = 0.010", "b = 0.055", "最低点"),
+  hj = c(0, 1, 0.5)
+)
+marks$note <- ifelse(marks$label == "最低点",
+                     sprintf("%.4f → SSE %.2f", marks$b, marks$sse),
+                     sprintf("%.3f → SSE %.2f", marks$b, marks$sse))
+ggplot(bowl, aes(b, sse)) +
+  geom_line(colour = "#1f6f6b", linewidth = 1.1) +
+  geom_point(data = marks, aes(colour = label), size = 2.8) +
+  geom_text(data = marks, aes(label = note, hjust = hj), vjust = -0.9, size = 3.3) +
+  scale_colour_manual(values = c("b = 0.010" = "#b7791f", "b = 0.055" = "#b7791f",
+                                 "最低点" = "#8a1c2b"), guide = "none") +
+  labs(x = "斜率 b", y = "残差平方和 SSE") +
+  theme_minimal(base_size = 12)
+```
+
 
 #### 定义：模型、目标函数与闭式解
 

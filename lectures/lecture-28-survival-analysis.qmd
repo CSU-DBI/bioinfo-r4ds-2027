@@ -105,7 +105,32 @@ identical(Surv(lung$time, lung$status)[, "status"], as.numeric(lung$event))
 
 先放下 228 人的真实数据，看 5 位患者的随访：A 在第 120 天死亡，B 在第 200 天删失，C 在第 300 天死亡，D 在第 350 天删失，E 在第 400 天死亡。到了第 300 天，还能说「5 个人里有 1 个死亡」吗？不能。B 在第 200 天已经退出随访，第 300 天仍在风险集里的只有 C、D、E 三人。KM 的做法，是在每个死亡时点只用当时还在风险集里的人计算条件概率，再把它们一步一步乘起来。@fig-l28-censor-km 把这条时间线画了出来。
 
-![右删失进入 Kaplan–Meier 估计的机制：左侧 5 位患者的随访条（菱形为死亡，三角为删失）中，B 在第 200 天删失、D 在第 350 天删失；右侧阶梯曲线在每个死亡时点乘以 (1 − d/n)，第 120 天从 1 降到 0.80，第 300 天乘 2/3 降到 0.53，第 400 天归零，两次删失都没有让曲线下降](../assets/figures/l28-censor-km.svg){#fig-l28-censor-km width=92% fig-alt="右删失进入 Kaplan–Meier 估计的机制：左侧 5 位患者的随访条（菱形为死亡，三角为删失）中，B 在第 200 天删失、D 在第 350 天删失；右侧阶梯曲线在每个死亡时点乘以 (1 − d/n)，第 120 天从 1 降到 0.80，第 300 天乘 2/3 降到 0.53，第 400 天归零，两次删失都没有让曲线下降"}
+```{r}
+#| label: fig-l28-censor-km
+#| fig-alt: "5 位患者的 Kaplan–Meier 曲线：第 120 天从 1 降到 0.80，第 300 天乘 2/3 降到 0.53，第 400 天归零；第 200 天与第 350 天的删失以竖线刻度标在曲线上，删失时点曲线不下降"
+#| fig-cap: "5 位患者的 Kaplan–Meier 曲线：第 120 天从 1 降到 0.80，第 300 天乘 2/3 降到 0.53，第 400 天归零；第 200 天与第 350 天的删失以竖线刻度标在曲线上，删失时点曲线不下降"
+#| fig-width: 7.4
+#| fig-height: 4.2
+library(ggplot2)
+suppressPackageStartupMessages(library(survival))
+fit5 <- survfit(Surv(c(120, 200, 300, 350, 400), c(1, 0, 1, 0, 1)) ~ 1)
+s5 <- summary(fit5)
+steps <- data.frame(time = c(0, s5$time), surv = c(1, s5$surv))
+ggplot(steps, aes(time, surv)) +
+  geom_step(direction = "hv", colour = "#1f6f6b", linewidth = 1.1) +
+  geom_segment(data = data.frame(time = c(200, 350), surv = c(0.80, 8 / 15)),
+               aes(x = time, xend = time, y = surv, yend = surv - 0.06),
+               colour = "#b7791f", linewidth = 0.9) +
+  annotate("text", x = 200, y = 0.68, label = "删失（B）", size = 3.3) +
+  annotate("text", x = 350, y = 0.40, label = "删失（D）", size = 3.3) +
+  annotate("text", x = 15, y = 0.90, label = "120 天死亡：× 4/5", hjust = 0, size = 3.3) +
+  annotate("text", x = 290, y = 0.45, label = "300 天：× 2/3", hjust = 1, size = 3.3) +
+  scale_x_continuous(breaks = seq(0, 400, 100), limits = c(0, 420)) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.2)) +
+  labs(x = "随访天数", y = "生存概率 S(t)") +
+  theme_minimal(base_size = 12)
+```
+
 
 #### 直觉：每跨一道台阶，乘一次条件概率
 

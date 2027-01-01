@@ -45,13 +45,13 @@ TEMPLATE = """你负责重构《R语言数据分析》第 %%NN%% 讲（S%%NN%%�
 
 【背景与效率铁律】之前有代理花了 100 分钟只调研 0 写入，最后被终止。你必须在 10 分钟内完成第一次 Write，总工具调用 ≤ 40 次。
 - 绝不 Read 任何图片/PDF/PPTX/PNG（base64 会撑爆上下文导致每轮延迟 10 分钟）。也不要截图。
-- 只改这 4 个文件：lectures/lecture-%%NN%%-%%SLUG%%.qmd、slides/lecture-%%NN%%-%%SLUG%%.qmd、assets/figures/%%PREFIX%%-*.svg（新建 1 幅原创概念图）、assets/figures/CREDITS.md（只追加 1 行）。
+- 只改这 2 个文件：lectures/lecture-%%NN%%-%%SLUG%%.qmd、slides/lecture-%%NN%%-%%SLUG%%.qmd；如需要本机软件截图，另交 assets/figures/%%PREFIX%%-*.png 并在 assets/figures/CREDITS.md 追加 1 行。
 - 不 git commit；不改 _data/、references.bib、_quarto.yml；不跑整站/book 渲染；不渲染其他讲次；**可执行代码块绝不写文件到 data/**（演示 write_csv/ggsave 等用 `#| eval: false # 原因: …`）。
 - 不编造数字、文献、链接。所有数字以实际 R 输出/真实数据为准（一次 Rscript 验证）。
 - 完成前不向用户提问；做完报告即可。
 
 【读这些，读完即止（不要通读 glossary/schedule）】
-1. docs/design/content-rebuild.md（全文，权威规范：§2 讲义、§3 幻灯片、§2.5 文风、§2.9 SVG）
+1. docs/design/content-rebuild.md（全文，权威规范：§2 讲义、§3 幻灯片、§2.5 文风、§2.9 配图）
 2. lectures/lecture-01-r-and-rstudio.qmd 与 slides/lecture-01-r-and-rstudio.qmd（已完成的金标准样例：学结构、五步 H4 写法、practice-box、行内 R 验收、末尾导航栏；不要抄其内容；样例里的 l01 前缀换成你的 %%PREFIX%%）
 3. 自己的旧稿 lectures/lecture-%%NN%%-%%SLUG%%.qmd 与 slides/lecture-%%NN%%-%%SLUG%%.qmd（frontmatter 的 title/subtitle 与顶部 .session-meta 栏、底部导航栏原样保留；旧稿文字与结构全部按规范重写）
 4. `grep` _data/schedule.yml 与 docs/design/alignment-matrix.md 的 S%%NN%% 行；`grep` glossary.qmd 里本讲术语写法
@@ -73,8 +73,8 @@ session: %%SESSION%%, module: %%MODULE%%, syllabus_item: %%SYLLABUS_ITEM%%, time
 - 常见误区 ≥3 条编号（误区 → 为什么错（依据：…）→ 正确理解 → 诊断题）；小结 ≤5 条完整句；自测 3–5 题编号 + `<details><summary>自测答案（先独立尝试 5 分钟再展开）</summary>…</details>`；延伸阅读 4–6 条，每条带「必读/选读/中文替代」+ 预计耗时；`@key` 只能是 references.bib 里存在的（先 grep；可用 wickham2023r4ds、dtu22100r4bds、bookbioinfo2026 等）。
 - 代码：R ≥4.5，原生管道 `|>`，`<-`，不写 T/F；数据路径从 `data/` 起；library() 仅限 DESCRIPTION 里的包；随机设 set.seed()；单块 <15 秒；`#| eval: false # 原因: …` 必须在同一行带「# 原因」。禁止 setwd()/绝对路径。
 - 行内 R 不要直接输出科学计数法（`signif(4.2e-06, 2)` 会被 Quarto 渲染成 `4.2^{-6}` 乱码）：用 `sprintf("%.1f × 10⁻⁶", p * 1e6)` 这类字符串写法。
-- 图：动态图 `#| label: fig-%%PREFIX%%-<name>` + `#| fig-alt: …`；静态 SVG `![…](../assets/figures/%%PREFIX%%-<name>.svg){#fig-%%PREFIX%%-<name> width=92%}`，正文用 `@fig-%%PREFIX%%-<name>` 引用。`### 一幅图看数据` 放 1 幅 ggplot2 数据图。
-- 原创概念图 SVG 1 幅放 assets/figures/%%PREFIX%%-<name>.svg：960×560 viewBox，背景 #f6f5f1，色板 #8a1c2b/#1f6f6b/#b7791f/#4a5899/#22272b/#f6f5f1，文字 ≥14px，不靠颜色单一编码，每个文本元素直接写 font-family 属性（不用 CSS <style>），含 <title>/<desc>，中文字体栈 "PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, Noto Sans SC, sans-serif"，等宽 "Menlo, Consolas, DejaVu Sans Mono, monospace"。用 python3 heredoc 一次生成，`python3 -c "import xml.dom.minidom as m; m.parse('…')"` 验 XML，自查坐标不重叠。CREDITS.md 追加一行（照 S01 那行格式：`| \\`%%PREFIX%%-<name>.svg\\` | S%%NN%% 概念X | …（原创） |`）。
+- 图：能用 R 画的图一律写成 R 代码块 `#| label: fig-%%PREFIX%%-<name>` + `#| fig-alt: …` + `#| fig-cap`，正文用 `@fig-%%PREFIX%%-<name>` 引用；`### 一幅图看数据` 放 1 幅 ggplot2 数据图。R 画不出来的软件界面才用本机真实截图（PNG，登记 CREDITS）。**禁止 AI 手绘信息图风格的 SVG/PNG**。
+- 如需新增配图：优先 R 代码块；RStudio/Positron 界面可用本机真实截图（PNG ≤1800px，清空个人文件/路径，登记 CREDITS）；外部示意图仅限 CC0/CC BY/公有领域并登记 CREDITS。不得生成 AI 手绘 SVG/PNG。
 - 字数：非代码中文 5,000–7,500 字（规范 §5 有计数脚本）；非 setup 代码块 5–8 个。
 - 文风：自然中文、具体数据说话、短句长短交错，每段一个观点；禁用：不是……而是、首先/其次/最后、极大地/非常/旨在/至关重要/值得注意的是/不难发现/众所周知/显而易见/换句话说/也就是说/总的来说、加粗短句开头模板、破折号堆砌。
 
@@ -104,7 +104,7 @@ print("notes OK")
 PY
 出错就修到通过；页数 < 预期说明有页被拆，精简后重渲染。
 
-【完成报告】≤150 字：改了哪些文件、幻灯片页数、checks 结果、SVG 文件名。"""
+【完成报告】≤150 字：改了哪些文件、幻灯片页数、checks 结果、新增 R 图标签（或截图文件名）。"""
 
 
 def fill(template: str, sessions: list[dict], los: dict[str, list[str]], idx: int) -> str:

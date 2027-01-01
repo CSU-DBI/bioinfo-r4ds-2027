@@ -1,7 +1,6 @@
 ---
 title: "R语言数据分析"
 description: "面向生物信息学专业的 R 数据分析课程：解构概念与原理，示例驱动，每堂课 30%–50% 动手实践（S32 除外），当堂完成并提交。"
-title-block-style: none
 toc: false
 lang: zh
 ---

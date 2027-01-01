@@ -60,7 +60,7 @@
 2. `## 学习目标` — 3–5 条可测量目标（Bloom 动词：解释、区分、计算、实现、诊断、评价）
 3. `## 时间安排` — 由 frontmatter 渲染的 90 分钟时间表
 4. `## 核心概念` — 唯一二级标题，其下 `###` 概念 ≤5 个：2–3 个核心概念用五步（情境/直觉/定义/示例/边界），其余知晓级用「定义–示例–边界」
-5. `## 课堂实践` — 30%–50% 的动手任务（含任务目标、提示、验收标准、自检清单、当堂交付物、提交说明；示例/自测的参考答案用 `<details>` 折叠，当堂交付任务的完整答案仅放教师版 `instructor/solutions/`，不发布）
+5. `## 课堂实践` — 30%–50% 的动手任务（含任务目标、提示、验收标准、自检清单、当堂交付物、提交说明；示例/自测的参考答案用 `<details>` 折叠，当堂交付任务的完整答案由课程组在私有教学空间维护，不放进公开仓库，见 evaluation-report §11.2）
 6. `## 常见误区` — 至少 3 条「误区 → 为什么错 → 正确理解」
 7. `## 小结` — 不超过 5 条可复述要点
 8. `## 自测` — 3–5 道自测题（答案用 `<details>` 折叠）
@@ -99,7 +99,7 @@
 - **R ≥ 4.5**（本地基准 4.5.2）；使用原生管道 `|>`；tidyverse 风格（`snake_case`、`<-`、不写 `T`/`F`）。
 - 使用 `execute-dir: project`：所有数据路径从仓库根写起（如 `data/airway_counts.csv`）；禁止 `setwd()` 与绝对路径。
 - 每一页必须能独立渲染（不依赖其他页面的对象）；包在页面顶部加载。
-- 代码块必须可运行；`eval: false` 仅用于故意展示错误/对比/伪代码，须写成 `#| eval: false # 原因: …`；随机过程必须 `set.seed()`；单块运行时间 < 15 秒；`execute.warning` 保持 `true`，按块关闭有意的警告。
+- 代码块必须可运行；`eval: false` 仅用于故意展示错误/对比/伪代码，须写成 `#| eval: false # 原因: …`；随机过程必须 `set.seed()`；单块运行时间 < 15 秒（唯一已记录例外：S27 `l27-enrichgo` 块首次调用 `enrichGO()` 约 15 秒，注释映射在包内部无法拆开，见 evaluation-report §11.2）；`execute.warning` 保持 `true`，按块关闭有意的警告。
 - **构建期禁止联网**：不得在代码块中下载数据或安装包。数据来自 `data/` 或 R/Bioconductor 数据包；新数据须登记到 `data/README.md`（来源、许可、URL、获取日期、预处理脚本），预处理脚本放 `data-raw/`。
 - 图：每图有替代文本（`#| fig-alt` 写清「对象 + 结论」；装饰图 `alt=\"\"`）与 `#| label: fig-lXX-<name>`；色盲友好配色且不只靠颜色编码；一图传达一个信息。
 - 交叉引用：`#fig-lXX-...`、`#tbl-lXX-...`、`#eq-lXX-...`；文献引用使用 `@key`（`references.bib`）。不接受无出处的数据、论断与图片。
@@ -175,7 +175,6 @@ bioinfo-r4ds-2027/
 ├── lectures/                    # lecture-XX-<slug>.qmd ×32：详细讲义 + 课堂实践（_metadata.yml 绑定侧栏）
 ├── slides/                      # lecture-XX-<slug>.qmd ×32：PPTX 源 → 同名 .pptx（_metadata.yml 统一模板/尺寸）
 ├── book/                        # Quarto book 子项目：复用 lectures/ 源自动构建 HTML/PDF/EPUB（chapter 符号链接 data/R）
-├── instructor/                  # 教师版：solutions/ 当堂任务完整答案（不部署、不发布；目录尚未建立，见 evaluation-report §11）
 ├── assignments/
 │   ├── index.qmd                # 两次大作业总览
 │   ├── assignment-1.qmd         # 大作业 1（期中）

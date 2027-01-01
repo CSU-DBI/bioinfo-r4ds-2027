@@ -62,13 +62,62 @@ source("R/fonts.R")
 
 `power.t.test(n = 12, delta = 0.4, sd = 0.57)` 的回答是 0.376。把同一项试验重复很多次，只有约 38% 会得到 p < 0.05，剩下 62% 会在药确实有效时给出「不显著」。统计功效（statistical power）衡量的正是这种「真效应存在时正确拒绝原假设」的概率。一项功效不足的试验得到不显著结果时，既不能说明效应不存在，也说不清效应有多大，这是设计阶段就必须避免的浪费。
 
-#### 直觉：两座分布山与一条判定线
+#### 直觉：两座分布山与两条判定线
 
-把原假设与备择假设下的检验统计量分布想成同一坐标上的两座钟形山。原假设 H₀ 成立时，分布中心在 0；真效应 δ 存在时，分布中心移到 δ，如 @fig-l11-power-two-errors 所示。检验在坐标轴上划出一条判定线 c，统计量越过判定线就判为显著。
+把原假设与备择假设下的检验统计量分布想成两座钟形山。双侧检验以 0 为中心在两侧各划一条判定线（±c）：原假设 H₀ 成立时，分布中心在 0；真效应 δ 存在时，分布中心移到 δ，如 @fig-l11-power-two-errors 所示（图中按后文算出的每组 33 例、标准差 0.57 绘制）。统计量的绝对值越过 c 就判为显著。
 
-这条线切出的三块面积对应三种命运。H₀ 曲线在判定线右侧的尾巴是 α，表示没有效应却判显著的概率；H₁ 曲线在判定线左侧的部分是 β，即第二类错误（type II error），表示效应存在却判不显著的概率；H₁ 曲线在判定线右侧的其余部分就是 1 − β，也就是功效。四个因素像四个旋钮：效应量变大把 H₁ 这座山向右拉开；样本量变大或标准差变小让山变瘦，两座山更少重叠；显著性水平变大把判定线向左移。前三个旋钮里，δ 是自然给定的，n 要花经费，σ 可以靠配对、分层和更精细的测量去挤；α 的移动则同时改变 α 与 β，固定 n 时压小 α 必然抬高 β。
+这两条线切出的面积对应三种命运。H₀ 曲线在 ±c 外侧的两条尾巴各是 α/2，合起来是 α，表示没有效应却判显著的概率；H₁ 曲线落在两条判定线之间的部分是 β，即第二类错误（type II error），表示效应存在却判不显著的概率；H₁ 曲线落在 ±c 外侧的其余部分就是 1 − β，也就是功效。四个因素像四个旋钮：效应量变大把 H₁ 这座山向右拉开；样本量变大或标准差变小让山变瘦，两座山更少重叠；显著性水平变大把两条判定线向 0 收拢。前三个旋钮里，δ 是自然给定的，n 要花经费，σ 可以靠配对、分层和更精细的测量去挤；α 的移动则同时改变 α 与 β，固定 n 时压小 α 必然抬高 β。
 
-![两座分布山与一条判定线：H₀ 曲线右尾是假阳性 α，H₁ 曲线左尾是漏检 β，判定线右侧的 H₁ 面积是功效 1 − β；右侧面板列出效应量、样本量、标准差与显著性水平四个旋钮及其作用方向](../assets/figures/l11-power-two-errors.svg){#fig-l11-power-two-errors width=92% fig-alt="两座分布山与一条判定线：H₀ 曲线右尾是假阳性 α，H₁ 曲线左尾是漏检 β，判定线右侧的 H₁ 面积是功效 1 − β；右侧面板列出效应量、样本量、标准差与显著性水平四个旋钮及其作用方向"}
+```{r}
+#| label: fig-l11-power-two-errors
+#| fig-alt: "两面板正态分布（正态近似，每组 n = 33，标准差 0.57）：左面板 H0（中心 0）的两侧尾部涂色为 α/2，合计 α = 0.05；右面板 H1（中心 0.4）在判定线 ±0.275 以内为 β ≈ 0.19，判定线以外为功效 1 − β ≈ 0.81；对应的 t 检验功效约 0.80"
+#| fig-cap: "两面板正态分布（正态近似，每组 n = 33，标准差 0.57）：左面板 H0（中心 0）的两侧尾部涂色为 α/2，合计 α = 0.05；右面板 H1（中心 0.4）在判定线 ±0.275 以内为 β ≈ 0.19，判定线以外为功效 1 − β ≈ 0.81；对应的 t 检验功效约 0.80"
+#| fig-width: 8
+#| fig-height: 4.2
+library(ggplot2)
+delta <- 0.4
+sd_hba1c <- sd(read.csv("data/pheno_clean.csv")$HbA1c, na.rm = TRUE)
+n_show <- 33
+se <- sd_hba1c * sqrt(2 / n_show)
+crit <- qnorm(0.975) * se
+beta <- pnorm(crit, delta, se) - pnorm(-crit, delta, se)
+power <- 1 - beta
+x <- seq(-0.65, 1.05, length.out = 600)
+panels <- c("H0：δ = 0", "H1：δ = 0.4")
+curves <- rbind(
+  data.frame(x = x, y = dnorm(x, 0, se), panel = panels[1]),
+  data.frame(x = x, y = dnorm(x, delta, se), panel = panels[2])
+)
+shade <- rbind(
+  data.frame(x = x[x <= -crit], y = dnorm(x[x <= -crit], 0, se), panel = panels[1], region = "alpha_left"),
+  data.frame(x = x[x >= crit], y = dnorm(x[x >= crit], 0, se), panel = panels[1], region = "alpha_right"),
+  data.frame(x = x[x >= -crit & x <= crit], y = dnorm(x[x >= -crit & x <= crit], delta, se),
+             panel = panels[2], region = "beta"),
+  data.frame(x = x[x >= crit], y = dnorm(x[x >= crit], delta, se), panel = panels[2], region = "power")
+)
+curves$panel <- factor(curves$panel, levels = panels)
+shade$panel <- factor(shade$panel, levels = panels)
+labels <- data.frame(
+  x = c(-0.36, 0.36, 0.0, 0.62),
+  y = c(1.45, 1.45, 0.62, 0.62),
+  label = c("α / 2", "α / 2", sprintf("β = %.2f", beta), sprintf("功效 1 − β = %.2f", power)),
+  panel = factor(c(panels[1], panels[1], panels[2], panels[2]), levels = panels)
+)
+ggplot() +
+  geom_area(data = shade, aes(x, y, fill = region), alpha = 0.6, show.legend = FALSE) +
+  geom_line(data = curves, aes(x, y), colour = "#22272b", linewidth = 0.9) +
+  geom_vline(xintercept = c(-crit, crit), linetype = "dotted", colour = "#4a5899") +
+  geom_text(data = labels, aes(x, y, label = label), size = 3.5) +
+  annotate("text", x = 0.62, y = 2.75, label = sprintf("判定线 ±%.3f", crit), hjust = 0, size = 3.3) +
+  scale_fill_manual(values = c(alpha_left = "#4a5899", alpha_right = "#4a5899",
+                               beta = "#b7791f", power = "#1f6f6b")) +
+  facet_wrap(~ panel, nrow = 1) +
+  scale_x_continuous(limits = c(-0.65, 1.05)) +
+  scale_y_continuous(limits = c(0, 3.2)) +
+  labs(x = "两组均值差（mmHg）", y = "密度") +
+  theme_minimal(base_size = 12)
+```
+
 
 #### 定义：功效、第二类错误与四要素
 

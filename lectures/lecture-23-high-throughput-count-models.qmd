@@ -123,9 +123,38 @@ round(c(cor_log = cor(log(m), log(v)),
 
 $$\mathrm{Var}(Y) = E[\mathrm{Var}(Y \mid \lambda)] + \mathrm{Var}(E[Y \mid \lambda]) = E[\lambda] + \mathrm{Var}(\lambda) = \mu + \phi\mu^2$$
 
-第一项 μ 是抽样噪声，第二项 φμ² 是样本之间表达率的差异。μ 越大，第二项增长得越快：μ 翻一倍，μ² 翻四倍。取 φ = 0.0109（下一节的 airway 实测值），均值 100 的基因，Poisson 标准差是 10，负二项标准差升到 14.5；均值 500 时两者分别是 22.4 和 56.8。@fig-l23-nb-dispersion 用曲线把这条关系画了出来。
+第一项 μ 是抽样噪声，第二项 φμ² 是样本之间表达率的差异。μ 越大，第二项增长得越快：μ 翻一倍，μ² 翻四倍。取 φ = 0.0109（下一节的 airway 实测值），均值 100 的基因，Poisson 标准差是 10，负二项标准差升到 14.5；均值 500 时两者分别是 22.4 和 56.8。@fig-l23-nb-dispersion 用曲线把这条关系画了出来：虚线是 Poisson 的 Var = μ，实线是负二项，均值越大两条曲线分得越开。
 
-![概念图：纵轴为方差、横轴为均值，虚线是 Poisson 的 Var = μ，实线是 φ = 0.0109 的负二项曲线 Var = μ + φμ²；两条曲线在低均值处贴近，均值越大负二项超出的部分越多，右侧列出 μ = 100 与 μ = 500 时两种模型的标准差](../assets/figures/l23-nb-dispersion.svg){#fig-l23-nb-dispersion width=92% fig-alt="概念图：纵轴为方差、横轴为均值，虚线是 Poisson 的 Var = μ，实线是 φ = 0.0109 的负二项曲线 Var = μ + φμ²；两条曲线在低均值处贴近，均值越大负二项超出的部分越多，右侧列出 μ = 100 与 μ = 500 时两种模型的标准差"}
+```{r}
+#| label: fig-l23-nb-dispersion
+#| fig-alt: "方差随均值变化的曲线：虚线是 Poisson 的 Var = μ，实线是 φ = 0.0109 的负二项 Var = μ + φμ²；两条曲线在低均值处贴近，均值越大负二项超出越多；标出 μ = 100 时标准差 10 对 14.5、μ = 500 时 22.4 对 56.8"
+#| fig-cap: "方差随均值变化的曲线：虚线是 Poisson 的 Var = μ，实线是 φ = 0.0109 的负二项 Var = μ + φμ²；两条曲线在低均值处贴近，均值越大负二项超出越多；标出 μ = 100 时标准差 10 对 14.5、μ = 500 时 22.4 对 56.8"
+#| fig-width: 7.4
+#| fig-height: 4.4
+library(ggplot2)
+phi <- 0.0109
+mu <- seq(1, 600, length.out = 300)
+curves <- rbind(
+  data.frame(mu = mu, var = mu, model = "Poisson：Var = μ"),
+  data.frame(mu = mu, var = mu + phi * mu^2, model = "负二项：Var = μ + φμ²")
+)
+ggplot(curves, aes(mu, var, linetype = model)) +
+  geom_line(colour = "#22272b", linewidth = 1) +
+  geom_vline(xintercept = c(100, 500), linetype = "dotted", colour = "#4a5899") +
+  annotate("text", x = 15, y = 3600, label = "φ = 0.0109", hjust = 0, size = 3.5) +
+  annotate("text", x = 110, y = 1150, label = "μ = 100
+Poisson SD 10
+负二项 SD 14.5",
+           hjust = 0, size = 3.3, lineheight = 0.95) +
+  annotate("text", x = 15, y = 4250, label = "μ = 500：SD 22.4 对 56.8",
+           hjust = 0, size = 3.3) +
+  scale_linetype_manual(values = c("Poisson：Var = μ" = "dashed",
+                                   "负二项：Var = μ + φμ²" = "solid"), name = NULL) +
+  labs(x = "均值 μ", y = "方差") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "bottom")
+```
+
 
 #### 定义：负二项分布与离散度
 

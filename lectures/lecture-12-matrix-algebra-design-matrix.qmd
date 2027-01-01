@@ -179,9 +179,8 @@ round(det(crossprod(X)), 6)  # 0
 
 列数可以提前心算：截距 1 列（有截距时）+ 每个分类变量的（水平数 − 1）+ 连续变量个数 + 交互列数。对 `~ treatment + cell_line`，列数 = 1 + (2 − 1) + (4 − 1) = 5。列名结构固定：截距写作 `(Intercept)`，哑变量写成「变量名 + 水平名」。默认编码方式叫 treatment 对比（contr.treatment），系数表示相对参考水平的差；第 14 讲会讲换参考水平与换对比方式的影响。
 
-@fig-l12-design-matrix-dimensions 把 10 个样本的设计矩阵、5 个系数和 10 个预测值排在同一张账本上：X 的每一行是一个样本，每一列是一个待估参数，只有内维 5 对齐，X（10×5）才能乘上 β（5×1）。
+@fig-l12-design-matrix 把 X 的 10 行 5 列摊开：每一行是一个样本，每一列是一个待估参数；只有内维 5 对齐，X（10×5）才能乘上 β（5×1），得到 10 个预测值。
 
-![设计矩阵的维度账本：sample_info.csv 的 model.matrix(~ treatment + cell_line) 为 10×5，第一列截距全为 1，treatmentdexamethasone 列 5 个 1，三个细胞系哑变量列分别有 2、4、2 个 1，HGCN 为参考；X 乘 5×1 的 β 得 10×1 的预测向量，列数 1 + (2 − 1) + (4 − 1) = 5，rank(X) = 5](../assets/figures/l12-design-matrix-dimensions.svg){#fig-l12-design-matrix-dimensions width=92% fig-alt="设计矩阵的维度账本：sample_info.csv 的 model.matrix(~ treatment + cell_line) 为 10×5，第一列截距全为 1，treatmentdexamethasone 列 5 个 1，三个细胞系哑变量列分别有 2、4、2 个 1，HGCN 为参考；X 乘 5×1 的 β 得 10×1 的预测向量，列数 1 + (2 − 1) + (4 − 1) = 5，rank(X) = 5"}
 
 #### 示例：三种写法，数一数列数
 

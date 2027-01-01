@@ -50,10 +50,10 @@
 ### 2.5 QA 契约与一致性
 - 统一键名：`syllabus_item`、`formal_lab`；`deliverable` 以 `schedule.yml` 为唯一来源；新增 `lo` 编号。
 - 讲义必备 9 个二级标题（新增 `## 自测` 3–5 题）；唯一 `## 核心概念` + `###` 概念 ≤5；2–3 个含五锚点；误区 ≥3 且带来源；延伸阅读每条带「必读/选读/中文替代 + 耗时」。
-- 答案分层：示例/自测 `<details>` 折叠（先尝试 5 分钟提示）；当堂交付任务完整答案仅教师版 `instructor/solutions/`，不部署。
-- QA 用 markdown-it-py AST 解析，跳过代码块/YAML；`eval: false` 写成 `#| eval: false # 原因: …`；引用 key 排除 `fig-/tbl-/eq-/sec-` 与邮箱；实践代码只读 `data/` 或包内数据。
+- 答案分层：示例/自测 `<details>` 折叠（先尝试 5 分钟提示）；当堂交付任务完整答案不放进公开仓库，由课程组在私有教学空间维护（2027-01-01 修订，见 §11.2 第 2 项）。
+- QA 用逐行正则解析，跳过代码块与 YAML frontmatter（AST 解析未实现，见 `scripts/validate_content.py`）；`eval: false` 写成 `#| eval: false # 原因: …`；引用 key 排除 `fig-/tbl-/eq-/sec-` 与邮箱；实践代码只读 `data/` 或包内数据。
 - `validate_build.py` 增加：无残留 `.qmd` href、每页 PPTX 下载可达、notes 覆盖 100%（除 Title Slide/Section Header）、TODO 扫描覆盖 notes。
-- 路径统一：`ai-policy.qmd` 放根目录；新增 `docs/design/alignment-matrix.md`；`instructor/solutions/`；`guides/setup.qmd`（第 0 讲）。
+- 路径统一：`ai-policy.qmd` 放根目录；新增 `docs/design/alignment-matrix.md`；教师版答案在私有教学空间维护（§11.2 第 2 项）；`guides/setup.qmd`（第 0 讲）。
 
 ### 2.6 技术架构（详见 §4）
 - `execute-dir: project` 置于 `project:` 下（已实测，顶层会被静默忽略）。
@@ -107,7 +107,7 @@
 | T-H3 | freeze 不跟踪数据/R；CI 不能回写 `_freeze` | High | 采纳：本地 render 提交 `_freeze`；`make unfreeze`；PR 漂移检查 | AGENTS §4.3, plan §5.1/§5.2 |
 | T-H4 | R/Bioc 环境漂移、源码编译慢 | High | 采纳：固定 R 4.5.2、PPM Bioc 二进制快照、renv/snapshot、显式包、`quarto check knitr`、timeout | AGENTS §4.3, plan §5.2/§6.2 |
 | T-H5 | python-pptx 无法改主题/母版；`a:ea` 为空回退宋体；标准版式名 | High | 采纳：受控模板 + raw XML 补丁脚本；`a:ea` 设 YaHei；保留标准版式名；post-render 注入页脚页码 | AGENTS §2.6, plan §3.4/§5.4 |
-| T-H6 | QA 契约矛盾、裸正则不可靠 | High | 采纳：统一键名、9 个 H2、AST 解析、fig-alt/label、eval:false 机读、引用排除、notes 100%、validate_build 扩展 | AGENTS §4.2, plan §6.1 |
+| T-H6 | QA 契约矛盾、裸正则不可靠 | High | 采纳：统一键名、9 个 H2、结构化解析（最终以逐行正则实现，跳过代码块与 frontmatter，见 §5.3）、fig-alt/label、eval:false 机读、引用排除、notes 100%、validate_build 扩展 | AGENTS §4.2, plan §6.1 |
 | T-M1 | `_quarto.yml` 细节（warning、fig 尺寸、favicon、description、Fuse 中文） | Medium | 采纳：`warning: true`；slides 尺寸放 `_metadata.yml`（`fig-dpi: 200`）；favicon/OG/description；搜索保留英文关键词 | plan §5.1, AGENTS §2.5 |
 | T-M2 | 部署与安全、构建成本 | Medium | 采纳：不用 `pull_request_target`；SHA 固定 + Dependabot；Pages Source 手动；bundle 在 render 后；构建耗时实测/拆 matrix；Pages 1 GB | plan §6.2 |
 | T-机会 | schedule 单一事实源生成导航/时间条/首页瓦片；postrender 统一脚本；freeze 依赖哈希 | 机会 | 部分采纳：生成侧栏/navbar + `--check`；`postrender.py`；freeze 漂移检查；依赖哈希列为后续增强 | plan §5.1/§6.1 |
@@ -412,7 +412,7 @@
 | 代码块 | 5 个（≤8 ✓） | 合规 |
 | 实践任务 | 3 个任务 / 25′ ✓ | 合规 |
 | 正文字数 | 5,005 字（≥3,000 ✓） | 合规 |
-| 科学准确性 | 背景口径纪律（S24 过滤集合）、bitr 损耗不对称偏倚、GSEA/ORA 互补、四解释边界；clusterProfiler+org.Hs.eg.db 本地离线（enrichKEGG 联网限制如实声明留课后）；dotplot 从真数据生成（循环系统条目 = 气道糖皮质激素已知生物学） | bitr 无 quiet 参数、enrichResult $ 访问、dhyper→phyper 三处渲染前修正；enrichGO 16s 拆双块满足 <15s |
+| 科学准确性 | 背景口径纪律（S24 过滤集合）、bitr 损耗不对称偏倚、GSEA/ORA 互补、四解释边界；clusterProfiler+org.Hs.eg.db 本地离线（enrichKEGG 联网限制如实声明留课后）；dotplot 从真数据生成（循环系统条目 = 气道糖皮质激素已知生物学） | bitr 无 quiet 参数、enrichResult $ 访问、dhyper→phyper 三处渲染前修正；enrichGO 实测 15.1 s，记为已记录例外（§11.2 第 5 项） |
 
 ### S28 审计（2026-12-29）
 
@@ -556,7 +556,7 @@
 | 项 | 落地 |
 |---|---|
 | 复核方式 | 独立子代理只读复核全部交付物（讲义 32 讲、PPTX 32 份、书 HTML/PDF/EPUB、网站），两轮报告：首轮列出 P0/P1 问题与 P2 打磨项，第二轮逐条核对修复状态并做回归检查 |
-| 首轮修复（6df8bcc） | 49 个 R 图块补 `fig-cap`、32 张静态 SVG 补 `fig-alt`（两轮合计 81 图无空题注、无缺 alt）；Typst 章节编号驱动图/表章号（图 7.1、表 5.1）与按讲编号公式；34 张正文表补题注与标签；前言不编号；4 条参考文献经 Crossref 补全作者；删去 214 页/2 MB 过期表述；PPTX 页脚标签框加宽 |
+| 首轮修复（6df8bcc） | 49 个 R 图块补 `fig-cap`、32 张静态 SVG 补 `fig-alt`（两轮合计 81 图无空题注、无缺 alt；这批 AI 手绘 SVG 概念图已于 2027-01-01 全部删除，见 §11.2 第 4 条）；Typst 章节编号驱动图/表章号（图 7.1、表 5.1）与按讲编号公式；34 张正文表补题注与标签；前言不编号；4 条参考文献经 Crossref 补全作者；删去 214 页/2 MB 过期表述；PPTX 页脚标签框加宽 |
 | 表格列宽（eb7268c） | `strip-web-furniture.lua` 按内容自然宽度对 typst 表格列宽做水位分配（ASCII 1.15、CJK 2、留余量），单元格不两端对齐；PDF 454 → 441 页 |
 | 第二轮修复 | 前言标题由 front-matter 改为正文 `# 前言 {.unnumbered}`（PDF 书签、EPUB 目录与 h1 不再带字面 `#`）；术语表按讲次排序并加题注；L12–L15 时间构成表与考核总览 2 表加题注；长表允许分页续排且题注 sticky（修复术语表溢出页面压住页脚与题注孤立）；EPUB `number-sections: false` 与 HTML 书一致；评估报告过期页数更新 |
 | 复核结论 | 第二轮 6 个 P0/P1 中 5 个完全闭合、表格题注 34/38 后补齐；修复前言标题回归与表题注后书籍层判「可付印」。保留的已知取舍（P2）：49 个 R 图 `fig-cap` 与 `fig-alt` 同文（冗余不损读音）、课件图片偏少、首页 title 块 h1 由 CSS 隐藏 |
@@ -575,7 +575,7 @@
 
 ## 11. 全量独立审查轮：科学准确性、实践去重、环境与 CI（2027-01-01）
 
-审查方式：独立 worktree、两轮视角（开发者 / 读者 / 学科 / 运维），32 讲讲义与代码块全部实际运行，约 250 个叙述数值逐一复算，PPTX/HTML/EPUB 产物做字体、备注、替代文本与链接扫描，外链与版本信息按 2027-01-01 核实。全部修复在分支 `review/full-audit-2026-12-31`，`make check-static` 通过；完整 `make check` 与 PR CI 结果见 PR 描述。
+审查方式：独立 worktree、两轮视角（开发者 / 读者 / 学科 / 运维），32 讲讲义与代码块全部实际运行，约 250 个叙述数值逐一复算，PPTX/HTML/EPUB 产物做字体、备注、替代文本与链接扫描，外链与版本信息按 2027-01-01 核实。修复原在分支 `review/full-audit-2026-12-31`，已于 2027-01-01 合并进 `main`（合并提交 `547f8bb`）；§11.2 的七项处置在同一轮完成并随 `make check` 验证。
 
 ### 11.1 已修复（按严重度）
 
@@ -599,12 +599,13 @@
 | 指南 | `guides/setup.qmd` 写「R ≥ 4.5」「应显示 1.9.x」，与 S19 锁定的 4.5.2 / Bioc 3.22 / 1.40.0 矛盾；S19 与计划都指向此页的「Bioconductor 镜像/预装脚本」，页面却没有；清华 Bioconductor 镜像只保留最新版（现为 3.24），对 3.22 会 404 | 重写为锁定环境表、R 4.5.2 安装包直链（CRAN 新目录 `bin/macosx/<build>/base/`、`bin/windows/base/old/`，已验证）、PPM 的 Bioc 3.22 二进制镜像 + 预装脚本、五项自检；FAQ macOS 要求、ai-learning p 值表述、naming 图片扩展名与 QA 能力表述同步修正 |
 | 工程与文档 | CI `deps` 用 PPM `noble/latest` 与 Bioc `release/bioc`（随时间漂移；R 4.7 发布后 latest 可能混入要求 R ≥ 4.6 的包）；AGENTS.md 把 `validate_content.py` 写成 AST 解析、提到不存在的 `lychee.toml` 与 `templates/`；幻灯片图标签 5 种写法 | PPM 钉 `noble/2026-12-31` 日期快照（job 级 `RSPM`），BiocParallel 钉 3.24 仓库；AGENTS.md v0.4 与 repository-plan §5.3/§6 同步实际实现；图标签统一 `fig-slides-lXX-<name>` |
 
-### 11.2 待负责人裁决（本轮未改）
+### 11.2 待负责人裁决事项的处置（2027-01-01）
 
-1. **S09 结构**：概念一、二用 16′ 重讲 S08 的 p 值与两类错误；`curriculum-map.md` 的 S09 概念清单不含它们，`alignment-matrix.md` 的 LO9-1/2 却含。二选一：压缩为 6′ 回顾并把时间让给 Wilcoxon 前提与效应量；或修订课程地图把 p 值/两类错误列为 S09 正式复习概念。
-2. **教师版答案**：`instructor/solutions/` 在 AGENTS §2.2/§3.1 与计划中是契约，但目录不存在，32 讲当堂任务目前没有完整答案。
-3. **R 4.6 / Bioconductor 3.24 迁移**：课程锁定 4.5.2 + 3.22（CRAN 仍为 R 4.5 提供包，直到 2027 年 4 月 R 4.7 发布后可能收缩）；是否在开学前迁移到 R 4.6.2 + Bioc 3.24 需结合机房镜像决定，迁移时 S19 的版本号输出与全部 Bioc 数字需重算。
-4. **课件配图**：32 张概念 SVG 只用于讲义，32 份 PPTX 中 20 份零图片；是否把 SVG 插入课件（需先在一份 deck 上验证 Quarto→PPTX 的 SVG 嵌入与 PowerPoint 兼容性）。
-5. **S27 `enrichGO` 块耗时**：本机 19 s，超过「单块 < 15 s」规则；可选方案是把结果存为 `data/` 快照并把实时调用标 `eval: false`，或接受为已注释的例外。
-6. **S10 记号**：校正后 p 值记作 q₍ᵢ₎ 与同讲「别和 Storey q 值混叫」的告诫冲突（建议改 p̃₍ᵢ₎）；FWER/FDR 在单轮模拟语境下的措辞（建议区分 FDP 与 FDR）。
-7. **首页重复 id** `title-block-header`（CSS 隐藏的 h1 块），不影响渲染，属 Quarto 模板层，留待主题升级时处理。
+1. **S09 结构 → 采用方案 A**：原概念一、二合并为 6′ 回顾「概念一 · 回顾：原假设、p 值与两类错误」（保留定义–示例–边界、`t.test` 输出与 10,000 次模拟、判决表）；Wilcoxon 升为五步概念（补「情境」与「直觉」）；效应量概念 7′。时间表、讲义、幻灯片（四个概念）与 `curriculum-map.md`（S08 新增 3′ 回顾、S09 6′ 回顾）同步；`validate_content.py` 检查通过（4 个概念、2 个完整五步）。
+2. **教师版答案 → 公开仓库不存放完整答案**：`CSU-DBI/bioinfo-r4ds-2027` 为公开仓库，`instructor/solutions/` 即使不被 Quarto 渲染也会在 GitHub 公开可见。决定：当堂任务完整答案由课程组在私有教学空间维护，不放进公开仓库；已同步修订 AGENTS §2.2 第 5 条与 §3.1 目录树、`repository-plan.md` §3/§5.3。若未来要在仓库内维护，须先改为私有仓库或另建私有仓库。
+3. **R / Bioconductor 版本 → 2027 春季保持 R 4.5.2 + Bioconductor 3.22**：与 `guides/setup.qmd`、S19、CI 的 PPM 日期快照 `noble/2026-12-31` 与 BiocParallel 3.24 仓库一致。是否在开学前迁移到 R 4.6.2 + Bioc 3.24 取决于机房镜像，由负责人决定；迁移清单：① `guides/setup.qmd` 版本表、直链与预装脚本；② S19 版本号输出与讲义文字；③ S19–S28 全部 Bioc 数字与验收值重算；④ CI 的 R 版本、PPM 快照日期、BiocParallel 仓库；⑤ `DESCRIPTION` 与缓存 key。
+4. **配图路线 → 撤回 AI 风格位图，改为 R 代码生成 + 真实截图/开放许可素材**：负责人 2027-01-01 明确否决此前生成的 20 张 PPT 风格概念图 PNG（「全都是 ppt 样式的 ai 生成产物」），要求「能 r 代码生成的自己生成，不能自动生成的，概念、原理可以网上找示意图，而像 rstudio、positron 等软件等可以寻找截图或者本地你自己截图，都要确保准确、完整可靠」。处置：① 撤下并删除 20 张 PNG，回退 18 份 slides 的相关改动与 `postrender.py` 的 `clean_picture_alt()` 改动；② 删除全部 32 张 AI 手绘概念图 SVG（`assets/figures/lXX-*.svg`）及讲义中的引用句，改写为文字；③ 新增 6 幅 R 代码生成的图顶替最依赖示意的概念：S06 二项 PMF 与正态密度（`fig-l06-pmf`、`fig-l06-density`）、S11 功效两分布（`fig-l11-power-two-errors`）、S13 SSE 碗形曲线（`fig-l13-least-squares`）、S23 方差–均值曲线（`fig-l23-nb-dispersion`）、S28 五例 KM 曲线（`fig-l28-censor-km`）；④ S01 概念四改用课程组本机 RStudio 真实截图（`assets/figures/l01-rstudio-panes.png`，RStudio 2025.09.2+418，已登记 CREDITS）；⑤ 更新 `content-rebuild.md` §2.6/§2.9、`rebuild-brief.py`、`assets/figures/CREDITS.md` 的配图政策：R 生成优先，软件界面用真实截图，外部示意图仅限 CC0/CC BY/公有领域并注明出处，禁止 AI 手绘信息图风格 SVG/PNG。
+5. **S27 `enrichGO` 耗时 → 记为已记录例外**：本机实测 `l27-enrichgo`（带 `universe`）15.1 秒、`l27-background`（不带）9.3 秒，`bitr` 0.3 秒；Rprof 显示首次调用约 64% 时间在 `get_GO_data` 的注释映射（`AnnotationDbi::mapIds`），再拆块也无法低于 15 秒，且实时调用是 ORA 教学的必要环节。决定不做快照或 `eval: false`；AGENTS §2.5 与 `content-rebuild.md` 的「单块 < 15 秒」补注该唯一例外，讲义注释与提示改为实测约 15 秒。
+6. **S10 记号 → 已改**：校正后 p 值公式与正文由 q₍ᵢ₎ 改为 p̃₍ᵢ₎，并说明与 Storey q 值的区别（R 的 `p.adjust()` 与 limma `adj.P.Val` 指 p̃₍ᵢ₎）；单轮模拟的假阳性比例统一称经验 FDP，200 轮均值 0.049 用来估计 FDR、含假阳性轮次 0.980 用来估计 FWER；`l10-fwer-fdr-onerun` / `l10-bh-replicates` 的返回名改为 `any_false` 与 `fdp`。
+7. **首页重复 id → 已修**：删除 `index.qmd` frontmatter 的 `title-block-style: none`（Quarto 1.11.10 在该选项下输出两个 `id="title-block-header"`）；渲染后 `_site/index.html` 只剩 1 个该 id，现有 CSS 仍隐藏标题块。
+8. **配图重做后的独立复核 → 8 项发现全部闭合**：只读复核子代理逐讲核对新图、图注、正文与文档，提出 8 项，均已处理：① S08 仍有一段按已删除三栏图描述「左栏/右栏」的文字 → 改写为引用 `@fig-l08-ci-coverage` 的 20 条区间与未覆盖编号；② S11「直觉」沿用旧的单判定线写法，与新双面板双侧图不符 → 改为两条判定线 ±c 的文字，图注与替代文本标明正态近似（β ≈ 0.19、功效 ≈ 0.81，对应 t 检验约 0.80），正文说明图按每组 33 例、标准差 0.57 绘制；③ S14 把四格均值连线的差直接称作交互项 → 区分未调整 age 时的差值之差 4.82 与调整后模型的交互项 4.32；④ `guides/naming.qmd` 图片规范仍写 SVG → 改为静态截图 PNG 并在 `CREDITS.md` 登记，数据图由 R 代码生成；⑤ 本报告 §2.5 残留 `instructor/solutions/` 与「AST 解析」表述 → 改为私有教学空间与逐行正则；⑥ S13 SSE 碗形曲线最低点标注 0.034 与图注 0.0336 不一致 → 最低点改用闭式解 0.033563 并保留四位小数；⑦ `CREDITS.md` 对 `demo-l01.R` 向量描述与截图实际内容不符 → 写明实际向量与演示用途；⑧ 另闭合全量审查遗留：S24 校正后 p 值改称「BH 校正后的 p 值（adj.P.Val，即 S10 的 p̃₍ᵢ₎）」，S26 补 `GenomeInfoDb::sortSeqlevels()`、`keepSeqlevels()` 与 `renameSeqlevels()` 的用途说明。
