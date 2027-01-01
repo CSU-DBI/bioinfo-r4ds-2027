@@ -222,7 +222,7 @@
 - 讲义里 `####` 标题在 Typst PDF 有独立样式；`$$…$$` 公式、`#| label: fig-…` 图、`{#fig-…}` 引用、三线表都在 PDF 里正常工作。
 - PNG 截图在 Typst 中验证可用（`book/assets -> ../assets` 符号链接）；数据图仍由各讲的 R 代码块生成。
 - 每批重写完成后，主循环会抽查 `book/` 的 Typst 渲染并检查页数与排版。
-- 网站页脚：busuanzi 访问统计（`page-footer.center`）+ 内容页正文末尾 giscus 讨论区（`assets/includes/giscus.html`，GitHub Discussions 仓库 `CSU-DBI/bioinfo-r4ds-2027` 的 General 分类；仓库需在 GitHub 安装一次 giscus App，未安装时页面给出 GitHub Discussions 备用链接）。新写的讲义不要与这两个脚本冲突（不要用 `#giscus-section` 作为自己的 id）。
+- 网站页脚：busuanzi 访问统计（`page-footer.center`）+ 内容页正文末尾 giscus 讨论区（`assets/includes/giscus.html`，GitHub Discussions 仓库 `CSU-DBI/bioinfo-r4ds-2027` 的 General 分类；giscus GitHub App 已于 2027-01-01 安装，未安装时页面给出 GitHub Discussions 备用链接）。新写的讲义不要与这两个脚本冲突（不要用 `#giscus-section` 作为自己的 id）。
 
 ## 5. 验收流程（每讲重写后必须做）
 
