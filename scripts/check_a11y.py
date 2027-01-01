@@ -3,7 +3,10 @@
 
 Serves _site over a local loopback HTTP server and scans every rendered HTML page
 in the light theme plus a representative cross-section of pages (including all
-book pages) in the real dark theme (`quartoToggleColorScheme()`). Fails on:
+book pages) in the real dark theme (`quartoToggleColorScheme()`). Contexts emulate
+`prefers-reduced-motion: reduce` so the motion layer leaves every section in its
+final visible state; otherwise fade-in animations make axe read translucent
+colors mid-flight and unrevealed sections are skipped at opacity 0. Fails on:
 - axe-core violations (WCAG 2.1 A/AA + best-practice rules such as color-contrast,
   heading-order, image-alt, link-name, ARIA roles, table headers). The `region`
   rule is disabled because Quarto's visually hidden skip link sits outside
@@ -125,7 +128,11 @@ def scan_page(page, base: str, scheme: str, path: str) -> list[dict]:
 
 
 def scan_scheme(browser, base, axe_js, scheme, pages, totals, samples, page_errors) -> int:
-    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme=scheme)
+    # 减少动态效果：动效层在 `prefers-reduced-motion: reduce` 下不添加 reveal/入场类，
+    # 扫描的是完整可见的最终静态版面；否则恰好处于淡入动画中的区块会以半透明颜色
+    # 被 axe 误判为低对比度，而尚未滚入视口的区块又会以 opacity:0 被跳过。
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900},
+                              color_scheme=scheme, reduced_motion="reduce")
     ctx.add_init_script(script=axe_js)
     page = ctx.new_page()
     state = {"path": ""}

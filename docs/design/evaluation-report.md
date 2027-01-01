@@ -658,16 +658,16 @@
 - **B-03（Medium）TMM/过滤顺序**：S23 的 edgeR 示例先 TMM 后过滤（4,922；与 voom Jaccard 0.958、与 DESeq2 0.759），S24 voom/快照先过滤后 TMM；讲义、幻灯片备注与误区补充两套顺序的差别（先过滤再 TMM 得 4,926，Jaccard 0.961/0.760，仅差 4 个基因）并要求在报告中写明顺序。
 - **B-04/B-05（Low）**：S31 供体细胞数改为「全部 240 个细胞中每名供体 49–67 个，质控后 234 个中为 47–65 个」；S25 自测 Q4 并集改写为 `union()` 的 5,123（3,993 + 5,007 − 3,877）。
 - **B-06（Medium）**：S28 DNMT3A Cox HR 1.92 → 1.91（截稿前已并行修复并复核）。
-- **可访问性门 88 → 0**：修复 `assignments/index.qmd` 对比表空表头（`empty-table-header` 2 节点）；`styles/course.scss` 与 `styles/course-dark.scss` 为引用块与暗色面包屑补齐符合 AA 的文本色（`color-contrast` 86 节点，含 84 个暗色书章节面包屑）；`scripts/check_a11y.py` 纳入 `make check-a11y` 与 CI 阻断 job。
+- **可访问性门 88 → 39 → 0（含 CI 首跑暴露的门自身缺陷）**：修复 `assignments/index.qmd` 对比表空表头（`empty-table-header` 2 节点）；`styles/course.scss` 与 `styles/course-dark.scss` 为引用块与暗色面包屑补齐符合 AA 的文本色（`color-contrast` 86 节点，含 84 个暗色书章节面包屑）；`scripts/check_a11y.py` 纳入 `make check-a11y` 与 CI 阻断 job。首次 CI `a11y` job（与本地同版本 Chromium 145）报 308 个 `color-contrast`：根因是动效层淡入动画使 axe 在过渡中读到半透明前景色，且未滚入视口的区块停在 `opacity: 0` 被跳过（门在本地因时序恰好通过）。`scan_scheme()` 上下文改以 `reduced_motion="reduce"` 扫描完整最终版面（动效层在减少动态效果下不添加 reveal/入场类），稳定覆盖全部内容；随后暴露首页瓦片编号 `.tile__no` 的琥珀色 `#b7791f` 在白底仅 3.64:1（39 节点）：浅色 `--r4ds-amber` 调深为 `#8f5c0e`（白底 5.67、纸底 5.34、灰底 5.06），`course-dark.scss` 为 `.quarto-dark` 恢复 `#b7791f`。修复后全量 164 次扫描 0 违例、0 页面错误。
 - **A/C 其他 High/Medium**：深浅色主题所有对比度节点、预装清单与 `maftools`、rubric 名称；S20 标题层级；S30 文档承诺；S18 概念五步与幻灯片分节数对齐；模块页主内容链接到全部对应讲次；书内 `ai-policy` 指向站点绝对 URL；PDF 模块五名称与章节同步；知识图谱键盘操作与 JS 错误（`test_kg.py` 32 节点键盘可达、Enter 打开讲次、0 页面错误）；A2 变体说明统一为 18 组（Track A–D ×4 + Track E ×2）；`docs/` 目录树与 QA 能力表述同步；`validate_content.py` 增加书籍陈旧措辞检查（`STALE_BOOK_PHRASES`）。
 - **审核流程项**：`check_deps.py`、`validate_curriculum.py`、`validate_content.py`、`validate_build.py`（含 PDF URI 注释站内绝对 URL 检查，依赖 `pypdf==6.7.4`）、`collect_book.py`、`check_a11y.py` 全部纳入本地与 CI 质量门；`AGENTS.md` v0.6 与 `repository-plan.md` v0.6 同步。
 
 ### 13.3 全量验证证据（2027-01-02）
 
 - `make check-static`：`gen_nav: OK`；`check_deps: OK`（25 个包全部声明并预装）；`validate_curriculum: OK`（32 讲、20 条、64 = 48 + 16 学时、formal_lab 720′、alignment 逐讲镜像）；`validate_content: OK`（32 对讲义/幻灯片，frontmatter 一致）。
-- `make render`：EXIT 0（4:18.81；站点 HTML + 32 份 PPTX + 书籍 HTML/PDF/EPUB + 归档）；`collect_book: book site ✓ (35 pages), pdf ✓ (20025 KB), epub ✓ (4513 KB, 11 embedded fonts)`。本地 PDF 431 页。
+- `make render`：EXIT 0（最终修复后 3:05.09；站点 HTML + 32 份 PPTX + 书籍 HTML/PDF/EPUB + 归档）；`collect_book: book site ✓ (35 pages), pdf ✓ (20025 KB), epub ✓ (4513 KB, 11 embedded fonts)`。本地 PDF 431 页。
 - `validate_build.py`：OK（32 讲义 HTML、32 课件、101 项 HTML/EPUB/PDF 站内绝对 URL 检查、0 跳过）；`collect_book.py --check`：OK（HTML + PDF/EPUB 字体哈希校验）；`lychee --offline --root-dir _site _site`：9902 总链接 / 1885 唯一 / 8930 OK / **0 Errors**（972 离线排除）。
-- `python3 scripts/check_a11y.py`：**OK（164 次页面扫描，light + dark，axe-core 0 violations，0 page errors）**；亮色全部页面、暗色代表页与全部书页均通过。
+- `python3 scripts/check_a11y.py`：**OK（164 次页面扫描，light + dark，reduced-motion 最终版面，axe-core 0 violations，0 page errors）**；亮色全部页面、暗色代表页与全部书页均通过。
 - 渲染后抽验（HTML、书章节、PPTX 正文与备注、PDF 文本）：S25 默认 alpha = 0.1 与 4,028（PDF p.322）、edgeR 顺序说明（PDF p.329）、S01「另一组演示数据」与 `na.ram`（PDF p.16/20）、S31 供体 49–67/47–65（PDF p.407）、S24 备注「先过滤再 TMM」、S23/S24 顺序说明与 4,926；`assignments/index.html` 表头「对比项」；`_site/search.json` 与全部 HTML 无陈旧措辞。
 - Playwright 回归（仓库外 `/tmp/sitetest`）：网站套件 33/33、v3 专项 21/21、知识图谱键盘套件通过（32 节点、0 页面错误）；移动端无横向溢出、深浅色切换、无 JS/减少动态效果、giscus 挂载白名单与字体加载均通过。
 
