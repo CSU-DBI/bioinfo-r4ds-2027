@@ -11,7 +11,7 @@
 
 ## 当前状态：32 讲全部交付（2027-01-02，大纲 v3）
 
-教学大纲 v3（第 20 项改为「单细胞与空间组学」，融入 R/R Markdown、转录组与基因组突变内容，A2 改为提交后教师评分、不安排课堂汇报）已落到全部 32 讲讲义、课件、网站与书籍；两次大作业、变体库（A1 36 个 + A2 18 个）、模板、指南、14 道考核样题与 AI 政策全部上线。2027-01-02 完成独立评审与全量验证，记录见 [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md)。
+教学大纲 v3（第 20 项改为「单细胞与空间组学」，融入 R/R Markdown、转录组与基因组突变内容，A2 改为提交后教师评分、不安排课堂汇报）已落到全部 32 讲讲义、课件、网站与书籍；两次大作业、变体库（A1 36 个 + A2 18 个）、模板、指南、20 道考核样题与 AI 政策全部上线。2027-01-02 完成独立评审、考核折算细则与全量验证，记录见 [`docs/design/evaluation-report.md`](docs/design/evaluation-report.md)。
 
 - [`AGENTS.md`](AGENTS.md) — AI 与人类协作者的协作契约（课程事实、教学不变量、站点架构、质量门）
 - [`docs/design/curriculum-map.md`](docs/design/curriculum-map.md) — 20 条大纲内容 ↔ 32 讲地图、时间账本

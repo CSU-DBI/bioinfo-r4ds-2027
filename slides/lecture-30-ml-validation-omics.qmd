@@ -10,6 +10,12 @@ session: 30
 source("R/fonts.R")
 ```
 
+```{r}
+#| label: l30-rng
+#| include: false
+RNGversion("4.5.2")
+```
+
 ## 今天要带走的三件事
 
 - 给定 30 个特征的数据，用 glmnet 拟合岭回归与 LASSO，读懂 λ.min 与 λ.1se

@@ -7,7 +7,7 @@ Contract (AGENTS.md 2.2/2.4/2.5/4.2), enforced per session from _data/schedule.y
   but still must carry consistent frontmatter and no TODO/TBD/占位 text.
 - non-draft lectures need the 9 required H2 sections, a single `## 核心概念` with
   <= 5 `###` concepts, >= 3 objectives, >= 3 misconceptions, 3-5 self-test items,
-  labelled further-reading entries, alt text on figures, machine-readable
+  labelled further-reading entries, distinct alt text on figures, machine-readable
   `#| eval: false # 原因: ...`, citation keys present in references.bib, and
   practice code that only reads data/ (no TODO/TBD/占位 anywhere).
 
@@ -53,10 +53,15 @@ DATA_PATH_RE = re.compile(
 )
 
 errors: list[str] = []
+warnings: list[str] = []
 
 
 def fail(msg: str) -> None:
     errors.append(msg)
+
+
+def warn(msg: str) -> None:
+    warnings.append(msg)
 
 
 def load(path: Path) -> dict:
@@ -152,6 +157,7 @@ def check_lecture(path: Path, sess: dict) -> None:
         got_lo = set(re.findall(r"LO\d+-\d+", objective_text))
         if got_lo != want_lo:
             fail(f"{where}: learning-objective LO ids {sorted(got_lo)} != schedule {sorted(want_lo)}")
+        check_lo_verbs(where, sess, objective_text)
         misconceptions = section(prose, "常见误区")
         misc_items = [
             m.group(1).strip()
@@ -201,14 +207,51 @@ def check_lecture(path: Path, sess: dict) -> None:
             fail(f"{where}: citation @key {key!r} not in references.bib")
 
 
+SYLLABUS = ROOT / "_data" / "syllabus.yml"
+# Loose, warning-only verb-level heuristic (AGENTS.md 2.3 / alignment-matrix §1).
+# The authoritative level mapping lives in _data/syllabus.yml and alignment-matrix §3.
+LO_VERBS = {
+    "掌握": r"实现|构建|诊断|修正|评价|写出|写成|拟合|求解|完成|计算|解释|解读|设计|比较|说明|指出|生成|取出",
+    "理解": r"解释|区分|比较|计算|解读|选择|完成|说出|判断|描述|识别|写出|能用|能按|说明|指出",
+    "了解": r"辨认|举例|说出|识别|判断|解释|描述|说明|区分|指出|读懂",
+}
+
+
+def check_lo_verbs(where: str, sess: dict, objective_text: str) -> None:
+    """Warn (never fail) when an objective's verb looks misaligned with its level."""
+    if not SYLLABUS.exists():
+        return
+    items = load(SYLLABUS).get("items") or []
+    level = next((str(it.get("level", "")) for it in items
+                  if it.get("id") == sess.get("syllabus_item")), "")
+    base = level.split("（")[0]
+    pattern = LO_VERBS.get(base)
+    if not pattern:
+        return
+    for line in objective_text.splitlines():
+        if not re.match(r"\s*[^\n]*LO\d+-\d+", line):
+            continue
+        if not re.search(pattern, line):
+            lo = re.search(r"LO\d+-\d+", line).group(0)
+            warn(f"{where}: {lo} ({base}) lacks an explicit level-appropriate verb: {line.strip()[:70]}")
+
+
 def check_figure_alts(where: str, body: str) -> None:
-    """Every executable figure chunk (`#| label: fig-lXX-…`) must carry a non-empty fig-alt."""
+    """Every executable figure chunk (`#| label: fig-lXX-…`) must carry a
+    non-empty fig-alt that is not a verbatim copy of fig-cap (AGENTS.md 2.5:
+    alt describes object + conclusion independently of the visible caption)."""
     for chunk in re.findall(r"```\{r[^}]*\}\n(.*?)```", body, re.DOTALL):
         if re.search(r"#\|\s*label:\s*fig-l\d{2}-", chunk):
+            label = re.search(r"#\|\s*label:\s*(\S+)", chunk)
+            name = label.group(1) if label else "?"
             alt = re.search(r"#\|\s*fig-alt:\s*(.+)", chunk)
-            if not alt or not alt.group(1).strip().strip("\"'"):
-                label = re.search(r"#\|\s*label:\s*(\S+)", chunk)
-                fail(f"{where}: figure {label.group(1) if label else '?'} missing #| fig-alt")
+            cap = re.search(r"#\|\s*fig-cap:\s*(.+)", chunk)
+            alt_text = alt.group(1).strip().strip("\"'").strip() if alt else ""
+            cap_text = cap.group(1).strip().strip("\"'").strip() if cap else ""
+            if not alt_text:
+                fail(f"{where}: figure {name} missing #| fig-alt")
+            elif cap_text and alt_text == cap_text:
+                fail(f"{where}: figure {name} fig-alt duplicates fig-cap; write an independent alt")
 
 
 def check_slide_concepts(where: str, n_concepts: int) -> None:
@@ -359,6 +402,10 @@ def main() -> int:
             fail(f"missing slide file: {slide.name}")
         else:
             check_slide(slide, sess)
+    if warnings:
+        print(f"validate_content: {len(warnings)} warning(s)")
+        for w in warnings:
+            print(f"  - {w}")
     if errors:
         print(f"validate_content: {len(errors)} error(s)")
         for e in errors:

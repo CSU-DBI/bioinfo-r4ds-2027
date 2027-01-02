@@ -28,7 +28,7 @@ session: 19
 - 上机 45′：24 样本 × 8 基因的 `rnaseq_pca_qc.csv`
 
 ::: notes
-抽签用学号池随机，追问固定两句「为什么选这个方法」「这个数怎么来的」，记录进课堂表现与 A1 问答维度。抽完用 1 分钟指一下 M4 路线图。提问：除了表达矩阵，做一次分组分析还需要哪两张表？——样本表和基因注释表。
+抽签用学号池随机，追问固定两句「为什么选这个方法」「这个数怎么来的」，按 rubric「代码解释与核验」维度记录。抽完用 1 分钟指一下 M4 路线图。提问：除了表达矩阵，做一次分组分析还需要哪两张表？——样本表和基因注释表。
 :::
 
 # 概念 1 · Bioconductor 与版本配套
@@ -98,7 +98,7 @@ library(SummarizedExperiment)
 - 表达矩阵 6 × 20：`data/expr_distance.csv`（A、B 各 10 个样本）
 - 另需 20 行样本注释（subtype）与 6 行基因注释（is_high）
 - 散表过滤要改三处，漏一处不报错
-- 错位后果：gene4 在 B 的均值 14.3 被标成 A 的 7.9
+- 错位后果：gene4 在 B 的均值 14.33 被标成 A 的 7.94
 
 ::: notes
 先让学生说出把 B 亚型解码时哪几张表要一起改。提问：20 个样本还能手工核对，两万个基因、两百个样本还核对得过来吗？由此引出容器负责同步。
@@ -186,12 +186,12 @@ se_high <- se[rowData(se)$is_high, ]                # 3 x 20
 se_bh <- se[rowData(se)$is_high, se$subtype == "B"] # 3 x 10
 dim(se_b); dim(se_high); dim(se_bh)
 rowData(se_bh)$gene                                 # gene1 gene2 gene3
-round(rowMeans(assay(se_bh)), 1)                    # 165.8 122.8 80.5
+round(rowMeans(assay(se_bh)), 2)                    # 165.80 122.84 80.55
 stopifnot(identical(colnames(assay(se_bh)), rownames(colData(se_bh))))
 ```
 
 ::: notes
-先让学生预测三次 dim 再揭晓：6 10、3 20、3 10。提问：三个基因在 B 的均值 165.8、122.8、80.5 比 A 的 178.8、133.1、91.8 低，能直接下结论吗？——只是描述性差异，检验留到 S24。末行无输出表示断言通过。
+先让学生预测三次 dim 再揭晓：6 10、3 20、3 10。提问：三个基因在 B 的均值 165.80、122.84、80.55 比 A 的 178.77、133.14、91.85 低，能直接下结论吗？——只是描述性差异，检验留到 S24。末行无输出表示断言通过。
 :::
 
 ## 当堂检测：子集后的维度
@@ -220,12 +220,12 @@ stopifnot(identical(colnames(assay(se_bh)), rownames(colData(se_bh))))
 
 ```r
 assayNames(se)                                  # "counts"
-assay(se)["gene4", se$subtype == "B"] |> mean() |> round(1)   # 14.3
+assay(se)["gene4", se$subtype == "B"] |> mean() |> round(2)   # 14.33
 head(rowData(se)$is_high, 6)                    # TRUE TRUE TRUE FALSE FALSE FALSE
 ```
 
 ::: notes
-让学生读中间一行：取 gene4 这一行、B 亚型的 10 个值再求均值，输出 14.3。提问：`se$is_high` 为什么取不到？——`$` 只查 colData。提问：脚本里为什么不用 `@`？——内部结构会变。
+让学生读中间一行：取 gene4 这一行、B 亚型的 10 个值再求均值，输出 14.33。提问：`se$is_high` 为什么取不到？——`$` 只查 colData。提问：脚本里为什么不用 `@`？——内部结构会变。
 :::
 
 ## 当堂检测：访问函数与内部槽

@@ -94,7 +94,7 @@ R 里用 `hclust(d, method = "complete")` 读入 `dist` 对象，依次支持 `"
 
 ```{r}
 #| label: fig-l18-dendrogram
-#| fig-alt: "标准化欧氏距离、complete 连接的树状图：20 个样本在高度 2.64 以上分成两大枝，最高合并高度 6.02；琥珀色虚线在高度 4 处横切得到两簇，与 A/B 亚型各 10 个样本完全一致"
+#| fig-alt: "树状图：在高度 4 剪枝得到两个各 10 样本的簇，与 A/B 亚型完全一致"
 #| fig-cap: "标准化欧氏距离、complete 连接的树状图：20 个样本在高度 2.64 以上分成两大枝，最高合并高度 6.02；琥珀色虚线在高度 4 处横切得到两簇，与 A/B 亚型各 10 个样本完全一致"
 #| fig-width: 8
 #| fig-height: 5
@@ -274,7 +274,7 @@ c(seed = agree(km_a, km_b), shuffle = agree(km_a, km_sh), drop2 = agree(km_a[kee
 
 ```{r}
 #| label: fig-l18-heatmap
-#| fig-alt: "20 个样本 × 6 个基因的聚类热图（列按基因做 z 分数，complete 连接）：左侧行树分成两个 10 样本簇，对应 A/B 亚型；顶部列树把 gene4–gene6 与 gene1–gene3 分成两组，颜色从青绿经浅底到绯红表示相对表达由低到高"
+#| fig-alt: "聚类热图：行树分成 A/B 两簇，列树把 gene4–6 与 gene1–3 分组"
 #| fig-cap: "20 个样本 × 6 个基因的聚类热图（列按基因做 z 分数，complete 连接）：左侧行树分成两个 10 样本簇，对应 A/B 亚型；顶部列树把 gene4–gene6 与 gene1–gene3 分成两组，颜色从青绿经浅底到绯红表示相对表达由低到高"
 #| fig-width: 8
 #| fig-height: 6
@@ -292,7 +292,7 @@ heatmap(M, scale = "column", margins = c(6, 4),
 
 ```{r}
 #| label: fig-l18-k-selection
-#| fig-alt: "两幅并排折线图：左图簇内平方和 WSS 在 k=1 到 2 从 114.0 骤降到 18.8 后趋缓，肘部在 k=2；右图平均轮廓系数在 k=2 达到最高 0.697，k=3 降到 0.428，之后在 0.21 到 0.23 之间，两个指标同时指向 k=2"
+#| fig-alt: "双面板曲线：WSS 肘部与轮廓系数最高点都指向 k=2"
 #| fig-cap: "两幅并排折线图：左图簇内平方和 WSS 在 k=1 到 2 从 114.0 骤降到 18.8 后趋缓，肘部在 k=2；右图平均轮廓系数在 k=2 达到最高 0.697，k=3 降到 0.428，之后在 0.21 到 0.23 之间，两个指标同时指向 k=2"
 #| fig-width: 8
 #| fig-height: 3.8

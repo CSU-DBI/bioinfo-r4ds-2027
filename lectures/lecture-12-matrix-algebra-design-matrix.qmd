@@ -254,7 +254,7 @@ max(abs(beta_solve - beta_lm))
 
 ```{r}
 #| label: fig-l12-design-matrix
-#| fig-alt: "sample_info.csv 的 model.matrix(~ treatment + cell_line) 热图：10 个样本为行、5 列为列；截距列全为 1，treatmentdexamethasone 列 5 个 1，cell_lineN061011、cell_lineN052611、cell_lineN080611 三列分别有 4、2、2 个 1，HGCN 的两个样本在细胞系列全为 0（参考水平）"
+#| fig-alt: "0-1 热图：设计矩阵各列指示处理组与细胞系，HGCN 全为参考水平 0"
 #| fig-cap: "sample_info.csv 的 model.matrix(~ treatment + cell_line) 热图：10 个样本为行、5 列为列；截距列全为 1，treatmentdexamethasone 列 5 个 1，cell_lineN061011、cell_lineN052611、cell_lineN080611 三列分别有 4、2、2 个 1，HGCN 的两个样本在细胞系列全为 0（参考水平）"
 #| fig-width: 8
 #| fig-height: 5.2

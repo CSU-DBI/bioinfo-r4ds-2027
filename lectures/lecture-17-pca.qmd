@@ -156,7 +156,7 @@ round(apply(d[, 4:11], 2, sd), 2)
 
 ```{r}
 #| label: fig-l17-loadings
-#| fig-alt: "标准化后 PC1 载荷的横向条形图：gene1 0.60、gene3 0.57、gene8 0.40、gene5 0.36 为正向，gene4 −0.12、gene2 −0.04、gene7 −0.02 为负向，gene6 接近 0；条形长度与数字标签共同表示载荷大小"
+#| fig-alt: "横向条形图：PC1 载荷以 gene1、gene3 等正向基因为主，gene4 等为负"
 #| fig-cap: "标准化后 PC1 载荷的横向条形图：gene1 0.60、gene3 0.57、gene8 0.40、gene5 0.36 为正向，gene4 −0.12、gene2 −0.04、gene7 −0.02 为负向，gene6 接近 0；条形长度与数字标签共同表示载荷大小"
 #| fig-width: 8
 #| fig-height: 3.9
@@ -180,7 +180,7 @@ ggplot(loading, aes(x = value, y = gene, fill = sign)) +
 
 ```{r}
 #| label: fig-l17-scree
-#| fig-alt: "碎石图：PC1 至 PC8 的方差占比依次为 27.2%、25.5%、20.9%、8.9%、7.2%、5.1%、3.9%、1.4%；前三个主成分累计 73.6%，PC4 起明显趋平，拐点位于 PC3 之后"
+#| fig-alt: "碎石图：前三个主成分累计解释 73.6%，PC4 起趋平"
 #| fig-cap: "碎石图：PC1 至 PC8 的方差占比依次为 27.2%、25.5%、20.9%、8.9%、7.2%、5.1%、3.9%、1.4%；前三个主成分累计 73.6%，PC4 起明显趋平，拐点位于 PC3 之后"
 #| fig-width: 8
 #| fig-height: 4.3
@@ -279,7 +279,7 @@ PCA 图只是方差结构的描述。得分图上两组分开，可能来自批�
 
 ```{r}
 #| label: fig-l17-scores
-#| fig-alt: "两联得分图：左图全部 24 个样本，PC1 27.2%、PC2 25.5%，batch1 与 batch2 沿 PC1 分成两团，QC23 位于 PC1 5.12、PC2 −3.06 的远端；右图剔除 QC23 后 PC1 36.9%、PC2 23.8%，批次分团更清楚，control 与 treated 沿 PC2 上下分开"
+#| fig-alt: "双联 PCA 得分图：左图按批次分团并有 QC23 离群，剔除后批次更清楚且处理沿 PC2 分开"
 #| fig-cap: "两联得分图：左图全部 24 个样本，PC1 27.2%、PC2 25.5%，batch1 与 batch2 沿 PC1 分成两团，QC23 位于 PC1 5.12、PC2 −3.06 的远端；右图剔除 QC23 后 PC1 36.9%、PC2 23.8%，批次分团更清楚，control 与 treated 沿 PC2 上下分开"
 #| fig-width: 9
 #| fig-height: 4.8

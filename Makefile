@@ -31,6 +31,7 @@ render-one: ## 渲染单个文件（make render-one FILE=lectures/lecture-01-r-a
 check-static: ## 静态 QA：课程一致性 + 内容契约 + 导航同步
 	$(PY) scripts/gen_nav.py --check
 	$(PY) scripts/check_deps.py
+	$(PY) scripts/check_variants.py
 	$(PY) scripts/validate_curriculum.py
 	$(PY) scripts/validate_content.py
 

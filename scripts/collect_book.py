@@ -5,6 +5,7 @@ Input (produced by `cd book && quarto render`):
   book/_book/index.html + chapter pages   → HTML book (served at _site/book/)
   book/_book/*.pdf                        → _site/downloads/r4ds-2027-book.pdf
   book/_book/*.epub                       → _site/downloads/r4ds-2027-book.epub
+  _site/sitemap.xml                       ← 追加 book/ 全部 HTML 页的 canonical URL
 
 All three formats come from Quarto's native book pipeline (HTML theme, Typst PDF,
 EPUB with cover) — no custom HTML merging or headless-Chrome printing. The EPUB
@@ -25,6 +26,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 BOOK_OUT = ROOT / "book" / "_book"
 SITE = ROOT / "_site"
@@ -34,6 +37,8 @@ PDF = DOWNLOADS / "r4ds-2027-book.pdf"
 EPUB = DOWNLOADS / "r4ds-2027-book.epub"
 STALE_SINGLE_HTML = DOWNLOADS / "r4ds-2027-book.html"
 FONT_DIR = ROOT / "assets" / "fonts" / "ttf"
+SITEMAP = SITE / "sitemap.xml"
+QUARTO_CFG = ROOT / "_quarto.yml"
 
 # (file, family, style, weight) — must match scripts/build_fonts.py INSTANCES.
 FONT_FACES = [
@@ -143,6 +148,85 @@ def copy_epub_with_fonts(src: Path, dst: Path) -> None:
             raise
 
 
+def site_base() -> str:
+    cfg = yaml.safe_load(QUARTO_CFG.read_text(encoding="utf-8"))
+    return str(cfg["website"]["site-url"]).rstrip("/")
+
+
+def book_page_urls(base: str) -> list[str]:
+    """Canonical URLs for every HTML page archived under _site/book/."""
+    if not SITE_BOOK.exists():
+        return []
+    rels = sorted(p.relative_to(SITE_BOOK).as_posix() for p in SITE_BOOK.rglob("*.html"))
+    return [f"{base}/book/{rel}" for rel in rels]
+
+
+def slide_urls(base: str) -> list[str]:
+    """Canonical URLs for every rendered PPTX under _site/slides/."""
+    slides_dir = SITE / "slides"
+    if not slides_dir.exists():
+        return []
+    return [f"{base}/slides/{p.name}" for p in sorted(slides_dir.glob("*.pptx"))]
+
+
+def sitemap_urls(base: str) -> list[str]:
+    return book_page_urls(base) + slide_urls(base)
+
+
+def update_sitemap() -> int:
+    """Append book HTML and slides PPTX URLs to Quarto's sitemap.
+
+    Quarto generates _site/sitemap.xml from the website project only, so book
+    pages (separate subproject) and rendered PPTX downloads are added here.
+    Existing base-site entries are preserved verbatim; previously appended
+    /book/ and /slides/ entries are replaced, which keeps repeated
+    `make collect` runs idempotent.
+    """
+    if not SITEMAP.exists():
+        return 0
+    base = site_base()
+    text = SITEMAP.read_text(encoding="utf-8")
+    prefixes = (base + "/book/", base + "/slides/")
+    entry_re = re.compile(
+        r"(?m)^[ \t]*<url>\s*<loc>([^<]*)</loc>.*?</url>[ \t]*\n?", re.DOTALL
+    )
+    text = entry_re.sub(
+        lambda m: "" if m.group(1).startswith(prefixes) else m.group(0), text
+    )
+    urls = sitemap_urls(base)
+    entries = "".join(f"  <url>\n    <loc>{u}</loc>\n  </url>\n" for u in urls)
+    if "</urlset>" not in text:
+        raise ValueError("sitemap.xml has no </urlset>")
+    text = text.replace("</urlset>", entries + "</urlset>")
+    SITEMAP.write_text(text, encoding="utf-8")
+    return len(urls)
+
+
+def check_sitemap() -> str | None:
+    """Validate sitemap XML, unique <loc>s, and book/PPTX coverage."""
+    import xml.etree.ElementTree as ET
+
+    if not SITEMAP.exists():
+        return "missing _site/sitemap.xml"
+    try:
+        root = ET.parse(SITEMAP).getroot()
+    except ET.ParseError as exc:
+        return f"invalid sitemap.xml: {exc}"
+    locs = [el.text.strip() for el in root.iter() if el.tag.endswith("loc") and el.text]
+    if len(locs) != len(set(locs)):
+        return "sitemap.xml contains duplicate <loc> entries"
+    base = site_base()
+    expected = set(sitemap_urls(base))
+    missing = sorted(expected - set(locs))
+    if missing:
+        return f"sitemap.xml missing {len(missing)} book/slide URL(s): {missing[:3]}"
+    prefixes = (base + "/book/", base + "/slides/")
+    stale = sorted(u for u in locs if u.startswith(prefixes) and u not in expected)
+    if stale:
+        return f"sitemap.xml lists stale book/slide URL(s): {stale[:3]}"
+    return None
+
+
 def main() -> int:
     if "--check" in sys.argv:
         missing = [
@@ -166,7 +250,16 @@ def main() -> int:
                 return fail(f"EPUB is missing embedded font {file_name}")
             if data != (FONT_DIR / file_name).read_bytes():
                 return fail(f"EPUB font {file_name} differs from assets/fonts/ttf")
-        print("collect_book: OK (book site + PDF + EPUB with embedded fonts)")
+        sitemap_error = check_sitemap()
+        if sitemap_error:
+            return fail(sitemap_error)
+        base = site_base()
+        n_book = len(book_page_urls(base))
+        n_slides = len(slide_urls(base))
+        print(
+            f"collect_book: OK (book site + PDF + EPUB with embedded fonts; "
+            f"sitemap covers {n_book} book pages + {n_slides} slides)"
+        )
         return 0
 
     if not (BOOK_OUT / "index.html").exists():
@@ -193,12 +286,17 @@ def main() -> int:
         return fail(f"EPUB font embedding failed: {exc}")
     if STALE_SINGLE_HTML.exists():
         STALE_SINGLE_HTML.unlink()
+    try:
+        n_sitemap = update_sitemap()
+    except (OSError, ValueError, KeyError) as exc:
+        return fail(f"sitemap update failed: {exc}")
 
     n_pages = len(list((SITE_BOOK / "chapters").glob("*.html"))) if (SITE_BOOK / "chapters").exists() else 0
     print(
         f"collect_book: book site ✓ ({n_pages + 3} pages), "
         f"pdf ✓ ({PDF.stat().st_size // 1024} KB), "
-        f"epub ✓ ({EPUB.stat().st_size // 1024} KB, {len(FONT_FACES)} embedded fonts)"
+        f"epub ✓ ({EPUB.stat().st_size // 1024} KB, {len(FONT_FACES)} embedded fonts), "
+        f"sitemap +{n_sitemap} book/slide URL(s)"
     )
     return 0
 

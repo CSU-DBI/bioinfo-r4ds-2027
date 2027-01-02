@@ -22,6 +22,12 @@ keywords: [glmnet, randomforest, caret, regularization]
 source("R/fonts.R")
 ```
 
+```{r}
+#| label: l30-rng
+#| include: false
+RNGversion("4.5.2")  # 固定随机数约定，升级 R 后仍复现课堂划分与 bootstrap 序列
+```
+
 ::: {.session-meta}
 <span class="session-badge">第 30 讲</span> 模块 M5 · 机器学习与单细胞组学 ｜ 大纲条目 19（了解）｜ 讲授 45′ + 实践 45′（正式上机 45′） ｜ [下载本讲 PPTX](../slides/lecture-30-ml-validation-omics.pptx) ｜ [模块导览](../modules/module-05-ml-and-omics.qmd)
 :::
@@ -31,6 +37,8 @@ source("R/fonts.R")
 今天的主角有两位。`glmnet` 用正则化把回归系数往零压：岭回归把系数压小，LASSO 把一部分系数压到正好为零，惩罚强度 λ 交给交叉验证来选。随机森林让几百棵决策树投票，自带袋外误差和变量重要性。`caret` 是一张统一的指挥台，两种模型放进同一个 `trainControl`、用同一批折子训练，比较才谈得上公平。
 
 还有一个更深的问题：信号这么弱、样本这么少，模型比较里的「第一名」有多少是运气？我们会看到，5 折交叉验证的第一名到了 20 个样本的测试集上落到第二，两个模型的差距都落在噪声带里。学会把差距放进噪声带里看，是这一讲想留下的习惯，也是大作业 2 Track E 的完整预演。
+
+本讲每一次随机划分与重采样都写明种子，并在页面开头用 `RNGversion("4.5.2")` 固定随机数约定；升级 R 之后重跑，仍然得到同一份训练/测试划分与同一组 bootstrap 样本。
 
 ## 学习目标
 
@@ -146,7 +154,7 @@ rf_raw
 
 ```{r}
 #| label: fig-l30-varimp
-#| fig-alt: "随机森林变量重要性（MeanDecreaseGini 前 10）条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后是噪声基因 noise9 1.50 与 noise6 1.43；三个真信号排在前三，但 gene2 只比 noise9 高 0.26"
+#| fig-alt: "重要性条形图：gene1 最高，gene2、gene3 列前三，但 gene2 仅略高于噪声"
 #| fig-cap: "随机森林变量重要性（MeanDecreaseGini 前 10）条形图：gene1 3.34 最高，gene3 1.77 与 gene2 1.76 接近，随后是噪声基因 noise9 1.50 与 noise6 1.43；三个真信号排在前三，但 gene2 只比 noise9 高 0.26"
 #| fig-width: 8
 #| fig-height: 4.4
@@ -266,7 +274,7 @@ c(glm_cv_sd = sd(fit_glm$resample$ROC), rf_cv_sd = sd(fit_rf$resample$ROC))
 
 ```{r}
 #| label: fig-l30-cv-curve
-#| fig-alt: "LASSO 的 10 折交叉验证偏差随 log(lambda) 变化的 U 形曲线：log lambda 约 -10 时偏差 5.66，降到 lambda.min = 0.0535 的 1.245（12 个非零系数），再升高到空模型的 1.386 附近；虚线为 lambda.min，点线为 lambda.1se = 0.149（1 个非零系数，偏差 1.329）"
+#| fig-alt: "U 形交叉验证曲线：lambda.min 处偏差最低并保留 12 个系数，lambda.1se 只剩 1 个"
 #| fig-cap: "LASSO 的 10 折交叉验证偏差随 log(lambda) 变化的 U 形曲线：log lambda 约 -10 时偏差 5.66，降到 lambda.min = 0.0535 的 1.245（12 个非零系数），再升高到空模型的 1.386 附近；虚线为 lambda.min，点线为 lambda.1se = 0.149（1 个非零系数，偏差 1.329）"
 #| fig-width: 8
 #| fig-height: 4.6

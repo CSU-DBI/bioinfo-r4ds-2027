@@ -132,7 +132,7 @@ ggplot2 的图从 `ggplot(data, mapping)` 开始。`data` 是一个数据框；`
 
 ```{r}
 #| label: fig-l04-bmi-hist
-#| fig-alt: "两组 BMI 的直方图，按处理组分面：control 组 12 人分布在 20.2 到 29.8，23–29 的三个 2 宽区间各 3 人；treatment 组 11 人有 6 人落在 25–27 区间；P24 的 BMI 缺失，没有画进图里"
+#| fig-alt: "分面直方图：control 组 BMI 分布较宽，treatment 组更集中在 25–27"
 #| fig-cap: "两组 BMI 的直方图，按处理组分面：control 组 12 人分布在 20.2 到 29.8，23–29 的三个 2 宽区间各 3 人；treatment 组 11 人有 6 人落在 25–27 区间；P24 的 BMI 缺失，没有画进图里"
 #| fig-width: 8
 #| fig-height: 4.6
@@ -174,7 +174,7 @@ ggplot(pheno, aes(x = BMI)) +
 
 ```{r}
 #| label: fig-l04-hba1c-box
-#| fig-alt: "两组 HbA1c 的箱线图叠加抖动后的原始数据点：control 组 10 个非缺失值中位数 5.1，treatment 组 11 个中位数 5.6，两组箱子大面积重叠，各有一个高值接近 7.0 与 6.5；P03、P09、P17 三人的 HbA1c 缺失未绘出"
+#| fig-alt: "箱线图叠散点：两组 HbA1c 箱子大面积重叠、treatment 中位数略高"
 #| fig-cap: "两组 HbA1c 的箱线图叠加抖动后的原始数据点：control 组 10 个非缺失值中位数 5.1，treatment 组 11 个中位数 5.6，两组箱子大面积重叠，各有一个高值接近 7.0 与 6.5；P03、P09、P17 三人的 HbA1c 缺失未绘出"
 #| fig-width: 7.5
 #| fig-height: 4.4
@@ -190,7 +190,7 @@ ggplot(pheno, aes(x = Group, y = HbA1c, fill = Group)) +
 
 ```{r}
 #| label: fig-l04-age-bmi
-#| fig-alt: "年龄与 BMI 的散点图按组着色，叠加一条线性拟合线与 95% 置信带：22 个完整观测的相关系数为 -0.05，拟合线几乎水平，置信带较宽；P21 的年龄与 P24 的 BMI 缺失，未绘出"
+#| fig-alt: "分组散点图：年龄与 BMI 几乎无线性相关，拟合线接近水平"
 #| fig-cap: "年龄与 BMI 的散点图按组着色，叠加一条线性拟合线与 95% 置信带：22 个完整观测的相关系数为 -0.05，拟合线几乎水平，置信带较宽；P21 的年龄与 P24 的 BMI 缺失，未绘出"
 #| fig-width: 7.5
 #| fig-height: 4.4
@@ -242,7 +242,7 @@ ggsave("figures/l04-sbp-box.png", plot = p, width = 6, height = 4, dpi = 200)
 
 ```{r}
 #| label: fig-l04-vitals-lines
-#| fig-alt: "6 名受试者随访第 0 周与第 4 周的血压折线图，按收缩压与舒张压分面：收缩压 5 人下降，PT3 从 118 升到 120，PT5 降幅最大（137 到 127）；舒张压 6 人全部下降，降幅 1 到 6 mmHg"
+#| fig-alt: "分面折线图：4 周后舒张压 6 人全降，收缩压仅 PT3 略升"
 #| fig-cap: "6 名受试者随访第 0 周与第 4 周的血压折线图，按收缩压与舒张压分面：收缩压 5 人下降，PT3 从 118 升到 120，PT5 降幅最大（137 到 127）；舒张压 6 人全部下降，降幅 1 到 6 mmHg"
 #| fig-width: 8
 #| fig-height: 4.2

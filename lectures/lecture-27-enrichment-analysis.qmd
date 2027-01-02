@@ -289,7 +289,7 @@ c(前两条目共享 = length(intersect(g_first, g_second)),
 
 ```{r}
 #| label: fig-l27-top-terms
-#| fig-alt: "GO BP 富集前 10 条目的横向条形图：横轴为 Count，条形颜色为 -log10(p.adjust)，条形末端标注 GeneRatio；循环系统过程 223 个基因（223/4168，p.adjust 2.99×10⁻¹⁴）居首，其后为血液循环、血管形态发生、血管生成等血管与肌肉相关条目"
+#| fig-alt: "横向条形图：循环系统过程富集最多、最显著，前列多为血管与肌肉条目"
 #| fig-cap: "GO BP 富集前 10 条目的横向条形图：横轴为 Count，条形颜色为 -log10(p.adjust)，条形末端标注 GeneRatio；循环系统过程 223 个基因（223/4168，p.adjust 2.99×10⁻¹⁴）居首，其后为血液循环、血管形态发生、血管生成等血管与肌肉相关条目"
 #| fig-width: 8.4
 #| fig-height: 5.2

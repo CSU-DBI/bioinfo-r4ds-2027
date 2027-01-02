@@ -302,7 +302,7 @@ sum(annot$distance > 3000)
 
 ```{r}
 #| label: fig-l26-chr1-annotation
-#| fig-alt: "chr1 上的三轨区间图：基因模型 GENE1、GENE2、GENE3（实线），各自的启动子窗口（虚线，GENE1 为 −1200–999，GENE2 为 5001–7200，GENE3 为 15801–18000），以及 3 个 ChIP peak。peak01 起点 1000 紧挨 GENE1 启动子终点 999 而不重叠，peak02 落在 GENE2 启动子窗口内，peak03 距最近基因 GENE2 3799 bp"
+#| fig-alt: "三轨区间图：peak01 紧邻 GENE1 启动子但不重叠，peak02 在 GENE2 启动子内，peak03 远离基因"
 #| fig-cap: "chr1 上的三轨区间图：基因模型 GENE1、GENE2、GENE3（实线），各自的启动子窗口（虚线，GENE1 为 −1200–999，GENE2 为 5001–7200，GENE3 为 15801–18000），以及 3 个 ChIP peak。peak01 起点 1000 紧挨 GENE1 启动子终点 999 而不重叠，peak02 落在 GENE2 启动子窗口内，peak03 距最近基因 GENE2 3799 bp"
 #| fig-width: 9
 #| fig-height: 4.2

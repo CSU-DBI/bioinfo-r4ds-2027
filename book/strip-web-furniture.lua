@@ -63,6 +63,14 @@ local function book_stem(path)
   return nil
 end
 
+local function current_dir()
+  local input = quarto.doc.input_file or ""
+  local proj = quarto.project.directory or "."
+  local prefix = "^" .. proj:gsub("([^%w])", "%%%1") .. "/"
+  input = input:match(prefix .. "(.*)$") or input
+  return input:match("^(.*)/[^/]+$") or ""
+end
+
 local function rewrite_link(el)
   local target = el.target
   if target:match("^https?://") or target:match("^mailto:") or target:match("^#") then
@@ -84,8 +92,14 @@ local function rewrite_link(el)
         el.target = "@@CH@@" .. stem
         return el
       else
-        local prefix = path:match("^lectures/") and "" or "../"
-        el.target = prefix .. stem .. ".html" .. anchor
+        local dir = current_dir()
+        if path:match("^lectures/") then
+          local base = dir == "chapters" and "" or "chapters/"
+          el.target = base .. stem .. ".html" .. anchor
+        else
+          local prefix = dir == "chapters" and "../" or ""
+          el.target = prefix .. stem .. ".html" .. anchor
+        end
         return el
       end
     end

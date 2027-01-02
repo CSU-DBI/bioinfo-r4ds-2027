@@ -221,7 +221,7 @@ region_means(cts_z)
 
 ```{r}
 #| label: fig-l32-modules
-#| fig-alt: "12×12 网格空间图，144 个 spot 按 z 分数最高的模块标注：Tumor_core 的 16 个 spot 为肿瘤模块（青绿圆点），Stroma 的 73 个 spot 为间质模块（赭黄方块），Immune_niche 的 19 个与 Invasive_margin 的 36 个 spot 为免疫模块（绯红三角）"
+#| fig-alt: "空间网格图：Stroma 占 73 个 spot、最广，Tumor_core、Immune_niche、Invasive_margin 分别以模块标注"
 #| fig-cap: "12×12 网格空间图，144 个 spot 按 z 分数最高的模块标注：Tumor_core 的 16 个 spot 为肿瘤模块（青绿圆点），Stroma 的 73 个 spot 为间质模块（赭黄方块），Immune_niche 的 19 个与 Invasive_margin 的 36 个 spot 为免疫模块（绯红三角）"
 #| fig-width: 6.2
 #| fig-height: 5.2
@@ -247,7 +247,7 @@ ggplot(plot_df, aes(x, y, colour = module, shape = module)) +
 
 ```{r}
 #| label: fig-l32-integration
-#| fig-alt: "区域×细胞类型签名 z 分数热图：Immune_niche 四类免疫签名都高（1.40 到 1.58），Invasive_margin 中等（0.68 到 0.91），Stroma 与 Tumor_core 都为负（−0.73 到 −0.44）；每个格子标注数值"
+#| fig-alt: "热图：Immune_niche 的免疫签名得分最高，Invasive_margin 中等，Stroma 与 Tumor_core 为负"
 #| fig-cap: "区域×细胞类型签名 z 分数热图：Immune_niche 四类免疫签名都高（1.40 到 1.58），Invasive_margin 中等（0.68 到 0.91），Stroma 与 Tumor_core 都为负（−0.73 到 −0.44）；每个格子标注数值"
 #| fig-width: 7.2
 #| fig-height: 4.4

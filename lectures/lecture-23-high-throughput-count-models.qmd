@@ -127,7 +127,7 @@ $$\mathrm{Var}(Y) = E[\mathrm{Var}(Y \mid \lambda)] + \mathrm{Var}(E[Y \mid \lam
 
 ```{r}
 #| label: fig-l23-nb-dispersion
-#| fig-alt: "方差随均值变化的曲线：虚线是 Poisson 的 Var = μ，实线是 φ = 0.0109 的负二项 Var = μ + φμ²；两条曲线在低均值处贴近，均值越大负二项超出越多；标出 μ = 100 时标准差 10 对 14.5、μ = 500 时 22.4 对 56.8"
+#| fig-alt: "曲线图：负二项方差随均值增长快于 Poisson，高均值处差距明显"
 #| fig-cap: "方差随均值变化的曲线：虚线是 Poisson 的 Var = μ，实线是 φ = 0.0109 的负二项 Var = μ + φμ²；两条曲线在低均值处贴近，均值越大负二项超出越多；标出 μ = 100 时标准差 10 对 14.5、μ = 500 时 22.4 对 56.8"
 #| fig-width: 7.4
 #| fig-height: 4.4
@@ -277,7 +277,7 @@ head(deg[order(deg$P.Value), ], 3)
 
 ```{r}
 #| label: fig-l23-mv
-#| fig-alt: "airway 过滤后 15,050 个基因的均值–方差双对数散点图：点云全部位于 Poisson 虚线 Var = μ 的上方，按均值分箱的方差中位数线随均值上升的斜率明显大于 1，方差远超均值"
+#| fig-alt: "双对数散点图：airway 基因方差整体高于 Poisson 线，呈过度离散"
 #| fig-cap: "airway 过滤后 15,050 个基因的均值–方差双对数散点图：点云全部位于 Poisson 虚线 Var = μ 的上方，按均值分箱的方差中位数线随均值上升的斜率明显大于 1，方差远超均值"
 #| fig-width: 8
 #| fig-height: 5

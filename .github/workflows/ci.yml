@@ -34,6 +34,8 @@ jobs:
         run: python scripts/gen_nav.py --check
       - name: Dependency completeness (lectures vs DESCRIPTION)
         run: python scripts/check_deps.py
+      - name: Validate variant libraries (data / methods / perturbations / candidates)
+        run: python scripts/check_variants.py
       - name: Validate curriculum (schedule / syllabus / hours)
         run: python scripts/validate_curriculum.py
       - name: Validate content (lecture contract)

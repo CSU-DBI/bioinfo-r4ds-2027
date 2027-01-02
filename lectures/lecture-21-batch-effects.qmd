@@ -262,7 +262,7 @@ round(coef(lm(t(combat_wrong) ~ condition, data = d_conf))["conditiontreated", ]
 
 ```{r}
 #| label: fig-l21-before-after
-#| fig-alt: "并排 PCA 得分图（按条件着色、按批次分形状）：左图校正前 batch1 与 batch2 沿 PC1 分成两团，PC1 解释 27.2% 方差；右图 ComBat 后两种形状混合、control 与 treated 沿 PC2 分开（r = −0.845），批次被洗掉而条件结构保留"
+#| fig-alt: "校正前后 PCA 对照：ComBat 消除批次分团，同时保留 control/treated 差异"
 #| fig-cap: "并排 PCA 得分图（按条件着色、按批次分形状）：左图校正前 batch1 与 batch2 沿 PC1 分成两团，PC1 解释 27.2% 方差；右图 ComBat 后两种形状混合、control 与 treated 沿 PC2 分开（r = −0.845），批次被洗掉而条件结构保留"
 #| fig-width: 9
 #| fig-height: 4.2

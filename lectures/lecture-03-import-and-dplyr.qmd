@@ -355,8 +355,8 @@ sum(imputed$was_imputed)
 
 ```{r}
 #| label: fig-l03-missingness
-#| fig-alt: "24 人表型表的缺伤计数横向堆叠条形图：HbA1c 缺失 3 个；Smoking 缺失 2 个、带首尾空格 4 个；Age 缺失 1 个；BMI 异常值 1 个（96.7）；其余三列无缺失"
-#| fig-cap: "24 人表型表的缺伤计数横向堆叠条形图：HbA1c 缺失 3 个；Smoking 缺失 2 个、带首尾空格 4 个；Age 缺失 1 个；BMI 异常值 1 个（96.7）；其余三列无缺失"
+#| fig-alt: "堆叠条形图：Smoking 有缺失和首尾空格，HbA1c、Age 缺失，BMI 有一个 96.7 异常值"
+#| fig-cap: "24 人表型表的缺失计数横向堆叠条形图：HbA1c 缺失 3 个；Smoking 缺失 2 个、带首尾空格 4 个；Age 缺失 1 个；BMI 异常值 1 个（96.7）；其余三列无缺失"
 #| fig-width: 8
 #| fig-height: 4.4
 suppressPackageStartupMessages(library(ggplot2))

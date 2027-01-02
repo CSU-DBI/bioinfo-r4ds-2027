@@ -146,8 +146,9 @@
 
   // —— 标题层级 ——
   // numbering 必须非 none：Quarto 的 typst 书籍扩展用 counter(heading) 作为公式/图的章号，
-  // 而 typst 只对设置了编号的标题递增该计数器。下面的 show 规则只取 it.body，不显示任何编号。
-  set heading(numbering: "1.")
+  // 而 typst 只对设置了编号的标题递增该计数器。空字符串编号既让计数器继续递增、让图/表/公式
+  // 带章号（与 HTML 版「图 7.1」一致），又不把编号写进 PDF 书签；标题正文仍由下面的 show 规则排印。
+  set heading(numbering: n => { "" })
 
   show heading.where(level: 1): it => {
     let body = it.body
